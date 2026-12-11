@@ -62,6 +62,21 @@ caso 2 bloquear-token-em-commit.sh 'git add . && git commit -m "chore: x"' "$rep
 rm "$repo/config.env"
 caso 0 bloquear-token-em-commit.sh 'git commit -m "chore: x"' "$repo"
 
+# Push direto na main
+caso 2 bloquear-push-na-main.sh 'git push origin main'
+caso 2 bloquear-push-na-main.sh 'git push -u origin HEAD:main'
+caso 2 bloquear-push-na-main.sh 'git push --force origin master && echo ok'
+caso 0 bloquear-push-na-main.sh 'git push -u origin feature/estrutura-inicial/1'
+caso 0 bloquear-push-na-main.sh 'git push -u origin bugfix/maintenance-main-menu/7'
+git -C "$repo" -c user.name=teste -c user.email=teste@exemplo.invalid commit -q --allow-empty -m "chore: inicial"
+git -C "$repo" branch -q -M main
+caso 2 bloquear-push-na-main.sh 'git push' "$repo"
+caso 2 bloquear-push-na-main.sh 'git push -u origin' "$repo"
+caso 0 bloquear-push-na-main.sh 'git push -u origin docs/readme/3' "$repo"
+git -C "$repo" checkout -q -b feature/x/2
+caso 0 bloquear-push-na-main.sh 'git push' "$repo"
+caso 0 bloquear-push-na-main.sh 'git status'
+
 if [ "$falhas" -gt 0 ]; then
   printf '\n%s caso(s) falharam\n' "$falhas"
   exit 1

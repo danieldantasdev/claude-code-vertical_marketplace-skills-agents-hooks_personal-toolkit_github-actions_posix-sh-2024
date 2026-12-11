@@ -55,6 +55,7 @@ Antes de escolher a versão de uma ferramenta para o nome, conferir a estável o
    - GitHub Project próprio do repositório (comando `projeto-criar`), com o mesmo nome, ligado a ele, Status em português (A fazer, Em andamento, Em revisão, Concluído), os campos de issue da conta como colunas e as visualizações Tabela, Quadro e Linha do tempo; o número fica no `CLAUDE.md`;
    - primeira milestone (`--milestone`, padrão "v0.1.0 · Estrutura inicial") com descrição e data de entrega (`--entrega`, padrão daqui a 14 dias);
    - primeira tarefa, "chore: completa a configuração inicial do repositório", no nome do Daniel, com tipo de issue Manutenção, campos de issue (Prioridade Média, Esforço Baixo, datas e estimativa), a milestone e o Status "A fazer" no Project;
+   - `main` como branch padrão, protegida pelo ruleset "Proteção da main" (`aplicar-protecao.sh`: só por PR, conversas resolvidas, sem push forçado nem exclusão) e `.github/CODEOWNERS` com o Daniel como revisor. Se o GitHub recusar por causa do plano (privado no Free), o script avisa e segue; avisar o usuário;
    - branch apagada automaticamente depois do merge do PR.
 5. Devolver o link do repositório, do Project, da milestone e da tarefa inicial.
 

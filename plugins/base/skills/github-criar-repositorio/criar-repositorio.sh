@@ -179,6 +179,9 @@ fi
 gh repo edit "$dono/$nome" --delete-branch-on-merge --enable-issues --enable-projects >/dev/null || \
   printf 'aviso: não consegui ajustar as configurações do repositório\n' >&2
 
+sh "$base_dir/aplicar-protecao.sh" "$dono/$nome" >/dev/null || \
+  printf 'aviso: a main não ficou protegida no GitHub (veja a mensagem acima); o hook bloquear-push-na-main continua valendo\n' >&2
+
 if [ "$tarefa_inicial" -eq 1 ]; then
   gh api "repos/$dono/$nome/milestones" -f title="$milestone" \
     -f description="Configuração inicial do repositório: estrutura, documentação e primeiras tarefas." \
