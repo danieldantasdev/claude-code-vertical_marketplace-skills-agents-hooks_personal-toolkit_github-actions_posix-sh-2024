@@ -14,7 +14,21 @@ Só rodar com pedido explícito do usuário para mesclar aquele PR. "Ficou bom" 
    - `baseRefName` é a branch padrão.
 2. CI verde: `gh pr checks "$pr"`. Com checagem falhando ou pendente, parar e avisar.
 3. Conversas de revisão resolvidas e descrição do PR atualizada com tudo o que entrou.
-4. Checklist da tarefa (`O que fazer`) marcado com o que foi feito.
+4. **Checklists marcados, sempre**: na descrição da tarefa (`O que fazer`) e na do PR, todo item feito fica `- [x]`. Ler os itens e conferir cada um contra o que entrou no PR:
+   - item feito: marcar;
+   - item feito de outro jeito: reescrever o texto para dizer o que foi feito e marcar;
+   - item não feito: não marcar; avisar o usuário e, se ele concordar, tirar da tarefa e criar uma nova (skill `github-criar-tarefa`).
+
+   Com todos os itens conferidos e feitos, marcar de uma vez (vale para a tarefa e para o PR):
+   ```sh
+   corpo=$(mktemp)
+   gh issue view "$tarefa" --json body --jq .body | sed 's/^\([[:space:]]*[-*]\) \[ \]/\1 [x]/' >"$corpo"
+   gh issue edit "$tarefa" --body-file "$corpo"
+   gh pr view "$pr" --json body --jq .body | sed 's/^\([[:space:]]*[-*]\) \[ \]/\1 [x]/' >"$corpo"
+   gh pr edit "$pr" --body-file "$corpo"
+   rm -f "$corpo"
+   ```
+   Conferir que não sobrou nenhum `- [ ]`: `gh issue view "$tarefa" --json body --jq .body | grep -c '\[ \]'` deve dar 0. Nunca mesclar com item feito sem marcar.
 
 ## Mesclar e limpar
 
@@ -79,7 +93,7 @@ Com tarefas ainda abertas na milestone, não criar tag: avisar quantas faltam.
 
 ## Regras
 
-- Nunca mesclar sem pedido explícito, com CI vermelho ou em rascunho.
+- Nunca mesclar sem pedido explícito, com CI vermelho, em rascunho ou com checklist da tarefa ou do PR sem conferir.
 - Nunca enviar direto para a main nem usar `--admin` para pular regras.
 - Versões seguem SemVer: `vMAIOR.MENOR.CORREÇÃO`. Mudança que quebra quem usa os workflows ou o plugin sobe a MAIOR.
 - Devolver ao usuário: link do PR mesclado, confirmação de que a branch foi apagada (remota e local) e, se houve, a tag e o link do release.
