@@ -51,6 +51,8 @@ O Claude Code só aplica esse arquivo depois que a pasta do projeto é marcada c
 
 ## Plugin `base`
 
+Na lista de plugins do Claude Code ele aparece como **"Kit pessoal do danieldantasdev: tarefas, branches, commits, PRs e repositórios no GitHub"**, com autor danieldantasdev. O identificador continua `base` (`base@danieldantasdev`), para não mudar os `enabledPlugins` dos projetos nem o prefixo das skills (`base:...`). Nome de exibição (`displayName`), descrição, autor, `homepage` e palavras-chave ficam em `plugins/base/.claude-plugin/plugin.json` e na entrada do plugin em `.claude-plugin/marketplace.json`; a versão sobe nos dois a cada mudança, para o Claude Code oferecer a atualização.
+
 Skills:
 
 | Skill | Faz |
