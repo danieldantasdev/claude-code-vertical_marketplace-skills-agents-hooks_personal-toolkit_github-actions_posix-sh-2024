@@ -62,7 +62,4 @@ O PR entra no Project junto com a tarefa, e os dois ficam em "Em revisão".
 
 - Devolver o link do PR.
 - Nunca fazer merge sem pedido explícito do usuário.
-- Depois do merge, conferir que a tarefa fechou e mover tarefa e PR para "Concluído" se a automação do Project não tiver movido:
-  ```sh
-  projeto-atualizar-tarefa --issue "$url_da_tarefa" --status "Concluído"
-  ```
+- O merge, quando o usuário pedir, é com a skill `github-mesclar-pr`: ela apaga a branch (remota e local), marca tarefa e PR como Concluído e cria a tag de versão e o release quando a milestone termina.

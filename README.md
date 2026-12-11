@@ -59,6 +59,7 @@ Skills:
 | `git-criar-branch` | Cria `{tipo}/{resumo}/{número-da-issue}` com `gh issue develop` e move a tarefa para "Em andamento" |
 | `git-criar-commit` | Commit `{tipo}({escopo}): mensagem no presente, 3ª pessoa`, corpo em lista |
 | `github-criar-pr` | PR com `Closes #N`, sem rodapé de atribuição |
+| `github-mesclar-pr` | Merge só com pedido explícito; apaga a branch remota e local; Concluído no Project; ao fim da milestone, tag `vX.Y.Z`, release e, em repositório de workflows, a tag principal `vX` |
 | `github-criar-repositorio` | Repositório novo a partir de um modelo (`generico`, `curso-dotnet`, `livro-quarto`), com commit único e Project próprio |
 
 Tipos de tarefa, branch e commit: `feature`, `bugfix`, `hotfix`, `docs`, `chore`, `refactor`, `test`.
