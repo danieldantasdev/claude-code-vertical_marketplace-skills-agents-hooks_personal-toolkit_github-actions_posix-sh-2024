@@ -83,6 +83,9 @@ caso 2 bloquear-push-na-main.sh 'gh api -X DELETE repos/d/r/git/refs/heads/main'
 caso 2 bloquear-push-na-main.sh 'git config --unset core.hooksPath'
 caso 2 bloquear-push-na-main.sh 'git -c core.hooksPath=/dev/null push origin feature/x/1'
 caso 0 bloquear-push-na-main.sh 'git config core.hooksPath .githooks'
+caso 0 bloquear-push-na-main.sh 'cat > notas.md <<FIM
+o core.hooksPath aponta para .githooks
+FIM'
 
 # pre-push do git (proteção local da main)
 prepush="$raiz/.githooks/pre-push"

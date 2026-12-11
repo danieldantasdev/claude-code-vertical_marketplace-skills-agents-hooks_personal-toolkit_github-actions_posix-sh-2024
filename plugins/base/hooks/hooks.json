@@ -1,5 +1,5 @@
 {
-  "description": "Guardas do Daniel: sem Co-Authored-By, sem rodapé de atribuição ao Claude, sem pular verificações do git, sem tokens em commits e com a main protegida (sem push direto, push forçado ou exclusão)",
+  "description": "Guardas do danieldantasdev, em POSIX sh. Antes de cada comando Bash: (1) bloquear-co-authored-by: barra commit com Co-Authored-By; (2) bloquear-rodape-no-pr: barra rodapé de atribuição à IA em commit, PR e issue; (3) bloquear-no-verify: barra --no-verify e commit sem assinatura; (4) bloquear-token-em-commit: barra commit com token do GitHub no comando ou nos arquivos; (5) bloquear-push-na-main: barra push direto, forçado ou exclusão da main e a troca da pasta de hooks do git. Ao abrir uma sessão: ativar-githooks liga o .githooks/pre-push versionado do repositório (proteção local da main).",
   "hooks": {
     "PreToolUse": [
       {
@@ -7,23 +7,28 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/bloquear-co-authored-by.sh\""
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/bloquear-co-authored-by.sh\"",
+            "statusMessage": "Conferindo se o commit tem Co-Authored-By"
           },
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/bloquear-rodape-no-pr.sh\""
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/bloquear-rodape-no-pr.sh\"",
+            "statusMessage": "Conferindo rodapé de atribuição à IA em commit, PR ou issue"
           },
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/bloquear-no-verify.sh\""
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/bloquear-no-verify.sh\"",
+            "statusMessage": "Conferindo se o git está pulando verificações (--no-verify)"
           },
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/bloquear-token-em-commit.sh\""
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/bloquear-token-em-commit.sh\"",
+            "statusMessage": "Procurando token do GitHub no commit"
           },
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/bloquear-push-na-main.sh\""
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/bloquear-push-na-main.sh\"",
+            "statusMessage": "Protegendo a main contra push direto, forçado ou exclusão"
           }
         ]
       }
@@ -33,7 +38,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/ativar-githooks.sh\""
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/ativar-githooks.sh\"",
+            "statusMessage": "Ativando a proteção local da main (.githooks)"
           }
         ]
       }

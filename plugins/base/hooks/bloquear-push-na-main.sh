@@ -10,7 +10,7 @@ mensagem="não envie, force nem apague a main. Crie uma branch de tarefa (skill 
 if comando_contem 'gh[[:space:]]+api.*(DELETE|--method[[:space:]]+delete).*refs/heads/(main|master)'; then
   bloquear "$mensagem"
 fi
-if comando_contem 'core\.hooksPath' && ! comando_contem 'core\.hooksPath[[:space:]=]+\.githooks([[:space:];&|)]|$)'; then
+if comando_contem 'git([[:space:]]+[^[:space:]]+)*[[:space:]]+(config|-c)[^;&|]*core\.hookspath' && ! comando_contem 'core\.hooksPath[[:space:]=]+\.githooks([[:space:];&|)]|$)'; then
   bloquear "não altere o core.hooksPath: ele mantém ativo o pre-push que protege a main."
 fi
 
