@@ -204,6 +204,9 @@ FIM
     --title "chore: completa a configuração inicial do repositório" --body-file "$corpo" \
     --assignee @me --label "tipo: manutenção,prioridade: média" --milestone "$milestone")
   rm -f "$corpo"
+  sh "$base_dir/../../bin/issue-definir-campos" --issue "$url_tarefa" --tipo "Manutenção" \
+    --prioridade "Média" --esforco "Baixo" --inicio "$hoje" --entrega "$entrega" --estimativa 1 >/dev/null || \
+    printf 'aviso: não consegui definir o tipo e os campos da tarefa inicial\n' >&2
   if [ -n "$projeto" ]; then
     sh "$base_dir/../../bin/projeto-atualizar-tarefa" --projeto "$projeto" --dono "$dono" --issue "$url_tarefa" \
       --status "A fazer" --prioridade "Média" --tipo "Manutenção" --estimativa 1 \

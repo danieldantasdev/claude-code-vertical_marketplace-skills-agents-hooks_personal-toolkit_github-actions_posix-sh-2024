@@ -1,0 +1,83 @@
+#!/bin/sh
+# Define o tipo e os campos de uma issue (configurados na conta do GitHub), pelo nome.
+# Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
+# POSIX sh. Requer gh e jq.
+#
+# Uso: issue-definir-campos --issue NUMERO|URL [--repo dono/nome] [--tipo NOME]
+#        [--prioridade NOME] [--esforco NOME] [--inicio AAAA-MM-DD] [--entrega AAAA-MM-DD]
+#        [--estimativa HORAS]
+#
+# Nomes na conta do Daniel: tipos Funcionalidade, Erro, Tarefa, Documentação, Manutenção,
+# Refatoração, Testes; Prioridade (Urgente, Alta, Média, Baixa); Esforço (Alto, Médio, Baixo).
+
+set -eu
+
+erro() { printf 'erro: %s\n' "$1" >&2; exit 1; }
+
+issue="" repo="" tipo="" prioridade="" esforco="" inicio="" entrega="" estimativa=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --issue) issue=${2-}; shift 2 ;;
+    --repo) repo=${2-}; shift 2 ;;
+    --tipo) tipo=${2-}; shift 2 ;;
+    --prioridade) prioridade=${2-}; shift 2 ;;
+    --esforco) esforco=${2-}; shift 2 ;;
+    --inicio) inicio=${2-}; shift 2 ;;
+    --entrega) entrega=${2-}; shift 2 ;;
+    --estimativa) estimativa=${2-}; shift 2 ;;
+    *) erro "opção desconhecida: $1" ;;
+  esac
+done
+[ -n "$issue" ] || erro "--issue é obrigatório"
+command -v jq >/dev/null 2>&1 || erro "jq não encontrado"
+
+case "$issue" in
+  https://github.com/*/issues/*)
+    repo=$(printf '%s' "$issue" | sed -E 's#https://github.com/([^/]+/[^/]+)/issues/.*#\1#')
+    issue=${issue##*/} ;;
+esac
+repo=${repo:-$(gh repo view --json nameWithOwner --jq .nameWithOwner)}
+dono=${repo%%/*}; nome=${repo#*/}
+
+if [ -n "$tipo" ]; then
+  gh issue edit "$issue" --repo "$repo" --type "$tipo" >/dev/null
+  printf 'Tipo: %s\n' "$tipo"
+fi
+
+[ -n "$prioridade$esforco$inicio$entrega$estimativa" ] || exit 0
+
+dados=$(gh api graphql -f query="{repository(owner:\"$dono\",name:\"$nome\"){issue(number:$issue){id} issueFields(first:50){nodes{__typename ... on IssueFieldSingleSelect{id name options{id name}} ... on IssueFieldDate{id name} ... on IssueFieldNumber{id name} ... on IssueFieldText{id name}}}}}")
+issue_id=$(printf '%s' "$dados" | jq -r .data.repository.issue.id)
+campo_id() { printf '%s' "$dados" | jq -r --arg n "$1" '.data.repository.issueFields.nodes[] | select(.name == $n) | .id'; }
+opcao_id() {
+  printf '%s' "$dados" | jq -r --arg n "$1" --arg o "$2" \
+    '.data.repository.issueFields.nodes[] | select(.name == $n) | .options[]? | select(.name == $o) | .id'
+}
+
+valores=""
+juntar() { valores="${valores:+$valores,}$1"; }
+opcao() {
+  [ -n "$2" ] || return 0
+  c=$(campo_id "$1"); o=$(opcao_id "$1" "$2")
+  [ -n "$c" ] || erro "a conta não tem o campo de issue $1"
+  [ -n "$o" ] || erro "o campo $1 não tem a opção $2"
+  juntar "{fieldId:\"$c\",singleSelectOptionId:\"$o\"}"; printf '%s: %s\n' "$1" "$2"
+}
+data() {
+  [ -n "$2" ] || return 0
+  c=$(campo_id "$1"); [ -n "$c" ] || erro "a conta não tem o campo de issue $1"
+  juntar "{fieldId:\"$c\",dateValue:\"$2\"}"; printf '%s: %s\n' "$1" "$2"
+}
+numero() {
+  [ -n "$2" ] || return 0
+  c=$(campo_id "$1"); [ -n "$c" ] || erro "a conta não tem o campo de issue $1"
+  juntar "{fieldId:\"$c\",numberValue:$2}"; printf '%s: %s\n' "$1" "$2"
+}
+
+opcao Prioridade "$prioridade"
+opcao "Esforço" "$esforco"
+data "Data de início" "$inicio"
+data "Data de entrega" "$entrega"
+numero "Estimativa (horas)" "$estimativa"
+
+gh api graphql -f query="mutation{setIssueFieldValue(input:{issueId:\"$issue_id\",issueFields:[$valores]}){clientMutationId}}" >/dev/null
