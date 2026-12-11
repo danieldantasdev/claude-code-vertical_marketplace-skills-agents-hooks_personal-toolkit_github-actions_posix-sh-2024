@@ -1,5 +1,6 @@
 # Funções comuns dos hooks (POSIX sh). Incluir com: . "$(dirname -- "$0")/comum.sh"
 # Os hooks falham abertos: sem jq ou com entrada inesperada, saem com 0 e não bloqueiam nada.
+# shellcheck disable=SC2034 # COMANDO e DIRETORIO são lidos pelos scripts que incluem este arquivo
 
 ler_entrada() {
   ENTRADA=$(cat)
