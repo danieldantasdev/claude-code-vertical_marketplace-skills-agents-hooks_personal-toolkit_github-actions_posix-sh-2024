@@ -21,7 +21,7 @@ Opções:
   --topicos LISTA      tópicos separados por vírgula (até 20)
   --publico            cria público (padrão: privado)
   --conteudo CAMINHO   pasta ou .zip com conteúdo inicial (vai para developments/ em curso-dotnet)
-  --projeto NUMERO     número do GitHub Project das tarefas (padrão: 8; gravado no CLAUDE.md)
+  --projeto NUMERO     usa um GitHub Project que já existe (padrão: cria um Project só deste repositório)
   --destino PASTA      onde montar o clone local (padrão: ./NOME)
   --marketplace REPO   repositório do marketplace (padrão: o repositório central do Daniel)
   --milestone TITULO   primeira milestone (padrão: "v0.1.0 · Estrutura inicial")
@@ -33,7 +33,7 @@ EOF
 
 erro() { printf 'erro: %s\n' "$1" >&2; exit 1; }
 
-nome="" descricao="" tipo="" topicos="" visibilidade="--private" conteudo="" projeto="8"
+nome="" descricao="" tipo="" topicos="" visibilidade="--private" conteudo="" projeto=""
 destino="" marketplace="$MARKETPLACE_REPO_PADRAO" simular=0
 milestone="v0.1.0 · Estrutura inicial" entrega="" tarefa_inicial=1
 
@@ -98,6 +98,13 @@ destino=${destino:-./$nome}
 [ ! -e "$destino" ] || erro "o destino já existe: $destino"
 mkdir -p "$destino"
 
+# 0. Project do repositório: cada repositório tem o seu, criado aqui e ligado depois do push
+if [ "$simular" -eq 0 ] && [ -z "$projeto" ]; then
+  projeto=$(sh "$base_dir/../../bin/projeto-criar" --repo "$dono/$nome" --descricao "$descricao" --sem-ligar) || \
+    erro "não consegui criar o GitHub Project do repositório"
+  printf "Project criado: https://github.com/users/%s/projects/%s\n" "$dono" "$projeto"
+fi
+
 # 1. Modelo comum + modelo do tipo
 cp -R "$modelos/comum/." "$destino/"
 cp -R "$modelos/$tipo/." "$destino/"
@@ -109,7 +116,7 @@ fi
 
 # 2. Preenche os marcadores {{...}} nos arquivos de texto
 escapar() { printf '%s' "$1" | sed 's/[&|\\]/\\&/g'; }
-projeto_texto=${projeto:-"(definir: número do GitHub Project)"}
+projeto_texto=${projeto:-"(número definido na criação real)"}
 find "$destino" -type f ! -path '*/.git/*' | while IFS= read -r arquivo; do
   if grep -q '{{' "$arquivo" 2>/dev/null; then
     sed -e "s|{{NOME}}|$(escapar "$nome")|g" \

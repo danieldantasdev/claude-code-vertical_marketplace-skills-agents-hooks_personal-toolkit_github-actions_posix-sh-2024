@@ -33,7 +33,7 @@ Limite do GitHub: 100 caracteres. Se passar, propor onde encurtar.
 | Tópicos | até 20, em minúsculas com hífen; sugerir a partir da descrição |
 | Visibilidade | privado por padrão; público só se o usuário pedir |
 | Conteúdo inicial | pasta ou `.zip`, opcional |
-| GitHub Project | padrão: 8 ("Tarefas pessoais: todos os repositórios"); outro só se o usuário pedir |
+| GitHub Project | padrão: um Project novo, só deste repositório, com o mesmo nome; usar um Project existente (`--projeto N`) só se o usuário pedir |
 | Milestone inicial e entrega | padrão: "v0.1.0 · Estrutura inicial", entrega daqui a 14 dias |
 
 Antes de escolher a versão de uma ferramenta para o nome, conferir a estável ou LTS atual na fonte oficial.
@@ -46,16 +46,16 @@ Antes de escolher a versão de uma ferramenta para o nome, conferir a estável o
    ```sh
    sh "${CLAUDE_PLUGIN_ROOT}/skills/github-criar-repositorio/criar-repositorio.sh" \
      --nome "$nome" --descricao "$descricao" --tipo "$tipo" \
-     --topicos "$topicos" --projeto "$projeto" --milestone "$milestone" --entrega "$entrega" \
-     [--publico] [--conteudo "$caminho"]
+     --topicos "$topicos" --milestone "$milestone" --entrega "$entrega" \
+     [--publico] [--conteudo "$caminho"] [--projeto N]
    ```
 4. O script já deixa o repositório completo, tudo em português:
    - rótulos padrão: os comuns (`rotulos/comum.tsv`: situação, origem, acessibilidade, duplicada, descartada) e os de área do modelo (`rotulos/<tipo>.tsv`); os demais rótulos sem uso, como os padrões do GitHub em inglês, são removidos;
-   - repositório ligado ao GitHub Project (padrão 8);
+   - GitHub Project próprio do repositório (comando `projeto-criar`), com o mesmo nome, ligado a ele, Status em português (A fazer, Em andamento, Em revisão, Concluído) e os campos de issue da conta como colunas; o número fica no `CLAUDE.md`;
    - primeira milestone (`--milestone`, padrão "v0.1.0 · Estrutura inicial") com descrição e data de entrega (`--entrega`, padrão daqui a 14 dias);
    - primeira tarefa, "chore: completa a configuração inicial do repositório", no nome do Daniel, com tipo de issue Manutenção, campos de issue (Prioridade Média, Esforço Baixo, datas e estimativa), a milestone e o Status "A fazer" no Project;
    - branch apagada automaticamente depois do merge do PR.
-5. Devolver o link do repositório, da milestone e da tarefa inicial.
+5. Devolver o link do repositório, do Project, da milestone e da tarefa inicial.
 
 ## Regras
 

@@ -55,25 +55,27 @@ Skills:
 
 | Skill | Faz |
 | --- | --- |
-| `github-criar-tarefa` | Cria a issue e a coloca no GitHub Project (padrão: Project 8, "Tarefas pessoais: todos os repositórios") |
-| `git-criar-branch` | Cria `{tipo}/{resumo}/{número-da-issue}` com `gh issue develop` e move o card para "In Progress" |
+| `github-criar-tarefa` | Cria a issue e a coloca no GitHub Project do próprio repositório |
+| `git-criar-branch` | Cria `{tipo}/{resumo}/{número-da-issue}` com `gh issue develop` e move a tarefa para "Em andamento" |
 | `git-criar-commit` | Commit `{tipo}({escopo}): mensagem no presente, 3ª pessoa`, corpo em lista |
 | `github-criar-pr` | PR com `Closes #N`, sem rodapé de atribuição |
-| `github-criar-repositorio` | Repositório novo a partir de um modelo (`generico`, `curso-dotnet`, `livro-quarto`), com commit único |
+| `github-criar-repositorio` | Repositório novo a partir de um modelo (`generico`, `curso-dotnet`, `livro-quarto`), com commit único e Project próprio |
 
 Tipos de tarefa, branch e commit: `feature`, `bugfix`, `hotfix`, `docs`, `chore`, `refactor`, `test`.
 
-Cada tarefa é completa e em português: responsável (o Daniel), tipo de issue, campos de issue, milestone e Status no Project 8 (A fazer, Em andamento, Em revisão, Concluído).
+**Um GitHub Project por repositório.** Cada repositório tem o seu Project, com o mesmo nome, ligado a ele e com o número anotado no `CLAUDE.md`. O comando `projeto-criar` monta o Project em português: Status com A fazer, Em andamento, Em revisão e Concluído (mantendo as automações nativas, como item fechado → Concluído), descrição, readme e os campos de issue da conta como colunas. Os demais comandos acham o Project pelo vínculo com o repositório, sem precisar do número. O Project deste repositório central é o 8.
+
+Cada tarefa é completa e em português: responsável (o Daniel), tipo de issue, campos de issue, milestone e Status no Project do repositório (A fazer, Em andamento, Em revisão, Concluído).
 
 - **Tipos de issue da conta:** Funcionalidade, Erro, Tarefa, Documentação, Manutenção, Refatoração e Testes.
-- **Campos de issue da conta:** Prioridade (Urgente, Alta, Média, Baixa), Esforço (Alto, Médio, Baixo), Data de início, Data de entrega e Estimativa (horas). Eles aparecem em todos os repositórios e também como colunas do Project 8.
+- **Campos de issue da conta:** Prioridade (Urgente, Alta, Média, Baixa), Esforço (Alto, Médio, Baixo), Data de início, Data de entrega e Estimativa (horas). Eles aparecem em todos os repositórios e também como colunas do Project de cada repositório.
 - **Configuração da conta:** `conta/configurar-conta.sh` cria e traduz os tipos e campos (precisa de `gh auth refresh -s user`). Pode rodar de novo sem efeito colateral.
-- **Comandos no PATH do plugin** (`plugins/base/bin/`): `issue-definir-campos` define tipo e campos de issue pelo nome; `projeto-atualizar-tarefa` põe a issue ou o PR no Project e define o Status.
+- **Comandos no PATH do plugin** (`plugins/base/bin/`): `issue-definir-campos` define tipo e campos de issue pelo nome; `projeto-criar` cria o Project de um repositório; `projeto-atualizar-tarefa` põe a issue ou o PR no Project do repositório e define o Status.
 - **Status da própria issue** (recurso em preview do GitHub): a lista é fixa e em inglês, sem opção de renomear nem pela API nem nas configurações. O `projeto-atualizar-tarefa` mantém esse status alinhado ao Status do Project: A fazer → Todo, Em andamento → In progress, Em revisão → In review; Concluído vem do fechamento da issue no merge (Done).
 
 Rótulos padrão, em `plugins/base/skills/github-criar-repositorio/rotulos/`: todo repositório recebe os comuns (`situação: bloqueada`, `situação: precisa de decisão`, `origem: leitor`, `origem: revisão-técnica`, `acessibilidade`, `duplicada` e `descartada`) e os de **área** do seu modelo, para filtrar por assunto. Livro: `área: capítulo`, `área: código`, `área: figuras`, `área: revisão`, `área: publicação-kdp`, `área: documentação`. A tarefa inicial de todo repositório novo leva `área: documentação`. Curso .NET: `área: código`, `área: testes`, `área: documentação`. Genérico: `área: código`, `área: ci`, `área: documentação`. Este repositório: `área: skills`, `área: hooks`, `área: workflows`, `área: documentação`. Os demais rótulos sem uso, como os padrões do GitHub em inglês, são removidos; um rótulo fora do padrão que já marca alguma issue ou PR é mantido, com aviso. Tipo e prioridade não são rótulos: ficam no tipo de issue e no campo Prioridade.
 
-Um repositório criado pela skill `github-criar-repositorio` já nasce com esses rótulos, ligado ao Project 8, com a milestone "v0.1.0 · Estrutura inicial" e a primeira tarefa preenchida.
+Um repositório criado pela skill `github-criar-repositorio` já nasce com esses rótulos, com o seu próprio Project, com a milestone "v0.1.0 · Estrutura inicial" e a primeira tarefa preenchida.
 
 Agente: `revisor-de-codigo`, que revisa a branch antes do PR.
 
@@ -109,4 +111,4 @@ claude plugin validate .
 
 O CI roda também `shellcheck --shell=sh` em todos os scripts e uma simulação da criação de repositório para cada modelo.
 
-Fluxo deste próprio repositório: tarefa no Project 8, branch `{tipo}/{resumo}/{número}`, PR com `Closes #N`.
+Fluxo deste próprio repositório: tarefa no Project 8 (o Project dele), branch `{tipo}/{resumo}/{número}`, PR com `Closes #N`.

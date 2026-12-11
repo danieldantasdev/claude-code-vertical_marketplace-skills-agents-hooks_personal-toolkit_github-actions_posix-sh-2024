@@ -10,7 +10,7 @@ Toda branch nasce de uma tarefa. A tarefa é uma issue do repositório, sempre c
 ## Pré-requisitos
 
 - `gh` autenticado com o escopo `project`. Se `gh project` responder erro de escopo, pedir ao usuário para rodar `gh auth refresh -s project` e parar.
-- Project: o número está no `CLAUDE.md` do repositório (linha `GitHub Project: <número>`). O padrão do Daniel para todos os repositórios é o **8**, "Tarefas pessoais: todos os repositórios" (https://github.com/users/danieldantasdev/projects/8).
+- Project: cada repositório tem o seu, ligado a ele; o número também está no `CLAUDE.md` (linha `GitHub Project: <número>`). O `projeto-atualizar-tarefa` encontra o Project pelo vínculo com o repositório, sem precisar de `--projeto`. Se o repositório não tiver Project (`gh repo view --json projectsV2`), criar um com `projeto-criar --repo <dono/repositorio>` e anotar o número no `CLAUDE.md`.
 - Rótulos padrão no repositório. Se faltarem (`gh label list` sem os rótulos `situação: ...` e `área: ...`), aplicar com `sh "${CLAUDE_PLUGIN_ROOT}/skills/github-criar-repositorio/aplicar-rotulos.sh" <dono/repositorio> <conjunto>`, em que o conjunto é o modelo do repositório (`generico`, `curso-dotnet`, `livro-quarto` ou `repositorio-central`).
 
 ## Tipos
@@ -63,7 +63,7 @@ O tipo de issue Tarefa fica para trabalho que não vira código nem documento, c
    ```
 6. Pôr no Project com Status "A fazer":
    ```sh
-   projeto-atualizar-tarefa --projeto 8 --issue "$url" --status "A fazer"
+   projeto-atualizar-tarefa --issue "$url" --status "A fazer"
    ```
 7. Devolver o número e o link. O número vai no final do nome da branch (skill `git-criar-branch`).
 

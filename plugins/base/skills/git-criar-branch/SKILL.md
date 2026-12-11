@@ -27,7 +27,7 @@ Exemplos: `feature/skill-criar-repositorio/12`, `docs/capitulo-3-ponteiros/27`, 
 6. **Atualizar a tarefa**: Status "Em andamento" no Project e, se o campo de issue Data de início estiver vazio, a data de hoje:
    ```sh
    url=$(gh issue view "$issue" --json url --jq .url)
-   projeto-atualizar-tarefa --projeto 8 --issue "$url" --status "Em andamento"
+   projeto-atualizar-tarefa --issue "$url" --status "Em andamento"
    issue-definir-campos --issue "$url" --inicio "$(date +%Y-%m-%d)"
    ```
 

@@ -52,8 +52,8 @@ git push -u origin "$(git branch --show-current)"
 url=$(gh pr create --base "$base" --title "$titulo" --body-file "$arquivo_descricao" \
   --assignee @me --milestone "$milestone")
 [ -n "$rotulos" ] && gh pr edit "$url" --add-label "$rotulos"
-projeto-atualizar-tarefa --projeto 8 --issue "$url" --status "Em revisão"
-projeto-atualizar-tarefa --projeto 8 --issue "$(gh issue view "$issue" --json url --jq .url)" --status "Em revisão"
+projeto-atualizar-tarefa --issue "$url" --status "Em revisão"
+projeto-atualizar-tarefa --issue "$(gh issue view "$issue" --json url --jq .url)" --status "Em revisão"
 ```
 
 O PR entra no Project junto com a tarefa, e os dois ficam em "Em revisão".
@@ -64,5 +64,5 @@ O PR entra no Project junto com a tarefa, e os dois ficam em "Em revisão".
 - Nunca fazer merge sem pedido explícito do usuário.
 - Depois do merge, conferir que a tarefa fechou e mover tarefa e PR para "Concluído" se a automação do Project não tiver movido:
   ```sh
-  projeto-atualizar-tarefa --projeto 8 --issue "$url_da_tarefa" --status "Concluído"
+  projeto-atualizar-tarefa --issue "$url_da_tarefa" --status "Concluído"
   ```

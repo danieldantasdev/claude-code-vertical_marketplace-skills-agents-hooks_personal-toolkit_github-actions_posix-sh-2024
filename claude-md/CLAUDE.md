@@ -11,7 +11,8 @@ Este arquivo é a fonte canônica das regras que valem em qualquer projeto. Ele 
 
 ## Fluxo de trabalho no GitHub
 
-- Toda mudança começa por uma tarefa (issue) no GitHub Project: skill `github-criar-tarefa`.
+- Cada repositório tem o seu próprio GitHub Project, criado junto com ele (`projeto-criar`).
+- Toda mudança começa por uma tarefa (issue) no GitHub Project do repositório: skill `github-criar-tarefa`.
 - Branch no formato `{tipo}/{resumo}/{número-da-issue}`: skill `git-criar-branch`.
 - Commit no formato `{tipo}({escopo}): mensagem no presente, 3ª pessoa`: skill `git-criar-commit`.
 - PR com `Closes #N`: skill `github-criar-pr`.

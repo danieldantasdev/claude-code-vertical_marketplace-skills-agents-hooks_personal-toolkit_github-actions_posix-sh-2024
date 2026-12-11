@@ -5,8 +5,9 @@
 # Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
 # POSIX sh. Requer gh (escopo project) e jq.
 #
-# Uso: projeto-atualizar-tarefa --projeto N --issue URL [--status NOME] [--dono LOGIN]
-# Status no Project 8: A fazer, Em andamento, Em revisão, Concluído.
+# Uso: projeto-atualizar-tarefa --issue URL [--status NOME] [--projeto N] [--dono LOGIN]
+# Sem --projeto, usa o Project ligado ao repositório da issue (cada repositório tem o seu).
+# Status: A fazer, Em andamento, Em revisão, Concluído.
 # Em issues, também define o status nativo da issue (Todo, In progress, In review).
 
 set -eu
@@ -23,10 +24,17 @@ while [ $# -gt 0 ]; do
     *) erro "opção desconhecida: $1" ;;
   esac
 done
-[ -n "$projeto" ] || erro "--projeto é obrigatório"
 [ -n "$issue" ] || erro "--issue é obrigatório (URL da issue ou do PR)"
 command -v jq >/dev/null 2>&1 || erro "jq não encontrado"
-dono=${dono:-$(gh api user --jq .login)}
+caminho=${issue#https://github.com/}
+dono_repo=${caminho%%/*}
+nome_repo=${caminho#*/}; nome_repo=${nome_repo%%/*}
+dono=${dono:-$dono_repo}
+if [ -z "$projeto" ]; then
+  projeto=$(gh api graphql -f query="{repository(owner:\"$dono_repo\",name:\"$nome_repo\"){projectsV2(first:1,orderBy:{field:NUMBER,direction:ASC}){nodes{number}}}}" \
+    --jq ".data.repository.projectsV2.nodes[0].number // empty")
+  [ -n "$projeto" ] || erro "o repositório $dono_repo/$nome_repo não está ligado a nenhum Project (crie com projeto-criar)"
+fi
 
 item_id=$(gh project item-add "$projeto" --owner "$dono" --url "$issue" --format json --jq .id)
 printf 'No Project %s: %s\n' "$projeto" "$issue"
@@ -51,9 +59,6 @@ case "$status" in
   "Em revisão") nativo="In review" ;;
   *) exit 0 ;;
 esac
-caminho=${issue#https://github.com/}
-dono_repo=${caminho%%/*}
-nome_repo=${caminho#*/}; nome_repo=${nome_repo%%/*}
 numero=${issue##*/issues/}; numero=${numero%%[!0-9]*}
 issue_id=$(gh api graphql -f query="{repository(owner:\"$dono_repo\",name:\"$nome_repo\"){issue(number:$numero){id}}}" --jq .data.repository.issue.id)
 status_id=$(gh api graphql -f query='{viewer{planningStatuses(first:20){nodes{id name}}}}' \
