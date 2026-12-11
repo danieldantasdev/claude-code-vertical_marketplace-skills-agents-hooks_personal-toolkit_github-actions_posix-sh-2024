@@ -1,2 +1,103 @@
-# claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024
-Fonte canonica pessoal do Claude Code: marketplace de plugins com skills, agentes e hooks em POSIX sh, CLAUDE.md global e workflows reutilizaveis do GitHub Actions
+# claude-code-vertical
+
+Fonte canônica pessoal do Claude Code: tudo o que vale para todos os meus projetos fica aqui, versionado, e os projetos consultam este repositório em vez de copiar regras.
+
+| Pasta | O que é | Como chega aos projetos |
+| --- | --- | --- |
+| `.claude-plugin/marketplace.json` | Marketplace `danieldantasdev` | `claude plugin marketplace add` (uma vez por máquina) ou `extraKnownMarketplaces` no `.claude/settings.json` do projeto |
+| `plugins/base` | Skills, agente e hooks usados em todo projeto | Plugin `base@danieldantasdev` |
+| `claude-md/CLAUDE.md` | Regras globais | Link simbólico em `~/.claude/CLAUDE.md`, criado pelo `instalar.sh` |
+| `.github/workflows` | Workflows reutilizáveis do GitHub Actions | `uses: danieldantasdev/<este-repositório>/.github/workflows/<arquivo>.yml@v1` |
+| `testes` | Testes dos hooks | CI deste repositório |
+
+## Instalar numa máquina
+
+```sh
+gh repo clone danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024
+cd claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024
+sh instalar.sh
+```
+
+Ou, só o plugin, de dentro do Claude Code:
+
+```
+/plugin install base --marketplace danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024
+```
+
+Para atualizar: `git pull` no clone (regras globais) e `claude plugin marketplace update danieldantasdev` (plugins).
+
+## Usar num projeto
+
+Projetos criados pela skill `github-criar-repositorio` já vêm prontos. Num projeto existente, criar `.claude/settings.json`:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "danieldantasdev": {
+      "source": {
+        "source": "github",
+        "repo": "danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "base@danieldantasdev": true
+  }
+}
+```
+
+O Claude Code só aplica esse arquivo depois que a pasta do projeto é marcada como confiável.
+
+## Plugin `base`
+
+Skills:
+
+| Skill | Faz |
+| --- | --- |
+| `github-criar-tarefa` | Cria a issue e a coloca no GitHub Project (padrão: Project 8, "Tarefas pessoais: todos os repositórios") |
+| `git-criar-branch` | Cria `{tipo}/{resumo}/{número-da-issue}` com `gh issue develop` e move o card para "In Progress" |
+| `git-criar-commit` | Commit `{tipo}({escopo}): mensagem no presente, 3ª pessoa`, corpo em lista |
+| `github-criar-pr` | PR com `Closes #N`, sem rodapé de atribuição |
+| `github-criar-repositorio` | Repositório novo a partir de um modelo (`generico`, `curso-dotnet`, `livro-quarto`), com commit único |
+
+Tipos de tarefa, branch e commit: `feature`, `bugfix`, `hotfix`, `docs`, `chore`, `refactor`, `test`.
+
+Cada tarefa é completa e em português: responsável (o Daniel), rótulo de tipo e de prioridade, milestone e, no Project 8, os campos Status (A fazer, Em andamento, Em revisão, Concluído), Prioridade, Tipo, Estimativa (horas), Data de início e Data de entrega. O comando `projeto-atualizar-tarefa`, em `plugins/base/bin/`, preenche esses campos e fica no PATH do Claude Code enquanto o plugin está ativo.
+
+Rótulos padrão (`plugins/base/skills/github-criar-repositorio/rotulos.tsv`): `tipo: funcionalidade`, `tipo: correção`, `tipo: correção urgente`, `tipo: documentação`, `tipo: manutenção`, `tipo: refatoração`, `tipo: testes`, `prioridade: alta`, `prioridade: média`, `prioridade: baixa`, `situação: bloqueada`, `situação: precisa de decisão`, `duplicada` e `descartada`. Os rótulos em inglês do GitHub são removidos.
+
+Agente: `revisor-de-codigo`, que revisa a branch antes do PR.
+
+Hooks (`PreToolUse` no Bash), em POSIX `sh`:
+
+| Hook | Bloqueia |
+| --- | --- |
+| `bloquear-co-authored-by.sh` | `git commit` com `Co-Authored-By` |
+| `bloquear-rodape-no-pr.sh` | commit, PR, issue ou comentário com rodapé "Generated with Claude Code", inclusive no arquivo de `--body-file` |
+| `bloquear-no-verify.sh` | `git commit` ou `git push` com `--no-verify`, `--no-gpg-sign` ou `commit.gpgsign=false` |
+| `bloquear-token-em-commit.sh` | `git commit` quando o comando, o stage, as mudanças ou arquivos novos têm token do GitHub |
+
+Os hooks leem a entrada com `jq` e falham abertos: sem `jq`, não bloqueiam nada. Eles só leem o texto do comando, então citar `--no-verify` dentro de uma mensagem de commit também é bloqueado.
+
+## Workflows reutilizáveis
+
+| Workflow | Para |
+| --- | --- |
+| `livro-quarto.yml` | Gera EPUB e PDF com Quarto; em tags, anexa à release |
+| `ci-dotnet.yml` | Restaura, compila, confere formatação e testa .NET |
+| `ci-node.yml` | `npm ci`, build e testes de projetos Node |
+
+Os projetos apontam para uma tag (`@v1`), não para a `main`. Uma mudança aqui só chega a eles quando a tag é movida ou uma nova é criada. Parâmetro novo entra sempre com valor padrão.
+
+Enquanto este repositório for privado, os workflows só podem ser usados por outros repositórios depois de liberar o acesso em Settings → Actions → General → Access.
+
+## Desenvolver
+
+```sh
+sh testes/testar-hooks.sh
+claude plugin validate .
+```
+
+O CI roda também `shellcheck --shell=sh` em todos os scripts e uma simulação da criação de repositório para cada modelo.
+
+Fluxo deste próprio repositório: tarefa no Project 8, branch `{tipo}/{resumo}/{número}`, PR com `Closes #N`.
