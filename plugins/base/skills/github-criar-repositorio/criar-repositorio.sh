@@ -164,6 +164,7 @@ fi
 
 # 5. Cria o repositório remoto e envia
 gh repo create "$dono/$nome" "$visibilidade" --description "$descricao" --source . --remote origin --push
+git config core.hooksPath .githooks
 
 sh "$base_dir/aplicar-topicos.sh" "$dono/$nome" "$tipo" "$topicos" >/dev/null || \
   printf 'aviso: não consegui aplicar os tópicos\n' >&2

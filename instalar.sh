@@ -1,7 +1,8 @@
 #!/bin/sh
 # Instala o repositório central nesta máquina:
 #   1. liga ~/.claude/CLAUDE.md ao claude-md/CLAUDE.md deste clone (com backup se já existir um arquivo);
-#   2. registra o marketplace e instala o plugin base no escopo do usuário.
+#   2. ativa os hooks do git deste clone (.githooks: proteção local da main);
+#   3. registra o marketplace e instala o plugin base no escopo do usuário.
 # Rodar de dentro do clone: sh instalar.sh
 
 set -eu
@@ -24,6 +25,9 @@ else
   ln -s "$origem" "$destino"
   printf 'CLAUDE.md global ligado a %s\n' "$origem"
 fi
+
+git -C "$raiz" config core.hooksPath .githooks
+printf 'Hooks do git ativados neste clone (.githooks: proteção local da main).\n'
 
 if command -v claude >/dev/null 2>&1; then
   claude plugin marketplace add "$repo" || printf 'aviso: o marketplace pode já estar registrado\n' >&2

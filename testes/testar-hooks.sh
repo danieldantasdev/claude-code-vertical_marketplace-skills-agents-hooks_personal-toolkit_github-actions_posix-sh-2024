@@ -76,6 +76,28 @@ caso 0 bloquear-push-na-main.sh 'git push -u origin docs/readme/3' "$repo"
 git -C "$repo" checkout -q -b feature/x/2
 caso 0 bloquear-push-na-main.sh 'git push' "$repo"
 caso 0 bloquear-push-na-main.sh 'git status'
+caso 2 bloquear-push-na-main.sh 'git push --delete origin main'
+caso 2 bloquear-push-na-main.sh 'git push origin :main'
+caso 2 bloquear-push-na-main.sh 'git push -f origin +main'
+caso 2 bloquear-push-na-main.sh 'gh api -X DELETE repos/d/r/git/refs/heads/main'
+caso 2 bloquear-push-na-main.sh 'git config --unset core.hooksPath'
+caso 2 bloquear-push-na-main.sh 'git -c core.hooksPath=/dev/null push origin feature/x/1'
+caso 0 bloquear-push-na-main.sh 'git config core.hooksPath .githooks'
+
+# pre-push do git (proteção local da main)
+prepush="$raiz/.githooks/pre-push"
+prepush_caso() {
+  esperado=$1 linha=$2
+  printf '%s\n' "$linha" | sh "$prepush" origin url >/dev/null 2>&1
+  obtido=$?
+  if [ "$obtido" -eq "$esperado" ]; then printf 'ok    pre-push  %s\n' "$linha"
+  else printf 'FALHA pre-push  esperado %s, obtido %s: %s\n' "$esperado" "$obtido" "$linha"; falhas=$((falhas + 1)); fi
+}
+prepush_caso 1 'refs/heads/main abc refs/heads/main def'
+prepush_caso 1 '(delete) 0000 refs/heads/main def'
+prepush_caso 1 'refs/heads/x abc refs/heads/master def'
+prepush_caso 0 'refs/heads/feature/x/1 abc refs/heads/feature/x/1 def'
+cmp -s "$prepush" "$raiz/plugins/base/skills/github-criar-repositorio/modelos/comum/.githooks/pre-push" || { printf 'FALHA pre-push do modelo difere do .githooks/pre-push\n'; falhas=$((falhas + 1)); }
 
 if [ "$falhas" -gt 0 ]; then
   printf '\n%s caso(s) falharam\n' "$falhas"

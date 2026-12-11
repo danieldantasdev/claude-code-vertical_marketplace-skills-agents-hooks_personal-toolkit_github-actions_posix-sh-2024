@@ -81,7 +81,7 @@ Um repositório criado pela skill `github-criar-repositorio` já nasce com esses
 
 Agente: `revisor-de-codigo`, que revisa a branch antes do PR.
 
-**Proteção da main.** Todo repositório nasce com a `main` como branch padrão e o ruleset "Proteção da main" (`aplicar-protecao.sh DONO/REPO [--aprovacoes N] [--checagem NOME]`): mudança só por PR, conversas resolvidas, sem push forçado e sem apagar a branch, com checagens de CI obrigatórias quando informadas. O `.github/CODEOWNERS` põe o Daniel como revisor de tudo. Duas limitações do GitHub: (1) no plano Free, repositório **privado** não aceita ruleset nem proteção de branch, só com GitHub Pro ou repositório público; (2) o autor não pode aprovar o próprio PR, então o padrão é 0 aprovações obrigatórias (com `--aprovacoes 1`, o dono mescla pelo bypass do ruleset). Em qualquer caso, o hook `bloquear-push-na-main` impede o Claude de enviar direto para a main.
+**Proteção da main.** A proteção que vale hoje é local, por hooks, porque a conta é GitHub Free e repositório privado não aceita proteção de branch no GitHub. São duas camadas: (1) o `pre-push` versionado em `.githooks/` (todo repositório novo traz) recusa push direto, push forçado e exclusão da `main` ou `master`, para qualquer pessoa ou ferramenta na máquina; ele é ativado com `core.hooksPath` pelo `instalar.sh`, pela skill `github-criar-repositorio` e, em qualquer clone, pelo hook `SessionStart` do plugin (`ativar-githooks.sh`); (2) o hook do Claude `bloquear-push-na-main` bloqueia o mesmo antes do comando rodar, a exclusão pela API e mudanças no `core.hooksPath`. Revisão: 0 aprovações obrigatórias, porque o autor não pode aprovar o próprio PR; o merge do Daniel é a revisão. Para quando o plano permitir, fica pronto o ruleset "Proteção da main" (`aplicar-protecao.sh DONO/REPO [--aprovacoes N] [--checagem NOME]`): mudança só por PR, conversas resolvidas, sem push forçado e sem apagar a branch, com checagens de CI obrigatórias quando informadas. O `.github/CODEOWNERS` põe o Daniel como revisor de tudo. Duas limitações do GitHub: (1) no plano Free, repositório **privado** não aceita ruleset nem proteção de branch, só com GitHub Pro ou repositório público; (2) o autor não pode aprovar o próprio PR, então o padrão é 0 aprovações obrigatórias (com `--aprovacoes 1`, o dono mescla pelo bypass do ruleset). Em qualquer caso, o hook `bloquear-push-na-main` impede o Claude de enviar direto para a main.
 
 Hooks (`PreToolUse` no Bash), em POSIX `sh`:
 
@@ -91,7 +91,8 @@ Hooks (`PreToolUse` no Bash), em POSIX `sh`:
 | `bloquear-rodape-no-pr.sh` | commit, PR, issue ou comentário com rodapé "Generated with Claude Code", inclusive no arquivo de `--body-file` |
 | `bloquear-no-verify.sh` | `git commit` ou `git push` com `--no-verify`, `--no-gpg-sign` ou `commit.gpgsign=false` |
 | `bloquear-token-em-commit.sh` | `git commit` quando o comando, o stage, as mudanças ou arquivos novos têm token do GitHub |
-| `bloquear-push-na-main.sh` | `git push` para a `main` (ou `master`), pelo nome ou estando nela: toda mudança entra por PR |
+| `bloquear-push-na-main.sh` | Push direto, forçado ou exclusão da `main` (ou `master`), exclusão pela API e mudança no `core.hooksPath` |
+| `ativar-githooks.sh` (`SessionStart`) | Ativa o `.githooks/` versionado do repositório com `core.hooksPath`, se ainda não houver outra pasta de hooks |
 
 Os hooks leem a entrada com `jq` e falham abertos: sem `jq`, não bloqueiam nada. Eles só leem o texto do comando, então citar `--no-verify` dentro de uma mensagem de commit também é bloqueado.
 
