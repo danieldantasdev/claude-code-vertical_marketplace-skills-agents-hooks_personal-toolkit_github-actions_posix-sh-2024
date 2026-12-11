@@ -18,7 +18,7 @@ Obrigatórios:
   --tipo TIPO          generico | curso-dotnet | livro-quarto
 
 Opções:
-  --topicos LISTA      tópicos separados por vírgula (até 20)
+  --topicos LISTA      tópicos do tema, separados por vírgula; somados aos do modelo (topicos/), o total deve chegar a 20
   --publico            cria público (padrão: privado)
   --conteudo CAMINHO   pasta ou .zip com conteúdo inicial (vai para developments/ em curso-dotnet)
   --projeto NUMERO     usa um GitHub Project que já existe (padrão: cria um Project só deste repositório)
@@ -89,10 +89,7 @@ if [ "$simular" -eq 0 ]; then
   fi
 fi
 
-if [ -n "$topicos" ]; then
-  qtd=$(printf '%s\n' "$topicos" | tr ',' '\n' | grep -c .)
-  [ "$qtd" -le 20 ] || erro "são $qtd tópicos; o GitHub aceita até 20"
-fi
+sh "$base_dir/aplicar-topicos.sh" --listar "repositorio/$nome" "$tipo" "$topicos" || exit 1
 
 destino=${destino:-./$nome}
 [ ! -e "$destino" ] || erro "o destino já existe: $destino"
@@ -168,12 +165,8 @@ fi
 # 5. Cria o repositório remoto e envia
 gh repo create "$dono/$nome" "$visibilidade" --description "$descricao" --source . --remote origin --push
 
-if [ -n "$topicos" ]; then
-  printf '%s\n' "$topicos" | tr ',' '\n' | while IFS= read -r topico; do
-    topico=$(printf '%s' "$topico" | tr -d ' ')
-    [ -n "$topico" ] && gh repo edit "$dono/$nome" --add-topic "$topico" >/dev/null
-  done
-fi
+sh "$base_dir/aplicar-topicos.sh" "$dono/$nome" "$tipo" "$topicos" >/dev/null || \
+  printf 'aviso: não consegui aplicar os tópicos\n' >&2
 
 sh "$base_dir/aplicar-rotulos.sh" "$dono/$nome" "$tipo" >/dev/null || \
   printf 'aviso: não consegui aplicar os rótulos padrão\n' >&2

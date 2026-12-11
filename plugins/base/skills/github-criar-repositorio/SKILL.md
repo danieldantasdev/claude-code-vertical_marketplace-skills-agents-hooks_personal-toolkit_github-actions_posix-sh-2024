@@ -30,7 +30,7 @@ Limite do GitHub: 100 caracteres. Se passar, propor onde encurtar.
 | Tipo | `generico`, `curso-dotnet` (conteúdo em `developments/`), `livro-quarto` (estrutura do livro para Kindle) |
 | Partes do nome | projeto, tipo de aplicação, contexto (curso, portfólio, livro), ferramentas e versões |
 | Descrição | uma ou duas frases |
-| Tópicos | até 20, em minúsculas com hífen; sugerir a partir da descrição |
+| Tópicos | **sempre os 20** que o GitHub permite. O script já soma os do modelo (`topicos/comum.txt` + `topicos/<tipo>.txt`); completar com os do tema até dar 20: assunto, linguagens e versões, ferramentas, público, formato. Só minúsculas, números e hífen, até 50 caracteres, sem acento (ex.: `estruturas-de-dados`, `ciencia-da-computacao`) |
 | Visibilidade | privado por padrão; público só se o usuário pedir |
 | Conteúdo inicial | pasta ou `.zip`, opcional |
 | GitHub Project | padrão: um Project novo, só deste repositório, com o mesmo nome; usar um Project existente (`--projeto N`) só se o usuário pedir |
@@ -40,7 +40,7 @@ Antes de escolher a versão de uma ferramenta para o nome, conferir a estável o
 
 ## Passos
 
-1. Montar os argumentos e rodar com `--simular` numa pasta temporária. Mostrar ao usuário o nome (com a contagem de caracteres), a descrição, os tópicos, a visibilidade e a árvore de arquivos.
+1. Montar os argumentos e rodar com `--simular` numa pasta temporária. Mostrar ao usuário o nome (com a contagem de caracteres), a descrição, os tópicos, a visibilidade e a árvore de arquivos. A simulação mostra a lista final de tópicos com a contagem; se não der 20, completar antes de seguir.
 2. Esperar a confirmação do usuário.
 3. Rodar de verdade:
    ```sh
@@ -50,6 +50,7 @@ Antes de escolher a versão de uma ferramenta para o nome, conferir a estável o
      [--publico] [--conteudo "$caminho"] [--projeto N]
    ```
 4. O script já deixa o repositório completo, tudo em português:
+   - os 20 tópicos aplicados de uma vez (`aplicar-topicos.sh`, que valida o formato e o limite);
    - rótulos padrão: os comuns (`rotulos/comum.tsv`: situação, origem, acessibilidade, duplicada, descartada) e os de área do modelo (`rotulos/<tipo>.tsv`); os demais rótulos sem uso, como os padrões do GitHub em inglês, são removidos;
    - GitHub Project próprio do repositório (comando `projeto-criar`), com o mesmo nome, ligado a ele, Status em português (A fazer, Em andamento, Em revisão, Concluído), os campos de issue da conta como colunas e as visualizações Tabela, Quadro e Linha do tempo; o número fica no `CLAUDE.md`;
    - primeira milestone (`--milestone`, padrão "v0.1.0 · Estrutura inicial") com descrição e data de entrega (`--entrega`, padrão daqui a 14 dias);

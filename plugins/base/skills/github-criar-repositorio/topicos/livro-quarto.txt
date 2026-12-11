@@ -1,0 +1,8 @@
+livro
+ebook
+kindle
+amazon-kdp
+quarto
+epub
+latex
+markdown
