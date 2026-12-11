@@ -168,7 +168,7 @@ if [ -n "$topicos" ]; then
   done
 fi
 
-sh "$base_dir/aplicar-rotulos.sh" "$dono/$nome" >/dev/null || \
+sh "$base_dir/aplicar-rotulos.sh" "$dono/$nome" "$tipo" >/dev/null || \
   printf 'aviso: não consegui aplicar os rótulos padrão\n' >&2
 
 if [ -n "$projeto" ]; then
@@ -202,7 +202,7 @@ Deixar o repositório pronto para o trabalho do dia a dia.
 FIM
   url_tarefa=$(gh issue create --repo "$dono/$nome" \
     --title "chore: completa a configuração inicial do repositório" --body-file "$corpo" \
-    --assignee @me --milestone "$milestone")
+    --assignee @me --milestone "$milestone" --label "área: documentação")
   rm -f "$corpo"
   sh "$base_dir/../../bin/issue-definir-campos" --issue "$url_tarefa" --tipo "Manutenção" \
     --prioridade "Média" --esforco "Baixo" --inicio "$hoje" --entrega "$entrega" --estimativa 1 >/dev/null || \

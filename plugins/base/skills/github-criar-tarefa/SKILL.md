@@ -11,7 +11,7 @@ Toda branch nasce de uma tarefa. A tarefa é uma issue do repositório, sempre c
 
 - `gh` autenticado com o escopo `project`. Se `gh project` responder erro de escopo, pedir ao usuário para rodar `gh auth refresh -s project` e parar.
 - Project: o número está no `CLAUDE.md` do repositório (linha `GitHub Project: <número>`). O padrão do Daniel para todos os repositórios é o **8**, "Tarefas pessoais: todos os repositórios" (https://github.com/users/danieldantasdev/projects/8).
-- Rótulos padrão no repositório. Se faltarem (`gh label list` sem os rótulos `situação: ...`), aplicar com `sh "${CLAUDE_PLUGIN_ROOT}/skills/github-criar-repositorio/aplicar-rotulos.sh" <dono/repositorio>`.
+- Rótulos padrão no repositório. Se faltarem (`gh label list` sem os rótulos `situação: ...` e `área: ...`), aplicar com `sh "${CLAUDE_PLUGIN_ROOT}/skills/github-criar-repositorio/aplicar-rotulos.sh" <dono/repositorio> <conjunto>`, em que o conjunto é o modelo do repositório (`generico`, `curso-dotnet`, `livro-quarto` ou `repositorio-central`).
 
 ## Tipos
 
@@ -38,7 +38,7 @@ O tipo de issue Tarefa fica para trabalho que não vira código nem documento, c
 | Responsável | Sempre o Daniel: `--assignee @me` |
 | Tipo de issue | Pela tabela acima |
 | Campos de issue | Prioridade (Urgente, Alta, Média, Baixa), Esforço (Alto, Médio, Baixo), Data de início, Data de entrega e Estimativa (horas). São campos da conta e aparecem em todos os repositórios |
-| Rótulos | Só quando acrescentam algo: `situação: bloqueada`, `situação: precisa de decisão`, `acessibilidade`. Nunca rótulo de tipo ou prioridade |
+| Rótulos | Pelo menos um de **área** (o que a tarefa toca; `gh label list --search "área:"` mostra os do repositório, por exemplo `área: capítulo` ou `área: hooks`). Quando se aplicar: `situação: bloqueada`, `situação: precisa de decisão`, `origem: leitor`, `origem: revisão-técnica`, `acessibilidade`. Nunca rótulo de tipo ou prioridade |
 | Milestone | A milestone aberta a que a tarefa pertence (`gh api repos/{dono}/{repo}/milestones --jq '.[].title'`). Se não houver uma adequada, propor criar (título `vX.Y.Z · Tema`, descrição e data de entrega) |
 | Project | Status `A fazer`. Prioridade, Esforço, datas e estimativa aparecem no Project sozinhos, porque são campos de issue; o tipo de issue também |
 
@@ -54,7 +54,7 @@ O tipo de issue Tarefa fica para trabalho que não vira código nem documento, c
    ```sh
    url=$(gh issue create --title "$titulo" --body-file "$arquivo_corpo" \
      --assignee @me --milestone "$milestone")
-   # se houver rótulo de situação ou acessibilidade: gh issue edit "$url" --add-label "$rotulo"
+   gh issue edit "$url" --add-label "$rotulos"   # área e, se houver, situação ou origem
    ```
 5. Definir o tipo e os campos de issue (comando no `bin/` do plugin):
    ```sh

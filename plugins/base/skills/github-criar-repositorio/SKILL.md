@@ -50,7 +50,7 @@ Antes de escolher a versão de uma ferramenta para o nome, conferir a estável o
      [--publico] [--conteudo "$caminho"]
    ```
 4. O script já deixa o repositório completo, tudo em português:
-   - rótulos padrão de `rotulos.tsv` (os demais rótulos sem uso, como os padrões do GitHub em inglês, são removidos);
+   - rótulos padrão: os comuns (`rotulos/comum.tsv`: situação, origem, acessibilidade, duplicada, descartada) e os de área do modelo (`rotulos/<tipo>.tsv`); os demais rótulos sem uso, como os padrões do GitHub em inglês, são removidos;
    - repositório ligado ao GitHub Project (padrão 8);
    - primeira milestone (`--milestone`, padrão "v0.1.0 · Estrutura inicial") com descrição e data de entrega (`--entrega`, padrão daqui a 14 dias);
    - primeira tarefa, "chore: completa a configuração inicial do repositório", no nome do Daniel, com tipo de issue Manutenção, campos de issue (Prioridade Média, Esforço Baixo, datas e estimativa), a milestone e o Status "A fazer" no Project;
@@ -60,6 +60,6 @@ Antes de escolher a versão de uma ferramenta para o nome, conferir a estável o
 ## Regras
 
 - Nunca colocar token em arquivo ou em comando. O script usa o login do `gh`.
-- Num repositório que já existe, os rótulos padrão se aplicam com `sh "${CLAUDE_PLUGIN_ROOT}/skills/github-criar-repositorio/aplicar-rotulos.sh" dono/repositorio`.
+- Num repositório que já existe, os rótulos padrão se aplicam com `sh "${CLAUDE_PLUGIN_ROOT}/skills/github-criar-repositorio/aplicar-rotulos.sh" dono/repositorio <conjunto>` (conjuntos em `rotulos/`).
 - O commit inicial segue o padrão de `git-criar-commit` e não leva `Co-Authored-By` nem rodapé.
 - Se o repositório já existir, parar e avisar; nunca sobrescrever.
