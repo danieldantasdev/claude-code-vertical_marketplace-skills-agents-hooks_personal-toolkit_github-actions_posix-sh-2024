@@ -1,0 +1,38 @@
+# CI do próprio repositório central: valida JSON, scripts e hooks.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Validar JSON
+        shell: sh
+        run: |
+          find . -name '*.json' -not -path './.git/*' -not -path '*/modelos/*' -print \
+            | while IFS= read -r arquivo; do jq empty "$arquivo" || exit 1; done
+
+      - name: ShellCheck (POSIX sh)
+        shell: sh
+        run: |
+          { find . -name '*.sh' -not -path './.git/*'; find plugins/*/bin -type f; } | xargs shellcheck --shell=sh
+
+      - name: Testar hooks
+        run: sh testes/testar-hooks.sh
+
+      - name: Testar criação de repositório (simulação)
+        shell: sh
+        run: |
+          git config --global user.name ci
+          git config --global user.email ci@example.invalid
+          for tipo in generico curso-dotnet livro-quarto; do
+            sh plugins/base/skills/github-criar-repositorio/criar-repositorio.sh \
+              --nome "teste_$tipo" --descricao "teste" --tipo "$tipo" \
+              --destino "$RUNNER_TEMP/$tipo" --simular
+          done
