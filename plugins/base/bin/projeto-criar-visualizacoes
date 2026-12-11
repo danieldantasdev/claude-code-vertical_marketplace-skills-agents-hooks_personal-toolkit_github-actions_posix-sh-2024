@@ -1,0 +1,70 @@
+#!/bin/sh
+# Deixa um GitHub Project com as três visualizações padrão, com nomes em português:
+# Tabela, Quadro (por Status) e Linha do tempo (Data de início → Data de entrega).
+# Pode rodar de novo: renomeia a tabela inicial e só cria o que faltar.
+# Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
+# POSIX sh. Requer gh (escopo project) e jq.
+#
+# Uso: projeto-criar-visualizacoes --projeto N [--dono LOGIN]
+
+set -eu
+
+erro() { printf 'erro: %s\n' "$1" >&2; exit 1; }
+aviso() { printf 'aviso: %s\n' "$1" >&2; }
+
+projeto="" dono=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --projeto) projeto=${2-}; shift 2 ;;
+    --dono) dono=${2-}; shift 2 ;;
+    *) erro "opção desconhecida: $1" ;;
+  esac
+done
+[ -n "$projeto" ] || erro "--projeto é obrigatório"
+command -v jq >/dev/null 2>&1 || erro "jq não encontrado"
+dono=${dono:-$(gh api user --jq .login)}
+
+dados=$(gh api graphql -f query="{user(login:\"$dono\"){projectV2(number:$projeto){id views(first:50){nodes{id name layout}}}}}" \
+  --jq .data.user.projectV2)
+projeto_id=$(printf '%s' "$dados" | jq -r .id)
+visao() { printf '%s' "$dados" | jq -r --arg n "$1" '.views.nodes[] | select(.name == $n) | .id' | head -n 1; }
+
+campos=$(gh project field-list "$projeto" --owner "$dono" --format json)
+ids_campos() {
+  for nome_campo in "$@"; do
+    printf '%s' "$campos" | jq -r --arg n "$nome_campo" '.fields[] | select(.name == $n) | .id'
+  done | jq -R . | jq -sc 'map(select(length > 0))'
+}
+colunas_tabela=$(ids_campos "Title" "Assignees" "Status" "Prioridade" "Esforço" "Data de início" "Data de entrega" \
+  "Estimativa (horas)" "Milestone" "Labels" "Linked pull requests")
+colunas_quadro=$(ids_campos "Assignees" "Prioridade" "Data de entrega" "Milestone" "Labels")
+
+# shellcheck disable=SC2016 # variáveis do GraphQL, não do shell
+criar='mutation($p:ID!,$n:String!,$l:ProjectV2ViewLayout!,$c:[ID!]){createProjectV2View(input:{projectId:$p,name:$n,layout:$l,configuration:{visibleFieldIds:$c}}){projectV2View{id}}}'
+# shellcheck disable=SC2016 # variáveis do GraphQL, não do shell
+criar_linha='mutation($p:ID!,$n:String!,$l:ProjectV2ViewLayout!){createProjectV2View(input:{projectId:$p,name:$n,layout:$l}){projectV2View{id}}}'
+# shellcheck disable=SC2016 # variáveis do GraphQL, não do shell
+atualizar_linha='mutation($v:ID!,$n:String!){updateProjectV2View(input:{viewId:$v,name:$n}){projectV2View{id}}}'
+# shellcheck disable=SC2016 # variáveis do GraphQL, não do shell
+atualizar='mutation($v:ID!,$n:String!,$c:[ID!]){updateProjectV2View(input:{viewId:$v,name:$n,configuration:{visibleFieldIds:$c}}){projectV2View{id}}}'
+
+garantir() {
+  nome_visao=$1 layout=$2 colunas=${3:-null}
+  id=$(visao "$nome_visao")
+  if [ -z "$id" ] && [ "$layout" = "TABLE_LAYOUT" ]; then
+    id=$(printf '%s' "$dados" | jq -r '[.views.nodes[] | select(.layout == "TABLE_LAYOUT")][0].id // empty')
+  fi
+  if [ -n "$id" ]; then
+    printf '{"query":%s,"variables":{"v":"%s","n":"%s","c":%s}}' "$(printf '%s' "$atualizar" | jq -Rs .)" "$id" "$nome_visao" "$colunas" |
+      gh api graphql --input - >/dev/null || aviso "não consegui ajustar a visualização $nome_visao"
+  else
+    printf '{"query":%s,"variables":{"p":"%s","n":"%s","l":"%s","c":%s}}' "$(printf '%s' "$criar" | jq -Rs .)" "$projeto_id" "$nome_visao" "$layout" "$colunas" |
+      gh api graphql --input - >/dev/null || aviso "não consegui criar a visualização $nome_visao"
+  fi
+  printf 'Visualização: %s\n' "$nome_visao"
+}
+
+garantir "Tabela" TABLE_LAYOUT "$colunas_tabela"
+garantir "Quadro" BOARD_LAYOUT "$colunas_quadro"
+criar=$criar_linha atualizar=$atualizar_linha
+garantir "Linha do tempo" ROADMAP_LAYOUT ""

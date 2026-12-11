@@ -2,7 +2,7 @@
 # Cria o GitHub Project dedicado de um repositório, em português, e o liga ao repositório.
 # Cada repositório tem o seu Project. O Status ganha as opções A fazer, Em andamento,
 # Em revisão e Concluído, e os campos de issue da conta (Prioridade, Esforço, datas e
-# estimativa) viram colunas.
+# estimativa) viram colunas. Visualizações: Tabela, Quadro e Linha do tempo.
 # Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
 # POSIX sh. Requer gh (escopo project) e jq.
 #
@@ -70,6 +70,9 @@ gh api graphql -f query='{viewer{issueFields(first:50){nodes{... on IssueFieldSi
   gh api graphql -f query="mutation{createProjectV2IssueField(input:{projectId:\"$projeto_id\",issueFieldId:\"$campo\"}){clientMutationId}}" \
     >/dev/null 2>&1 || aviso "não consegui adicionar o campo de issue $campo ao Project"
 done
+
+sh "$(dirname -- "$0")/projeto-criar-visualizacoes" --projeto "$numero" --dono "$dono" >/dev/null || \
+  aviso "não consegui criar as visualizações Tabela, Quadro e Linha do tempo"
 
 [ "$ligar" -eq 0 ] || gh project link "$numero" --owner "$dono" --repo "$nome" >/dev/null || \
   aviso "não consegui ligar o Project $numero ao repositório $repo"

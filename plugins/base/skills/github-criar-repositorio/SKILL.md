@@ -51,7 +51,7 @@ Antes de escolher a versão de uma ferramenta para o nome, conferir a estável o
    ```
 4. O script já deixa o repositório completo, tudo em português:
    - rótulos padrão: os comuns (`rotulos/comum.tsv`: situação, origem, acessibilidade, duplicada, descartada) e os de área do modelo (`rotulos/<tipo>.tsv`); os demais rótulos sem uso, como os padrões do GitHub em inglês, são removidos;
-   - GitHub Project próprio do repositório (comando `projeto-criar`), com o mesmo nome, ligado a ele, Status em português (A fazer, Em andamento, Em revisão, Concluído) e os campos de issue da conta como colunas; o número fica no `CLAUDE.md`;
+   - GitHub Project próprio do repositório (comando `projeto-criar`), com o mesmo nome, ligado a ele, Status em português (A fazer, Em andamento, Em revisão, Concluído), os campos de issue da conta como colunas e as visualizações Tabela, Quadro e Linha do tempo; o número fica no `CLAUDE.md`;
    - primeira milestone (`--milestone`, padrão "v0.1.0 · Estrutura inicial") com descrição e data de entrega (`--entrega`, padrão daqui a 14 dias);
    - primeira tarefa, "chore: completa a configuração inicial do repositório", no nome do Daniel, com tipo de issue Manutenção, campos de issue (Prioridade Média, Esforço Baixo, datas e estimativa), a milestone e o Status "A fazer" no Project;
    - branch apagada automaticamente depois do merge do PR.
