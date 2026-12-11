@@ -64,7 +64,9 @@ Tipos de tarefa, branch e commit: `feature`, `bugfix`, `hotfix`, `docs`, `chore`
 
 Cada tarefa é completa e em português: responsável (o Daniel), rótulo de tipo e de prioridade, milestone e, no Project 8, os campos Status (A fazer, Em andamento, Em revisão, Concluído), Prioridade, Tipo, Estimativa (horas), Data de início e Data de entrega. O comando `projeto-atualizar-tarefa`, em `plugins/base/bin/`, preenche esses campos e fica no PATH do Claude Code enquanto o plugin está ativo.
 
-Rótulos padrão (`plugins/base/skills/github-criar-repositorio/rotulos.tsv`): `tipo: funcionalidade`, `tipo: correção`, `tipo: correção urgente`, `tipo: documentação`, `tipo: manutenção`, `tipo: refatoração`, `tipo: testes`, `prioridade: alta`, `prioridade: média`, `prioridade: baixa`, `situação: bloqueada`, `situação: precisa de decisão`, `duplicada` e `descartada`. Os rótulos em inglês do GitHub são removidos.
+Rótulos padrão (`plugins/base/skills/github-criar-repositorio/rotulos.tsv`): `tipo: funcionalidade`, `tipo: correção`, `tipo: correção urgente`, `tipo: documentação`, `tipo: manutenção`, `tipo: refatoração`, `tipo: testes`, `prioridade: alta`, `prioridade: média`, `prioridade: baixa`, `situação: bloqueada`, `situação: precisa de decisão`, `acessibilidade`, `duplicada` e `descartada`. Os demais rótulos sem uso, como os padrões do GitHub em inglês, são removidos; um rótulo fora do padrão que já marca alguma issue ou PR é mantido, com aviso.
+
+Um repositório criado pela skill `github-criar-repositorio` já nasce com esses rótulos, ligado ao Project 8, com a milestone "v0.1.0 · Estrutura inicial" e a primeira tarefa preenchida.
 
 Agente: `revisor-de-codigo`, que revisa a branch antes do PR.
 
