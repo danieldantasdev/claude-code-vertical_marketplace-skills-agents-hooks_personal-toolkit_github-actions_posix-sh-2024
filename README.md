@@ -1,2 +1,121 @@
-# claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024
-Fonte canonica pessoal do Claude Code: marketplace de plugins com skills, agentes e hooks em POSIX sh, CLAUDE.md global e workflows reutilizaveis do GitHub Actions
+# claude-code-vertical
+
+Fonte canônica pessoal do Claude Code: tudo o que vale para todos os meus projetos fica aqui, versionado, e os projetos consultam este repositório em vez de copiar regras.
+
+| Pasta | O que é | Como chega aos projetos |
+| --- | --- | --- |
+| `.claude-plugin/marketplace.json` | Marketplace `danieldantasdev` | `claude plugin marketplace add` (uma vez por máquina) ou `extraKnownMarketplaces` no `.claude/settings.json` do projeto |
+| `plugins/base` | Skills, agente e hooks usados em todo projeto | Plugin `base@danieldantasdev` |
+| `claude-md/CLAUDE.md` | Regras globais | Link simbólico em `~/.claude/CLAUDE.md`, criado pelo `instalar.sh` |
+| `.github/workflows` | Workflows reutilizáveis do GitHub Actions | `uses: danieldantasdev/<este-repositório>/.github/workflows/<arquivo>.yml@v1` |
+| `conta/configurar-conta.sh` | Tipos e campos de issue da conta, em português | Roda uma vez por conta (idempotente) |
+| `testes` | Testes dos hooks | CI deste repositório |
+
+## Instalar numa máquina
+
+```sh
+gh repo clone danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024
+cd claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024
+sh instalar.sh
+```
+
+Ou, só o plugin, de dentro do Claude Code:
+
+```
+/plugin install base --marketplace danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024
+```
+
+Para atualizar: `git pull` no clone (regras globais) e `claude plugin marketplace update danieldantasdev` (plugins).
+
+## Usar num projeto
+
+Projetos criados pela skill `github-criar-repositorio` já vêm prontos. Num projeto existente, criar `.claude/settings.json`:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "danieldantasdev": {
+      "source": {
+        "source": "github",
+        "repo": "danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "base@danieldantasdev": true
+  }
+}
+```
+
+O Claude Code só aplica esse arquivo depois que a pasta do projeto é marcada como confiável.
+
+## Plugin `base`
+
+Skills:
+
+| Skill | Faz |
+| --- | --- |
+| `github-criar-tarefa` | Cria a issue e a coloca no GitHub Project do próprio repositório |
+| `git-criar-branch` | Cria `{tipo}/{resumo}/{número-da-issue}` com `gh issue develop` e move a tarefa para "Em andamento" |
+| `git-criar-commit` | Commit `{tipo}({escopo}): mensagem no presente, 3ª pessoa`, corpo em lista |
+| `github-criar-pr` | PR com `Closes #N`, sem rodapé de atribuição |
+| `github-mesclar-pr` | Merge só com pedido explícito; apaga a branch remota e local; Concluído no Project; ao fim da milestone, tag `vX.Y.Z`, release e, em repositório de workflows, a tag principal `vX` |
+| `github-criar-repositorio` | Repositório novo a partir de um modelo (`generico`, `curso-dotnet`, `livro-quarto`), com commit único e Project próprio |
+
+Tipos de tarefa, branch e commit: `feature`, `bugfix`, `hotfix`, `docs`, `chore`, `refactor`, `test`.
+
+**Um GitHub Project por repositório.** Cada repositório tem o seu Project, com o mesmo nome, ligado a ele e com o número anotado no `CLAUDE.md`. O comando `projeto-criar` monta o Project em português: Status com A fazer, Em andamento, Em revisão e Concluído (mantendo as automações nativas, como item fechado → Concluído), descrição, readme, os campos de issue da conta como colunas e três visualizações: Tabela, Quadro (por Status) e Linha do tempo (comando `projeto-criar-visualizacoes`, que também ajusta um Project existente). Na Linha do tempo, as datas (Data de início e Data de entrega) são escolhidas uma vez na interface, em "Date fields", porque a API não permite configurá-las. Os demais comandos acham o Project pelo vínculo com o repositório, sem precisar do número. O Project deste repositório central é o 8.
+
+Cada tarefa é completa e em português: responsável (o Daniel), tipo de issue, campos de issue, milestone e Status no Project do repositório (A fazer, Em andamento, Em revisão, Concluído).
+
+- **Tipos de issue da conta:** Funcionalidade, Erro, Tarefa, Documentação, Manutenção, Refatoração e Testes.
+- **Campos de issue da conta:** Prioridade (Urgente, Alta, Média, Baixa), Esforço (Alto, Médio, Baixo), Data de início, Data de entrega e Estimativa (horas). Eles aparecem em todos os repositórios e também como colunas do Project de cada repositório.
+- **Configuração da conta:** `conta/configurar-conta.sh` cria e traduz os tipos e campos (precisa de `gh auth refresh -s user`). Pode rodar de novo sem efeito colateral.
+- **Comandos no PATH do plugin** (`plugins/base/bin/`): `issue-definir-campos` define tipo e campos de issue pelo nome; `projeto-criar` cria o Project de um repositório; `projeto-criar-visualizacoes` cria as visualizações Tabela, Quadro e Linha do tempo; `projeto-atualizar-tarefa` põe a issue ou o PR no Project do repositório e define o Status.
+- **Status da própria issue** (recurso em preview do GitHub): a lista é fixa e em inglês, sem opção de renomear nem pela API nem nas configurações. O `projeto-atualizar-tarefa` mantém esse status alinhado ao Status do Project: A fazer → Todo, Em andamento → In progress, Em revisão → In review; Concluído vem do fechamento da issue no merge (Done).
+
+Tópicos: todo repositório usa os **20** que o GitHub permite (só minúsculas, números e hífen, até 50 caracteres). Os do modelo ficam em `plugins/base/skills/github-criar-repositorio/topicos/` (`comum.txt` mais um arquivo por modelo) e o resto vem do tema do repositório. `aplicar-topicos.sh DONO/REPO CONJUNTO "tema1,tema2"` valida e aplica tudo de uma vez (`--listar` só mostra). Este repositório já tem os 20.
+
+Rótulos padrão, em `plugins/base/skills/github-criar-repositorio/rotulos/`: todo repositório recebe os comuns (`situação: bloqueada`, `situação: precisa de decisão`, `origem: leitor`, `origem: revisão-técnica`, `acessibilidade`, `duplicada` e `descartada`) e os de **área** do seu modelo, para filtrar por assunto. Livro: `área: capítulo`, `área: código`, `área: figuras`, `área: revisão`, `área: publicação-kdp`, `área: documentação`. A tarefa inicial de todo repositório novo leva `área: documentação`. Curso .NET: `área: código`, `área: testes`, `área: documentação`. Genérico: `área: código`, `área: ci`, `área: documentação`. Este repositório: `área: skills`, `área: hooks`, `área: workflows`, `área: documentação`. Os demais rótulos sem uso, como os padrões do GitHub em inglês, são removidos; um rótulo fora do padrão que já marca alguma issue ou PR é mantido, com aviso. Tipo e prioridade não são rótulos: ficam no tipo de issue e no campo Prioridade.
+
+Um repositório criado pela skill `github-criar-repositorio` já nasce com esses rótulos, os 20 tópicos, o seu próprio Project, com a milestone "v0.1.0 · Estrutura inicial" e a primeira tarefa preenchida.
+
+Agente: `revisor-de-codigo`, que revisa a branch antes do PR.
+
+**Proteção da main.** A proteção que vale hoje é local, por hooks, porque a conta é GitHub Free e repositório privado não aceita proteção de branch no GitHub. São duas camadas: (1) o `pre-push` versionado em `.githooks/` (todo repositório novo traz) recusa push direto, push forçado e exclusão da `main` ou `master`, para qualquer pessoa ou ferramenta na máquina; ele é ativado com `core.hooksPath` pelo `instalar.sh`, pela skill `github-criar-repositorio` e, em qualquer clone, pelo hook `SessionStart` do plugin (`ativar-githooks.sh`); (2) o hook do Claude `bloquear-push-na-main` bloqueia o mesmo antes do comando rodar, a exclusão pela API e mudanças no `core.hooksPath`. Revisão: 0 aprovações obrigatórias, porque o autor não pode aprovar o próprio PR; o merge do Daniel é a revisão. Para quando o plano permitir, fica pronto o ruleset "Proteção da main" (`aplicar-protecao.sh DONO/REPO [--aprovacoes N] [--checagem NOME]`): mudança só por PR, conversas resolvidas, sem push forçado e sem apagar a branch, com checagens de CI obrigatórias quando informadas. O `.github/CODEOWNERS` põe o Daniel como revisor de tudo. Duas limitações do GitHub: (1) no plano Free, repositório **privado** não aceita ruleset nem proteção de branch, só com GitHub Pro ou repositório público; (2) o autor não pode aprovar o próprio PR, então o padrão é 0 aprovações obrigatórias (com `--aprovacoes 1`, o dono mescla pelo bypass do ruleset). Em qualquer caso, o hook `bloquear-push-na-main` impede o Claude de enviar direto para a main.
+
+Hooks (`PreToolUse` no Bash), em POSIX `sh`:
+
+| Hook | Bloqueia |
+| --- | --- |
+| `bloquear-co-authored-by.sh` | `git commit` com `Co-Authored-By` |
+| `bloquear-rodape-no-pr.sh` | commit, PR, issue ou comentário com rodapé "Generated with Claude Code", inclusive no arquivo de `--body-file` |
+| `bloquear-no-verify.sh` | `git commit` ou `git push` com `--no-verify`, `--no-gpg-sign` ou `commit.gpgsign=false` |
+| `bloquear-token-em-commit.sh` | `git commit` quando o comando, o stage, as mudanças ou arquivos novos têm token do GitHub |
+| `bloquear-push-na-main.sh` | Push direto, forçado ou exclusão da `main` (ou `master`), exclusão pela API e mudança no `core.hooksPath` |
+| `ativar-githooks.sh` (`SessionStart`) | Ativa o `.githooks/` versionado do repositório com `core.hooksPath`, se ainda não houver outra pasta de hooks |
+
+Os hooks leem a entrada com `jq` e falham abertos: sem `jq`, não bloqueiam nada. Eles só leem o texto do comando, então citar `--no-verify` dentro de uma mensagem de commit também é bloqueado.
+
+## Workflows reutilizáveis
+
+| Workflow | Para |
+| --- | --- |
+| `livro-quarto.yml` | Gera EPUB e PDF com Quarto; em tags, anexa à release |
+| `ci-dotnet.yml` | Restaura, compila, confere formatação e testa .NET |
+| `ci-node.yml` | `npm ci`, build e testes de projetos Node |
+
+Os projetos apontam para uma tag (`@v1`), não para a `main`. Uma mudança aqui só chega a eles quando a tag é movida ou uma nova é criada. Parâmetro novo entra sempre com valor padrão.
+
+Enquanto este repositório for privado, os workflows só podem ser usados por outros repositórios depois de liberar o acesso em Settings → Actions → General → Access.
+
+## Desenvolver
+
+```sh
+sh testes/testar-hooks.sh
+claude plugin validate .
+```
+
+O CI roda também `shellcheck --shell=sh` em todos os scripts e uma simulação da criação de repositório para cada modelo.
+
+Fluxo deste próprio repositório: tarefa no Project 8 (o Project dele), branch `{tipo}/{resumo}/{número}`, PR com `Closes #N`.

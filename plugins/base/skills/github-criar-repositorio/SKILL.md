@@ -1,0 +1,68 @@
+---
+name: github-criar-repositorio
+description: Cria um repositório no GitHub no padrão do Daniel (nome verboso, descrição, tópicos, modelo por tipo de projeto, commit único, ligado ao marketplace do Claude Code). Use quando o usuário pedir para criar um repositório ou um projeto novo no GitHub.
+---
+
+# Criar repositório no GitHub
+
+O trabalho é feito pelo script `criar-repositorio.sh`, nesta mesma pasta. A skill monta os argumentos com o usuário, mostra o plano e só então roda o script.
+
+## Padrão de nome
+
+Partes em minúsculas, hífen dentro de cada parte e sublinhado entre as partes:
+
+```
+{projeto}_{tipo-de-aplicação}_{contexto}_{ferramenta-versão}_{linguagem-versão}
+```
+
+Exemplos dos repositórios do Daniel:
+
+- `mathpillars-explorer_fullstack-webapi-webapp-blazor-webassembly_portfolio_dotnet-10_csharp-13`
+- `angular-frontend-webdev_course-luisdev_part-43_angular-17_typescript-5`
+- `boilerplate_webapi_modular-monolith_part-1_milan-jovanovic_dotnet-8_csharp-12`
+
+Limite do GitHub: 100 caracteres. Se passar, propor onde encurtar.
+
+## O que perguntar, se não vier no pedido
+
+| Campo | Opções ou regra |
+| --- | --- |
+| Tipo | `generico`, `curso-dotnet` (conteúdo em `developments/`), `livro-quarto` (estrutura do livro para Kindle) |
+| Partes do nome | projeto, tipo de aplicação, contexto (curso, portfólio, livro), ferramentas e versões |
+| Descrição | uma ou duas frases |
+| Tópicos | **sempre os 20** que o GitHub permite. O script já soma os do modelo (`topicos/comum.txt` + `topicos/<tipo>.txt`); completar com os do tema até dar 20: assunto, linguagens e versões, ferramentas, público, formato. Só minúsculas, números e hífen, até 50 caracteres, sem acento (ex.: `estruturas-de-dados`, `ciencia-da-computacao`) |
+| Visibilidade | privado por padrão; público só se o usuário pedir |
+| Conteúdo inicial | pasta ou `.zip`, opcional |
+| GitHub Project | padrão: um Project novo, só deste repositório, com o mesmo nome; usar um Project existente (`--projeto N`) só se o usuário pedir |
+| Milestone inicial e entrega | padrão: "v0.1.0 · Estrutura inicial", entrega daqui a 14 dias |
+
+Antes de escolher a versão de uma ferramenta para o nome, conferir a estável ou LTS atual na fonte oficial.
+
+## Passos
+
+1. Montar os argumentos e rodar com `--simular` numa pasta temporária. Mostrar ao usuário o nome (com a contagem de caracteres), a descrição, os tópicos, a visibilidade e a árvore de arquivos. A simulação mostra a lista final de tópicos com a contagem; se não der 20, completar antes de seguir.
+2. Esperar a confirmação do usuário.
+3. Rodar de verdade:
+   ```sh
+   sh "${CLAUDE_PLUGIN_ROOT}/skills/github-criar-repositorio/criar-repositorio.sh" \
+     --nome "$nome" --descricao "$descricao" --tipo "$tipo" \
+     --topicos "$topicos" --milestone "$milestone" --entrega "$entrega" \
+     [--publico] [--conteudo "$caminho"] [--projeto N]
+   ```
+4. O script já deixa o repositório completo, tudo em português:
+   - os 20 tópicos aplicados de uma vez (`aplicar-topicos.sh`, que valida o formato e o limite);
+   - rótulos padrão: os comuns (`rotulos/comum.tsv`: situação, origem, acessibilidade, duplicada, descartada) e os de área do modelo (`rotulos/<tipo>.tsv`); os demais rótulos sem uso, como os padrões do GitHub em inglês, são removidos;
+   - GitHub Project próprio do repositório (comando `projeto-criar`), com o mesmo nome, ligado a ele, Status em português (A fazer, Em andamento, Em revisão, Concluído), os campos de issue da conta como colunas e as visualizações Tabela, Quadro e Linha do tempo; o número fica no `CLAUDE.md`;
+   - primeira milestone (`--milestone`, padrão "v0.1.0 · Estrutura inicial") com descrição e data de entrega (`--entrega`, padrão daqui a 14 dias);
+   - primeira tarefa, "chore: completa a configuração inicial do repositório", no nome do Daniel, com tipo de issue Manutenção, campos de issue (Prioridade Média, Esforço Baixo, datas e estimativa), a milestone e o Status "A fazer" no Project;
+   - `.githooks/pre-push` versionado e ativado no clone (`core.hooksPath`): recusa push direto, forçado e exclusão da `main`. É a proteção que vale no plano Free;
+   - `main` como branch padrão, protegida pelo ruleset "Proteção da main" (`aplicar-protecao.sh`: só por PR, conversas resolvidas, sem push forçado nem exclusão) e `.github/CODEOWNERS` com o Daniel como revisor. Se o GitHub recusar por causa do plano (privado no Free), o script avisa e segue; avisar o usuário;
+   - branch apagada automaticamente depois do merge do PR.
+5. Devolver o link do repositório, do Project, da milestone e da tarefa inicial.
+
+## Regras
+
+- Nunca colocar token em arquivo ou em comando. O script usa o login do `gh`.
+- Num repositório que já existe, os rótulos padrão se aplicam com `sh "${CLAUDE_PLUGIN_ROOT}/skills/github-criar-repositorio/aplicar-rotulos.sh" dono/repositorio <conjunto>` (conjuntos em `rotulos/`).
+- O commit inicial segue o padrão de `git-criar-commit` e não leva `Co-Authored-By` nem rodapé.
+- Se o repositório já existir, parar e avisar; nunca sobrescrever.

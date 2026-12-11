@@ -1,0 +1,20 @@
+# Sistema operacional
+.DS_Store
+__MACOSX/
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.Spotlight-V100
+.Trashes
+
+# IDEs
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Claude Code (configuração local de cada máquina)
+.claude/settings.local.json

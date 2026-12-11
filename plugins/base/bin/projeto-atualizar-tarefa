@@ -1,0 +1,70 @@
+#!/bin/sh
+# Adiciona uma issue ou um PR ao GitHub Project (se ainda não estiver) e define o Status.
+# Prioridade, Esforço, datas e estimativa são campos de issue da conta (comando
+# issue-definir-campos) e aparecem no Project sozinhos.
+# Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
+# POSIX sh. Requer gh (escopo project) e jq.
+#
+# Uso: projeto-atualizar-tarefa --issue URL [--status NOME] [--projeto N] [--dono LOGIN]
+# Sem --projeto, usa o Project ligado ao repositório da issue (cada repositório tem o seu).
+# Status: A fazer, Em andamento, Em revisão, Concluído.
+# Em issues, também define o status nativo da issue (Todo, In progress, In review).
+
+set -eu
+
+erro() { printf 'erro: %s\n' "$1" >&2; exit 1; }
+
+projeto="" issue="" status="" dono=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --projeto) projeto=${2-}; shift 2 ;;
+    --issue) issue=${2-}; shift 2 ;;
+    --status) status=${2-}; shift 2 ;;
+    --dono) dono=${2-}; shift 2 ;;
+    *) erro "opção desconhecida: $1" ;;
+  esac
+done
+[ -n "$issue" ] || erro "--issue é obrigatório (URL da issue ou do PR)"
+command -v jq >/dev/null 2>&1 || erro "jq não encontrado"
+caminho=${issue#https://github.com/}
+dono_repo=${caminho%%/*}
+nome_repo=${caminho#*/}; nome_repo=${nome_repo%%/*}
+dono=${dono:-$dono_repo}
+if [ -z "$projeto" ]; then
+  projeto=$(gh api graphql -f query="{repository(owner:\"$dono_repo\",name:\"$nome_repo\"){projectsV2(first:1,orderBy:{field:NUMBER,direction:ASC}){nodes{number}}}}" \
+    --jq ".data.repository.projectsV2.nodes[0].number // empty")
+  [ -n "$projeto" ] || erro "o repositório $dono_repo/$nome_repo não está ligado a nenhum Project (crie com projeto-criar)"
+fi
+
+item_id=$(gh project item-add "$projeto" --owner "$dono" --url "$issue" --format json --jq .id)
+printf 'No Project %s: %s\n' "$projeto" "$issue"
+[ -n "$status" ] || exit 0
+
+projeto_id=$(gh project view "$projeto" --owner "$dono" --format json --jq .id)
+campos=$(gh project field-list "$projeto" --owner "$dono" --format json)
+campo=$(printf '%s' "$campos" | jq -r '.fields[] | select(.name == "Status") | .id')
+opcao=$(printf '%s' "$campos" | jq -r --arg o "$status" '.fields[] | select(.name == "Status") | .options[] | select(.name == $o) | .id')
+[ -n "$opcao" ] || erro "o Status não tem a opção $status"
+gh project item-edit --id "$item_id" --project-id "$projeto_id" --field-id "$campo" --single-select-option-id "$opcao" >/dev/null
+printf 'Status: %s\n' "$status"
+
+# Status da própria issue (lista fixa do GitHub, sem tradução): acompanha o Status do Project.
+case "$issue" in
+  */issues/*) ;;
+  *) exit 0 ;;
+esac
+case "$status" in
+  "A fazer") nativo="Todo" ;;
+  "Em andamento") nativo="In progress" ;;
+  "Em revisão") nativo="In review" ;;
+  *) exit 0 ;;
+esac
+numero=${issue##*/issues/}; numero=${numero%%[!0-9]*}
+issue_id=$(gh api graphql -f query="{repository(owner:\"$dono_repo\",name:\"$nome_repo\"){issue(number:$numero){id}}}" --jq .data.repository.issue.id)
+status_id=$(gh api graphql -f query='{viewer{planningStatuses(first:20){nodes{id name}}}}' \
+  --jq ".data.viewer.planningStatuses.nodes[] | select(.name == \"$nativo\") | .id")
+if [ -n "$status_id" ] && gh api graphql -f query="mutation{setIssueStatus(input:{issueId:\"$issue_id\",statusId:\"$status_id\"}){clientMutationId}}" >/dev/null 2>&1; then
+  printf 'Status da issue: %s\n' "$nativo"
+else
+  printf 'aviso: não consegui definir o status da issue (%s)\n' "$nativo" >&2
+fi

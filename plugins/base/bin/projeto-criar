@@ -1,0 +1,80 @@
+#!/bin/sh
+# Cria o GitHub Project dedicado de um repositório, em português, e o liga ao repositório.
+# Cada repositório tem o seu Project. O Status ganha as opções A fazer, Em andamento,
+# Em revisão e Concluído, e os campos de issue da conta (Prioridade, Esforço, datas e
+# estimativa) viram colunas. Visualizações: Tabela, Quadro e Linha do tempo.
+# Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
+# POSIX sh. Requer gh (escopo project) e jq.
+#
+# Uso: projeto-criar --repo DONO/NOME [--titulo TEXTO] [--descricao TEXTO] [--sem-ligar]
+# --sem-ligar: não liga ao repositório (para quando ele ainda não existe; ligar depois com gh project link).
+# Escreve na saída padrão só o número do Project criado.
+
+set -eu
+
+erro() { printf 'erro: %s\n' "$1" >&2; exit 1; }
+aviso() { printf 'aviso: %s\n' "$1" >&2; }
+
+repo="" titulo="" descricao="" ligar=1
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --repo) repo=${2-}; shift 2 ;;
+    --titulo) titulo=${2-}; shift 2 ;;
+    --descricao) descricao=${2-}; shift 2 ;;
+    --sem-ligar) ligar=0; shift ;;
+    *) erro "opção desconhecida: $1" ;;
+  esac
+done
+case "$repo" in
+  */*) ;;
+  *) erro "--repo é obrigatório, no formato DONO/NOME" ;;
+esac
+command -v jq >/dev/null 2>&1 || erro "jq não encontrado"
+dono=${repo%%/*}
+nome=${repo#*/}
+titulo=${titulo:-$nome}
+descricao=${descricao:-"Tarefas do repositório $repo."}
+
+criado=$(gh project create --owner "$dono" --title "$titulo" --format json)
+numero=$(printf '%s' "$criado" | jq -r .number)
+projeto_id=$(printf '%s' "$criado" | jq -r .id)
+
+leia_me=$(cat <<FIM
+Project do repositório [$repo](https://github.com/$repo).
+
+- Cada tarefa é uma issue com responsável, tipo de issue, campos de issue, rótulos e milestone.
+- Branch: \`{tipo}/{resumo}/{número-da-issue}\`.
+- Status: A fazer → Em andamento (branch criada) → Em revisão (PR aberto) → Concluído (PR mesclado).
+FIM
+)
+gh project edit "$numero" --owner "$dono" --description "$descricao" --readme "$leia_me" >/dev/null || \
+  aviso "não consegui preencher a descrição do Project"
+
+# Status em português, mantendo os ids de Todo, In Progress e Done.
+campos=$(gh project field-list "$numero" --owner "$dono" --format json)
+status_id=$(printf '%s' "$campos" | jq -r '.fields[] | select(.name == "Status") | .id')
+opcao() { printf '%s' "$campos" | jq -r --arg o "$1" '.fields[] | select(.name == "Status") | .options[] | select(.name == $o) | .id'; }
+todo=$(opcao "Todo") andamento=$(opcao "In Progress") feito=$(opcao "Done")
+# shellcheck disable=SC2016 # variáveis do GraphQL, não do shell
+gh api graphql -f query='mutation($f:ID!,$a:String!,$b:String!,$c:String!){updateProjectV2Field(input:{fieldId:$f,singleSelectOptions:[
+{id:$a,name:"A fazer",color:GRAY,description:"Tarefa criada, ainda não começou"},
+{id:$b,name:"Em andamento",color:YELLOW,description:"Branch criada e trabalho em curso"},
+{name:"Em revisão",color:BLUE,description:"PR aberto, aguardando revisão"},
+{id:$c,name:"Concluído",color:GREEN,description:"PR mesclado e tarefa fechada"}]}){clientMutationId}}' \
+  -f f="$status_id" -f a="$todo" -f b="$andamento" -f c="$feito" >/dev/null || \
+  aviso "não consegui traduzir as opções do Status"
+
+# Campos de issue da conta como colunas do Project.
+gh api graphql -f query='{viewer{issueFields(first:50){nodes{... on IssueFieldSingleSelect{id} ... on IssueFieldDate{id} ... on IssueFieldNumber{id} ... on IssueFieldText{id}}}}}' \
+  --jq '.data.viewer.issueFields.nodes[].id // empty' 2>/dev/null | while IFS= read -r campo; do
+  gh api graphql -f query="mutation{createProjectV2IssueField(input:{projectId:\"$projeto_id\",issueFieldId:\"$campo\"}){clientMutationId}}" \
+    >/dev/null 2>&1 || aviso "não consegui adicionar o campo de issue $campo ao Project"
+done
+
+sh "$(dirname -- "$0")/projeto-criar-visualizacoes" --projeto "$numero" --dono "$dono" >/dev/null || \
+  aviso "não consegui criar as visualizações Tabela, Quadro e Linha do tempo"
+
+[ "$ligar" -eq 0 ] || gh project link "$numero" --owner "$dono" --repo "$nome" >/dev/null || \
+  aviso "não consegui ligar o Project $numero ao repositório $repo"
+
+printf '%s\n' "$numero"

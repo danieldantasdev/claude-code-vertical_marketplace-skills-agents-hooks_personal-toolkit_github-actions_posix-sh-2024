@@ -1,0 +1,8 @@
+# Quarto
+/.quarto/
+/_book/
+/_freeze/
+*_files/
+*.aux
+*.log
+*.toc

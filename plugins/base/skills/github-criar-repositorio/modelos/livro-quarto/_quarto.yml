@@ -1,0 +1,24 @@
+project:
+  type: book
+  output-dir: _book
+
+lang: pt-BR
+
+book:
+  title: "{{NOME}}"
+  author: "danieldantasdev"
+  chapters:
+    - index.qmd
+    - capitulos/01-introducao.qmd
+    - referencias.qmd
+
+bibliography: referencias.bib
+
+format:
+  epub:
+    css: templates/epub.css
+    toc: true
+  pdf:
+    documentclass: scrbook
+    papersize: a5
+    toc: true

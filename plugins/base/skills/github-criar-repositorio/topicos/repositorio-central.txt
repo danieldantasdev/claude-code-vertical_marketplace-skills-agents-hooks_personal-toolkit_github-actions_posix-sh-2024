@@ -1,0 +1,11 @@
+claude-code-plugin
+claude-code-marketplace
+claude-code-skills
+claude-code-hooks
+claude-code-agents
+github-actions
+reusable-workflows
+posix-sh
+shellcheck
+github-cli
+github-projects

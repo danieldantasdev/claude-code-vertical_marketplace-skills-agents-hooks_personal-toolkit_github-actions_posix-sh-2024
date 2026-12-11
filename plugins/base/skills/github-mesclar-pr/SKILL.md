@@ -1,0 +1,85 @@
+---
+name: github-mesclar-pr
+description: Mescla um Pull Request no padrão do Daniel e fecha o ciclo - apaga a branch (remota e local), atualiza a main local, marca tarefa e PR como Concluído e, quando a milestone termina, cria a tag de versão, o release e fecha a milestone. Use só quando o usuário pedir explicitamente para mesclar, fazer merge ou fechar um PR.
+---
+
+# Mesclar Pull Request
+
+Só rodar com pedido explícito do usuário para mesclar aquele PR. "Ficou bom" não é pedido de merge: perguntar.
+
+## Antes de mesclar
+
+1. Conferir o PR: `gh pr view "$pr" --json state,mergeable,isDraft,baseRefName,headRefName,milestone,closingIssuesReferences`.
+   - estado `OPEN`, não rascunho, `mergeable` igual a `MERGEABLE`;
+   - `baseRefName` é a branch padrão.
+2. CI verde: `gh pr checks "$pr"`. Com checagem falhando ou pendente, parar e avisar.
+3. Conversas de revisão resolvidas e descrição do PR atualizada com tudo o que entrou.
+4. Checklist da tarefa (`O que fazer`) marcado com o que foi feito.
+
+## Mesclar e limpar
+
+```sh
+branch=$(gh pr view "$pr" --json headRefName --jq .headRefName)
+gh pr merge "$pr" --merge --delete-branch
+```
+
+- `--merge` mantém os commits do padrão `{tipo}({escopo}): mensagem` no histórico da main.
+- `--delete-branch` apaga a branch no GitHub e a local, e deixa o clone na main atualizada. Conferir e completar a limpeza:
+
+```sh
+git switch main
+git pull --ff-only
+git fetch --prune
+git branch --list "$branch" | grep -q . && git branch -d "$branch"
+git ls-remote --exit-code --heads origin "$branch" >/dev/null && git push origin --delete "$branch"
+```
+
+Usar `git branch -d` (nunca `-D`): se o git recusar, a branch tem commits que não entraram na main; parar e avisar.
+
+## Tarefa e Project
+
+A tarefa fecha sozinha pelo `Closes #N`. Conferir e marcar tarefa e PR como Concluído:
+
+```sh
+projeto-atualizar-tarefa --issue "$url_da_tarefa" --status "Concluído"
+projeto-atualizar-tarefa --issue "$url_do_pr" --status "Concluído"
+```
+
+## Versão (tag e release)
+
+Cada milestone é uma versão: o título começa por `vX.Y.Z` (ex.: `v1.0.0 · Estrutura inicial`). Quando o merge fecha a última tarefa aberta da milestone:
+
+```sh
+milestone=$(gh pr view "$pr" --json milestone --jq .milestone.title)
+numero=$(gh api "repos/{owner}/{repo}/milestones?state=open" --jq ".[] | select(.title == \"$milestone\") | .number")
+abertas=$(gh api "repos/{owner}/{repo}/milestones/$numero" --jq .open_issues)
+versao=${milestone%% *}
+```
+
+Se `abertas` for 0:
+
+1. Tag anotada na main, em português:
+   ```sh
+   git tag -a "$versao" -m "$milestone"
+   git push origin "$versao"
+   ```
+2. Release com as notas geradas pelo GitHub:
+   ```sh
+   gh release create "$versao" --title "$milestone" --generate-notes --verify-tag
+   ```
+3. Repositório com workflows reutilizáveis (algum `.github/workflows/*.yml` com `workflow_call`): mover a tag da versão principal (`v1`, `v2`...), que é a referência usada pelos outros repositórios (`uses: ...@v1`):
+   ```sh
+   principal=${versao%%.*}
+   git tag -fa "$principal" -m "$milestone" && git push origin "refs/tags/$principal" --force
+   ```
+   Só a tag principal pode ser movida; tags `vX.Y.Z` nunca mudam depois de enviadas.
+4. Fechar a milestone: `gh api -X PATCH "repos/{owner}/{repo}/milestones/$numero" -f state=closed`.
+
+Com tarefas ainda abertas na milestone, não criar tag: avisar quantas faltam.
+
+## Regras
+
+- Nunca mesclar sem pedido explícito, com CI vermelho ou em rascunho.
+- Nunca enviar direto para a main nem usar `--admin` para pular regras.
+- Versões seguem SemVer: `vMAIOR.MENOR.CORREÇÃO`. Mudança que quebra quem usa os workflows ou o plugin sobe a MAIOR.
+- Devolver ao usuário: link do PR mesclado, confirmação de que a branch foi apagada (remota e local) e, se houve, a tag e o link do release.

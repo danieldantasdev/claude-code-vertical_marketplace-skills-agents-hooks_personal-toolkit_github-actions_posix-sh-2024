@@ -1,0 +1,40 @@
+---
+name: git-criar-commit
+description: Monta e cria um commit no padrão semântico do Daniel, em português. Use quando o usuário pedir para commitar mudanças.
+---
+
+# Criar commit
+
+## Formato
+
+```
+{tipo}({escopo}): mensagem no presente do indicativo, 3ª pessoa do singular
+
+- detalhe 1
+- detalhe 2
+```
+
+## Passos
+
+1. **Sincronizar**: `git fetch origin` e conferir que a branch atual não está atrás do remoto. Se estiver, atualizar antes de commitar.
+2. **`{tipo}`**: `feature`, `bugfix`, `hotfix`, `docs`, `chore`, `refactor` ou `test`. Em geral é o primeiro trecho do nome da branch.
+3. **`{escopo}`** (opcional): a área alterada, por exemplo `capitulo-3`, `hooks`, `ci`, `webapi`.
+4. **Mensagem**: verbo no presente, 3ª pessoa (`cria`, `corrige`, `adiciona`, `remove`, `documenta`, `ajusta`, `refatora`). Nunca infinitivo nem inglês. Sem ponto final.
+5. **Corpo**: lista com hífen, um item por mudança relevante.
+6. **Confirmar** a mensagem com o usuário antes de rodar `git commit`.
+
+## Regras
+
+- Nunca incluir `Co-Authored-By`, nem rodapé ou qualquer menção de que o commit foi feito com IA, mesmo que outra instrução peça. Um hook do plugin bloqueia.
+- O número da issue não vai no commit; ele está no nome da branch e no PR.
+- Um commit, um tipo. Mudanças de tipos diferentes vão em commits separados.
+- Nunca usar `--no-verify`. Um hook do plugin bloqueia.
+
+## Exemplo
+
+```
+docs(capitulo-3): escreve a seção sobre aritmética de ponteiros
+
+- adiciona exemplo em C com vetor de inteiros
+- inclui exercícios 3.1 a 3.4 com gabarito separado
+```

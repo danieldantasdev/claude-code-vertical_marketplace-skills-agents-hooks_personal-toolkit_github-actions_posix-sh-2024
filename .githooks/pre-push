@@ -1,0 +1,20 @@
+#!/bin/sh
+# Proteção local da main: recusa push direto, push forçado e exclusão da main (ou master).
+# Toda mudança entra por PR. Ativado com: git config core.hooksPath .githooks
+# (o instalar.sh, a skill github-criar-repositorio e o plugin base fazem isso sozinhos).
+# POSIX sh.
+
+while read -r ref_local _ ref_remota _; do
+  case "$ref_remota" in
+    refs/heads/main|refs/heads/master)
+      if [ "$ref_local" = "(delete)" ]; then
+        acao="apagar"
+      else
+        acao="enviar direto para"
+      fi
+      printf 'Push recusado: não é permitido %s a %s. Crie uma branch de tarefa e abra um PR.\n' \
+        "$acao" "${ref_remota#refs/heads/}" >&2
+      exit 1 ;;
+  esac
+done
+exit 0

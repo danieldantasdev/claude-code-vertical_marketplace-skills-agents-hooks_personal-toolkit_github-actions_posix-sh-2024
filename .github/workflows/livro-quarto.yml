@@ -1,0 +1,57 @@
+# Workflow reutilizável: gera o EPUB (Kindle) e o PDF de um livro em Quarto.
+# Uso no repositório do livro:
+#   jobs:
+#     construir:
+#       uses: danieldantasdev/<repositório-central>/.github/workflows/livro-quarto.yml@v1
+#       with:
+#         publicar-release: ${{ startsWith(github.ref, 'refs/tags/') }}
+name: livro-quarto
+
+on:
+  workflow_call:
+    inputs:
+      versao-quarto:
+        description: Versão do Quarto ("release" para a estável mais recente)
+        type: string
+        default: release
+      formatos:
+        description: Formatos separados por espaço
+        type: string
+        default: epub pdf
+      publicar-release:
+        description: Anexa os arquivos a uma release do GitHub (use em tags)
+        type: boolean
+        default: false
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: ${{ inputs.versao-quarto }}
+          tinytex: true
+
+      - name: Gerar formatos
+        shell: sh
+        run: |
+          for formato in ${{ inputs.formatos }}; do
+            quarto render --to "$formato"
+          done
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: livro
+          path: _book/
+
+      - name: Publicar release
+        if: inputs.publicar-release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            _book/*.epub
+            _book/*.pdf

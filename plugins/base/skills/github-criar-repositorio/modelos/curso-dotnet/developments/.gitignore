@@ -1,0 +1,28 @@
+# Resultados de build do .NET
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa]rtifacts/
+publish/
+
+# Testes e cobertura
+[Tt]est[Rr]esult*/
+coverage*/
+*.trx
+
+# Pacotes
+packages/
+*.nupkg
+*.snupkg
+
+# Arquivos temporários e de usuário
+*.log
+*.tmp
+*.pdb
+*.cache
+*.DotSettings.user
+_ReSharper*/
+*.[Rr]e[Ss]harper

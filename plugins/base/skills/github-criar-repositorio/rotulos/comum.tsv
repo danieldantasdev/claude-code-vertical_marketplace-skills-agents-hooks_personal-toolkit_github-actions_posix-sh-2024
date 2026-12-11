@@ -1,0 +1,7 @@
+situação: bloqueada	000000	Depende de algo externo para continuar
+situação: precisa de decisão	d4c5f9	Aguarda uma escolha do responsável
+duplicada	cccccc	Já existe outra tarefa igual
+descartada	ffffff	Não será feita
+acessibilidade	c5def5	Barreira que afeta pessoas com deficiência
+origem: leitor	f9d0c4	Veio de leitor, aluno ou usuário
+origem: revisão-técnica	fef2c0	Veio de revisão técnica

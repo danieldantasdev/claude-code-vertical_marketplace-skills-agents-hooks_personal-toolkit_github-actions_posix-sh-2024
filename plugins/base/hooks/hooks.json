@@ -1,0 +1,42 @@
+{
+  "description": "Guardas do Daniel: sem Co-Authored-By, sem rodapé de atribuição ao Claude, sem pular verificações do git, sem tokens em commits e com a main protegida (sem push direto, push forçado ou exclusão)",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/bloquear-co-authored-by.sh\""
+          },
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/bloquear-rodape-no-pr.sh\""
+          },
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/bloquear-no-verify.sh\""
+          },
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/bloquear-token-em-commit.sh\""
+          },
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/bloquear-push-na-main.sh\""
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/ativar-githooks.sh\""
+          }
+        ]
+      }
+    ]
+  }
+}
