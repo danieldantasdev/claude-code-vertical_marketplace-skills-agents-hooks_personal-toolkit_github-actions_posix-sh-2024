@@ -1,0 +1,36 @@
+---
+name: git-criar-branch
+description: Cria uma branch de trabalho no padrão do Daniel, ligada a uma tarefa do GitHub Projects. Use quando o usuário pedir para criar ou começar uma branch, por exemplo "cria uma branch para a issue 12".
+---
+
+# Criar branch
+
+## Formato
+
+```
+{tipo}/{resumo}/{número-da-issue}
+```
+
+Exemplos: `feature/skill-criar-repositorio/12`, `docs/capitulo-3-ponteiros/27`, `bugfix/build-epub-quebrado/31`.
+
+## Passos
+
+1. **Tarefa antes da branch.** Sem número de issue, perguntar se a tarefa já existe; se não existir, usar a skill `github-criar-tarefa` e seguir com o número devolvido. Nunca usar número provisório.
+2. **`{tipo}`**: o prefixo do título da issue (`feature`, `bugfix`, `hotfix`, `docs`, `chore`, `refactor` ou `test`; tabela de tipos na skill `github-criar-tarefa`).
+3. **`{resumo}`**: de duas a cinco palavras em minúsculas, sem acento, separadas por hífen, tiradas do título da issue.
+4. **Branch-base**: a branch padrão do repositório (`gh repo view --json defaultBranchRef -q .defaultBranchRef.name`).
+5. **Sincronizar e criar** com `gh issue develop`, que liga a branch à issue no GitHub:
+   ```sh
+   git fetch origin
+   gh issue develop "$issue" --name "$tipo/$resumo/$issue" --base "$base" --checkout
+   ```
+6. **Atualizar o Project**: Status "Em andamento"; passar `--inicio` com a data de hoje só se a Data de início da tarefa estiver vazia:
+   ```sh
+   projeto-atualizar-tarefa --projeto 8 --issue "$(gh issue view "$issue" --json url --jq .url)" \
+     --status "Em andamento" --inicio "$(date +%Y-%m-%d)"
+   ```
+
+## Regras
+
+- O número da issue fica sempre no final, como último trecho do nome.
+- Se uma branch foi enviada com nome errado, criar a certa com `gh issue develop` e apagar a remota antiga (`git push origin --delete <nome-antigo>`).

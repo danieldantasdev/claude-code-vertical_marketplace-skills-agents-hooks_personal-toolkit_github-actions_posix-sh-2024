@@ -1,0 +1,16 @@
+{
+  "name": "danieldantasdev",
+  "description": "Fonte canônica pessoal do Claude Code: skills, agentes e hooks usados em todos os repositórios de danieldantasdev",
+  "owner": {
+    "name": "danieldantasdev",
+    "url": "https://github.com/danieldantasdev"
+  },
+  "plugins": [
+    {
+      "name": "base",
+      "source": "./plugins/base",
+      "description": "Convenções de tarefa, branch, commit, PR e criação de repositório no GitHub, mais os hooks de guarda",
+      "version": "0.1.0"
+    }
+  ]
+}

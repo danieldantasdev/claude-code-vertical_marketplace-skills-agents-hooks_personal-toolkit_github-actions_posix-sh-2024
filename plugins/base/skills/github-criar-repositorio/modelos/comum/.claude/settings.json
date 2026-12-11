@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "{{MARKETPLACE_NOME}}": {
+      "source": {
+        "source": "github",
+        "repo": "{{MARKETPLACE_REPO}}"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "base@{{MARKETPLACE_NOME}}": true
+  }
+}

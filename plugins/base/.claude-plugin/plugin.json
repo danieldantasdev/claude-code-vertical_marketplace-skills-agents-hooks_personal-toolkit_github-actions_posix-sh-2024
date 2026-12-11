@@ -1,0 +1,11 @@
+{
+  "name": "base",
+  "version": "0.1.0",
+  "description": "Convenções de tarefa (GitHub Projects), branch, commit, PR e criação de repositório, com hooks de guarda em POSIX sh",
+  "author": {
+    "name": "danieldantasdev",
+    "url": "https://github.com/danieldantasdev"
+  },
+  "repository": "https://github.com/danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024",
+  "keywords": ["git", "github", "github-projects", "convencoes", "hooks"]
+}
