@@ -8,6 +8,7 @@ Fonte canônica pessoal do Claude Code: tudo o que vale para todos os meus proje
 | `plugins/base` | Skills, agente e hooks usados em todo projeto | Plugin `base@danieldantasdev` |
 | `claude-md/CLAUDE.md` | Regras globais | Link simbólico em `~/.claude/CLAUDE.md`, criado pelo `instalar.sh` |
 | `.github/workflows` | Workflows reutilizáveis do GitHub Actions | `uses: danieldantasdev/<este-repositório>/.github/workflows/<arquivo>.yml@v1` |
+| `conta/configurar-conta.sh` | Tipos e campos de issue da conta, em português | Roda uma vez por conta (idempotente) |
 | `testes` | Testes dos hooks | CI deste repositório |
 
 ## Instalar numa máquina
@@ -62,7 +63,12 @@ Skills:
 
 Tipos de tarefa, branch e commit: `feature`, `bugfix`, `hotfix`, `docs`, `chore`, `refactor`, `test`.
 
-Cada tarefa é completa e em português: responsável (o Daniel), rótulo de tipo e de prioridade, milestone e, no Project 8, os campos Status (A fazer, Em andamento, Em revisão, Concluído), Prioridade, Tipo, Estimativa (horas), Data de início e Data de entrega. O comando `projeto-atualizar-tarefa`, em `plugins/base/bin/`, preenche esses campos e fica no PATH do Claude Code enquanto o plugin está ativo.
+Cada tarefa é completa e em português: responsável (o Daniel), tipo de issue, campos de issue, rótulo de tipo e de prioridade, milestone e Status no Project 8 (A fazer, Em andamento, Em revisão, Concluído).
+
+- **Tipos de issue da conta:** Funcionalidade, Erro, Tarefa, Documentação, Manutenção, Refatoração e Testes.
+- **Campos de issue da conta:** Prioridade (Urgente, Alta, Média, Baixa), Esforço (Alto, Médio, Baixo), Data de início, Data de entrega e Estimativa (horas). Eles aparecem em todos os repositórios e também como colunas do Project 8.
+- **Configuração da conta:** `conta/configurar-conta.sh` cria e traduz os tipos e campos (precisa de `gh auth refresh -s user`). Pode rodar de novo sem efeito colateral.
+- **Comandos no PATH do plugin** (`plugins/base/bin/`): `issue-definir-campos` define tipo e campos de issue pelo nome; `projeto-atualizar-tarefa` põe a issue ou o PR no Project e define o Status.
 
 Rótulos padrão (`plugins/base/skills/github-criar-repositorio/rotulos.tsv`): `tipo: funcionalidade`, `tipo: correção`, `tipo: correção urgente`, `tipo: documentação`, `tipo: manutenção`, `tipo: refatoração`, `tipo: testes`, `prioridade: alta`, `prioridade: média`, `prioridade: baixa`, `situação: bloqueada`, `situação: precisa de decisão`, `acessibilidade`, `duplicada` e `descartada`. Os demais rótulos sem uso, como os padrões do GitHub em inglês, são removidos; um rótulo fora do padrão que já marca alguma issue ou PR é mantido, com aviso.
 

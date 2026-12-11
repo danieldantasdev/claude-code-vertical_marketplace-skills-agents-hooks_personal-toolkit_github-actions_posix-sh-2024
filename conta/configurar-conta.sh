@@ -41,10 +41,12 @@ tipo "" "Testes" "Testes automatizados, sem mudança de código de produção" G
 # Campos: nome antigo (ou vazio), nome novo, descrição, tipo de dado, opções (GraphQL) ou vazio
 campo() {
   antigo=$1 novo=$2 descricao=$3 dado=$4 opcoes=$5
-  id=$(campo_id "$novo")
-  [ -n "$id" ] || { [ -n "$antigo" ] && id=$(campo_id "$antigo"); } || true
   extra=""
-  [ -n "$opcoes" ] && extra=",options:[$opcoes]"
+  id=$(campo_id "$novo")
+  if [ -z "$id" ]; then
+    [ -n "$opcoes" ] && extra=",options:[$opcoes]"
+    [ -n "$antigo" ] && id=$(campo_id "$antigo")
+  fi
   if [ -n "$id" ]; then
     gql "mutation{updateIssueField(input:{id:\"$id\",name:\"$novo\",description:\"$descricao\"$extra}){clientMutationId}}" >/dev/null
     printf 'campo atualizado: %s\n' "$novo"

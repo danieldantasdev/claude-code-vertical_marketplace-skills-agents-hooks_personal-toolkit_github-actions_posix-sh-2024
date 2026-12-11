@@ -209,8 +209,7 @@ FIM
     printf 'aviso: não consegui definir o tipo e os campos da tarefa inicial\n' >&2
   if [ -n "$projeto" ]; then
     sh "$base_dir/../../bin/projeto-atualizar-tarefa" --projeto "$projeto" --dono "$dono" --issue "$url_tarefa" \
-      --status "A fazer" --prioridade "Média" --tipo "Manutenção" --estimativa 1 \
-      --inicio "$hoje" --entrega "$entrega" >/dev/null || \
+      --status "A fazer" >/dev/null || \
       printf 'aviso: não consegui preencher a tarefa inicial no Project\n' >&2
   fi
   printf 'Milestone: %s (entrega %s)\nTarefa inicial: %s\n' "$milestone" "$entrega" "$url_tarefa"

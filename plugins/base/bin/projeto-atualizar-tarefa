@@ -1,30 +1,23 @@
 #!/bin/sh
-# Adiciona uma issue ao GitHub Project (se ainda não estiver) e preenche os campos dela.
-# Fica em bin/ do plugin base, que o Claude Code põe no PATH do Bash enquanto o plugin está ativo.
+# Adiciona uma issue ou um PR ao GitHub Project (se ainda não estiver) e define o Status.
+# Prioridade, Esforço, datas e estimativa são campos de issue da conta (comando
+# issue-definir-campos) e aparecem no Project sozinhos.
+# Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
 # POSIX sh. Requer gh (escopo project) e jq.
 #
-# Uso: projeto-atualizar-tarefa --projeto N --issue URL [--status NOME] [--prioridade NOME]
-#        [--tipo NOME] [--estimativa HORAS] [--inicio AAAA-MM-DD] [--entrega AAAA-MM-DD] [--dono LOGIN]
-#
-# Nomes válidos no Project 8: Status (A fazer, Em andamento, Em revisão, Concluído),
-# Prioridade (Alta, Média, Baixa), Tipo (Funcionalidade, Correção, Correção urgente,
-# Documentação, Manutenção, Refatoração, Testes).
+# Uso: projeto-atualizar-tarefa --projeto N --issue URL [--status NOME] [--dono LOGIN]
+# Status no Project 8: A fazer, Em andamento, Em revisão, Concluído.
 
 set -eu
 
 erro() { printf 'erro: %s\n' "$1" >&2; exit 1; }
 
-projeto="" issue="" status="" prioridade="" tipo="" estimativa="" inicio="" entrega="" dono=""
+projeto="" issue="" status="" dono=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --projeto) projeto=${2-}; shift 2 ;;
     --issue) issue=${2-}; shift 2 ;;
     --status) status=${2-}; shift 2 ;;
-    --prioridade) prioridade=${2-}; shift 2 ;;
-    --tipo) tipo=${2-}; shift 2 ;;
-    --estimativa) estimativa=${2-}; shift 2 ;;
-    --inicio) inicio=${2-}; shift 2 ;;
-    --entrega) entrega=${2-}; shift 2 ;;
     --dono) dono=${2-}; shift 2 ;;
     *) erro "opção desconhecida: $1" ;;
   esac
@@ -34,35 +27,14 @@ done
 command -v jq >/dev/null 2>&1 || erro "jq não encontrado"
 dono=${dono:-$(gh api user --jq .login)}
 
+item_id=$(gh project item-add "$projeto" --owner "$dono" --url "$issue" --format json --jq .id)
+printf 'No Project %s: %s\n' "$projeto" "$issue"
+[ -n "$status" ] || exit 0
+
 projeto_id=$(gh project view "$projeto" --owner "$dono" --format json --jq .id)
 campos=$(gh project field-list "$projeto" --owner "$dono" --format json)
-item_id=$(gh project item-add "$projeto" --owner "$dono" --url "$issue" --format json --jq .id)
-
-campo_id() { printf '%s' "$campos" | jq -r --arg f "$1" '.fields[] | select(.name == $f) | .id'; }
-opcao_id() {
-  printf '%s' "$campos" | jq -r --arg f "$1" --arg o "$2" \
-    '.fields[] | select(.name == $f) | .options[]? | select(.name == $o) | .id'
-}
-
-definir_opcao() {
-  [ -n "$2" ] || return 0
-  c=$(campo_id "$1"); o=$(opcao_id "$1" "$2")
-  [ -n "$c" ] || erro "o Project não tem o campo $1"
-  [ -n "$o" ] || erro "o campo $1 não tem a opção $2"
-  gh project item-edit --id "$item_id" --project-id "$projeto_id" --field-id "$c" --single-select-option-id "$o" >/dev/null
-  printf '%s: %s\n' "$1" "$2"
-}
-definir_valor() {
-  [ -n "$3" ] || return 0
-  c=$(campo_id "$1")
-  [ -n "$c" ] || erro "o Project não tem o campo $1"
-  gh project item-edit --id "$item_id" --project-id "$projeto_id" --field-id "$c" "$2" "$3" >/dev/null
-  printf '%s: %s\n' "$1" "$3"
-}
-
-definir_opcao Status "$status"
-definir_opcao Prioridade "$prioridade"
-definir_opcao Tipo "$tipo"
-definir_valor "Estimativa (horas)" --number "$estimativa"
-definir_valor "Data de início" --date "$inicio"
-definir_valor "Data de entrega" --date "$entrega"
+campo=$(printf '%s' "$campos" | jq -r '.fields[] | select(.name == "Status") | .id')
+opcao=$(printf '%s' "$campos" | jq -r --arg o "$status" '.fields[] | select(.name == "Status") | .options[] | select(.name == $o) | .id')
+[ -n "$opcao" ] || erro "o Status não tem a opção $status"
+gh project item-edit --id "$item_id" --project-id "$projeto_id" --field-id "$campo" --single-select-option-id "$opcao" >/dev/null
+printf 'Status: %s\n' "$status"

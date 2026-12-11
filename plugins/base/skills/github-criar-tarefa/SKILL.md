@@ -1,11 +1,11 @@
 ---
 name: github-criar-tarefa
-description: Cria uma tarefa (issue) completa no repositório atual e a coloca no GitHub Project do Daniel, com responsável, tipo de issue, campos de issue, rótulos, milestone e campos do Project preenchidos, tudo em português. Use quando o usuário pedir para criar uma tarefa, issue ou card, ou quando precisar do número de uma tarefa que ainda não existe (por exemplo, para criar uma branch).
+description: Cria uma tarefa (issue) completa no repositório atual e a coloca no GitHub Project do Daniel, com responsável, tipo de issue, campos de issue, rótulos, milestone e Status preenchidos, tudo em português. Use quando o usuário pedir para criar uma tarefa, issue ou card, ou quando precisar do número de uma tarefa que ainda não existe (por exemplo, para criar uma branch).
 ---
 
 # Criar tarefa no GitHub Projects
 
-Toda branch nasce de uma tarefa. A tarefa é uma issue do repositório, sempre completa: responsável, tipo de issue, campos de issue, rótulos, milestone, corpo detalhado e campos do Project. Tudo em português.
+Toda branch nasce de uma tarefa. A tarefa é uma issue do repositório, sempre completa: responsável, tipo de issue, campos de issue, rótulos, milestone, corpo detalhado e Status no Project. Tudo em português.
 
 ## Pré-requisitos
 
@@ -15,17 +15,17 @@ Toda branch nasce de uma tarefa. A tarefa é uma issue do repositório, sempre c
 
 ## Tipos
 
-O tipo define o prefixo do título, o rótulo, o tipo de issue, o campo Tipo do Project e o primeiro trecho da branch:
+O tipo define o prefixo do título, o rótulo, o tipo de issue e o primeiro trecho da branch:
 
-| Tipo (título e branch) | Rótulo | Tipo de issue | Campo Tipo do Project |
-| --- | --- | --- | --- |
-| `feature` | `tipo: funcionalidade` | Funcionalidade | Funcionalidade |
-| `bugfix` | `tipo: correção` | Erro | Correção |
-| `hotfix` | `tipo: correção urgente` | Erro (com Prioridade Urgente) | Correção urgente |
-| `docs` | `tipo: documentação` | Documentação | Documentação |
-| `chore` | `tipo: manutenção` | Manutenção | Manutenção |
-| `refactor` | `tipo: refatoração` | Refatoração | Refatoração |
-| `test` | `tipo: testes` | Testes | Testes |
+| Tipo (título e branch) | Rótulo | Tipo de issue |
+| --- | --- | --- |
+| `feature` | `tipo: funcionalidade` | Funcionalidade |
+| `bugfix` | `tipo: correção` | Erro |
+| `hotfix` | `tipo: correção urgente` | Erro, com Prioridade Urgente |
+| `docs` | `tipo: documentação` | Documentação |
+| `chore` | `tipo: manutenção` | Manutenção |
+| `refactor` | `tipo: refatoração` | Refatoração |
+| `test` | `tipo: testes` | Testes |
 
 O tipo de issue Tarefa fica para trabalho que não vira código nem documento, como estudo ou organização.
 
@@ -40,7 +40,7 @@ O tipo de issue Tarefa fica para trabalho que não vira código nem documento, c
 | Campos de issue | Prioridade (Urgente, Alta, Média, Baixa), Esforço (Alto, Médio, Baixo), Data de início, Data de entrega e Estimativa (horas). São campos da conta e aparecem em todos os repositórios |
 | Rótulos | Um de tipo e um de prioridade (`prioridade: alta`, `prioridade: média` ou `prioridade: baixa`); `situação: ...` só se já nascer bloqueada |
 | Milestone | A milestone aberta a que a tarefa pertence (`gh api repos/{dono}/{repo}/milestones --jq '.[].title'`). Se não houver uma adequada, propor criar (título `vX.Y.Z · Tema`, descrição e data de entrega) |
-| Campos do Project | Status `A fazer`, Prioridade, Tipo, Estimativa (horas), Data de início e Data de entrega |
+| Project | Status `A fazer`. Prioridade, Esforço, datas e estimativa aparecem no Project sozinhos, porque são campos de issue; o tipo de issue também |
 
 ## Passos
 
@@ -60,11 +60,9 @@ O tipo de issue Tarefa fica para trabalho que não vira código nem documento, c
    issue-definir-campos --issue "$url" --tipo "$tipo_issue" --prioridade "$prioridade" \
      --esforco "$esforco" --inicio "$inicio" --entrega "$entrega" --estimativa "$horas"
    ```
-6. Pôr no Project e preencher os campos (o comando fica no `bin/` do plugin, já no PATH):
+6. Pôr no Project com Status "A fazer":
    ```sh
-   projeto-atualizar-tarefa --projeto 8 --issue "$url" --status "A fazer" \
-     --prioridade "$prioridade" --tipo "$campo_tipo" --estimativa "$horas" \
-     --inicio "$inicio" --entrega "$entrega"
+   projeto-atualizar-tarefa --projeto 8 --issue "$url" --status "A fazer"
    ```
 7. Devolver o número e o link. O número vai no final do nome da branch (skill `git-criar-branch`).
 

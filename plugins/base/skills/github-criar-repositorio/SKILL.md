@@ -53,7 +53,7 @@ Antes de escolher a versão de uma ferramenta para o nome, conferir a estável o
    - rótulos padrão de `rotulos.tsv` (os demais rótulos sem uso, como os padrões do GitHub em inglês, são removidos);
    - repositório ligado ao GitHub Project (padrão 8);
    - primeira milestone (`--milestone`, padrão "v0.1.0 · Estrutura inicial") com descrição e data de entrega (`--entrega`, padrão daqui a 14 dias);
-   - primeira tarefa, "chore: completa a configuração inicial do repositório", no nome do Daniel, com tipo de issue Manutenção, campos de issue (Prioridade Média, Esforço Baixo, datas e estimativa), rótulos `tipo: manutenção` e `prioridade: média`, a milestone e os campos do Project preenchidos;
+   - primeira tarefa, "chore: completa a configuração inicial do repositório", no nome do Daniel, com tipo de issue Manutenção, campos de issue (Prioridade Média, Esforço Baixo, datas e estimativa), rótulos `tipo: manutenção` e `prioridade: média`, a milestone e o Status "A fazer" no Project;
    - branch apagada automaticamente depois do merge do PR.
 5. Devolver o link do repositório, da milestone e da tarefa inicial.
 
