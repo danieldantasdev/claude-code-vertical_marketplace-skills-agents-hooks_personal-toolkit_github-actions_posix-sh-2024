@@ -7,6 +7,7 @@
 #
 # Uso: projeto-atualizar-tarefa --projeto N --issue URL [--status NOME] [--dono LOGIN]
 # Status no Project 8: A fazer, Em andamento, Em revisão, Concluído.
+# Em issues, também define o status nativo da issue (Todo, In progress, In review).
 
 set -eu
 
@@ -38,3 +39,25 @@ opcao=$(printf '%s' "$campos" | jq -r --arg o "$status" '.fields[] | select(.nam
 [ -n "$opcao" ] || erro "o Status não tem a opção $status"
 gh project item-edit --id "$item_id" --project-id "$projeto_id" --field-id "$campo" --single-select-option-id "$opcao" >/dev/null
 printf 'Status: %s\n' "$status"
+
+# Status da própria issue (lista fixa do GitHub, sem tradução): acompanha o Status do Project.
+case "$issue" in
+  */issues/*) ;;
+  *) exit 0 ;;
+esac
+case "$status" in
+  "A fazer") nativo="Todo" ;;
+  "Em andamento") nativo="In progress" ;;
+  "Em revisão") nativo="In review" ;;
+  *) exit 0 ;;
+esac
+repo=$(printf '%s' "$issue" | sed -E 's#https://github.com/([^/]+)/([^/]+)/issues/([0-9]+).*#\1 \2 \3#')
+set -- $repo
+issue_id=$(gh api graphql -f query="{repository(owner:\"$1\",name:\"$2\"){issue(number:$3){id}}}" --jq .data.repository.issue.id)
+status_id=$(gh api graphql -f query='{viewer{planningStatuses(first:20){nodes{id name}}}}' \
+  --jq ".data.viewer.planningStatuses.nodes[] | select(.name == \"$nativo\") | .id")
+if [ -n "$status_id" ] && gh api graphql -f query="mutation{setIssueStatus(input:{issueId:\"$issue_id\",statusId:\"$status_id\"}){clientMutationId}}" >/dev/null 2>&1; then
+  printf 'Status da issue: %s\n' "$nativo"
+else
+  printf 'aviso: não consegui definir o status da issue (%s)\n' "$nativo" >&2
+fi
