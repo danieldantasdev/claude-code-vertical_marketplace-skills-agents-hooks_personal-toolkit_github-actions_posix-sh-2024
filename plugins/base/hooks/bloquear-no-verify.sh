@@ -1,5 +1,6 @@
 #!/bin/sh
 # Bloqueia git commit e git push que pulam verificações (hooks do git ou assinatura).
+# shellcheck source=comum.sh
 . "$(dirname -- "$0")/comum.sh"
 ler_entrada
 eh_git_commit || eh_git_push || exit 0

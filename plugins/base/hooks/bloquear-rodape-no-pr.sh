@@ -1,6 +1,7 @@
 #!/bin/sh
 # Bloqueia commit, PR, issue ou comentário cujo texto tenha rodapé de atribuição ao Claude.
 # Também lê o arquivo passado em --body-file / -F do gh.
+# shellcheck source=comum.sh
 . "$(dirname -- "$0")/comum.sh"
 ler_entrada
 

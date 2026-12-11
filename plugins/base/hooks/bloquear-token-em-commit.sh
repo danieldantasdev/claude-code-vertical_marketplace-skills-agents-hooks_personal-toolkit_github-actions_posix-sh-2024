@@ -2,6 +2,7 @@
 # Bloqueia git commit quando o comando ou as mudanças do repositório contêm um token do GitHub.
 # Confere o que está no stage, as mudanças ainda não adicionadas e os arquivos novos,
 # porque o mesmo comando pode fazer "git add" e "git commit" juntos.
+# shellcheck source=comum.sh
 . "$(dirname -- "$0")/comum.sh"
 ler_entrada
 eh_git_commit || exit 0
@@ -13,7 +14,7 @@ if comando_contem "$padrao"; then
 fi
 
 command -v git >/dev/null 2>&1 || exit 0
-[ -n "$DIRETORIO" ] && cd "$DIRETORIO" 2>/dev/null
+if [ -n "$DIRETORIO" ]; then cd "$DIRETORIO" 2>/dev/null || exit 0; fi
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || exit 0
 
 if { git diff --cached; git diff; } 2>/dev/null | grep -E '^\+' | grep -Eq -- "$padrao"; then
