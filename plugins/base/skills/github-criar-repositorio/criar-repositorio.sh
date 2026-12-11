@@ -21,17 +21,21 @@ Opções:
   --topicos LISTA      tópicos separados por vírgula (até 20)
   --publico            cria público (padrão: privado)
   --conteudo CAMINHO   pasta ou .zip com conteúdo inicial (vai para developments/ em curso-dotnet)
-  --projeto NUMERO     número do GitHub Project das tarefas (gravado no CLAUDE.md)
+  --projeto NUMERO     número do GitHub Project das tarefas (padrão: 8; gravado no CLAUDE.md)
   --destino PASTA      onde montar o clone local (padrão: ./NOME)
   --marketplace REPO   repositório do marketplace (padrão: o repositório central do Daniel)
+  --milestone TITULO   primeira milestone (padrão: "v0.1.0 · Estrutura inicial")
+  --entrega DATA       data de entrega da milestone e da tarefa inicial, AAAA-MM-DD (padrão: daqui a 14 dias)
+  --sem-tarefa-inicial não cria a milestone nem a primeira tarefa
   --simular            monta localmente e mostra o resultado, sem criar nada no GitHub
 EOF
 }
 
 erro() { printf 'erro: %s\n' "$1" >&2; exit 1; }
 
-nome="" descricao="" tipo="" topicos="" visibilidade="--private" conteudo="" projeto=""
+nome="" descricao="" tipo="" topicos="" visibilidade="--private" conteudo="" projeto="8"
 destino="" marketplace="$MARKETPLACE_REPO_PADRAO" simular=0
+milestone="v0.1.0 · Estrutura inicial" entrega="" tarefa_inicial=1
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -45,6 +49,9 @@ while [ $# -gt 0 ]; do
     --destino) destino=${2-}; shift 2 ;;
     --marketplace) marketplace=${2-}; shift 2 ;;
     --simular) simular=1; shift ;;
+    --milestone) milestone=${2-}; shift 2 ;;
+    --entrega) entrega=${2-}; shift 2 ;;
+    --sem-tarefa-inicial) tarefa_inicial=0; shift ;;
     -h|--help) uso; exit 0 ;;
     *) uso >&2; erro "opção desconhecida: $1" ;;
   esac
@@ -53,6 +60,15 @@ done
 [ -n "$nome" ] || erro "--nome é obrigatório"
 [ -n "$descricao" ] || erro "--descricao é obrigatória"
 [ -n "$tipo" ] || erro "--tipo é obrigatório"
+
+hoje=$(date +%Y-%m-%d)
+if [ -z "$entrega" ]; then
+  entrega=$(date -v+14d +%Y-%m-%d 2>/dev/null || date -d '+14 days' +%Y-%m-%d)
+fi
+case "$entrega" in
+  [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;;
+  *) erro "--entrega deve estar no formato AAAA-MM-DD" ;;
+esac
 
 [ "${#nome}" -le 100 ] || erro "o nome tem ${#nome} caracteres; o GitHub aceita até 100"
 case "$nome" in
@@ -158,6 +174,43 @@ sh "$base_dir/aplicar-rotulos.sh" "$dono/$nome" >/dev/null || \
 if [ -n "$projeto" ]; then
   gh project link "$projeto" --owner "$dono" --repo "$nome" >/dev/null || \
     printf 'aviso: não consegui ligar o repositório ao Project %s\n' "$projeto" >&2
+fi
+
+gh repo edit "$dono/$nome" --delete-branch-on-merge --enable-issues --enable-projects >/dev/null || \
+  printf 'aviso: não consegui ajustar as configurações do repositório\n' >&2
+
+if [ "$tarefa_inicial" -eq 1 ]; then
+  gh api "repos/$dono/$nome/milestones" -f title="$milestone" \
+    -f description="Configuração inicial do repositório: estrutura, documentação e primeiras tarefas." \
+    -f due_on="${entrega}T23:59:59Z" >/dev/null
+  corpo=$(mktemp)
+  cat >"$corpo" <<FIM
+## Objetivo
+
+Deixar o repositório pronto para o trabalho do dia a dia.
+
+## O que fazer
+
+- [ ] Preencher a seção "Comandos" do CLAUDE.md
+- [ ] Revisar o README com o objetivo do projeto
+- [ ] Conferir rótulos, milestone e campos do Project
+- [ ] Criar as próximas tarefas com a skill github-criar-tarefa
+
+## Critério de pronto
+
+- CLAUDE.md e README descrevem o projeto e os comandos de build e teste
+FIM
+  url_tarefa=$(gh issue create --repo "$dono/$nome" \
+    --title "chore: completa a configuração inicial do repositório" --body-file "$corpo" \
+    --assignee @me --label "tipo: manutenção,prioridade: média" --milestone "$milestone")
+  rm -f "$corpo"
+  if [ -n "$projeto" ]; then
+    sh "$base_dir/../../bin/projeto-atualizar-tarefa" --projeto "$projeto" --dono "$dono" --issue "$url_tarefa" \
+      --status "A fazer" --prioridade "Média" --tipo "Manutenção" --estimativa 1 \
+      --inicio "$hoje" --entrega "$entrega" >/dev/null || \
+      printf 'aviso: não consegui preencher a tarefa inicial no Project\n' >&2
+  fi
+  printf 'Milestone: %s (entrega %s)\nTarefa inicial: %s\n' "$milestone" "$entrega" "$url_tarefa"
 fi
 
 printf '\nRepositório criado: https://github.com/%s/%s\n' "$dono" "$nome"

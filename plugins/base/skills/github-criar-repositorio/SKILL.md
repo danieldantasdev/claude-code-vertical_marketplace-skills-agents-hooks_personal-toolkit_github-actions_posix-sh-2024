@@ -34,6 +34,7 @@ Limite do GitHub: 100 caracteres. Se passar, propor onde encurtar.
 | Visibilidade | privado por padrão; público só se o usuário pedir |
 | Conteúdo inicial | pasta ou `.zip`, opcional |
 | GitHub Project | padrão: 8 ("Tarefas pessoais: todos os repositórios"); outro só se o usuário pedir |
+| Milestone inicial e entrega | padrão: "v0.1.0 · Estrutura inicial", entrega daqui a 14 dias |
 
 Antes de escolher a versão de uma ferramenta para o nome, conferir a estável ou LTS atual na fonte oficial.
 
@@ -45,11 +46,16 @@ Antes de escolher a versão de uma ferramenta para o nome, conferir a estável o
    ```sh
    sh "${CLAUDE_PLUGIN_ROOT}/skills/github-criar-repositorio/criar-repositorio.sh" \
      --nome "$nome" --descricao "$descricao" --tipo "$tipo" \
-     --topicos "$topicos" --projeto "$projeto" [--publico] [--conteudo "$caminho"]
+     --topicos "$topicos" --projeto "$projeto" --milestone "$milestone" --entrega "$entrega" \
+     [--publico] [--conteudo "$caminho"]
    ```
-4. O script já aplica os rótulos padrão em português (`rotulos.tsv`), remove os rótulos em inglês do GitHub e liga o repositório ao Project.
-5. Propor a primeira milestone (`v0.1.0 · Tema`, com descrição e data de entrega) e a primeira tarefa (skill `github-criar-tarefa`).
-6. Devolver o link do repositório.
+4. O script já deixa o repositório completo, tudo em português:
+   - rótulos padrão de `rotulos.tsv` (os demais rótulos sem uso, como os padrões do GitHub em inglês, são removidos);
+   - repositório ligado ao GitHub Project (padrão 8);
+   - primeira milestone (`--milestone`, padrão "v0.1.0 · Estrutura inicial") com descrição e data de entrega (`--entrega`, padrão daqui a 14 dias);
+   - primeira tarefa, "chore: completa a configuração inicial do repositório", no nome do Daniel, com rótulos `tipo: manutenção` e `prioridade: média`, a milestone e os campos do Project preenchidos;
+   - branch apagada automaticamente depois do merge do PR.
+5. Devolver o link do repositório, da milestone e da tarefa inicial.
 
 ## Regras
 
