@@ -51,9 +51,11 @@ case "$status" in
   "Em revisão") nativo="In review" ;;
   *) exit 0 ;;
 esac
-repo=$(printf '%s' "$issue" | sed -E 's#https://github.com/([^/]+)/([^/]+)/issues/([0-9]+).*#\1 \2 \3#')
-set -- $repo
-issue_id=$(gh api graphql -f query="{repository(owner:\"$1\",name:\"$2\"){issue(number:$3){id}}}" --jq .data.repository.issue.id)
+caminho=${issue#https://github.com/}
+dono_repo=${caminho%%/*}
+nome_repo=${caminho#*/}; nome_repo=${nome_repo%%/*}
+numero=${issue##*/issues/}; numero=${numero%%[!0-9]*}
+issue_id=$(gh api graphql -f query="{repository(owner:\"$dono_repo\",name:\"$nome_repo\"){issue(number:$numero){id}}}" --jq .data.repository.issue.id)
 status_id=$(gh api graphql -f query='{viewer{planningStatuses(first:20){nodes{id name}}}}' \
   --jq ".data.viewer.planningStatuses.nodes[] | select(.name == \"$nativo\") | .id")
 if [ -n "$status_id" ] && gh api graphql -f query="mutation{setIssueStatus(input:{issueId:\"$issue_id\",statusId:\"$status_id\"}){clientMutationId}}" >/dev/null 2>&1; then
