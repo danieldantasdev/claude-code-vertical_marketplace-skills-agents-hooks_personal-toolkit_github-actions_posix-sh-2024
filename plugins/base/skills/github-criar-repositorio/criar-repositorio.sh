@@ -202,7 +202,7 @@ Deixar o repositório pronto para o trabalho do dia a dia.
 FIM
   url_tarefa=$(gh issue create --repo "$dono/$nome" \
     --title "chore: completa a configuração inicial do repositório" --body-file "$corpo" \
-    --assignee @me --label "tipo: manutenção,prioridade: média" --milestone "$milestone")
+    --assignee @me --milestone "$milestone")
   rm -f "$corpo"
   sh "$base_dir/../../bin/issue-definir-campos" --issue "$url_tarefa" --tipo "Manutenção" \
     --prioridade "Média" --esforco "Baixo" --inicio "$hoje" --entrega "$entrega" --estimativa 1 >/dev/null || \

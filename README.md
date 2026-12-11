@@ -63,14 +63,14 @@ Skills:
 
 Tipos de tarefa, branch e commit: `feature`, `bugfix`, `hotfix`, `docs`, `chore`, `refactor`, `test`.
 
-Cada tarefa é completa e em português: responsável (o Daniel), tipo de issue, campos de issue, rótulo de tipo e de prioridade, milestone e Status no Project 8 (A fazer, Em andamento, Em revisão, Concluído).
+Cada tarefa é completa e em português: responsável (o Daniel), tipo de issue, campos de issue, milestone e Status no Project 8 (A fazer, Em andamento, Em revisão, Concluído).
 
 - **Tipos de issue da conta:** Funcionalidade, Erro, Tarefa, Documentação, Manutenção, Refatoração e Testes.
 - **Campos de issue da conta:** Prioridade (Urgente, Alta, Média, Baixa), Esforço (Alto, Médio, Baixo), Data de início, Data de entrega e Estimativa (horas). Eles aparecem em todos os repositórios e também como colunas do Project 8.
 - **Configuração da conta:** `conta/configurar-conta.sh` cria e traduz os tipos e campos (precisa de `gh auth refresh -s user`). Pode rodar de novo sem efeito colateral.
 - **Comandos no PATH do plugin** (`plugins/base/bin/`): `issue-definir-campos` define tipo e campos de issue pelo nome; `projeto-atualizar-tarefa` põe a issue ou o PR no Project e define o Status.
 
-Rótulos padrão (`plugins/base/skills/github-criar-repositorio/rotulos.tsv`): `tipo: funcionalidade`, `tipo: correção`, `tipo: correção urgente`, `tipo: documentação`, `tipo: manutenção`, `tipo: refatoração`, `tipo: testes`, `prioridade: alta`, `prioridade: média`, `prioridade: baixa`, `situação: bloqueada`, `situação: precisa de decisão`, `acessibilidade`, `duplicada` e `descartada`. Os demais rótulos sem uso, como os padrões do GitHub em inglês, são removidos; um rótulo fora do padrão que já marca alguma issue ou PR é mantido, com aviso.
+Rótulos padrão (`plugins/base/skills/github-criar-repositorio/rotulos.tsv`): `situação: bloqueada`, `situação: precisa de decisão`, `acessibilidade`, `duplicada` e `descartada`. Os demais rótulos sem uso, como os padrões do GitHub em inglês, são removidos; um rótulo fora do padrão que já marca alguma issue ou PR é mantido, com aviso. Tipo e prioridade não são rótulos: ficam no tipo de issue e no campo Prioridade.
 
 Um repositório criado pela skill `github-criar-repositorio` já nasce com esses rótulos, ligado ao Project 8, com a milestone "v0.1.0 · Estrutura inicial" e a primeira tarefa preenchida.
 

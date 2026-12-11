@@ -1,6 +1,6 @@
 ---
 name: github-criar-pr
-description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligado à tarefa da branch, com responsável, rótulos, milestone e Project preenchidos, tudo em português. Use quando o usuário pedir para abrir ou criar um PR.
+description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligado à tarefa da branch, com responsável, milestone, Project e os rótulos de situação da tarefa, se houver, tudo em português. Use quando o usuário pedir para abrir ou criar um PR.
 ---
 
 # Criar Pull Request
@@ -10,7 +10,7 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
 1. **Sincronizar**: `git fetch origin` e conferir que a branch está baseada no estado atual da branch de destino.
 2. **Conferir se já existe PR** para a branch: `gh pr list --head "$(git branch --show-current)" --state all`.
 3. **Branch de destino**: a branch padrão do repositório, salvo pedido diferente.
-4. **Tarefa**: o número é o último trecho do nome da branch (`feature/resumo/12` → `12`). Ler dela os rótulos e a milestone:
+4. **Tarefa**: o número é o último trecho do nome da branch (`feature/resumo/12` → `12`). Ler dela a milestone e os rótulos (só existem rótulos de situação ou acessibilidade; tipo e prioridade ficam na tarefa):
    ```sh
    gh issue view "$issue" --json labels,milestone --jq '{rotulos: [.labels[].name] | join(","), milestone: .milestone.title}'
    ```
@@ -50,7 +50,8 @@ Closes #12
 ```sh
 git push -u origin "$(git branch --show-current)"
 url=$(gh pr create --base "$base" --title "$titulo" --body-file "$arquivo_descricao" \
-  --assignee @me --label "$rotulos" --milestone "$milestone")
+  --assignee @me --milestone "$milestone")
+[ -n "$rotulos" ] && gh pr edit "$url" --add-label "$rotulos"
 projeto-atualizar-tarefa --projeto 8 --issue "$url" --status "Em revisão"
 projeto-atualizar-tarefa --projeto 8 --issue "$(gh issue view "$issue" --json url --jq .url)" --status "Em revisão"
 ```

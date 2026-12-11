@@ -1,31 +1,31 @@
 ---
 name: github-criar-tarefa
-description: Cria uma tarefa (issue) completa no repositório atual e a coloca no GitHub Project do Daniel, com responsável, tipo de issue, campos de issue, rótulos, milestone e Status preenchidos, tudo em português. Use quando o usuário pedir para criar uma tarefa, issue ou card, ou quando precisar do número de uma tarefa que ainda não existe (por exemplo, para criar uma branch).
+description: Cria uma tarefa (issue) completa no repositório atual e a coloca no GitHub Project do Daniel, com responsável, tipo de issue, campos de issue, milestone e Status preenchidos, tudo em português. Use quando o usuário pedir para criar uma tarefa, issue ou card, ou quando precisar do número de uma tarefa que ainda não existe (por exemplo, para criar uma branch).
 ---
 
 # Criar tarefa no GitHub Projects
 
-Toda branch nasce de uma tarefa. A tarefa é uma issue do repositório, sempre completa: responsável, tipo de issue, campos de issue, rótulos, milestone, corpo detalhado e Status no Project. Tudo em português.
+Toda branch nasce de uma tarefa. A tarefa é uma issue do repositório, sempre completa: responsável, tipo de issue, campos de issue, milestone, corpo detalhado e Status no Project. Tipo e prioridade não viram rótulo: já estão no tipo de issue e nos campos. Tudo em português.
 
 ## Pré-requisitos
 
 - `gh` autenticado com o escopo `project`. Se `gh project` responder erro de escopo, pedir ao usuário para rodar `gh auth refresh -s project` e parar.
 - Project: o número está no `CLAUDE.md` do repositório (linha `GitHub Project: <número>`). O padrão do Daniel para todos os repositórios é o **8**, "Tarefas pessoais: todos os repositórios" (https://github.com/users/danieldantasdev/projects/8).
-- Rótulos padrão no repositório. Se faltarem (`gh label list` sem os rótulos `tipo: ...`), aplicar com `sh "${CLAUDE_PLUGIN_ROOT}/skills/github-criar-repositorio/aplicar-rotulos.sh" <dono/repositorio>`.
+- Rótulos padrão no repositório. Se faltarem (`gh label list` sem os rótulos `situação: ...`), aplicar com `sh "${CLAUDE_PLUGIN_ROOT}/skills/github-criar-repositorio/aplicar-rotulos.sh" <dono/repositorio>`.
 
 ## Tipos
 
-O tipo define o prefixo do título, o rótulo, o tipo de issue e o primeiro trecho da branch:
+O tipo define o prefixo do título, o tipo de issue e o primeiro trecho da branch:
 
-| Tipo (título e branch) | Rótulo | Tipo de issue |
-| --- | --- | --- |
-| `feature` | `tipo: funcionalidade` | Funcionalidade |
-| `bugfix` | `tipo: correção` | Erro |
-| `hotfix` | `tipo: correção urgente` | Erro, com Prioridade Urgente |
-| `docs` | `tipo: documentação` | Documentação |
-| `chore` | `tipo: manutenção` | Manutenção |
-| `refactor` | `tipo: refatoração` | Refatoração |
-| `test` | `tipo: testes` | Testes |
+| Tipo (título e branch) | Tipo de issue |
+| --- | --- |
+| `feature` | Funcionalidade |
+| `bugfix` | Erro |
+| `hotfix` | Erro, com Prioridade Urgente |
+| `docs` | Documentação |
+| `chore` | Manutenção |
+| `refactor` | Refatoração |
+| `test` | Testes |
 
 O tipo de issue Tarefa fica para trabalho que não vira código nem documento, como estudo ou organização.
 
@@ -38,7 +38,7 @@ O tipo de issue Tarefa fica para trabalho que não vira código nem documento, c
 | Responsável | Sempre o Daniel: `--assignee @me` |
 | Tipo de issue | Pela tabela acima |
 | Campos de issue | Prioridade (Urgente, Alta, Média, Baixa), Esforço (Alto, Médio, Baixo), Data de início, Data de entrega e Estimativa (horas). São campos da conta e aparecem em todos os repositórios |
-| Rótulos | Um de tipo e um de prioridade (`prioridade: alta`, `prioridade: média` ou `prioridade: baixa`); `situação: ...` só se já nascer bloqueada |
+| Rótulos | Só quando acrescentam algo: `situação: bloqueada`, `situação: precisa de decisão`, `acessibilidade`. Nunca rótulo de tipo ou prioridade |
 | Milestone | A milestone aberta a que a tarefa pertence (`gh api repos/{dono}/{repo}/milestones --jq '.[].title'`). Se não houver uma adequada, propor criar (título `vX.Y.Z · Tema`, descrição e data de entrega) |
 | Project | Status `A fazer`. Prioridade, Esforço, datas e estimativa aparecem no Project sozinhos, porque são campos de issue; o tipo de issue também |
 
@@ -53,7 +53,8 @@ O tipo de issue Tarefa fica para trabalho que não vira código nem documento, c
 4. Criar a issue:
    ```sh
    url=$(gh issue create --title "$titulo" --body-file "$arquivo_corpo" \
-     --assignee @me --label "$rotulo_tipo,$rotulo_prioridade" --milestone "$milestone")
+     --assignee @me --milestone "$milestone")
+   # se houver rótulo de situação ou acessibilidade: gh issue edit "$url" --add-label "$rotulo"
    ```
 5. Definir o tipo e os campos de issue (comando no `bin/` do plugin):
    ```sh
@@ -70,6 +71,6 @@ O tipo de issue Tarefa fica para trabalho que não vira código nem documento, c
 
 - Nunca inventar número de tarefa. Se a issue não existe, criar antes.
 - Uma tarefa, um tipo. Trabalho de tipos diferentes vira tarefas diferentes; se forem partes de uma entrega maior, usar sub-issues (`gh issue edit` não cria; usar a interface ou `gh api graphql` com `addSubIssue`).
-- Tudo em português: título, corpo, tipo, rótulos, milestone e campos.
+- Tudo em português: título, corpo, tipo, milestone, campos e rótulos.
 - Os tipos e campos de issue da conta são criados e traduzidos por `conta/configurar-conta.sh` no repositório central.
 - Não fechar issue manualmente: ela fecha no merge do PR, pelo `Closes #N` (skill `github-criar-pr`).

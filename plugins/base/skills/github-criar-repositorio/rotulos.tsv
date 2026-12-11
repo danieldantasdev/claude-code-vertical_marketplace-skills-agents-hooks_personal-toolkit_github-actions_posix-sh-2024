@@ -1,13 +1,3 @@
-tipo: funcionalidade	1d76db	Nova funcionalidade ou melhoria (feature)
-tipo: correção	d73a4a	Erro em desenvolvimento ou homologação (bugfix)
-tipo: correção urgente	b60205	Erro em produção ou publicado (hotfix)
-tipo: documentação	0075ca	Só documentação, sem mudança de código (docs)
-tipo: manutenção	cfd3d7	Configuração, dependências, scripts e CI (chore)
-tipo: refatoração	5319e7	Reestruturação sem mudar comportamento (refactor)
-tipo: testes	0e8a16	Testes automatizados (test)
-prioridade: alta	b60205	Fazer antes das outras
-prioridade: média	fbca04	Prioridade normal
-prioridade: baixa	c2e0c6	Pode esperar
 situação: bloqueada	000000	Depende de algo externo para continuar
 situação: precisa de decisão	d4c5f9	Aguarda uma escolha do responsável
 duplicada	cccccc	Já existe outra tarefa igual
