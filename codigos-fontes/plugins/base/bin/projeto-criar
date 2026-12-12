@@ -6,7 +6,9 @@
 # Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
 # POSIX sh. Requer gh (escopo project) e jq.
 #
-# Uso: projeto-criar --repo DONO/NOME [--titulo TEXTO] [--descricao TEXTO] [--sem-ligar]
+# Uso: projeto-criar --repo DONO/NOME [--titulo TEXTO] [--descricao TEXTO] [--visibilidade publico|privado] [--sem-ligar]
+# --visibilidade: a mesma do repositório (padrão: privado). Público exige os campos de issue da conta
+#   com visibilidade pública (configurar-conta.sh já os deixa assim).
 # --sem-ligar: não liga ao repositório (para quando ele ainda não existe; ligar depois com gh project link).
 # Escreve na saída padrão só o número do Project criado.
 
@@ -15,19 +17,24 @@ set -eu
 erro() { printf 'erro: %s\n' "$1" >&2; exit 1; }
 aviso() { printf 'aviso: %s\n' "$1" >&2; }
 
-repo="" titulo="" descricao="" ligar=1
+repo="" titulo="" descricao="" ligar=1 visibilidade=privado
 while [ $# -gt 0 ]; do
   case "$1" in
     --repo) repo=${2-}; shift 2 ;;
     --titulo) titulo=${2-}; shift 2 ;;
     --descricao) descricao=${2-}; shift 2 ;;
     --sem-ligar) ligar=0; shift ;;
+    --visibilidade) visibilidade=${2-}; shift 2 ;;
     *) erro "opção desconhecida: $1" ;;
   esac
 done
 case "$repo" in
   */*) ;;
   *) erro "--repo é obrigatório, no formato DONO/NOME" ;;
+esac
+case "$visibilidade" in
+  publico|privado) ;;
+  *) erro "visibilidade desconhecida: $visibilidade (use publico ou privado)" ;;
 esac
 command -v jq >/dev/null 2>&1 || erro "jq não encontrado"
 dono=${repo%%/*}
@@ -67,8 +74,10 @@ gh api graphql -f query='mutation($f:ID!,$a:String!,$b:String!,$c:String!){updat
 # Campos de issue da conta como colunas do Project.
 gh api graphql -f query='{viewer{issueFields(first:50){nodes{... on IssueFieldSingleSelect{id} ... on IssueFieldDate{id} ... on IssueFieldNumber{id} ... on IssueFieldText{id}}}}}' \
   --jq '.data.viewer.issueFields.nodes[].id // empty' 2>/dev/null | while IFS= read -r campo; do
-  gh api graphql -f query="mutation{createProjectV2IssueField(input:{projectId:\"$projeto_id\",issueFieldId:\"$campo\"}){clientMutationId}}" \
-    >/dev/null 2>&1 || aviso "não consegui adicionar o campo de issue $campo ao Project"
+  adicionar="mutation{createProjectV2IssueField(input:{projectId:\"$projeto_id\",issueFieldId:\"$campo\"}){clientMutationId}}"
+  gh api graphql -f query="$adicionar" >/dev/null 2>&1 ||
+    { sleep 3; gh api graphql -f query="$adicionar" >/dev/null 2>&1; } ||
+    aviso "não consegui adicionar o campo de issue $campo ao Project"
 done
 
 sh "$(dirname -- "$0")/projeto-criar-visualizacoes" --projeto "$numero" --dono "$dono" >/dev/null || \
@@ -76,5 +85,11 @@ sh "$(dirname -- "$0")/projeto-criar-visualizacoes" --projeto "$numero" --dono "
 
 [ "$ligar" -eq 0 ] || gh project link "$numero" --owner "$dono" --repo "$nome" >/dev/null || \
   aviso "não consegui ligar o Project $numero ao repositório $repo"
+
+if [ "$visibilidade" = publico ]; then
+  # shellcheck disable=SC2016 # $p é variável do GraphQL, não do shell
+  gh api graphql -f query='mutation($p: ID!) { updateProjectV2(input: {projectId: $p, public: true}) { projectV2 { public } } }' \
+    -f p="$projeto_id" >/dev/null || aviso "não consegui deixar o Project público; confira se os campos de issue da conta têm visibilidade pública"
+fi
 
 printf '%s\n' "$numero"

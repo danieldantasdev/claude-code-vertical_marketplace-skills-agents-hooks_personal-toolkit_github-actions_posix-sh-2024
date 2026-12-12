@@ -4,6 +4,20 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [1.12.0] · Visibilidade do Project - 2026-12-12
+
+### Adicionado
+
+- `projeto-criar --visibilidade publico|privado`: o Project de cada repositório novo nasce com a mesma visibilidade do repositório, que a skill `github-criar-repositorio` repassa.
+
+### Alterado
+
+- `configurar-conta.sh` cria e atualiza os campos de issue com visibilidade pública; com a restrita, o GitHub não deixa o Project ficar público. Os cinco campos da conta e o Project do repositório central já estão públicos.
+
+### Corrigido
+
+- `projeto-criar` tenta de novo, uma vez, adicionar um campo de issue ao Project quando o GitHub recusa na primeira tentativa.
+
 ## [1.11.0] · Licença AGPL-3.0 - 2026-12-12
 
 ### Alterado

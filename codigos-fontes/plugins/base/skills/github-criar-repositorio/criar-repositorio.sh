@@ -109,7 +109,7 @@ mkdir -p "$destino"
 
 # 0. Project do repositório: cada repositório tem o seu, criado aqui e ligado depois do push
 if [ "$simular" -eq 0 ] && [ -z "$projeto" ]; then
-  projeto=$(sh "$base_dir/../../bin/projeto-criar" --repo "$dono/$nome" --descricao "$descricao" --sem-ligar) || \
+  projeto=$(sh "$base_dir/../../bin/projeto-criar" --repo "$dono/$nome" --descricao "$descricao" --visibilidade "$visibilidade" --sem-ligar) || \
     erro "não consegui criar o GitHub Project do repositório"
   printf "Project criado: https://github.com/users/%s/projects/%s\n" "$dono" "$projeto"
 fi

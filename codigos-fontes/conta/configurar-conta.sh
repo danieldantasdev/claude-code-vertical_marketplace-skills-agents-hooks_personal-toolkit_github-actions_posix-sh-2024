@@ -38,6 +38,7 @@ tipo "" "Manutenção" "Configuração, dependências, scripts e CI" ORANGE
 tipo "" "Refatoração" "Reestruturação sem mudar comportamento" PURPLE
 tipo "" "Testes" "Testes automatizados, sem mudança de código de produção" GREEN
 
+# Visibilidade pública (ALL): com a restrita (RESTRICTED), o GitHub não deixa um Project com esses campos ficar público.
 # Campos: nome antigo (ou vazio), nome novo, descrição, tipo de dado, opções (GraphQL) ou vazio
 campo() {
   antigo=$1 novo=$2 descricao=$3 dado=$4 opcoes=$5
@@ -48,10 +49,10 @@ campo() {
     [ -n "$antigo" ] && id=$(campo_id "$antigo")
   fi
   if [ -n "$id" ]; then
-    gql "mutation{updateIssueField(input:{id:\"$id\",name:\"$novo\",description:\"$descricao\"$extra}){clientMutationId}}" >/dev/null
+    gql "mutation{updateIssueField(input:{id:\"$id\",name:\"$novo\",description:\"$descricao\",visibility:ALL$extra}){clientMutationId}}" >/dev/null
     printf 'campo atualizado: %s\n' "$novo"
   else
-    gql "mutation{createIssueField(input:{ownerId:\"$dono_id\",name:\"$novo\",description:\"$descricao\",dataType:$dado$extra}){clientMutationId}}" >/dev/null
+    gql "mutation{createIssueField(input:{ownerId:\"$dono_id\",name:\"$novo\",description:\"$descricao\",dataType:$dado,visibility:ALL$extra}){clientMutationId}}" >/dev/null
     printf 'campo criado: %s\n' "$novo"
   fi
 }
