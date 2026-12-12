@@ -8,7 +8,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ### Adicionado
 
-- Todo repositório novo nasce com LICENSE, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, SUPPORT, GOVERNANCE, MAINTAINERS, ROADMAP, CHANGELOG, `documentacao/decisoes` (índice e modelo), modelos de issue (funcionalidade, erro, tarefa) e de PR, `.editorconfig` e `.gitattributes`.
+- Todo repositório novo nasce com LICENSE, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, SUPPORT, GOVERNANCE, MAINTAINERS, ROADMAP, CHANGELOG, `documentacoes/registros-de-decisao-de-arquitetura` (índice e modelo), modelos de issue (funcionalidade, erro, tarefa) e de PR, `.editorconfig` e `.gitattributes`.
 - Opção `--licenca reservados|mit` na skill `github-criar-repositorio`; o padrão é "todos os direitos reservados".
 - Os mesmos arquivos no repositório central.
 

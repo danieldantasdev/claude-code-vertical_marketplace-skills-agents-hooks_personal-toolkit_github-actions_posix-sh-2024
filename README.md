@@ -95,7 +95,7 @@ Um repositório criado pela skill `github-criar-repositorio` já nasce com esses
 | `MAINTAINERS.md` | Quem mantém e revisa |
 | `ROADMAP.md` | Agora, próximo, depois e fora do escopo |
 | `CHANGELOG.md` | Mudanças por versão, no formato Keep a Changelog |
-| `documentacao/decisoes/` | Índice e modelo de registro de decisão de arquitetura |
+| `documentacoes/registros-de-decisao-de-arquitetura/` | Índice e modelo de registro de decisão de arquitetura |
 | `.github/ISSUE_TEMPLATE/` | Modelos Funcionalidade, Erro e Tarefa, já com o tipo de issue; issue em branco desligada |
 | `.github/pull_request_template.md` | As seções do PR (O que mudou, Tarefa, Como testar, Checklist, Observações) |
 | `.github/CODEOWNERS` | O Daniel como revisor de tudo |
