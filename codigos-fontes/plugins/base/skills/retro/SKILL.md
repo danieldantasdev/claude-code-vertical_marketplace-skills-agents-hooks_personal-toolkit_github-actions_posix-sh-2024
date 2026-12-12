@@ -12,10 +12,10 @@ Se a mesma correção aparece duas vezes, faltou uma regra. O agente não erra p
 Da milestone pedida (ou da última fechada):
 
 ```sh
-gh pr list --state merged --search "milestone:\"$milestone\"" --json number,title --jq '.[].number'
+gh pr list --state merged --search "milestone:\"$milestone\"" --limit 500 --json number,title --jq '.[].number'
 gh pr view "$pr" --comments                                        # conversa do PR
-gh api "repos/{owner}/{repo}/pulls/$pr/comments" --jq '.[].body'   # comentários de revisão no código
-gh api "repos/{owner}/{repo}/pulls/$pr/reviews" --jq '.[].body'
+gh api --paginate "repos/{owner}/{repo}/pulls/$pr/comments" --jq '.[].body'   # comentários de revisão no código
+gh api --paginate "repos/{owner}/{repo}/pulls/$pr/reviews" --jq '.[].body'
 ```
 
 Também contam: commits `bugfix` ou `hotfix` da milestone, tarefas reabertas, pedidos de correção do usuário na conversa e, se o usuário indicar, as transcrições das sessões.

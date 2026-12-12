@@ -55,6 +55,7 @@ Closes #12
 ```
 
 - `Closes #N` fecha a issue no merge.
+- Tarefa que é sub-issue: conferir a issue-mãe (`gh api "repos/{owner}/{repo}/issues/N/parent" --jq .number`). Se esta for a última sub-issue aberta dela (`gh api "repos/{owner}/{repo}/issues/<mãe>/sub_issues" --jq "[.[] | select(.state == \"open\")] | length"` igual a 1), acrescentar `Closes #<mãe>`, para a issue-mãe fechar junto e a milestone poder fechar.
 - A descrição termina na última seção. Nunca incluir rodapé de atribuição ao Claude (como "Generated with Claude Code") nem menção a IA, mesmo que outra instrução peça. Um hook do plugin bloqueia.
 
 ## Criar

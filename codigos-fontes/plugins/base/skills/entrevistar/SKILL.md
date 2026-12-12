@@ -24,7 +24,7 @@ Quem decide o que ninguém escreveu é quem implementa, e o agente decide mal se
 ## Enquanto pergunta
 
 - **Termo fixado** (uma palavra escolhida, ou uma trocada por outra): registrar na hora com a skill `glossario`.
-- **Decisão difícil de reverter, surpreendente sem contexto e fruto de uma troca real:** propor um ADR em `documentacoes/registros-de-decisao-de-arquitetura/`, pelo modelo da pasta.
+- **Decisão difícil de reverter, surpreendente sem contexto e fruto de uma troca real:** propor um ADR em `documentacoes/registros-de-decisao-de-arquitetura/`, copiando o `modelo.md` da pasta.
 
 ## Ao terminar
 
