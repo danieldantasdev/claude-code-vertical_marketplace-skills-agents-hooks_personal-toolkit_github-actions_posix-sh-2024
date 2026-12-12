@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Adicionado
+
+- `.github/FUNDING.yml` com o GitHub Sponsors do Daniel neste repositório e em todo repositório novo; o botão "Sponsor" aparece depois de ativar "Sponsorships" nas configurações do repositório.
+
 ## [1.5.0] · Documentação junto com as mudanças - 2026-12-12
 
 ### Adicionado
