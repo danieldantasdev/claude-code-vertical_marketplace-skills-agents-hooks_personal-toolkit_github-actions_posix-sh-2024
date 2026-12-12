@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [1.12.0] · Visibilidade do Project - 2026-12-12
+
 ### Adicionado
 
 - `projeto-criar --visibilidade publico|privado`: o Project de cada repositório novo nasce com a mesma visibilidade do repositório, que a skill `github-criar-repositorio` repassa.
