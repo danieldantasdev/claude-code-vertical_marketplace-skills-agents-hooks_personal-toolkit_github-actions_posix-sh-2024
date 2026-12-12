@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [1.7.0] · Organização das pastas - 2026-12-12
+
 ### Alterado
 
 - Na raiz ficam só `codigos-fontes/`, `documentacoes/` e `testes/`: o plugin, o CLAUDE.md global, a configuração da conta e o `instalar.sh` foram para `codigos-fontes/`. Depois do `git pull`, rode `sh codigos-fontes/instalar.sh` de novo para refazer o link do `~/.claude/CLAUDE.md`.
