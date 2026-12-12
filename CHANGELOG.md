@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [1.14.1] · Calibração do loop autônomo - 2026-12-12
+
 ### Alterado
 
 - As instruções do loop autônomo pedem que cada volta rode todos os testes (`for t in testes/*/*.sh`) e as verificações do README antes do commit, e liste o resultado de cada uma no resumo.
