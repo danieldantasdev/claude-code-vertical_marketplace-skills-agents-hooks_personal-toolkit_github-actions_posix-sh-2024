@@ -38,7 +38,7 @@ O tipo de issue Tarefa fica para trabalho que não vira código nem documento, c
 | Responsável | Sempre o Daniel: `--assignee @me` |
 | Tipo de issue | Pela tabela acima |
 | Campos de issue | Prioridade (Urgente, Alta, Média, Baixa), Esforço (Alto, Médio, Baixo), Data de início, Data de entrega e Estimativa (horas). São campos da conta e aparecem em todos os repositórios |
-| Rótulos | Pelo menos um de **área** (o que a tarefa toca; `gh label list --search "área:"` mostra os do repositório, por exemplo `área: capítulo` ou `área: hooks`). Quando se aplicar: `situação: bloqueada`, `situação: precisa de decisão`, `origem: leitor`, `origem: revisão-técnica`, `acessibilidade`. Nunca rótulo de tipo ou prioridade |
+| Rótulos | Pelo menos um de **área** (o que a tarefa toca; `gh label list --search "área:"` mostra os do repositório, por exemplo `área: capítulo` ou `área: hooks`). Quando se aplicar: `situação: bloqueada`, `situação: precisa de decisão`, `origem: leitor`, `origem: revisão-técnica`, `acessibilidade` e, em tarefa saída de uma spec, `execução: autônoma` ou `execução: com humano`. Nunca rótulo de tipo ou prioridade |
 | Milestone | A milestone aberta a que a tarefa pertence (`gh api repos/{dono}/{repo}/milestones --jq '.[].title'`). Se não houver uma adequada, propor criar (título `vX.Y.Z · Tema`, descrição e data de entrega) |
 | Project | Status `A fazer`. Prioridade, Esforço, datas e estimativa aparecem no Project sozinhos, porque são campos de issue; o tipo de issue também |
 
@@ -70,7 +70,7 @@ O tipo de issue Tarefa fica para trabalho que não vira código nem documento, c
 ## Regras
 
 - Nunca inventar número de tarefa. Se a issue não existe, criar antes.
-- Uma tarefa, um tipo. Trabalho de tipos diferentes vira tarefas diferentes; se forem partes de uma entrega maior, usar sub-issues (`gh issue edit` não cria; usar a interface ou `gh api graphql` com `addSubIssue`).
+- Uma tarefa, um tipo. Trabalho de tipos diferentes vira tarefas diferentes; se forem partes de uma entrega maior, usar a skill `spec-para-tarefas`, que cria a issue-mãe, as sub-issues e os bloqueios pela API REST.
 - Tudo em português: título, corpo, tipo, milestone, campos e rótulos.
 - Os tipos e campos de issue da conta são criados e traduzidos por `codigos-fontes/conta/configurar-conta.sh` no repositório central.
 - Não fechar issue manualmente: ela fecha no merge do PR, pelo `Closes #N` (skill `github-criar-pr`).
