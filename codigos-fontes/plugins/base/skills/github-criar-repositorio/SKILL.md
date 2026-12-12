@@ -61,6 +61,7 @@ Antes de escolher a versão de uma ferramenta para o nome, conferir a estável o
    - arquivos de comunidade, em português: `LICENSE` (conforme `--licenca`, textos em `licencas/`), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`, `GOVERNANCE.md`, `MAINTAINERS.md`, `ROADMAP.md`, `CHANGELOG.md`, `documentacoes/registros-de-decisao-de-arquitetura/` (índice e modelo de ADR), modelos de issue (Funcionalidade, Erro e Tarefa, já com o tipo de issue) e de PR em `.github/`, o workflow `changelog` (recusa PR sem mudança no CHANGELOG, salvo com o rótulo `sem changelog`), o `.github/FUNDING.yml` (botão "Sponsor" para o GitHub Sponsors do Daniel; o script liga a opção "Sponsorships" do repositório pelo GraphQL), `.editorconfig` e `.gitattributes`. Com eles o perfil de comunidade do GitHub (Insights → Community Standards) fica completo;
    - branch apagada automaticamente depois do merge do PR.
    - GitHub Discussions desligado: a API do GitHub não cria nem renomeia categorias de discussão, e o padrão é não ter passo manual;
+   - Dependency graph ligado, junto com os alertas do Dependabot: a API não tem chave só para o Dependency graph, e ligar os alertas (`PUT /repos/DONO/REPO/vulnerability-alerts`) liga os dois;
 5. Devolver o link do repositório, do Project, da milestone e da tarefa inicial.
 
 ## Regras

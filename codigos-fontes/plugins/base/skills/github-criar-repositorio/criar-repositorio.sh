@@ -190,6 +190,10 @@ fi
 gh repo edit "$dono/$nome" --delete-branch-on-merge --enable-issues --enable-projects --enable-discussions=false >/dev/null || \
   printf 'aviso: não consegui ajustar as configurações do repositório\n' >&2
 
+# Dependency graph: a API não tem chave só para ele; ligar os alertas do Dependabot liga os dois.
+gh api -X PUT "repos/$dono/$nome/vulnerability-alerts" >/dev/null || \
+  printf 'aviso: não consegui ligar o Dependency graph\n' >&2
+
 # Botão "Sponsor" (FUNDING.yml): a opção Sponsorships só é ligada pelo GraphQL.
 id_repo=$(gh api "repos/$dono/$nome" --jq .node_id)
 # shellcheck disable=SC2016 # $id é variável do GraphQL, não do shell
