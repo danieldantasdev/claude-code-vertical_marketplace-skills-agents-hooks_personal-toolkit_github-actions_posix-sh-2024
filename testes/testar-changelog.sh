@@ -46,4 +46,5 @@ set +e
 sh "$cmd" --fechar v1.1.0 --tema "De novo" --arquivo "$arquivo" >/dev/null 2>&1; confere $? 2 "não fecha a mesma versão duas vezes"
 set -e
 
-[ "$falhas" -eq 0 ] && echo "Todos os casos passaram" || { echo "$falhas caso(s) falharam"; exit 1; }
+if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
+echo "Todos os casos passaram"
