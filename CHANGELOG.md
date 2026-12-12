@@ -4,6 +4,15 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Adicionado
+
+- Skills `alinhamento-criar-prototipo` (variantes descartáveis para decidir), `github-planejar-qa` (portas sem volta e plano de QA no PR), `sessao-criar-passagem` (passagem de contexto para outra conversa) e `codigo-diagnosticar-erro` (reprodução que vira teste antes da correção).
+- Rótulo `revisão: porta sem volta` e seção "Porta sem volta" no modelo de PR. Nos repositórios que já existem, rodar de novo `aplicar-rotulos.sh`.
+
+### Alterado
+
+- `github-criar-pr` chama a `github-planejar-qa` antes do merge; `github-mesclar-pr` confirma com o Daniel um PR com porta sem volta; o `revisor-de-codigo` aponta porta sem volta sem o rótulo.
+
 ## [1.13.1] · Nomes das skills - 2026-12-12
 
 ### Alterado

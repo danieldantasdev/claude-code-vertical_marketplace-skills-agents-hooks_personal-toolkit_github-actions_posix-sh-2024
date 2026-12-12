@@ -1,0 +1,46 @@
+---
+name: github-planejar-qa
+description: Antes do merge, marca as portas sem volta do PR para revisão obrigatória do Daniel e escreve um plano de QA (cenários, casos de borda e critérios de aceite) para usar a mudança de verdade; o que o teste manual encontrar vira tarefa. Use antes de pedir o merge de um PR que muda comportamento, ou quando o usuário pedir um plano de QA ou de testes manuais.
+---
+
+# Plano de QA e portas sem volta
+
+Testes verdes não provam que a mudança funciona para quem usa. Antes do merge, alguém usa a mudança de verdade, guiado por um plano. E a parte que um revert não desfaz recebe revisão atenta, enquanto o resto pode ter revisão leve.
+
+## 1. Achar as portas sem volta
+
+Ler o diff (`git diff origin/main...HEAD`) e a tarefa. É porta sem volta o que um revert não desfaz:
+
+| Tipo | Exemplos |
+| --- | --- |
+| Dados | migração de esquema, exclusão ou conversão de dados |
+| Fora do repositório | chamada a serviço externo, publicação (release, Amazon KDP, pacote), e-mail ou mensagem |
+| Segurança | autenticação, permissões, visibilidade de repositório ou de Project, segredos |
+| Histórico | licença, tags e releases publicados, reescrita do git |
+
+O `PADROES.md` do repositório pode listar outras. Se houver alguma:
+
+- pôr o rótulo `revisão: porta sem volta` no PR (`gh pr edit "$pr" --add-label "revisão: porta sem volta"`);
+- preencher a seção `## Porta sem volta` do PR com o que é, o arquivo e como seria desfazer à mão;
+- quando der, deixar a porta sem volta no último PR, e o que pode ser desfeito nos anteriores.
+
+## 2. Escrever o plano de QA
+
+Na seção `## Como testar` do PR, uma lista que outra pessoa consiga seguir sem perguntar:
+
+- **Preparação:** o que instalar, configurar ou gerar antes.
+- **Cenários:** o caminho principal, passo a passo, com o resultado esperado de cada passo.
+- **Casos de borda:** entrada vazia, muito grande ou errada, falta de rede, primeira execução, repetição.
+- **Critério de aceite:** o que precisa ser verdade para o merge.
+
+Num livro, os cenários são abrir o EPUB no Kindle Previewer (telas pequena e grande, modo escuro), conferir figuras, tabelas e código, e gerar o PDF.
+
+## 3. Depois do teste
+
+Cada problema encontrado vira uma tarefa (skill `github-criar-tarefa`), ligada à tarefa do PR, ou um ajuste no próprio PR, se for pequeno e da mesma tarefa. Rodar o plano de novo até passar.
+
+## Regras
+
+- PR com o rótulo `revisão: porta sem volta` só é mesclado com o Daniel tendo lido a seção da porta sem volta.
+- O plano é escrito antes de testar, não depois.
+- Tudo em português.
