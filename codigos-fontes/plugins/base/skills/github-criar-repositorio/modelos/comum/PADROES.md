@@ -15,4 +15,4 @@ As regras que este repositório segue. O agente lê este arquivo antes de mudar 
 
 ## Portas sem volta
 
-Mudanças que não se desfazem com um revert pedem revisão atenta e são marcadas no PR. Por exemplo: migração de dados, licença, visibilidade do repositório, publicação de uma versão ou de um livro.
+Mudanças que não se desfazem com um revert pedem revisão atenta e são marcadas no PR, com o rótulo `revisão: porta sem volta` e a seção "Porta sem volta". Os tipos estão na tabela da skill `github-planejar-qa`; aqui ficam só os exemplos deste repositório (preencher; por exemplo: migração de dados, publicação de uma versão ou de um livro).

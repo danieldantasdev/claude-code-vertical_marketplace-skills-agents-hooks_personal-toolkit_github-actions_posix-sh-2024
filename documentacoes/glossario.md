@@ -23,11 +23,12 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Spec | Descrição do estado final de uma mudança grande, numa issue-mãe, de onde saem as tarefas verticais | PRD |
 | Entrevista | Conversa em que o agente pergunta, uma questão por vez e com resposta recomendada, até não sobrar decisão aberta (skill `alinhamento-entrevistar-mudanca`) | grill |
 | Retrospectiva | Revisão do fim da milestone que transforma correções repetidas em regra, documento ou skill (skill `github-fazer-retrospectiva`) | retro |
-| Porta sem volta | Mudança que um revert não desfaz, como licença, visibilidade, migração, publicação ou histórico; o PR leva o rótulo `revisão: porta sem volta` | mudança irreversível |
+| Porta sem volta | Mudança que um revert não desfaz; os tipos estão na tabela da skill `github-planejar-qa` e o PR leva o rótulo `revisão: porta sem volta` | mudança irreversível |
 | Plano de QA | Roteiro para usar a mudança de verdade antes do merge: preparação, cenários, casos de borda e critério de aceite (skill `github-planejar-qa`) | roteiro de testes |
 | Protótipo | Variante descartável, numa branch `prototipo/...` que nunca é mesclada, construída para tomar uma decisão (skill `alinhamento-criar-prototipo`) | POC, spike |
 | Passagem de contexto | Documento curto que deixa outra conversa continuar o trabalho, guardado num comentário da tarefa (skill `sessao-criar-passagem`) | handoff |
 | Reprodução | O menor caso que faz um erro acontecer, transformado em teste antes da correção (skill `codigo-diagnosticar-erro`) | repro |
 | Loop autônomo | O comando `tarefas-executar`, que faz as tarefas autônomas uma por volta, num container, e entrega cada uma num PR em rascunho (ADR007) | Ralph, loop noturno |
-| Volta | Uma execução do agente dentro do loop autônomo: uma tarefa, um clone, um PR | iteração |
+| Fila | As tarefas que o loop autônomo pode pegar numa volta: abertas, com `execução: autônoma`, sem bloqueio, sem decisão pendente e sem branch | backlog |
+| Volta | Uma execução do agente dentro do loop autônomo, numa tarefa da fila; termina num PR em rascunho, numa branch local (modo com humano), numa pergunta na tarefa ou descartada | iteração, rodada |
 | Milestone | Conjunto de tarefas que vira uma versão `vX.Y.Z · Tema`, com tag e release | sprint |

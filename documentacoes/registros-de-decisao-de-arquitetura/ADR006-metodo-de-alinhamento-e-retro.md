@@ -1,6 +1,6 @@
 # ADR006: Alinhar antes de executar e aprender depois do merge
 
-- **Situação:** Aceito
+- **Situação:** Aceito; a parte do loop autônomo foi revista no [ADR007](ADR007-loop-autonomo-em-container.md)
 - **Data:** 2026-12-12
 - **Tarefas:** #40, #41 e #42
 

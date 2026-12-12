@@ -13,6 +13,8 @@ description: Cria uma branch de trabalho no padrão do Daniel, ligada a uma tare
 
 Exemplos: `feature/skill-criar-repositorio/12`, `docs/capitulo-3-ponteiros/27`, `bugfix/build-epub-quebrado/31`.
 
+Duas exceções, feitas por outras ferramentas: `prototipo/{resumo}`, sem tarefa e nunca mesclada (skill `alinhamento-criar-prototipo`), e `{tipo}/loop-autonomo/{número}`, criada pelo comando `tarefas-executar` (ADR007).
+
 ## Passos
 
 1. **Tarefa antes da branch.** Sem número de issue, perguntar se a tarefa já existe; se não existir, usar a skill `github-criar-tarefa` e seguir com o número devolvido. Nunca usar número provisório.
