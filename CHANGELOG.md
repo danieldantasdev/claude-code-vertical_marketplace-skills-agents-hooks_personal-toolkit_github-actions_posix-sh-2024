@@ -4,9 +4,11 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [1.8.0] · Repositório público - 2026-12-12
+
 ### Alterado
 
-- O repositório central passa a usar a licença MIT, no LICENSE e no plugin, para poder ficar público (ADR003). O histórico foi auditado atrás de segredos e dados pessoais.
+- O repositório central passa a usar a licença MIT, no LICENSE e no plugin, para poder ficar público (ADR003). O histórico foi auditado atrás de segredos e dados pessoais. O repositório fica público, e a `main` passa a ser protegida pelo ruleset "Proteção da main" do GitHub.
 
 ## [1.7.3] · Dependency graph - 2026-12-12
 
