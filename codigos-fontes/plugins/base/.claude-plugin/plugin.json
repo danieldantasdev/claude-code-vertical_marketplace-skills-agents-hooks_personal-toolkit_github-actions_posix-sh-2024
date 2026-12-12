@@ -1,7 +1,7 @@
 {
   "name": "base",
   "displayName": "Kit pessoal do danieldantasdev: tarefas, branches, commits, PRs e repositórios no GitHub",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "description": "Fluxo de trabalho completo do danieldantasdev no GitHub, tudo em português do Brasil. Skills: github-criar-tarefa (issue completa, com responsável, tipo de issue, campos Prioridade, Esforço, datas e estimativa, rótulos de área, milestone e Status no GitHub Project do repositório), git-criar-branch ({tipo}/{resumo}/{número-da-issue}, ligada à tarefa), git-criar-commit (commit semântico {tipo}({escopo}): mensagem, sem Co-Authored-By), github-criar-pr (PR com Closes #N, mesmos rótulos e milestone da tarefa, sem rodapé de atribuição), github-mesclar-pr (merge só com pedido explícito, branch apagada, tag de versão e release ao fim da milestone) e github-criar-repositorio (repositório com nome verboso, modelo genérico, curso .NET ou livro Quarto para Kindle, commit único, 20 tópicos, rótulos em português, GitHub Project próprio com Tabela, Quadro e Linha do tempo, milestone e primeira tarefa). Agente revisor-de-codigo para revisar a branch antes do PR. Hooks em POSIX sh que bloqueiam Co-Authored-By, rodapé de IA, --no-verify, tokens em commits e push direto, forçado ou exclusão da main. Comandos projeto-criar, projeto-criar-visualizacoes, projeto-atualizar-tarefa e issue-definir-campos para GitHub Projects e campos de issue.",
   "author": {
     "name": "danieldantasdev",
@@ -9,7 +9,7 @@
   },
   "homepage": "https://github.com/danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024#readme",
   "repository": "https://github.com/danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024",
-  "license": "PolyForm-Noncommercial-1.0.0",
+  "license": "AGPL-3.0-only",
   "keywords": [
     "git",
     "github",

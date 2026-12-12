@@ -19,14 +19,14 @@ Obrigatórios:
 
 Opções:
   --topicos LISTA      tópicos do tema, separados por vírgula; somados aos do modelo (topicos/), o total deve chegar a 20
-  --visibilidade VIS   publico | privado (obrigatório). Público: licença não comercial e a main protegida pelo ruleset
+  --visibilidade VIS   publico | privado (obrigatório). Público: licença AGPL-3.0 (código) e a main protegida pelo ruleset
                        do GitHub. Privado: licença "todos os direitos reservados" e só a guarda local por hooks
   --conteudo CAMINHO   pasta ou .zip com conteúdo inicial (vai para codigos-fontes/)
   --projeto NUMERO     usa um GitHub Project que já existe (padrão: cria um Project só deste repositório)
   --destino PASTA      onde montar o clone local (padrão: ./NOME)
   --marketplace REPO   repositório do marketplace (padrão: o repositório central do Daniel)
-  --licenca TIPO       reservados | polyform-nc | cc-by-nc-sa | mit; troca a licença padrão. Padrão: privado,
-                       reservados; público, cc-by-nc-sa no livro-quarto e polyform-nc nos outros
+  --licenca TIPO       reservados | agpl-3.0 | mit; troca a licença padrão. Padrão: agpl-3.0 em código
+                       público; reservados em privado e em livro (livro-quarto), mesmo público
   --milestone TITULO   primeira milestone (padrão: "v0.1.0 · Estrutura inicial")
   --entrega DATA       data de entrega da milestone e da tarefa inicial, AAAA-MM-DD (padrão: daqui a 14 dias)
   --sem-tarefa-inicial não cria a milestone nem a primeira tarefa
@@ -65,7 +65,7 @@ done
 [ -n "$descricao" ] || erro "--descricao é obrigatória"
 [ -n "$tipo" ] || erro "--tipo é obrigatório"
 case "$visibilidade" in
-  publico) if [ "$tipo" = livro-quarto ]; then licenca_padrao=cc-by-nc-sa; else licenca_padrao=polyform-nc; fi ;;
+  publico) if [ "$tipo" = livro-quarto ]; then licenca_padrao=reservados; else licenca_padrao=agpl-3.0; fi ;;
   privado) licenca_padrao=reservados ;;
   "") erro "--visibilidade é obrigatória: publico ou privado" ;;
   *) erro "visibilidade desconhecida: $visibilidade (use publico ou privado)" ;;
@@ -87,7 +87,7 @@ case "$nome" in
 esac
 
 base_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
-[ -f "$base_dir/licencas/$licenca.txt" ] || erro "licença desconhecida: $licenca (use reservados, polyform-nc, cc-by-nc-sa ou mit)"
+[ -f "$base_dir/licencas/$licenca.txt" ] || erro "licença desconhecida: $licenca (use reservados, agpl-3.0 ou mit)"
 modelos="$base_dir/modelos"
 [ -d "$modelos/$tipo" ] || erro "tipo desconhecido: $tipo (veja $modelos)"
 
