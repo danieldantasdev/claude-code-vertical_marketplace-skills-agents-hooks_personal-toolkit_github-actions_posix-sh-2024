@@ -170,7 +170,7 @@ git commit -q -F - <<EOF
 chore(repositorio): cria estrutura inicial do projeto
 
 - adiciona modelo $tipo com README, CLAUDE.md e .gitignore
-- adiciona licença, guias de contribuição, conduta, segurança, suporte e governança, mantenedores, roadmap, changelog, ADRs e modelos de issue e de PR
+- adiciona licença, guias de contribuição, conduta, segurança, suporte e governança, mantenedores, roadmap, changelog, padrões, glossário, ADRs e modelos de issue e de PR
 - configura o marketplace $MARKETPLACE_NOME e o plugin base do Claude Code
 $( [ -n "$conteudo" ] && printf -- '- importa o conteúdo inicial de %s' "$(basename -- "$conteudo")" )
 EOF

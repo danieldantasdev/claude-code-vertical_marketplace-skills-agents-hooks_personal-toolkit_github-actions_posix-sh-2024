@@ -38,6 +38,15 @@ for pasta in codigos-fontes/plugins/*/skills/*/; do
 done
 ok "skills com SKILL.md"
 
+# 4b. Cada agente tem name igual ao nome do arquivo e uma description
+for arquivo in codigos-fontes/plugins/*/agents/*.md; do
+  [ -f "$arquivo" ] || continue
+  nome=$(basename "$arquivo" .md)
+  [ "$(sed -n "s/^name: //p" "$arquivo" | head -1)" = "$nome" ] || falha "agente $nome: name diferente do arquivo"
+  grep -q "^description: ." "$arquivo" || falha "agente $nome: sem description"
+done
+ok "agentes com name e description"
+
 # 5. Scripts em POSIX sh: começam por #!/bin/sh (ou, se só são incluídos com ".", dizem isso na
 #    primeira linha) e passam no sh -n
 for arquivo in $(git ls-files '*.sh' 'codigos-fontes/plugins/*/bin/*' '.githooks/*'); do

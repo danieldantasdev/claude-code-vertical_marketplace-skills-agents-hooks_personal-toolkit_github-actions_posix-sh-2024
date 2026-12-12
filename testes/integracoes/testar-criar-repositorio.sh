@@ -23,6 +23,7 @@ for tipo in generico curso-dotnet livro-quarto; do
   confere $? 0 "$tipo: simulação roda"
 
   for item in codigos-fontes documentacoes/registros-de-decisao-de-arquitetura/README.md \
+    documentacoes/glossario.md PADROES.md \
     testes/unitarios testes/integracoes testes/arquiteturas \
     LICENSE README.md CLAUDE.md CHANGELOG.md CONTRIBUTING.md CODE_OF_CONDUCT.md SECURITY.md SUPPORT.md \
     .gitignore .github/CODEOWNERS .github/FUNDING.yml .github/pull_request_template.md \

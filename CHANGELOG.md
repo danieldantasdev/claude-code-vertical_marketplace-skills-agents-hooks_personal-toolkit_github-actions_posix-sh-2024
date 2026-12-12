@@ -4,6 +4,16 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Adicionado
+
+- `PADROES.md` e `documentacoes/glossario.md` no repositório central e em todo repositório novo: a régua de qualidade, as regras e os termos do projeto (ADR006).
+- ADR006: alinhar antes de executar e aprender depois do merge, a partir do método "Skills for Real Engineers".
+
+### Alterado
+
+- O `revisor-de-codigo` confere o diff contra o `PADROES.md`, o glossário e a tarefa da branch, e aponta escopo a mais e portas sem volta.
+- O CLAUDE.md global manda ler o `PADROES.md` e o glossário do repositório antes de mudar algo.
+
 ## [1.12.0] · Visibilidade do Project - 2026-12-12
 
 ### Adicionado
