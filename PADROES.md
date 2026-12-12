@@ -8,7 +8,7 @@ As regras que o código deste repositório segue. O agente lê este arquivo ante
 | --- | --- |
 | Hook, comando do `bin/` ou script de skill | Produção: teste em `testes/`, ShellCheck limpo, mensagem de erro em português |
 | Modelo de repositório (`modelos/`) | Produção: o teste de integração gera um repositório de cada modelo e confere o arquivo |
-| Skill ou agente (`SKILL.md`, `agents/`) | Texto curto, com passos e regras; o teste de arquitetura confere o cabeçalho |
+| Skill ou agente (`SKILL.md`, `agents/`) | Texto curto, com passos e regras; o teste de arquitetura confere o `name` e a `description` do cabeçalho |
 | Protótipo ou experimento | Fica fora da `main`; o que sobrar dele vira tarefa |
 
 ## Scripts

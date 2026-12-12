@@ -37,7 +37,7 @@ Os textos são escritos do zero, em português; nada é copiado dos arquivos do 
 ## Referências
 
 - Matt Pocock, repositório [mattpocock/skills](https://github.com/mattpocock/skills) (licença MIT).
-- Matt Pocock, cursos e artigos do [AI Hero](https://aihero.dev), em especial a série "AI Skills for Real Engineers" (2026).
+- Matt Pocock, cursos e artigos do [AI Hero](https://aihero.dev), em especial a série [AI Skills for Real Engineers](https://aihero.dev/s/4arzG4) (2026).
 - Thoughtworks, [Technology Radar: mattpocock skills](https://www.thoughtworks.com/radar/tools/mattpocock-skills).
 - John Ousterhout, *A Philosophy of Software Design* (módulos profundos).
 - Andrew Hunt e David Thomas, *The Pragmatic Programmer* (tracer bullets, que aqui viram tarefas verticais).

@@ -4,16 +4,20 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 
 | Termo | O que é | Evitar |
 | --- | --- | --- |
-| Repositório central | Este repositório: fonte das regras, skills, agentes, hooks, modelos e workflows que os outros seguem | repo vertical, repo de ferramentas |
+| Repositório central | Este repositório: fonte das regras, skills, agentes, hooks, modelos de repositório e workflows que os outros seguem. O "vertical" do nome do repositório é só parte do nome | repo vertical, repo de ferramentas |
 | Repositório filho | Repositório que instala o plugin `base` e segue o repositório central; tem o tópico `claude-code` | projeto filho |
-| Modelo | Conjunto de arquivos em `modelos/` de onde nasce um repositório novo: `generico`, `curso-dotnet` ou `livro-quarto` | template |
+| Modelo de repositório | Conjunto de arquivos em `modelos/` de onde nasce um repositório novo: `generico`, `curso-dotnet` ou `livro-quarto` | template, modelo (sozinho) |
+| Modelo de linguagem | O modelo do Claude que roda uma conversa ou um agente (Sonnet, Opus) | modelo (sozinho) |
 | Plugin | Pacote do Claude Code com skills, agentes, hooks e comandos; aqui, o `base` | extensão |
 | Skill | Instrução em `SKILL.md` que o agente segue para um tipo de trabalho | prompt, receita |
 | Agente | Subagente do Claude Code com contexto próprio, em `agents/` | bot |
-| Hook | Script que roda antes de um comando do agente e pode bloqueá-lo | gatilho |
+| Hook | Script que o Claude Code ou o git rodam num momento fixo (antes de um comando do agente, no início da sessão, antes de um push) e que pode bloquear a ação | gatilho |
 | Comando | Script em `bin/` que fica no PATH enquanto o plugin está ativo | utilitário |
 | Tarefa | Issue completa no GitHub Project do repositório: tipo, campos, milestone e Status | card, ticket |
-| Tarefa vertical | Tarefa que entrega um comportamento inteiro, que dá para demonstrar sozinho, em vez de uma camada | tarefa horizontal |
+| Tarefa vertical | Tarefa que entrega um comportamento inteiro, atravessando todas as camadas, que dá para demonstrar sozinho; o contrário é cortar por camada | fatia vertical, tracer bullet |
+| Issue-mãe | A tarefa que guarda a spec; as tarefas verticais ficam ligadas a ela como sub-issues | épico, issue pai |
+| Sub-issue | Tarefa ligada a uma issue-mãe pelo recurso de sub-issues do GitHub | subtarefa |
+| Bloqueio | Ligação "bloqueada por" do GitHub entre duas tarefas: uma só começa quando a outra fecha. Dependência de algo de fora do repositório usa o rótulo `situação: bloqueada` | dependência |
 | Autônoma | Tarefa que um agente termina sem parar para perguntar (rótulo `execução: autônoma`) | AFK |
 | Com humano | Tarefa que precisa de uma decisão ou conferência do Daniel no meio (rótulo `execução: com humano`) | HITL |
 | Spec | Descrição do estado final de uma mudança grande, numa issue-mãe, de onde saem as tarefas verticais | PRD |
