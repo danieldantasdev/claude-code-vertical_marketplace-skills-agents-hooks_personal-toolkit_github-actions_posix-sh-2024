@@ -4,6 +4,19 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [1.7.0] · Organização das pastas - 2026-12-12
+
+### Alterado
+
+- Na raiz ficam só `codigos-fontes/`, `documentacoes/` e `testes/`: o plugin, o CLAUDE.md global, a configuração da conta e o `instalar.sh` foram para `codigos-fontes/`. Depois do `git pull`, rode `sh codigos-fontes/instalar.sh` de novo para refazer o link do `~/.claude/CLAUDE.md`.
+- Os repositórios novos seguem a mesma organização: o curso .NET usa `codigos-fontes/` no lugar de `developments/`, e o livro tem o projeto Quarto em `codigos-fontes/`.
+
+### Adicionado
+
+- Testes separados em `testes/unitarios/`, `testes/integracoes/` (criação de repositório simulada, com conferência do resultado) e `testes/arquiteturas/` (regras de organização do repositório).
+- Entrada `pasta` no workflow reutilizável `livro-quarto.yml` (padrão: raiz, como antes).
+- ADR002, sobre a organização das pastas.
+
 ## [1.6.1] · Patrocínio pela API - 2026-12-12
 
 ### Corrigido

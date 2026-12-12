@@ -4,12 +4,17 @@
 #     construir:
 #       uses: danieldantasdev/<repositório-central>/.github/workflows/livro-quarto.yml@v1
 #       with:
+#         pasta: codigos-fontes
 #         publicar-release: ${{ startsWith(github.ref, 'refs/tags/') }}
 name: "modelo reutilizável: livro-quarto"
 
 on:
   workflow_call:
     inputs:
+      pasta:
+        description: "Pasta do projeto Quarto (onde fica o _quarto.yml)"
+        type: string
+        default: "."
       versao-quarto:
         description: 'Versão do Quarto ("release" para a estável mais recente)'
         type: string
@@ -38,6 +43,7 @@ jobs:
 
       - name: Gerar formatos
         shell: sh
+        working-directory: ${{ inputs.pasta }}
         run: |
           for formato in ${{ inputs.formatos }}; do
             quarto render --to "$formato"
@@ -46,12 +52,12 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: livro
-          path: _book/
+          path: ${{ inputs.pasta }}/_book/
 
       - name: Publicar release
         if: inputs.publicar-release
         uses: softprops/action-gh-release@v3
         with:
           files: |
-            _book/*.epub
-            _book/*.pdf
+            ${{ inputs.pasta }}/_book/*.epub
+            ${{ inputs.pasta }}/_book/*.pdf

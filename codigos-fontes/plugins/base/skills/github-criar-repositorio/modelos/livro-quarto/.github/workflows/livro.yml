@@ -1,0 +1,16 @@
+name: livro
+
+on:
+  pull_request:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  construir:
+    uses: {{MARKETPLACE_REPO}}/.github/workflows/livro-quarto.yml@v1
+    with:
+      pasta: codigos-fontes
+      publicar-release: ${{ startsWith(github.ref, 'refs/tags/') }}

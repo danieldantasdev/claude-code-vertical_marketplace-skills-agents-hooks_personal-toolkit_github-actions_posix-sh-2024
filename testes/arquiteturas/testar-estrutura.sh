@@ -1,0 +1,60 @@
+#!/bin/sh
+# Testes de arquitetura do repositório central: confere as regras de organização que valem
+# para tudo, sem depender do que cada script faz.
+# Uso: sh testes/arquiteturas/testar-estrutura.sh
+set -eu
+
+raiz=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
+cd "$raiz"
+falhas=0
+falha() { printf 'FALHA %s\n' "$1"; falhas=$((falhas + 1)); }
+ok() { printf 'ok    %s\n' "$1"; }
+
+# 1. Na raiz só ficam codigos-fontes/, documentacoes/, testes/, os .md, a licença e dotfiles
+restantes=$(git ls-files | cut -d/ -f1 | sort -u | grep -Ev '^(\.[^.].*|[A-Z_]+\.md|LICENSE|codigos-fontes|documentacoes|testes)$' || true)
+if [ -z "$restantes" ]; then ok "raiz organizada"; else falha "itens fora do padrão na raiz: $(echo "$restantes" | tr '\n' ' ')"; fi
+
+# 2. Testes só em unitarios/, integracoes/ e arquiteturas/
+soltos=$(git ls-files testes | grep -Ev '^testes/(unitarios|integracoes|arquiteturas)/' || true)
+if [ -z "$soltos" ]; then ok "testes nas três pastas"; else falha "testes fora das pastas: $soltos"; fi
+
+# 3. O marketplace aponta para plugins que existem, com a mesma versão
+for fonte in $(jq -r '.plugins[].source' .claude-plugin/marketplace.json); do
+  if [ -f "$fonte/.claude-plugin/plugin.json" ]; then ok "plugin em $fonte"; else falha "marketplace aponta para $fonte, que não tem plugin.json"; fi
+  case "$fonte" in ./codigos-fontes/*) ok "plugin dentro de codigos-fontes/" ;; *) falha "plugin fora de codigos-fontes/: $fonte" ;; esac
+done
+v_plugin=$(jq -r .version codigos-fontes/plugins/base/.claude-plugin/plugin.json)
+v_entrada=$(jq -r '.plugins[0].version' .claude-plugin/marketplace.json)
+v_meta=$(jq -r .metadata.version .claude-plugin/marketplace.json)
+if [ "$v_plugin" = "$v_entrada" ] && [ "$v_plugin" = "$v_meta" ]; then ok "versões iguais ($v_plugin)"; else falha "versões diferentes: plugin $v_plugin, entrada $v_entrada, metadata $v_meta"; fi
+
+# 4. Cada skill tem SKILL.md com name igual ao nome da pasta e uma description
+for pasta in codigos-fontes/plugins/*/skills/*/; do
+  nome=$(basename "$pasta")
+  arquivo="$pasta/SKILL.md"
+  if [ ! -f "$arquivo" ]; then falha "skill $nome sem SKILL.md"; continue; fi
+  [ "$(sed -n 's/^name: //p' "$arquivo" | head -1)" = "$nome" ] || falha "skill $nome: name diferente da pasta"
+  grep -q '^description: .' "$arquivo" || falha "skill $nome: sem description"
+done
+ok "skills com SKILL.md"
+
+# 5. Scripts em POSIX sh: começam por #!/bin/sh (ou, se só são incluídos com ".", dizem isso na
+#    primeira linha) e passam no sh -n
+for arquivo in $(git ls-files '*.sh' 'codigos-fontes/plugins/*/bin/*' '.githooks/*'); do
+  primeira=$(head -1 "$arquivo")
+  case "$primeira" in "#!/bin/sh" | *"Incluir com"*) ;; *) falha "$arquivo não começa por #!/bin/sh" ;; esac
+  sh -n "$arquivo" || falha "$arquivo com erro de sintaxe"
+done
+ok "scripts em POSIX sh"
+
+# 6. Cada hook do hooks.json existe
+for comando in $(jq -r '.. | .command? // empty' codigos-fontes/plugins/base/hooks/hooks.json | sed 's|.*/hooks/||; s|".*||; s| .*||'); do
+  [ -f "codigos-fontes/plugins/base/hooks/$comando" ] || falha "hooks.json cita $comando, que não existe"
+done
+ok "hooks do hooks.json existem"
+
+# 7. Workflows reutilizáveis ficam em .github/workflows e o pre-push do modelo é igual ao do repositório
+if cmp -s .githooks/pre-push codigos-fontes/plugins/base/skills/github-criar-repositorio/modelos/comum/.githooks/pre-push; then ok "pre-push igual ao do modelo"; else falha "pre-push difere do modelo"; fi
+
+if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
+echo "Todos os casos passaram"
