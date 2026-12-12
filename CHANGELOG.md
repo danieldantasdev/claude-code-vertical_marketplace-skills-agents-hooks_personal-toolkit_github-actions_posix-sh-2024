@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [1.11.0] · Licença AGPL-3.0 - 2026-12-12
+
 ### Alterado
 
 - O repositório central troca a PolyForm Noncommercial pela AGPL-3.0, com o texto oficial, que o GitHub reconhece (ADR005). Quem distribuir ou oferecer como serviço um derivado tem que abrir o código.
