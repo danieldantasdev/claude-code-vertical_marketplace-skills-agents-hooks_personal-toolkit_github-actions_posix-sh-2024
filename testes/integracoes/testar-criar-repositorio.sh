@@ -58,6 +58,7 @@ confere "$(grep -c "Todos os direitos reservados" "$saida/vis-troca/LICENSE")" 1
 confere "$(simula sem)" 1 "sem --visibilidade: recusa"
 confere "$(simula errada --visibilidade interno)" 1 "visibilidade desconhecida: recusa"
 confere "$(grep -c 'aplicar-protecao.sh' "$script")" 1 "ruleset aplicado só num lugar do script"
+# shellcheck disable=SC2016 # o $visibilidade é texto procurado no script, não deve expandir aqui
 confere "$(grep -A1 'if \[ "$visibilidade" = publico \]; then$' "$script" | grep -c aplicar-protecao)" 1 "ruleset só para repositório público"
 confere "$(grep -c 'vulnerability-alerts"' "$script")" 1 "repositório real nasce com o Dependency graph ligado"
 
