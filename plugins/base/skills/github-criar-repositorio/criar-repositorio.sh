@@ -186,6 +186,12 @@ fi
 gh repo edit "$dono/$nome" --delete-branch-on-merge --enable-issues --enable-projects >/dev/null || \
   printf 'aviso: não consegui ajustar as configurações do repositório\n' >&2
 
+# Botão "Sponsor" (FUNDING.yml): a opção Sponsorships só é ligada pelo GraphQL.
+id_repo=$(gh api "repos/$dono/$nome" --jq .node_id)
+# shellcheck disable=SC2016 # $id é variável do GraphQL, não do shell
+gh api graphql -f query='mutation($id: ID!) { updateRepository(input: {repositoryId: $id, hasSponsorshipsEnabled: true}) { repository { hasSponsorshipsEnabled } } }' \
+  -f id="$id_repo" >/dev/null || printf 'aviso: não consegui ligar o Sponsorships do repositório\n' >&2
+
 sh "$base_dir/aplicar-protecao.sh" "$dono/$nome" >/dev/null || \
   printf 'aviso: a main não ficou protegida no GitHub (veja a mensagem acima); o hook bloquear-push-na-main continua valendo\n' >&2
 
