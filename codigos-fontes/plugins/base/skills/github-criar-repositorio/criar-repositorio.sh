@@ -187,7 +187,7 @@ if [ -n "$projeto" ]; then
     printf 'aviso: não consegui ligar o repositório ao Project %s\n' "$projeto" >&2
 fi
 
-gh repo edit "$dono/$nome" --delete-branch-on-merge --enable-issues --enable-projects >/dev/null || \
+gh repo edit "$dono/$nome" --delete-branch-on-merge --enable-issues --enable-projects --enable-discussions=false >/dev/null || \
   printf 'aviso: não consegui ajustar as configurações do repositório\n' >&2
 
 # Botão "Sponsor" (FUNDING.yml): a opção Sponsorships só é ligada pelo GraphQL.
