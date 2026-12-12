@@ -4,12 +4,16 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [1.13.0] · Alinhamento e retro - 2026-12-12
+
 ### Adicionado
 
 - `PADROES.md` e `documentacoes/glossario.md` no repositório central e em todo repositório novo: a régua de qualidade, as regras e os termos do projeto (ADR006).
 - ADR006: alinhar antes de executar e aprender depois do merge, a partir do método "Skills for Real Engineers".
 - Skills `entrevistar` (uma pergunta por vez, com a resposta recomendada, antes de qualquer plano), `glossario` (registra e confere termos), `spec-para-tarefas` (issue-mãe com a spec, tarefas verticais, sub-issues e bloqueios) e `retro` (cada correção da milestone vira regra, documento ou skill).
 - Rótulos `execução: autônoma` e `execução: com humano` em todo repositório. Nos repositórios que já existem, rodar de novo `aplicar-rotulos.sh <dono/repositorio> <conjunto>` (já aplicado no repositório central).
+- Agentes `implementador` (uma tarefa, testes antes, sem decisão fora da tarefa, sem commit) e `revisor-de-texto` (revisão de capítulos de livro).
+- Comando `repositorios-listar`: os repositórios filhos, com o tópico `claude-code`, direto do GitHub.
 
 ### Alterado
 
