@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [1.7.3] · Dependency graph - 2026-12-12
+
 ### Alterado
 
 - Os repositórios novos nascem com o Dependency graph ligado. Pela API ele só liga junto com os alertas do Dependabot, que também ficam ligados.
