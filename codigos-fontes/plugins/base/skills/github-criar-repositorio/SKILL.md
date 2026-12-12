@@ -31,8 +31,8 @@ Limite do GitHub: 100 caracteres. Se passar, propor onde encurtar.
 | Partes do nome | projeto, tipo de aplicação, contexto (curso, portfólio, livro), ferramentas e versões |
 | Descrição | uma ou duas frases |
 | Tópicos | **sempre os 20** que o GitHub permite. O script já soma os do modelo (`topicos/comum.txt` + `topicos/<tipo>.txt`); completar com os do tema até dar 20: assunto, linguagens e versões, ferramentas, público, formato. Só minúsculas, números e hífen, até 50 caracteres, sem acento (ex.: `estruturas-de-dados`, `ciencia-da-computacao`) |
-| Visibilidade | privado por padrão; público só se o usuário pedir |
-| Licença | `reservados` (padrão: todos os direitos reservados, para conteúdo privado ou à venda) ou `mit` (código aberto, só se o usuário pedir) |
+| Visibilidade | **sempre perguntar** se o pedido não disser: `publico` ou `privado` (`--visibilidade`, obrigatório). Público: a `main` nasce protegida pelo ruleset do GitHub, com 0 aprovações, e o relato privado de vulnerabilidades ligado. Privado: no plano Free o GitHub não aceita ruleset, então vale só a guarda local por hooks |
+| Licença | segue a visibilidade: `mit` para público e `reservados` (todos os direitos reservados) para privado. Perguntar só se o caso fugir disso, por exemplo um livro à venda num repositório público; aí passar `--licenca reservados` |
 | Conteúdo inicial | pasta ou `.zip`, opcional |
 | GitHub Project | padrão: um Project novo, só deste repositório, com o mesmo nome; usar um Project existente (`--projeto N`) só se o usuário pedir |
 | Milestone inicial e entrega | padrão: "v0.1.0 · Estrutura inicial", entrega daqui a 14 dias |
@@ -48,7 +48,7 @@ Antes de escolher a versão de uma ferramenta para o nome, conferir a estável o
    sh "${CLAUDE_PLUGIN_ROOT}/skills/github-criar-repositorio/criar-repositorio.sh" \
      --nome "$nome" --descricao "$descricao" --tipo "$tipo" \
      --topicos "$topicos" --milestone "$milestone" --entrega "$entrega" \
-     [--licenca mit] [--publico] [--conteudo "$caminho"] [--projeto N]
+     --visibilidade publico|privado [--licenca mit|reservados] [--conteudo "$caminho"] [--projeto N]
    ```
 4. O script já deixa o repositório completo, tudo em português:
    - os 20 tópicos aplicados de uma vez (`aplicar-topicos.sh`, que valida o formato e o limite);
@@ -56,8 +56,8 @@ Antes de escolher a versão de uma ferramenta para o nome, conferir a estável o
    - GitHub Project próprio do repositório (comando `projeto-criar`), com o mesmo nome, ligado a ele, Status em português (A fazer, Em andamento, Em revisão, Concluído), os campos de issue da conta como colunas e as visualizações Tabela, Quadro e Linha do tempo; o número fica no `CLAUDE.md`;
    - primeira milestone (`--milestone`, padrão "v0.1.0 · Estrutura inicial") com descrição e data de entrega (`--entrega`, padrão daqui a 14 dias);
    - primeira tarefa, "chore: completa a configuração inicial do repositório", no nome do Daniel, com tipo de issue Manutenção, campos de issue (Prioridade Média, Esforço Baixo, datas e estimativa), a milestone e o Status "A fazer" no Project;
-   - `.githooks/pre-push` versionado e ativado no clone (`core.hooksPath`): recusa push direto, forçado e exclusão da `main`. É a proteção que vale no plano Free;
-   - `main` como branch padrão, protegida pelo ruleset "Proteção da main" (`aplicar-protecao.sh`: só por PR, conversas resolvidas, sem push forçado nem exclusão) e `.github/CODEOWNERS` com o Daniel como revisor. Se o GitHub recusar por causa do plano (privado no Free), o script avisa e segue; avisar o usuário;
+   - `.githooks/pre-push` versionado e ativado no clone (`core.hooksPath`): recusa push direto, forçado e exclusão da `main`. Em repositório privado, é a proteção que vale no plano Free;
+   - `main` como branch padrão e `.github/CODEOWNERS` com o Daniel como revisor. Só em repositório público, a `main` também fica protegida pelo ruleset "Proteção da main" (`aplicar-protecao.sh`: só por PR, conversas resolvidas, sem push forçado nem exclusão, 0 aprovações) e o relato privado de vulnerabilidades é ligado. Em repositório privado o script não tenta aplicar o ruleset, porque o plano Free recusa;
    - arquivos de comunidade, em português: `LICENSE` (conforme `--licenca`, textos em `licencas/`), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`, `GOVERNANCE.md`, `MAINTAINERS.md`, `ROADMAP.md`, `CHANGELOG.md`, `documentacoes/registros-de-decisao-de-arquitetura/` (índice e modelo de ADR), modelos de issue (Funcionalidade, Erro e Tarefa, já com o tipo de issue) e de PR em `.github/`, o workflow `changelog` (recusa PR sem mudança no CHANGELOG, salvo com o rótulo `sem changelog`), o `.github/FUNDING.yml` (botão "Sponsor" para o GitHub Sponsors do Daniel; o script liga a opção "Sponsorships" do repositório pelo GraphQL), `.editorconfig` e `.gitattributes`. Com eles o perfil de comunidade do GitHub (Insights → Community Standards) fica completo;
    - branch apagada automaticamente depois do merge do PR.
    - GitHub Discussions desligado: a API do GitHub não cria nem renomeia categorias de discussão, e o padrão é não ter passo manual;

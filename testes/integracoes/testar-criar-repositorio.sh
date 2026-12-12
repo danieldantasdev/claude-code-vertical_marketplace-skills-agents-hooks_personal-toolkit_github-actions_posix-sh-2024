@@ -19,7 +19,7 @@ existe() { [ -e "$1/$2" ] && echo sim || echo não; }
 
 for tipo in generico curso-dotnet livro-quarto; do
   destino="$saida/$tipo"
-  sh "$script" --nome "teste_$tipo" --descricao "teste" --tipo "$tipo" --destino "$destino" --simular >/dev/null 2>&1
+  sh "$script" --nome "teste_$tipo" --descricao "teste" --tipo "$tipo" --destino "$destino" --visibilidade privado --simular >/dev/null 2>&1
   confere $? 0 "$tipo: simulação roda"
 
   for item in codigos-fontes documentacoes/registros-de-decisao-de-arquitetura/README.md \
@@ -42,6 +42,23 @@ confere "$(grep -c 'pasta: codigos-fontes' "$saida/livro-quarto/.github/workflow
 confere "$(existe "$saida/livro-quarto" codigos-fontes/.gitkeep)" não "livro-quarto: sem .gitkeep em codigos-fontes/ com conteúdo"
 confere "$(existe "$saida/generico" codigos-fontes/.gitkeep)" sim "generico: codigos-fontes/ vazio guarda o .gitkeep"
 confere "$(grep -c -- '--enable-discussions=false' "$script")" 1 "repositório real nasce com o Discussions desligado"
+
+# Visibilidade: licença padrão, troca pela --licenca e parâmetro obrigatório
+simula() {
+  caso=$1; shift
+  if sh "$script" --nome "teste_$caso" --descricao "teste" --tipo generico --destino "$saida/vis-$caso" --simular "$@" >/dev/null 2>&1; then echo 0; else echo 1; fi
+}
+primeira_linha() { head -1 "$saida/vis-$1/LICENSE" 2>/dev/null || echo sem-licenca; }
+confere "$(simula publico --visibilidade publico)" 0 "público: simulação roda"
+confere "$(primeira_linha publico)" "MIT License" "público: licença MIT por padrão"
+confere "$(simula privado --visibilidade privado)" 0 "privado: simulação roda"
+confere "$(grep -c "Todos os direitos reservados" "$saida/vis-privado/LICENSE")" 1 "privado: todos os direitos reservados por padrão"
+confere "$(simula troca --visibilidade publico --licenca reservados)" 0 "público com --licenca reservados: simulação roda"
+confere "$(grep -c "Todos os direitos reservados" "$saida/vis-troca/LICENSE")" 1 "--licenca troca a licença padrão"
+confere "$(simula sem)" 1 "sem --visibilidade: recusa"
+confere "$(simula errada --visibilidade interno)" 1 "visibilidade desconhecida: recusa"
+confere "$(grep -c 'aplicar-protecao.sh' "$script")" 1 "ruleset aplicado só num lugar do script"
+confere "$(grep -A1 'if \[ "$visibilidade" = publico \]; then$' "$script" | grep -c aplicar-protecao)" 1 "ruleset só para repositório público"
 confere "$(grep -c 'vulnerability-alerts"' "$script")" 1 "repositório real nasce com o Dependency graph ligado"
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
