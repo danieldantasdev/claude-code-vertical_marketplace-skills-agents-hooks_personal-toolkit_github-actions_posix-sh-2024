@@ -18,6 +18,18 @@ Obrigado pelo interesse em claude-code-vertical (repositório central do Claude 
 
 Tipos aceitos em tarefa, branch e commit: `feature`, `bugfix`, `hotfix`, `docs`, `chore`, `refactor` e `test`.
 
+## Organização das pastas
+
+Na raiz ficam só três pastas, além dos arquivos `.md`, da licença, do `.github` e dos arquivos de configuração:
+
+| Pasta | O que guarda |
+| --- | --- |
+| `codigos-fontes/` | Todo o código e o conteúdo do projeto (no livro, o projeto Quarto; no curso, a solução .NET) |
+| `documentacoes/` | Documentação técnica, como os registros de decisão de arquitetura |
+| `testes/unitarios/` | Testes de uma parte isolada |
+| `testes/integracoes/` | Testes de partes trabalhando juntas |
+| `testes/arquiteturas/` | Testes das regras de organização e de dependência |
+
 ## Regras
 
 - A `main` é protegida: nada é enviado direto para ela.

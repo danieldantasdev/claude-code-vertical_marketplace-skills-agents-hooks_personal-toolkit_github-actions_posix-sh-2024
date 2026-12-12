@@ -21,26 +21,24 @@ jobs:
       - name: ShellCheck (POSIX sh)
         shell: sh
         run: |
-          { find . -name '*.sh' -not -path './.git/*'; find plugins/*/bin -type f; find . -path '*/.githooks/*' -type f -not -path './.git/*'; } | xargs shellcheck --shell=sh --external-sources --source-path=SCRIPTDIR
+          { find . -name '*.sh' -not -path './.git/*'; find codigos-fontes/plugins/*/bin -type f; find . -path '*/.githooks/*' -type f -not -path './.git/*'; } | xargs shellcheck --shell=sh --external-sources --source-path=SCRIPTDIR
 
-      - name: Testar hooks
-        run: sh testes/testar-hooks.sh
+      - name: Testes unitários
+        shell: sh
+        run: for t in testes/unitarios/*.sh; do sh "$t" || exit 1; done
 
-      - name: Testar changelog-versao
-        run: sh testes/testar-changelog.sh
-
-      - name: Testar criação de repositório (simulação)
+      - name: Testes de integração (criação de repositório simulada)
         shell: sh
         run: |
           git config --global user.name ci
           git config --global user.email ci@example.invalid
-          for tipo in generico curso-dotnet livro-quarto; do
-            sh plugins/base/skills/github-criar-repositorio/criar-repositorio.sh \
-              --nome "teste_$tipo" --descricao "teste" --tipo "$tipo" \
-              --destino "$RUNNER_TEMP/$tipo" --simular
-          done
+          sh testes/integracoes/testar-criar-repositorio.sh "$RUNNER_TEMP/modelos"
+
+      - name: Testes de arquitetura
+        shell: sh
+        run: sh testes/arquiteturas/testar-estrutura.sh
 
       - name: Validar workflows (actionlint)
         run: |
           bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
-          ./actionlint -color .github/workflows/*.yml "$RUNNER_TEMP/livro-quarto/.github/workflows/livro.yml"
+          ./actionlint -color .github/workflows/*.yml "$RUNNER_TEMP/modelos/livro-quarto/.github/workflows/livro.yml"
