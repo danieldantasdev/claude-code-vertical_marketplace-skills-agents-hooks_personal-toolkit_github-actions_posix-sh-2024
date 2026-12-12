@@ -76,7 +76,7 @@ Skills:
 | `codigo-diagnosticar-erro` | Investiga um erro a partir de uma reprodução, que vira teste antes da correção |
 | `github-fazer-retrospectiva` | Lê os comentários dos PRs da milestone e propõe a regra, o documento ou a skill que evitaria cada correção |
 
-Tipos de tarefa, branch e commit: `feature`, `bugfix`, `hotfix`, `docs`, `chore`, `refactor`, `test`.
+Tipos de tarefa, branch e commit: `feature`, `bugfix`, `hotfix`, `docs`, `chore`, `refactor`, `test`. Fora desse formato, só a branch de protótipo `prototipo/{resumo}`, que nunca é mesclada, e a `{tipo}/loop-autonomo/{número}` do loop autônomo.
 
 **Um GitHub Project por repositório.** Cada repositório tem o seu Project, com o mesmo nome, ligado a ele, com a mesma visibilidade do repositório e com o número anotado no `CLAUDE.md`. O comando `projeto-criar` monta o Project em português: Status com A fazer, Em andamento, Em revisão e Concluído (mantendo as automações nativas, como item fechado → Concluído), descrição, readme, os campos de issue da conta como colunas e três visualizações: Tabela, Quadro (por Status) e Linha do tempo (comando `projeto-criar-visualizacoes`, que também ajusta um Project existente). Na Linha do tempo, as datas (Data de início e Data de entrega) são escolhidas uma vez na interface, em "Date fields", porque a API não permite configurá-las. Os demais comandos acham o Project pelo vínculo com o repositório, sem precisar do número. O Project deste repositório central é o 8.
 
@@ -155,17 +155,17 @@ O comando `tarefas-executar` (ADR007) faz sozinho as tarefas marcadas como `exec
 claude setup-token                        # uma vez; guarde o token no gerenciador de senhas
 export CLAUDE_CODE_OAUTH_TOKEN=...        # na sessão do terminal, nunca em arquivo
 tarefas-executar --uma-vez                # com humano: uma volta, branch só local, para calibrar
-tarefas-executar --voltas 10              # sem ninguém olhando: até 10 voltas ou até o backlog acabar
+tarefas-executar --voltas 10              # sem ninguém olhando: até 10 voltas ou até a fila acabar
 ```
 
 | Passo | Onde roda |
 | --- | --- |
-| Montar o backlog: tarefas abertas com `execução: autônoma`, sem bloqueio aberto, sem `situação: bloqueada` ou `situação: precisa de decisão` e sem branch no remoto | na máquina, com o `gh` |
-| Clonar o repositório numa pasta temporária, a partir da `main` atualizada | na máquina |
-| Escolher uma tarefa, implementar com testes antes, rodar as verificações, atualizar o CHANGELOG e fazer commit (`codigos-fontes/plugins/base/loop/instrucoes.md`) | no container Docker (`loop/Dockerfile`), só com o clone e o token do Claude |
-| Conferir os commits (pelo menos um, sem atribuição), enviar `{tipo}/loop-autonomo/{número}` e abrir o PR em rascunho | na máquina; nunca na `main` |
+| Montar a fila: tarefas abertas com `execução: autônoma`, sem bloqueio aberto, sem `situação: bloqueada` ou `situação: precisa de decisão` e sem branch, com a spec da issue-mãe; consulta que falha deixa a tarefa de fora | na máquina, com o `gh` |
+| Copiar só a branch base atualizada para um repositório novo numa pasta temporária | na máquina |
+| Escolher uma tarefa, implementar com testes antes, rodar as verificações, atualizar o CHANGELOG e fazer commit (`codigos-fontes/plugins/base/loop/instrucoes.md`) | no container Docker (`loop/Dockerfile`), com o uid de quem chamou, sem capacidades extras, com limite de tempo (`--minutos`, padrão 60) e só com a cópia e o token do Claude; a branch sai num git bundle |
+| Ler o bundle e conferir os commits com a configuração da máquina (partem da base, pelo menos um, sem atribuição nem o token), enviar `{tipo}/loop-autonomo/{número}` e abrir o PR em rascunho | na máquina; nunca na `main` |
 
-Pergunta do agente vira comentário na tarefa, com o rótulo `situação: precisa de decisão`. O progresso de cada volta fica em `.git/tarefas-executar/`. Precisa de Docker e gasta uso do plano do Claude a cada volta.
+Pergunta do agente vira comentário na tarefa, com o rótulo `situação: precisa de decisão`. Erro ou tempo esgotado no container descarta a volta. O progresso e os registros das últimas 20 voltas ficam em `.git/tarefas-executar/`. A imagem é reconstruída quando o `Dockerfile` muda e fixa a versão do Claude Code. Precisa de Docker e gasta uso do plano do Claude a cada volta.
 
 ## Workflows reutilizáveis
 

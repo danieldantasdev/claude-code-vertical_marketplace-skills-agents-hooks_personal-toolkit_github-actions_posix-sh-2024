@@ -7,7 +7,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 ### Adicionado
 
 - Skills `alinhamento-criar-prototipo` (variantes descartáveis para decidir), `github-planejar-qa` (portas sem volta e plano de QA no PR), `sessao-criar-passagem` (passagem de contexto para outra conversa) e `codigo-diagnosticar-erro` (reprodução que vira teste antes da correção).
-- Comando `tarefas-executar`: o loop autônomo, que faz as tarefas `execução: autônoma` uma por volta num container Docker (só com o token do Claude), com limite de voltas, modo com humano (`--uma-vez`) e entrega por PR em rascunho, nunca na `main` (ADR007).
+- Comando `tarefas-executar`: o loop autônomo, que faz as tarefas `execução: autônoma` uma por volta num container Docker (só com o token do Claude), com limite de voltas e de tempo, modo com humano (`--uma-vez`) e entrega por PR em rascunho, nunca na `main`. A branch volta do container num git bundle e é conferida na máquina (ADR007).
 - Rótulo `revisão: porta sem volta` e seção "Porta sem volta" no modelo de PR. Nos repositórios que já existem, rodar de novo `aplicar-rotulos.sh`.
 
 ### Alterado

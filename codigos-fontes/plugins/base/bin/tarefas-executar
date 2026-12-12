@@ -1,38 +1,43 @@
 #!/bin/sh
 # Loop autônomo: executa, uma por volta, as tarefas com o rótulo "execução: autônoma" do repositório
-# atual. Cada volta clona o repositório numa pasta temporária, roda o Claude Code num container
-# Docker (só o token do Claude entra lá), traz a branch de volta, confere os commits, envia a
-# branch e abre um PR em rascunho. Nunca envia nada para a main (ADR007).
+# atual. Cada volta copia a branch base para uma pasta temporária, roda o Claude Code num container
+# Docker (só o token do Claude entra lá), lê a branch de volta de um git bundle, confere os commits,
+# envia a branch e abre um PR em rascunho. Nunca envia nada para a main (ADR007).
 # Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
 # POSIX sh. Requer git, gh, jq e docker, e a variável CLAUDE_CODE_OAUTH_TOKEN (claude setup-token).
 #
-# Uso: tarefas-executar [--voltas N] [--uma-vez] [--base RAMO] [--rotulo ROTULO] [--imagem NOME]
-#   --voltas   limite de voltas (padrão: 5); o loop também para quando o backlog esvazia
+# Uso: tarefas-executar [--voltas N] [--uma-vez] [--minutos N] [--base RAMO] [--rotulo ROTULO] [--imagem NOME]
+#   --voltas   limite de voltas (padrão: 5); o loop também para quando a fila esvazia
 #   --uma-vez  modo com humano: uma volta só, sem push nem PR; a branch fica local para revisão
+#   --minutos  tempo máximo de cada volta (padrão: 60)
 #   --base     branch de onde as voltas partem e para onde vão os PRs (padrão: main)
 #   --rotulo   rótulo das tarefas que o loop pode pegar (padrão: "execução: autônoma")
-#   --imagem   imagem Docker (padrão: claude-tarefas-executar, construída do Dockerfile do plugin)
+#   --imagem   imagem Docker (padrão: construída do Dockerfile do plugin, com tag pelo conteúdo dele)
 
 set -eu
 
 erro() { printf 'erro: %s\n' "$1" >&2; exit 1; }
 aviso() { printf 'aviso: %s\n' "$1" >&2; }
 valor() { [ $# -ge 2 ] && [ -n "$2" ] || erro "a opção $1 precisa de um valor"; }
+inteiro() {
+  case "$2" in '' | *[!0-9]*) erro "$1 precisa ser um número inteiro" ;; esac
+  [ "$2" -ge 1 ] || erro "$1 precisa ser pelo menos 1"
+}
 
-voltas=5 uma_vez=0 base=main rotulo="execução: autônoma" imagem=claude-tarefas-executar
+voltas=5 uma_vez=0 minutos=60 base=main rotulo="execução: autônoma" imagem=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --voltas) valor "$@"; voltas=$2; shift 2 ;;
     --uma-vez) uma_vez=1; shift ;;
+    --minutos) valor "$@"; minutos=$2; shift 2 ;;
     --base) valor "$@"; base=$2; shift 2 ;;
     --rotulo) valor "$@"; rotulo=$2; shift 2 ;;
     --imagem) valor "$@"; imagem=$2; shift 2 ;;
     *) erro "opção desconhecida: $1" ;;
   esac
 done
-
-case "$voltas" in '' | *[!0-9]*) erro "--voltas precisa ser um número inteiro" ;; esac
-[ "$voltas" -ge 1 ] || erro "--voltas precisa ser pelo menos 1"
+inteiro --voltas "$voltas"
+inteiro --minutos "$minutos"
 [ "$uma_vez" -eq 1 ] && voltas=1
 
 for ferramenta in git gh jq docker; do
@@ -48,44 +53,70 @@ estado="$(git rev-parse --absolute-git-dir)/tarefas-executar"
 mkdir -p "$estado"
 progresso="$estado/progresso.md"
 [ -f "$progresso" ] || printf '# Progresso do loop autônomo\n\n' >"$progresso"
+ref_base=refs/tarefas-executar/base
+ref_volta=refs/tarefas-executar/volta
 
 trava="$estado/trava"
 mkdir "$trava" 2>/dev/null || erro "outro tarefas-executar já roda neste repositório (ou apague $trava)"
 trabalho=""
-limpar() { rm -rf "$trava"; [ -z "$trabalho" ] || rm -rf "$trabalho"; }
-trap limpar EXIT INT TERM
+limpar() {
+  rm -rf "$trava"
+  [ -z "$trabalho" ] || rm -rf "$trabalho"
+  git update-ref -d "$ref_base" 2>/dev/null || true
+  git update-ref -d "$ref_volta" 2>/dev/null || true
+}
+trap limpar EXIT
+trap 'exit 130' INT TERM
 
 nome_git=$(git config user.name || true)
 email_git=$(git config user.email || true)
 [ -n "$nome_git" ] && [ -n "$email_git" ] || erro "configure git user.name e user.email"
 
+if [ -z "$imagem" ]; then
+  imagem="claude-tarefas-executar:$(cat "$dir_loop/Dockerfile" "$dir_loop/volta.sh" | cksum | cut -d' ' -f1)"
+fi
 if ! docker image inspect "$imagem" >/dev/null 2>&1; then
   printf 'Construindo a imagem %s...\n' "$imagem"
   docker build -q -t "$imagem" "$dir_loop" >/dev/null || erro "não consegui construir a imagem $imagem"
 fi
 
-# Tarefas já tentadas nesta execução, separadas por espaço, para não repetir na mesma rodada
+# Tarefas já tentadas nesta execução, separadas por espaço, para não repetir
 tentadas=" "
 
-# Escreve em $1 o backlog: tarefas abertas com o rótulo, sem rótulo de bloqueio ou de decisão
-# pendente, sem bloqueio aberto, sem branch no remoto e ainda não tentadas nesta execução
-montar_backlog() {
-  bruto=$(gh issue list --state open --label "$rotulo" --limit 100 --json number,title,body,labels) ||
+# Escreve em $1 a fila: tarefas abertas com o rótulo, sem rótulo de bloqueio ou de decisão pendente,
+# sem bloqueio aberto, sem branch no remoto nem aqui e ainda não tentadas nesta execução. Na dúvida
+# (uma consulta que falha), a tarefa fica de fora.
+montar_fila() {
+  bruto=$(gh issue list --state open --label "$rotulo" --limit 500 --json number,title,body,labels) ||
     erro "não consegui listar as tarefas"
-  remotas=$(git ls-remote --heads origin 2>/dev/null | sed 's|.*refs/heads/||')
+  [ "$(printf '%s' "$bruto" | jq length)" -lt 500 ] || aviso "há 500 tarefas ou mais; só as 500 primeiras entram na fila"
+  remotas=$(git ls-remote --heads origin) || erro "não consegui listar as branches do remoto"
+  ramos=$(printf '%s\n' "$remotas" | sed 's|.*refs/heads/||'; git for-each-ref --format='%(refname:short)' refs/heads)
   printf '[' >"$1"
   primeiro=1
   for numero in $(printf '%s' "$bruto" | jq -r '.[] | select([.labels[].name] | index("situação: bloqueada") or index("situação: precisa de decisão") | not) | .number'); do
     case "$tentadas" in *" $numero "*) continue ;; esac
-    if printf '%s\n' "$remotas" | grep -q "/$numero\$"; then continue; fi
-    abertos=$(gh api "repos/{owner}/{repo}/issues/$numero/dependencies/blocked_by" --jq '[.[] | select(.state == "open")] | length' 2>/dev/null || echo 0)
+    if printf '%s\n' "$ramos" | grep -q "/$numero\$"; then continue; fi
+    abertos=$(gh api "repos/{owner}/{repo}/issues/$numero/dependencies/blocked_by" --jq '[.[] | select(.state == "open")] | length') ||
+      { aviso "não consegui ler os bloqueios da tarefa #$numero; ela fica de fora"; continue; }
     [ "$abertos" = 0 ] || continue
+    mae=$(gh api "repos/{owner}/{repo}/issues/$numero/parent" --jq '"#\(.number) \(.title)\n\n\(.body // "")"' 2>/dev/null) || mae=""
     [ "$primeiro" -eq 1 ] || printf ',' >>"$1"
-    printf '%s' "$bruto" | jq -c ".[] | select(.number == $numero) | {number, title, body, labels: [.labels[].name]}" >>"$1"
+    printf '%s' "$bruto" | jq -c --arg mae "$mae" ".[] | select(.number == $numero) | {number, title, body, labels: [.labels[].name], spec: \$mae}" >>"$1"
     primeiro=0
   done
   printf ']\n' >>"$1"
 }
+
+# Anota uma linha no progresso; fim_da_volta limpa a volta atual e passa para a próxima
+anotar() { printf -- '- %s, volta %s: %s\n' "$(date '+%Y-%m-%d %H:%M')" "$volta" "$1" >>"$progresso"; }
+fim_da_volta() {
+  rm -rf "$trabalho"
+  trabalho=""
+  git update-ref -d "$ref_volta" 2>/dev/null || true
+  volta=$((volta + 1))
+}
+vazou() { grep -qF -- "$CLAUDE_CODE_OAUTH_TOKEN"; }
 
 volta=1
 while [ "$volta" -le "$voltas" ]; do
@@ -95,80 +126,124 @@ while [ "$volta" -le "$voltas" ]; do
 
   trabalho=$(mktemp -d)
   mkdir "$trabalho/contexto"
-  montar_backlog "$trabalho/contexto/backlog.json"
-  if [ "$(jq length "$trabalho/contexto/backlog.json")" -eq 0 ]; then
+  montar_fila "$trabalho/contexto/fila.json"
+  if [ "$(jq length "$trabalho/contexto/fila.json")" -eq 0 ]; then
     printf 'Nada a fazer: não há tarefa com o rótulo "%s" pronta para começar.\n' "$rotulo"
     break
   fi
   cp "$progresso" "$trabalho/contexto/progresso.md"
   cp "$dir_loop/instrucoes.md" "$trabalho/contexto/instrucoes.md"
 
-  git clone -q --no-checkout "$raiz" "$trabalho/repo"
-  git -C "$trabalho/repo" checkout -q -b loop/volta "$base_sha"
+  # Só a branch base vai para o container, num repositório novo (sem hardlinks nem outras branches)
+  git update-ref "$ref_base" "$base_sha"
+  git init -q "$trabalho/repo"
+  git -C "$trabalho/repo" fetch -q --no-tags "$raiz" "$ref_base:refs/heads/loop/volta"
+  git -C "$trabalho/repo" checkout -q loop/volta
 
   registro="$estado/volta-$(date +%Y%m%d-%H%M%S).log"
-  docker run --rm -i \
-    -v "$trabalho/repo:/trabalho" -v "$trabalho/contexto:/contexto" -w /trabalho \
-    -e CLAUDE_CODE_OAUTH_TOKEN \
-    -e GIT_AUTHOR_NAME="$nome_git" -e GIT_AUTHOR_EMAIL="$email_git" \
-    -e GIT_COMMITTER_NAME="$nome_git" -e GIT_COMMITTER_EMAIL="$email_git" \
-    "$imagem" claude -p --dangerously-skip-permissions <"$trabalho/contexto/instrucoes.md" 2>&1 | tee "$registro" ||
-    aviso "o container terminou com erro (registro em $registro)"
+  {
+    situacao=0
+    docker run --rm --user "$(id -u):$(id -g)" \
+      --cap-drop ALL --security-opt no-new-privileges --pids-limit 512 --memory 4g \
+      -v "$trabalho/repo:/trabalho" -v "$trabalho/contexto:/contexto" -w /trabalho \
+      -e CLAUDE_CODE_OAUTH_TOKEN \
+      -e GIT_AUTHOR_NAME="$nome_git" -e GIT_AUTHOR_EMAIL="$email_git" \
+      -e GIT_COMMITTER_NAME="$nome_git" -e GIT_COMMITTER_EMAIL="$email_git" \
+      "$imagem" "$minutos" </dev/null || situacao=$?
+    echo "$situacao" >"$trabalho/situacao"
+  } 2>&1 | tee "$registro"
+  # shellcheck disable=SC2012 # nomes gerados por este comando, sem espaços
+  ls -t "$estado"/volta-*.log 2>/dev/null | sed -n '21,$p' | while IFS= read -r antigo; do rm -f "$antigo"; done
 
   tarefa=$(sed -n 's/.*<tarefa>\([0-9][0-9]*\)<\/tarefa>.*/\1/p' "$registro" | tail -1)
-  if [ -z "$tarefa" ] || [ "$(jq "[.[] | select(.number == $tarefa)] | length" "$trabalho/contexto/backlog.json")" -eq 0 ]; then
-    aviso "a volta não indicou uma tarefa do backlog; parando (registro em $registro)"
+  if [ -z "$tarefa" ] || [ "$(jq "[.[] | select(.number == $tarefa)] | length" "$trabalho/contexto/fila.json")" -eq 0 ]; then
+    aviso "a volta não indicou uma tarefa da fila; parando (registro em $registro)"
     break
   fi
   tentadas="$tentadas$tarefa "
-  titulo=$(jq -r ".[] | select(.number == $tarefa) | .title" "$trabalho/contexto/backlog.json")
+  titulo=$(jq -r ".[] | select(.number == $tarefa) | .title" "$trabalho/contexto/fila.json")
+
+  situacao=$(cat "$trabalho/situacao" 2>/dev/null || echo 1)
+  if [ "$situacao" != 0 ]; then
+    aviso "o container da tarefa #$tarefa terminou com erro $situacao; nada foi enviado (registro em $registro)"
+    anotar "#$tarefa com erro $situacao no container"
+    fim_da_volta
+    continue
+  fi
 
   pergunta=$(awk '/<pergunta>/ { dentro = 1; sub(/.*<pergunta>/, "") } dentro { fim = sub(/<\/pergunta>.*/, ""); print; if (fim) exit }' "$registro")
   if [ -n "$pergunta" ]; then
     printf 'A tarefa #%s precisa de uma decisão.\n' "$tarefa"
-    if [ "$uma_vez" -eq 0 ]; then
+    if printf '%s' "$pergunta" | vazou; then
+      aviso "a pergunta da tarefa #$tarefa contém o token do Claude; não foi publicada (registro em $registro)"
+    elif [ "$uma_vez" -eq 0 ]; then
       printf '## Pergunta do loop autônomo\n\n%s\n' "$pergunta" >"$trabalho/pergunta.md"
       gh issue comment "$tarefa" --body-file "$trabalho/pergunta.md" >/dev/null || aviso "não consegui comentar na tarefa #$tarefa"
       gh issue edit "$tarefa" --add-label "situação: precisa de decisão" >/dev/null || aviso "não consegui marcar a tarefa #$tarefa"
     fi
-    printf -- '- %s, volta %s: #%s precisa de decisão\n' "$(date '+%Y-%m-%d %H:%M')" "$volta" "$tarefa" >>"$progresso"
-    rm -rf "$trabalho"; trabalho=""; volta=$((volta + 1)); continue
+    anotar "#$tarefa precisa de decisão"
+    fim_da_volta
+    continue
   fi
 
-  commits=$(git -C "$trabalho/repo" rev-list --count "$base_sha..HEAD")
-  if [ "$commits" -eq 0 ]; then
-    aviso "a volta da tarefa #$tarefa não fez commit (registro em $registro)"
-    printf -- '- %s, volta %s: #%s sem commit\n' "$(date '+%Y-%m-%d %H:%M')" "$volta" "$tarefa" >>"$progresso"
-    rm -rf "$trabalho"; trabalho=""; volta=$((volta + 1)); continue
+  # A branch volta só pelo bundle; toda conferência roda aqui, com a configuração deste repositório
+  if [ ! -f "$trabalho/contexto/volta.bundle" ] ||
+    ! git -c transfer.fsckObjects=true fetch -q --no-tags "$trabalho/contexto/volta.bundle" "+refs/heads/loop/volta:$ref_volta" 2>/dev/null ||
+    ! git merge-base --is-ancestor "$base_sha" "$ref_volta"; then
+    aviso "a volta da tarefa #$tarefa não entregou uma branch a partir de $base (registro em $registro)"
+    anotar "#$tarefa sem branch entregue"
+    fim_da_volta
+    continue
   fi
-  if git -C "$trabalho/repo" log --format=%B "$base_sha..HEAD" | grep -Eiq 'co-authored-by|generated with'; then
+  if [ "$(git rev-list --count "$base_sha..$ref_volta")" -eq 0 ]; then
+    aviso "a volta da tarefa #$tarefa não fez commit (registro em $registro)"
+    anotar "#$tarefa sem commit"
+    fim_da_volta
+    continue
+  fi
+  if git log --format=%B "$base_sha..$ref_volta" | grep -Eiq 'co-authored-by|generated with'; then
     aviso "a volta da tarefa #$tarefa gerou commit com atribuição; a branch foi descartada"
-    printf -- '- %s, volta %s: #%s descartada (commit com atribuição)\n' "$(date '+%Y-%m-%d %H:%M')" "$volta" "$tarefa" >>"$progresso"
-    rm -rf "$trabalho"; trabalho=""; volta=$((volta + 1)); continue
+    anotar "#$tarefa descartada (commit com atribuição)"
+    fim_da_volta
+    continue
+  fi
+  if { git log --format=%B "$base_sha..$ref_volta"; git diff "$base_sha" "$ref_volta"; } | vazou; then
+    aviso "a volta da tarefa #$tarefa escreveu o token do Claude num commit; a branch foi descartada"
+    anotar "#$tarefa descartada (token num commit)"
+    fim_da_volta
+    continue
   fi
 
   tipo=${titulo%%:*}
+  tipo=${tipo%%(*}
   case "$tipo" in feature | bugfix | hotfix | docs | chore | refactor | test) ;; *) tipo=feature ;; esac
   ramo="$tipo/loop-autonomo/$tarefa"
   case "$ramo" in "$base" | main | master) erro "branch de destino inválida: $ramo" ;; esac
-  git show-ref -q --verify "refs/heads/$ramo" && erro "a branch $ramo já existe neste repositório"
-  git fetch -q "$trabalho/repo" "loop/volta:refs/heads/$ramo"
+  if git show-ref -q --verify "refs/heads/$ramo"; then
+    aviso "a branch $ramo já existe neste repositório; a volta foi descartada"
+    anotar "#$tarefa descartada (branch $ramo já existe)"
+    fim_da_volta
+    continue
+  fi
 
   if [ "$uma_vez" -eq 1 ]; then
+    git update-ref "refs/heads/$ramo" "$ref_volta"
     printf '\nModo com humano: a branch %s ficou só neste repositório, sem push nem PR.\n' "$ramo"
     git log --oneline "$base_sha..$ramo"
     printf 'Revise com: git diff %s...%s\n' "$base" "$ramo"
-    printf -- '- %s, volta com humano: #%s na branch %s\n' "$(date '+%Y-%m-%d %H:%M')" "$tarefa" "$ramo" >>"$progresso"
+    anotar "#$tarefa na branch $ramo (com humano)"
     break
   fi
 
-  git push -q -u origin "refs/heads/$ramo:refs/heads/$ramo" || erro "não consegui enviar a branch $ramo"
+  git push -q origin "$ref_volta:refs/heads/$ramo" || erro "não consegui enviar a branch $ramo"
   rotulos=$(gh issue view "$tarefa" --json labels --jq '[.labels[].name] | join(",")' 2>/dev/null || true)
   milestone=$(gh issue view "$tarefa" --json milestone --jq '.milestone.title // ""' 2>/dev/null || true)
   {
     printf '## O que mudou\n\n'
-    git log --format='- %s' "$base_sha..$ramo"
-    printf '\n## Tarefa\n\nCloses #%s\n\n## Como testar\n\n- conferir o resumo da volta no registro do loop e rodar as verificações do repositório\n\n' "$tarefa"
+    git log --reverse --format='- %s' "$base_sha..$ref_volta"
+    printf '\n## Tarefa\n\nCloses #%s\n\n## Como testar\n\n- rodar as verificações do repositório; antes do merge, escrever o plano de QA (skill github-planejar-qa)\n\n' "$tarefa"
+    printf '## Porta sem volta\n\n- conferir na revisão: o loop não marca portas sem volta\n\n'
+    # shellcheck disable=SC2016 # as crases são Markdown, não substituição de comando
     printf '## Observações\n\n- feito pelo comando `tarefas-executar` (loop autônomo, ADR007); PR em rascunho até a revisão\n'
   } >"$trabalho/pr.md"
   set -- --draft --base "$base" --head "$ramo" --title "$titulo" --body-file "$trabalho/pr.md" --assignee @me
@@ -178,10 +253,8 @@ while [ "$volta" -le "$voltas" ]; do
   printf 'PR em rascunho: %s\n' "$url"
   "$dir_bin/projeto-atualizar-tarefa" --issue "$url" --status "Em revisão" >/dev/null 2>&1 ||
     aviso "não consegui pôr o PR no Project"
-  printf -- '- %s, volta %s: #%s na branch %s, %s\n' "$(date '+%Y-%m-%d %H:%M')" "$volta" "$tarefa" "$ramo" "$url" >>"$progresso"
-
-  rm -rf "$trabalho"; trabalho=""
-  volta=$((volta + 1))
+  anotar "#$tarefa na branch $ramo, $url"
+  fim_da_volta
 done
 
 printf '\nProgresso em %s\n' "$progresso"

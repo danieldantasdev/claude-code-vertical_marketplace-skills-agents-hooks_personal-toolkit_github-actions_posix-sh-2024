@@ -16,20 +16,25 @@ confere() {
 falsos="$base_teste/falsos"
 mkdir "$falsos"
 
-# gh simulado. FALSO_BACKLOG escolhe o backlog: normal (#7 pronta, #8 com decisão pendente, #9
-# bloqueada) ou vazio (só #8 e #9). Cada chamada fica registrada em $FALSO_DIR.
+# gh simulado. FALSO_FILA escolhe as tarefas: normal (#7 pronta, #8 com decisão pendente, #9
+# bloqueada), vazia (só #8 e #9) ou bugfix (#7 com título bugfix(escopo)). FALSO_API=falha faz a
+# consulta de bloqueios falhar. Cada chamada fica registrada em $FALSO_DIR.
 cat >"$falsos/gh" <<'GH'
 #!/bin/sh
 echo "$*" >>"$FALSO_DIR/gh.log"
+oito='{"number":8,"title":"feature: outra","body":"","labels":[{"name":"execução: autônoma"},{"name":"situação: precisa de decisão"}]}'
+nove='{"number":9,"title":"feature: bloqueada","body":"","labels":[{"name":"execução: autônoma"}]}'
 case "$1 $2" in
   "issue list")
-    if [ "${FALSO_BACKLOG:-normal}" = vazio ]; then
-      echo '[{"number":8,"title":"feature: outra","body":"","labels":[{"name":"execução: autônoma"},{"name":"situação: precisa de decisão"}]},{"number":9,"title":"feature: bloqueada","body":"","labels":[{"name":"execução: autônoma"}]}]'
-    else
-      echo '[{"number":7,"title":"feature: adiciona o exemplo","body":"corpo","labels":[{"name":"execução: autônoma"},{"name":"área: skills"}]},{"number":8,"title":"feature: outra","body":"","labels":[{"name":"execução: autônoma"},{"name":"situação: precisa de decisão"}]},{"number":9,"title":"feature: bloqueada","body":"","labels":[{"name":"execução: autônoma"}]}]'
-    fi ;;
+    case "${FALSO_FILA:-normal}" in
+      vazia) echo "[$oito,$nove]" ;;
+      bugfix) echo "[{\"number\":7,\"title\":\"bugfix(loop): corrige o exemplo\",\"body\":\"corpo\",\"labels\":[{\"name\":\"execução: autônoma\"}]},$oito,$nove]" ;;
+      *) echo "[{\"number\":7,\"title\":\"feature: adiciona o exemplo\",\"body\":\"corpo\",\"labels\":[{\"name\":\"execução: autônoma\"},{\"name\":\"área: skills\"}]},$oito,$nove]" ;;
+    esac ;;
   "api repos/{owner}/{repo}/issues/9/dependencies/blocked_by") echo 1 ;;
-  "api "*) echo 0 ;;
+  "api repos/{owner}/{repo}/issues/7/dependencies/blocked_by") [ "${FALSO_API:-}" = falha ] && exit 1; echo 0 ;;
+  "api repos/{owner}/{repo}/issues/7/parent") echo "#3 Spec do exemplo" ;;
+  "api "*) exit 1 ;;
   "issue view")
     case "$*" in *milestone*) echo "v0.1.0 · Teste" ;; *) echo "execução: autônoma,área: skills" ;; esac ;;
   "issue comment")
@@ -42,35 +47,46 @@ case "$1 $2" in
 esac
 GH
 
-# docker simulado. FALSO_MODO diz o que a "volta" faz: commit, pergunta, coautor ou nada.
+# docker simulado: faz o papel do container (loop/volta.sh). FALSO_MODO diz o que o agente faz:
+# commit, outra (commit noutra branch), coautor, token, pergunta, falha (commit e erro 3) ou nada.
 cat >"$falsos/docker" <<'DOCKER'
 #!/bin/sh
 echo "$*" >>"$FALSO_DIR/docker.log"
 case "$1" in
   image) exit 0 ;;
   run)
-    cat >/dev/null
     while [ $# -gt 0 ]; do
-      case "$1" in -v) case "$2" in *:/trabalho) pasta=${2%:/trabalho} ;; esac; shift ;; esac
+      case "$1" in
+        -v)
+          case "$2" in *:/trabalho) pasta=${2%:/trabalho} ;; *:/contexto) contexto=${2%:/contexto} ;; esac
+          shift ;;
+      esac
       shift
     done
     cd "$pasta" || exit 1
+    cp "$contexto/fila.json" "$FALSO_DIR/fila.json"
+    situacao=0
     case "${FALSO_MODO:-commit}" in
-      commit) echo exemplo >exemplo.txt; git add exemplo.txt; git commit -q -m "feature(exemplo): adiciona o exemplo" ;;
+      commit | falha) echo exemplo >exemplo.txt; git add exemplo.txt; git commit -q -m "feature(exemplo): adiciona o exemplo" ;;
+      outra) git checkout -q -b outra; echo exemplo >exemplo.txt; git add exemplo.txt; git commit -q -m "feature(exemplo): adiciona o exemplo" ;;
       coautor) echo exemplo >exemplo.txt; git add exemplo.txt; git commit -q -m "feature(exemplo): adiciona o exemplo" -m "Co-Authored-By: Alguém <a@b.c>" ;;
+      token) echo "$CLAUDE_CODE_OAUTH_TOKEN" >exemplo.txt; git add exemplo.txt; git commit -q -m "feature(exemplo): adiciona o exemplo" ;;
       pergunta) echo "<pergunta>Qual formato usar?"; echo "Recomendo JSON.</pergunta>" ;;
     esac
-    echo "pronto <tarefa>7</tarefa>" ;;
+    [ "${FALSO_MODO:-commit}" = falha ] && situacao=3
+    git bundle create "$contexto/volta.bundle" refs/heads/loop/volta >/dev/null 2>&1
+    echo "pronto <tarefa>7</tarefa>"
+    exit "$situacao" ;;
 esac
 DOCKER
 chmod +x "$falsos/gh" "$falsos/docker"
 PATH="$falsos:$PATH"
-CLAUDE_CODE_OAUTH_TOKEN=token-falso
+CLAUDE_CODE_OAUTH_TOKEN=token-falso-123
 GIT_AUTHOR_NAME=Teste GIT_AUTHOR_EMAIL=teste@exemplo.invalid
 GIT_COMMITTER_NAME=Teste GIT_COMMITTER_EMAIL=teste@exemplo.invalid
 export PATH CLAUDE_CODE_OAUTH_TOKEN GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
 
-# Cria um repositório com remoto local e devolve a pasta; FALSO_DIR aponta para o registro do caso
+# Cria um repositório com remoto local; FALSO_DIR aponta para o registro do caso
 preparar() {
   caso="$base_teste/$1"
   mkdir -p "$caso/registro"
@@ -86,10 +102,10 @@ preparar() {
   FALSO_DIR="$caso/registro"
   export FALSO_DIR
 }
-# As variáveis FALSO_* são passadas como prefixo de rodar; em sh, esse prefixo numa função continua
-# valendo depois dela, então cada caso que usa FALSO_BACKLOG o apaga em seguida
+# As variáveis FALSO_* vão no ambiente de rodar, num subshell, para não vazar para os casos seguintes
 rodar() { (cd "$caso/repo" && sh "$cmd" "$@") >"$caso/saida.txt" 2>&1; }
 tem_ramo_remoto() { git -C "$caso/origem.git" show-ref -q --verify "refs/heads/$1" && echo sim || echo não; }
+voltas_rodadas() { grep -c '^run' "$caso/registro/docker.log" 2>/dev/null; }
 
 # 1. Validações
 preparar validacoes
@@ -103,58 +119,72 @@ confere "$(cat "$caso/saida.txt")" "erro: a opção --voltas precisa de um valor
 # 2. Volta completa: branch enviada, PR em rascunho, main intocada
 preparar completa
 main_antes=$(git -C "$caso/origem.git" rev-parse main)
-FALSO_MODO=commit rodar --voltas 1
+(FALSO_MODO=commit && export FALSO_MODO && rodar --voltas 1)
 confere "$?" 0 "volta completa roda"
 confere "$(tem_ramo_remoto feature/loop-autonomo/7)" sim "envia a branch feature/loop-autonomo/7"
+confere "$(git -C "$caso/origem.git" log --format=%s -1 feature/loop-autonomo/7)" "feature(exemplo): adiciona o exemplo" "a branch enviada tem o commit da volta"
 confere "$(git -C "$caso/origem.git" rev-parse main)" "$main_antes" "não mexe na main do remoto"
 confere "$(grep -c -- '--draft --base main --head feature/loop-autonomo/7' "$caso/registro/gh.log")" 1 "abre PR em rascunho da branch para a main"
 confere "$(grep -c 'Closes #7' "$caso/registro/pr.md")" 1 "PR fecha a tarefa #7"
 confere "$(grep -c -- '--milestone v0.1.0 · Teste' "$caso/registro/gh.log")" 1 "PR leva a milestone da tarefa"
-confere "$(grep -c 'tarefas-executar/progresso' "$caso/saida.txt")" 1 "informa o arquivo de progresso"
+confere "$(jq -r '.[0].spec' "$caso/registro/fila.json")" "#3 Spec do exemplo" "a fila leva a spec da issue-mãe"
+confere "$(jq length "$caso/registro/fila.json")" 1 "a fila deixa de fora tarefa bloqueada e com decisão pendente"
 confere "$(grep -c '#7 na branch feature/loop-autonomo/7' "$caso/repo/.git/tarefas-executar/progresso.md")" 1 "anota o progresso"
 confere "$(grep -c -- '-e CLAUDE_CODE_OAUTH_TOKEN ' "$caso/registro/docker.log")" 1 "passa o token ao container só pelo nome"
+confere "$(grep -o -- ' -v ' "$caso/registro/docker.log" | wc -l | tr -d ' ')" 2 "monta só a cópia do repositório e o contexto"
 confere "$(grep -c 'GH_TOKEN\|GITHUB_TOKEN\|\.ssh\|\.config/gh' "$caso/registro/docker.log")" 0 "não passa credencial do GitHub ao container"
 confere "$(test -d "$caso/repo/.git/tarefas-executar/trava" && echo sim || echo não)" não "solta a trava no fim"
+confere "$(git -C "$caso/repo" for-each-ref refs/tarefas-executar | wc -l | tr -d ' ')" 0 "apaga as referências temporárias"
 
-# 3. Modo com humano: branch só local, sem push nem PR
+# 3. Modo com humano: branch só local; a execução seguinte não repete a tarefa
 preparar com-humano
-FALSO_MODO=commit rodar --uma-vez
+(FALSO_MODO=commit && export FALSO_MODO && rodar --uma-vez)
 confere "$?" 0 "modo com humano roda"
 confere "$(git -C "$caso/repo" show-ref -q --verify refs/heads/feature/loop-autonomo/7 && echo sim || echo não)" sim "modo com humano deixa a branch local"
 confere "$(tem_ramo_remoto feature/loop-autonomo/7)" não "modo com humano não envia a branch"
 confere "$(grep -c 'pr create' "$caso/registro/gh.log")" 0 "modo com humano não abre PR"
+(FALSO_MODO=commit && export FALSO_MODO && rodar --voltas 2)
+confere "$(voltas_rodadas)" 1 "depois do modo com humano, a tarefa com branch local fica fora da fila"
 
 # 4. Decisão pendente: comenta na tarefa e marca, sem branch
 preparar pergunta
-FALSO_MODO=pergunta rodar --voltas 1
+(FALSO_MODO=pergunta && export FALSO_MODO && rodar --voltas 1)
 confere "$(grep -c 'Recomendo JSON' "$caso/registro/comentario.md")" 1 "comenta a pergunta na tarefa"
 confere "$(grep -c 'issue edit 7 --add-label situação: precisa de decisão' "$caso/registro/gh.log")" 1 "marca a tarefa como precisa de decisão"
 confere "$(tem_ramo_remoto feature/loop-autonomo/7)" não "pergunta não gera branch"
 
-# 5. Commit com atribuição é descartado
-preparar coautor
-FALSO_MODO=coautor rodar --voltas 1
-confere "$(tem_ramo_remoto feature/loop-autonomo/7)" não "descarta commit com Co-Authored-By"
-confere "$(grep -c 'atribuição' "$caso/saida.txt")" 1 "avisa o descarte"
+# 5. Commits descartados: atribuição, token, commit fora da branch da volta, erro do container
+for modo in coautor token outra falha nada; do
+  preparar "descarte-$modo"
+  (FALSO_MODO=$modo && export FALSO_MODO && rodar --voltas 1)
+  confere "$(tem_ramo_remoto feature/loop-autonomo/7)" não "modo $modo não envia branch"
+  confere "$(grep -c 'pr create' "$caso/registro/gh.log")" 0 "modo $modo não abre PR"
+done
+confere "$(grep -c 'erro 3' "$base_teste/descarte-falha/saida.txt")" 1 "avisa o erro do container"
+confere "$(grep -c 'escreveu o token do Claude' "$base_teste/descarte-token/saida.txt")" 1 "avisa o token num commit"
 
-# 6. Volta sem commit não gera branch
-preparar sem-commit
-FALSO_MODO=nada rodar --voltas 1
-confere "$(tem_ramo_remoto feature/loop-autonomo/7)" não "volta sem commit não gera branch"
-
-# 7. Backlog vazio (só tarefas bloqueadas ou com decisão pendente): para sem chamar o container
-preparar vazio
-FALSO_BACKLOG=vazio rodar --voltas 3
-confere "$?" 0 "backlog vazio termina sem erro"
+# 6. Fila vazia (só tarefas bloqueadas ou com decisão pendente): para sem chamar o container
+preparar vazia
+(FALSO_FILA=vazia && export FALSO_FILA && rodar --voltas 3)
+confere "$?" 0 "fila vazia termina sem erro"
 confere "$(grep -c 'Nada a fazer' "$caso/saida.txt")" 1 "avisa que não há tarefa"
-confere "$(grep -c '^run' "$caso/registro/docker.log" 2>/dev/null)" 0 "não roda o container sem tarefa"
-unset FALSO_BACKLOG
+confere "$(voltas_rodadas)" 0 "não roda o container sem tarefa"
 
-# 8. Limite de voltas: com uma tarefa só, a segunda volta acha o backlog vazio (a branch já existe)
+# 7. Consulta de bloqueio que falha deixa a tarefa de fora
+preparar api-falha
+(FALSO_API=falha && export FALSO_API && rodar --voltas 1)
+confere "$(voltas_rodadas)" 0 "tarefa com bloqueio ilegível fica fora da fila"
+
+# 8. Limite de voltas: com uma tarefa só, a segunda volta acha a fila vazia
 preparar limite
-FALSO_MODO=commit rodar --voltas 3
-confere "$(grep -c '^run' "$caso/registro/docker.log")" 1 "não repete a tarefa já enviada"
-confere "$(grep -c 'Nada a fazer' "$caso/saida.txt")" 1 "para quando o backlog esvazia"
+(FALSO_MODO=commit && export FALSO_MODO && rodar --voltas 3)
+confere "$(voltas_rodadas)" 1 "não repete a tarefa já enviada"
+confere "$(grep -c 'Nada a fazer' "$caso/saida.txt")" 1 "para quando a fila esvazia"
+
+# 9. Tipo da branch vem do título, mesmo com escopo
+preparar bugfix
+(FALSO_FILA=bugfix FALSO_MODO=commit && export FALSO_FILA FALSO_MODO && rodar --voltas 1)
+confere "$(tem_ramo_remoto bugfix/loop-autonomo/7)" sim "título bugfix(escopo) gera branch bugfix/"
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
