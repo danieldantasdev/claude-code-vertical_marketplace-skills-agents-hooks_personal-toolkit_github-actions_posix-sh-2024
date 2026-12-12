@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- As skills novas da 1.13.0 ganham o prefixo de área, como as demais: `entrevistar` vira `alinhamento-entrevistar-mudanca`, `glossario` vira `documentacao-manter-glossario`, `spec-para-tarefas` vira `github-criar-spec` e `retro` vira `github-fazer-retrospectiva`. O termo "retro" vira "retrospectiva" no glossário.
+
 ## [1.13.0] · Alinhamento e retro - 2026-12-12
 
 ### Adicionado

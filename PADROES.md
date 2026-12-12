@@ -1,6 +1,6 @@
 # Padrões
 
-As regras que o código deste repositório segue. O agente lê este arquivo antes de mudar algo, e o `revisor-de-codigo` confere o diff contra ele. Uma regra nova entra aqui quando a mesma correção aparece duas vezes (skill `retro`). Os termos seguem o [glossário](documentacoes/glossario.md).
+As regras que o código deste repositório segue. O agente lê este arquivo antes de mudar algo, e o `revisor-de-codigo` confere o diff contra ele. Uma regra nova entra aqui quando a mesma correção aparece duas vezes (skill `github-fazer-retrospectiva`). Os termos seguem o [glossário](documentacoes/glossario.md).
 
 ## Régua de qualidade
 

@@ -1,5 +1,5 @@
 ---
-name: entrevistar
+name: alinhamento-entrevistar-mudanca
 description: Entrevista o usuário sobre uma mudança antes de qualquer plano ou código, uma pergunta por vez e cada uma com a resposta recomendada, até não sobrar decisão aberta. Use quando o pedido for vago ou maior que uma mudança pequena, ou quando o usuário pedir para ser entrevistado.
 ---
 
@@ -23,7 +23,7 @@ Quem decide o que ninguém escreveu é quem implementa, e o agente decide mal se
 
 ## Enquanto pergunta
 
-- **Termo fixado** (uma palavra escolhida, ou uma trocada por outra): registrar na hora com a skill `glossario`.
+- **Termo fixado** (uma palavra escolhida, ou uma trocada por outra): registrar na hora com a skill `documentacao-manter-glossario`.
 - **Decisão difícil de reverter, surpreendente sem contexto e fruto de uma troca real:** propor um ADR em `documentacoes/registros-de-decisao-de-arquitetura/`, copiando o `modelo.md` da pasta.
 
 ## Ao terminar
@@ -31,7 +31,7 @@ Quem decide o que ninguém escreveu é quem implementa, e o agente decide mal se
 Resumir em uma lista: o problema, as decisões tomadas, o que fica fora e as perguntas abertas. Depois:
 
 - mudança que cabe numa tarefa: skill `github-criar-tarefa`, com esse resumo no corpo;
-- mudança maior: skill `spec-para-tarefas`, que escreve a spec e a corta em tarefas verticais.
+- mudança maior: skill `github-criar-spec`, que escreve a spec e a corta em tarefas verticais.
 
 ## Num livro
 
