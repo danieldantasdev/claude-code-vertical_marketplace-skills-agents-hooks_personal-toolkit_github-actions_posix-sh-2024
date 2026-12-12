@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [1.6.1] · Patrocínio pela API - 2026-12-12
+
 ### Corrigido
 
 - A skill `github-criar-repositorio` liga a opção "Sponsorships" pela API (GraphQL `updateRepository` com `hasSponsorshipsEnabled`), sem passo manual nas configurações.
