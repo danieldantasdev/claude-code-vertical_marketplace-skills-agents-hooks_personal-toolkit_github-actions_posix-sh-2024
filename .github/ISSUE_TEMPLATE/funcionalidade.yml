@@ -1,0 +1,30 @@
+name: "Funcionalidade"
+description: "Propor uma funcionalidade nova ou uma melhoria"
+title: "feature: "
+type: "Funcionalidade"
+assignees:
+  - danieldantasdev
+body:
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: "Objetivo"
+      description: "Que problema isso resolve e para quem."
+    validations:
+      required: true
+  - type: textarea
+    id: o-que-fazer
+    attributes:
+      label: "O que fazer"
+      description: "Passos concretos, um por linha."
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: criterio-de-pronto
+    attributes:
+      label: "Critério de pronto"
+      description: "Como saber que terminou."
+    validations:
+      required: true

@@ -1,0 +1,27 @@
+name: "Tarefa"
+description: "Trabalho que não é funcionalidade nem erro: documentação, manutenção, revisão, dúvida"
+title: "chore: "
+type: "Tarefa"
+assignees:
+  - danieldantasdev
+body:
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: "Objetivo"
+    validations:
+      required: true
+  - type: textarea
+    id: o-que-fazer
+    attributes:
+      label: "O que fazer"
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: criterio-de-pronto
+    attributes:
+      label: "Critério de pronto"
+    validations:
+      required: true

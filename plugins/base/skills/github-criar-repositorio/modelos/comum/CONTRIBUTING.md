@@ -1,0 +1,32 @@
+# Como contribuir
+
+Obrigado pelo interesse em {{NOME}}. Este guia mostra o caminho de uma mudança, da ideia ao merge.
+
+## Antes de começar
+
+- Leia o [Código de Conduta](CODE_OF_CONDUCT.md).
+- Procure nas [issues](../../issues) se o assunto já existe. Se não existir, abra uma usando um dos modelos (funcionalidade, erro ou tarefa).
+- Para dúvidas de uso, veja o [SUPPORT.md](SUPPORT.md). Para falhas de segurança, siga o [SECURITY.md](SECURITY.md) e não abra issue pública.
+
+## Fluxo de trabalho
+
+1. **Tarefa:** toda mudança começa por uma issue, com objetivo, checklist "O que fazer" e critério de pronto. Ela entra no GitHub Project do repositório.
+2. **Branch:** criada a partir da `main`, no formato `{tipo}/{resumo}/{número-da-issue}`. Exemplo: `feature/exportar-epub/12`.
+3. **Commits:** no formato `{tipo}({escopo}): mensagem no presente, 3ª pessoa`, com o corpo em lista quando precisar explicar.
+4. **Pull Request:** aponta para a `main`, usa o modelo de PR e leva `Closes #N`. O CI precisa passar e as conversas de revisão precisam estar resolvidas.
+5. **Merge:** feito pelo mantenedor. A branch é apagada depois do merge e, ao fim de cada milestone, sai uma versão com tag e release.
+
+Tipos aceitos em tarefa, branch e commit: `feature`, `bugfix`, `hotfix`, `docs`, `chore`, `refactor` e `test`.
+
+## Regras
+
+- A `main` é protegida: nada é enviado direto para ela.
+- Não pule as verificações do git (`--no-verify`).
+- Não coloque senhas, tokens ou chaves em arquivos ou commits.
+- Escreva em português do Brasil, na norma culta.
+- Mudanças de comportamento entram no [CHANGELOG.md](CHANGELOG.md), na seção "Não lançado".
+- Decisões de arquitetura ou de ferramenta que valem por muito tempo viram um ADR em [docs/adr](docs/adr/ADRs.md).
+
+## Licença
+
+Ao contribuir, você concorda que a sua contribuição segue a [licença](LICENSE) do repositório.

@@ -32,6 +32,7 @@ Limite do GitHub: 100 caracteres. Se passar, propor onde encurtar.
 | Descrição | uma ou duas frases |
 | Tópicos | **sempre os 20** que o GitHub permite. O script já soma os do modelo (`topicos/comum.txt` + `topicos/<tipo>.txt`); completar com os do tema até dar 20: assunto, linguagens e versões, ferramentas, público, formato. Só minúsculas, números e hífen, até 50 caracteres, sem acento (ex.: `estruturas-de-dados`, `ciencia-da-computacao`) |
 | Visibilidade | privado por padrão; público só se o usuário pedir |
+| Licença | `reservados` (padrão: todos os direitos reservados, para conteúdo privado ou à venda) ou `mit` (código aberto, só se o usuário pedir) |
 | Conteúdo inicial | pasta ou `.zip`, opcional |
 | GitHub Project | padrão: um Project novo, só deste repositório, com o mesmo nome; usar um Project existente (`--projeto N`) só se o usuário pedir |
 | Milestone inicial e entrega | padrão: "v0.1.0 · Estrutura inicial", entrega daqui a 14 dias |
@@ -47,7 +48,7 @@ Antes de escolher a versão de uma ferramenta para o nome, conferir a estável o
    sh "${CLAUDE_PLUGIN_ROOT}/skills/github-criar-repositorio/criar-repositorio.sh" \
      --nome "$nome" --descricao "$descricao" --tipo "$tipo" \
      --topicos "$topicos" --milestone "$milestone" --entrega "$entrega" \
-     [--publico] [--conteudo "$caminho"] [--projeto N]
+     [--licenca mit] [--publico] [--conteudo "$caminho"] [--projeto N]
    ```
 4. O script já deixa o repositório completo, tudo em português:
    - os 20 tópicos aplicados de uma vez (`aplicar-topicos.sh`, que valida o formato e o limite);
@@ -57,6 +58,7 @@ Antes de escolher a versão de uma ferramenta para o nome, conferir a estável o
    - primeira tarefa, "chore: completa a configuração inicial do repositório", no nome do Daniel, com tipo de issue Manutenção, campos de issue (Prioridade Média, Esforço Baixo, datas e estimativa), a milestone e o Status "A fazer" no Project;
    - `.githooks/pre-push` versionado e ativado no clone (`core.hooksPath`): recusa push direto, forçado e exclusão da `main`. É a proteção que vale no plano Free;
    - `main` como branch padrão, protegida pelo ruleset "Proteção da main" (`aplicar-protecao.sh`: só por PR, conversas resolvidas, sem push forçado nem exclusão) e `.github/CODEOWNERS` com o Daniel como revisor. Se o GitHub recusar por causa do plano (privado no Free), o script avisa e segue; avisar o usuário;
+   - arquivos de comunidade, em português: `LICENSE` (conforme `--licenca`, textos em `licencas/`), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`, `GOVERNANCE.md`, `MAINTAINERS.md`, `ROADMAP.md`, `CHANGELOG.md`, `docs/adr/` (índice e modelo de ADR), modelos de issue (Funcionalidade, Erro e Tarefa, já com o tipo de issue) e de PR em `.github/`, `.editorconfig` e `.gitattributes`. Com eles o perfil de comunidade do GitHub (Insights → Community Standards) fica completo;
    - branch apagada automaticamente depois do merge do PR.
 5. Devolver o link do repositório, do Project, da milestone e da tarefa inicial.
 

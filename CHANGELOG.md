@@ -1,0 +1,58 @@
+# Histórico de mudanças
+
+Todas as mudanças relevantes deste repositório ficam registradas aqui. O formato segue a ideia do [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/). Cada versão corresponde a uma milestone `vX.Y.Z · Tema` e a uma release no GitHub; a tag `v1` acompanha a versão 1.x mais recente.
+
+## [Não lançado]
+
+## [1.4.0] · Arquivos de comunidade
+
+### Adicionado
+
+- Todo repositório novo nasce com LICENSE, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, SUPPORT, GOVERNANCE, MAINTAINERS, ROADMAP, CHANGELOG, `docs/adr` (índice e modelo), modelos de issue (funcionalidade, erro, tarefa) e de PR, `.editorconfig` e `.gitattributes`.
+- Opção `--licenca reservados|mit` na skill `github-criar-repositorio`; o padrão é "todos os direitos reservados".
+- Os mesmos arquivos no repositório central.
+
+## [1.3.2] · Guarda da main mais precisa - 2026-12-12
+
+### Corrigido
+
+- A guarda da main só analisa as chamadas reais de `git` e `gh`, e não bloqueia mais texto de PR, mensagens de commit ou filtros por branch.
+
+## [1.3.1] · Workflows reutilizáveis - 2026-12-12
+
+### Corrigido
+
+- YAML inválido nos modelos `ci-dotnet.yml` e `ci-node.yml`, que fazia o GitHub registrar uma falha a cada push.
+
+### Alterado
+
+- Os modelos se chamam "modelo reutilizável: ..." e só o "ci do repositório central" roda aqui; o actionlint entrou no CI.
+
+## [1.3.0] · Checklists no merge - 2026-12-11
+
+### Adicionado
+
+- Antes do merge, a skill `github-mesclar-pr` marca os checklists da tarefa e do PR.
+
+## [1.2.0] · Descrição dos hooks - 2026-12-11
+
+### Adicionado
+
+- Nome e mensagem de status em português para cada hook do plugin.
+
+### Alterado
+
+- A proteção do `core.hooksPath` vale só para `git config` e `git -c`.
+
+## [1.1.0] · Identidade do plugin - 2026-12-11
+
+### Adicionado
+
+- Nome de exibição, descrição detalhada e autor do plugin e do marketplace.
+
+## [1.0.0] · Estrutura inicial - 2026-12-11
+
+### Adicionado
+
+- Marketplace `danieldantasdev` com o plugin `base`: skills de tarefa, branch, commit, PR, merge e repositório, agente revisor, hooks e comandos de GitHub Project.
+- CLAUDE.md global, workflows reutilizáveis do GitHub Actions e proteção local da `main`.
