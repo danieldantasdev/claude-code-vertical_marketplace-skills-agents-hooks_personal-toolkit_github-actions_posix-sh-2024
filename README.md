@@ -101,6 +101,18 @@ Os hooks leem a entrada com `jq` e falham abertos: sem `jq`, não bloqueiam nada
 
 ## Workflows reutilizáveis
 
+Funcionam como os templates do Azure Pipelines referenciados em `resources`: este repositório só **guarda** os modelos, e quem os executa é o repositório que aponta para eles. Aqui roda apenas o workflow `ci` (nome "ci do repositório central"), que valida o próprio repositório. Os modelos só têm o gatilho `workflow_call`, então nunca disparam sozinhos aqui; o nome de cada um começa com "modelo reutilizável:" para ficar claro na aba Actions. O GitHub exige que os reutilizáveis fiquem em `.github/workflows/`, por isso eles convivem com o `ci.yml` na mesma pasta. O CI valida todos eles com o [actionlint](https://github.com/rhysd/actionlint), inclusive o `livro.yml` gerado pelo modelo de livro.
+
+Uso num repositório (equivalente ao `template: ...@ferramentas` do Azure):
+
+```yaml
+jobs:
+  ci:
+    uses: danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024/.github/workflows/ci-dotnet.yml@v1
+    with:
+      caminho: src/MinhaSolucao.sln
+```
+
 | Workflow | Para |
 | --- | --- |
 | `livro-quarto.yml` | Gera EPUB e PDF com Quarto; em tags, anexa à release |

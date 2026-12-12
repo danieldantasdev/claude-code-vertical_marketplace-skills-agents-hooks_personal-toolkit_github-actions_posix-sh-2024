@@ -1,15 +1,15 @@
 # Workflow reutilizável: instala dependências, compila e testa um projeto Node (ex.: Angular).
-name: ci-node
+name: "modelo reutilizável: ci-node"
 
 on:
   workflow_call:
     inputs:
       versao-node:
-        description: Versão do Node (padrão: a LTS mais recente)
+        description: "Versão do Node (padrão: a LTS mais recente)"
         type: string
         default: lts/*
       pasta:
-        description: Pasta do projeto (onde está o package.json)
+        description: "Pasta do projeto (onde está o package.json)"
         type: string
         default: .
 
