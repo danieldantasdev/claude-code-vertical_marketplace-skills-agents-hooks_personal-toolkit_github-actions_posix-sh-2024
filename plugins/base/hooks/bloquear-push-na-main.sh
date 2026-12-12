@@ -11,7 +11,7 @@ mensagem="não envie, force nem apague a main. Crie uma branch de tarefa (skill 
 
 # Uma parte por linha: separa em ; & | e quebras de linha e fica só com as que começam por
 # git ou gh (depois de espaços, parênteses, chaves, variáveis de ambiente, sudo, command ou exec).
-partes=$(printf '%s\n' "$COMANDO" | tr ';&|' '\n\n\n' |
+partes=$(printf '%s\n' "$COMANDO" | tr ';' '\n' | tr '&' '\n' | tr '|' '\n' |
   sed -E -e 's/^[[:space:](){}!]*//' -e ':a' -e 's/^[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+//' -e 'ta' \
     -e 's/^(sudo|command|exec|time)[[:space:]]+//' |
   grep -E '^(git|gh)([[:space:]]|$)' || true)
