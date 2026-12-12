@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [1.13.0] · Alinhamento e retro - 2026-12-12
+
 ### Adicionado
 
 - `PADROES.md` e `documentacoes/glossario.md` no repositório central e em todo repositório novo: a régua de qualidade, as regras e os termos do projeto (ADR006).
