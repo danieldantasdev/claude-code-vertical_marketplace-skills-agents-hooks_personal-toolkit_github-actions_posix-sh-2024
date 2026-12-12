@@ -1,19 +1,19 @@
 # Workflow reutilizável: restaura, compila, confere formatação e testa um projeto .NET.
-name: ci-dotnet
+name: "modelo reutilizável: ci-dotnet"
 
 on:
   workflow_call:
     inputs:
       versao-dotnet:
-        description: Versão do SDK (ex.: 10.0.x)
+        description: "Versão do SDK (ex.: 10.0.x)"
         type: string
         default: 10.0.x
       caminho:
-        description: Solução, projeto ou pasta a compilar
+        description: "Solução, projeto ou pasta a compilar"
         type: string
         default: .
       verificar-formatacao:
-        description: Roda dotnet format --verify-no-changes
+        description: "Roda dotnet format --verify-no-changes"
         type: boolean
         default: true
 
