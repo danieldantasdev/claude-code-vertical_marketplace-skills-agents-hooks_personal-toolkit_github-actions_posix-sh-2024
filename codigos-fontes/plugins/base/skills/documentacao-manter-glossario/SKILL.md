@@ -1,5 +1,5 @@
 ---
-name: glossario
+name: documentacao-manter-glossario
 description: Registra, troca ou confere termos do glossário do repositório (documentacoes/glossario.md), testando o nome em frases reais e evitando que uma ideia tenha dois nomes ou um nome tenha duas ideias. Use quando um termo for decidido numa entrevista ou revisão, quando o usuário pedir para registrar ou conferir um termo, ou antes de dar nome a algo novo.
 ---
 

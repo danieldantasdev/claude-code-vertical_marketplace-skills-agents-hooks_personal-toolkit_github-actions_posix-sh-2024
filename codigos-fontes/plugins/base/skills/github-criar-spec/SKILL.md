@@ -1,6 +1,6 @@
 ---
-name: spec-para-tarefas
-description: Transforma uma conversa já decidida (em geral, depois da skill entrevistar) numa spec, publicada como issue-mãe, e a corta em tarefas verticais, cada uma marcada como autônoma ou com humano e ligada às que a bloqueiam. Use quando uma mudança for grande demais para uma tarefa ou quando o usuário pedir uma spec ou para quebrar o trabalho em tarefas.
+name: github-criar-spec
+description: Transforma uma conversa já decidida (em geral, depois da skill alinhamento-entrevistar-mudanca) numa spec, publicada como issue-mãe, e a corta em tarefas verticais, cada uma marcada como autônoma ou com humano e ligada às que a bloqueiam. Use quando uma mudança for grande demais para uma tarefa ou quando o usuário pedir uma spec ou para quebrar o trabalho em tarefas.
 ---
 
 # Spec e tarefas verticais
@@ -9,7 +9,7 @@ A spec descreve o destino, não o caminho: como tudo fica quando a mudança term
 
 ## 1. Escrever a spec
 
-Sem entrevistar de novo: usar o que já foi decidido. Se faltar decisão, voltar para a skill `entrevistar`. Seções, nesta ordem:
+Sem entrevistar de novo: usar o que já foi decidido. Se faltar decisão, voltar para a skill `alinhamento-entrevistar-mudanca`. Seções, nesta ordem:
 
 - `## Problema`: o que dói e para quem.
 - `## Solução`: o estado final, em poucas frases.

@@ -1,6 +1,6 @@
 # Glossário
 
-Uma palavra para cada ideia. O agente usa estes termos em código, textos, tarefas e PRs, e a skill `glossario` registra os novos. Um termo novo entra quando uma entrevista ou uma revisão o fixa; um termo trocado fica em "Evitar".
+Uma palavra para cada ideia. O agente usa estes termos em código, textos, tarefas e PRs, e a skill `documentacao-manter-glossario` registra os novos. Um termo novo entra quando uma entrevista ou uma revisão o fixa; um termo trocado fica em "Evitar".
 
 | Termo | O que é | Evitar |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Autônoma | Tarefa que um agente termina sem parar para perguntar (rótulo `execução: autônoma`) | AFK |
 | Com humano | Tarefa que precisa de uma decisão ou conferência do Daniel no meio (rótulo `execução: com humano`) | HITL |
 | Spec | Descrição do estado final de uma mudança grande, numa issue-mãe, de onde saem as tarefas verticais | PRD |
-| Entrevista | Conversa em que o agente pergunta, uma questão por vez e com resposta recomendada, até não sobrar decisão aberta (skill `entrevistar`) | grill |
-| Retro | Revisão do fim da milestone que transforma correções repetidas em regra, documento ou skill (skill `retro`) | retrospectiva informal |
+| Entrevista | Conversa em que o agente pergunta, uma questão por vez e com resposta recomendada, até não sobrar decisão aberta (skill `alinhamento-entrevistar-mudanca`) | grill |
+| Retrospectiva | Revisão do fim da milestone que transforma correções repetidas em regra, documento ou skill (skill `github-fazer-retrospectiva`) | retro |
 | Porta sem volta | Mudança que um revert não desfaz, como licença, visibilidade ou histórico | mudança irreversível |
 | Milestone | Conjunto de tarefas que vira uma versão `vX.Y.Z · Tema`, com tag e release | sprint |

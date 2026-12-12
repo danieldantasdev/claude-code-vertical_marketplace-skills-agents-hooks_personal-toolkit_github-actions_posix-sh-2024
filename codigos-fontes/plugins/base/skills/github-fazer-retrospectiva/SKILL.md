@@ -1,11 +1,11 @@
 ---
-name: retro
+name: github-fazer-retrospectiva
 description: Faz a retrospectiva de uma milestone ou de um PR, lendo os comentários de revisão e as correções, e propõe a regra, o documento ou a skill que evitaria cada correção da próxima vez. Use ao fechar uma milestone ou quando o usuário pedir uma retro.
 ---
 
-# Retro: cada correção vira regra
+# Retrospectiva: cada correção vira regra
 
-Se a mesma correção aparece duas vezes, faltou uma regra. O agente não erra por descuido: ele copia o que o repositório mostra e o que os padrões dizem. A retro procura a causa de cada correção e muda o sistema (padrões, glossário, documentos, skills), não o PR.
+Se a mesma correção aparece duas vezes, faltou uma regra. O agente não erra por descuido: ele copia o que o repositório mostra e o que os padrões dizem. A retrospectiva procura a causa de cada correção e muda o sistema (padrões, glossário, documentos, skills), não o PR.
 
 ## 1. Juntar as correções
 
@@ -28,7 +28,7 @@ Para cada correção, uma linha com a causa:
 | --- | --- | --- |
 | Regra faltando | o padrão nunca disse "sem comentário que narra a mudança" | linha nova no `PADROES.md` e, se der, um teste ou checagem no CI que a confira |
 | Documento enganoso | o README ou o código antigo ensina o contrário | correção do documento, ou tarefa para limpar o código antigo |
-| Termo confuso | duas palavras para a mesma ideia | entrada no glossário (skill `glossario`) |
+| Termo confuso | duas palavras para a mesma ideia | entrada no glossário (skill `documentacao-manter-glossario`) |
 | Lacuna de skill | a skill pulou um passo | mudança na skill; se a skill for do plugin `base`, a tarefa vai para o repositório central |
 | Caso isolado | erro de digitação, sem padrão | nada |
 
@@ -40,6 +40,6 @@ Mostrar ao usuário a lista (correção, causa, proposta) e esperar a confirmaç
 
 ## Regras
 
-- Não mudar os PRs já revisados nem reabrir tarefas: a retro muda o que vem depois.
+- Não mudar os PRs já revisados nem reabrir tarefas: a retrospectiva muda o que vem depois.
 - Toda proposta aponta a correção que a motivou (PR e comentário).
 - Tudo em português.

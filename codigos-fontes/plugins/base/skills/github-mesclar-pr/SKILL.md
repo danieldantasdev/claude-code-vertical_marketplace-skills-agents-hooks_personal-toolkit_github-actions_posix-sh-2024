@@ -104,7 +104,7 @@ Se `abertas` for 0:
 
 Com tarefas ainda abertas na milestone, não criar tag: avisar quantas faltam.
 
-Depois de fechar a milestone, sugerir ao usuário a skill `retro` sobre ela.
+Depois de fechar a milestone, sugerir ao usuário a skill `github-fazer-retrospectiva` sobre ela.
 
 ## Regras
 
