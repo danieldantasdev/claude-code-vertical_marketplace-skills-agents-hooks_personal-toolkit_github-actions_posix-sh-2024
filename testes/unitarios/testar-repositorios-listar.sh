@@ -19,7 +19,7 @@ case "$1 $2" in
   "api user") echo conta-logada ;;
   "repo list")
     echo "$*" >"$(dirname "$0")/argumentos"
-    echo '[{"name":"zeta","description":"Livro | Kindle","url":"https://github.com/d/zeta","visibility":"PRIVATE"},{"name":"alfa","description":null,"url":"https://github.com/d/alfa","visibility":"PUBLIC"}]' ;;
+    printf '%s\n' '[{"name":"zeta","description":"Livro | Kindle\nem português","url":"https://github.com/d/zeta","visibility":"PRIVATE"},{"name":"alfa","description":null,"url":"https://github.com/d/alfa","visibility":"PUBLIC"}]' ;;
   *) exit 1 ;;
 esac
 GH
@@ -38,10 +38,17 @@ confere "$(cut -d' ' -f3,5 "$falso/argumentos")" "outro livro" "aceita --dono e 
 
 md=$(sh "$cmd" --formato markdown)
 confere "$(printf '%s\n' "$md" | head -1)" "| Repositório | Propósito | Visibilidade |" "markdown com cabeçalho"
-confere "$(printf '%s\n' "$md" | grep -c 'zeta.*Livro \\| Kindle')" 1 "markdown escapa a barra vertical"
+confere "$(printf '%s\n' "$md" | grep -c 'zeta.*Livro \\| Kindle em português')" 1 "markdown escapa a barra vertical"
 
 sh "$cmd" --formato json >/dev/null 2>&1
 confere "$?" 1 "recusa formato desconhecido"
+
+erro=$(sh "$cmd" --dono 2>&1)
+confere "$?" 1 "recusa opção sem valor"
+confere "$erro" "erro: a opção --dono precisa de um valor" "mensagem em português para opção sem valor"
+
+sh "$cmd" --outra >/dev/null 2>&1
+confere "$?" 1 "recusa opção desconhecida"
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

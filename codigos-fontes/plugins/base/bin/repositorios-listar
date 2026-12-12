@@ -13,13 +13,14 @@
 set -eu
 
 erro() { printf 'erro: %s\n' "$1" >&2; exit 1; }
+valor() { [ $# -ge 2 ] && [ -n "$2" ] || erro "a opção $1 precisa de um valor"; }
 
 dono="" topico="claude-code" formato="tabela"
 while [ $# -gt 0 ]; do
   case "$1" in
-    --dono) dono=${2-}; shift 2 ;;
-    --topico) topico=${2-}; shift 2 ;;
-    --formato) formato=${2-}; shift 2 ;;
+    --dono) valor "$@"; dono=$2; shift 2 ;;
+    --topico) valor "$@"; topico=$2; shift 2 ;;
+    --formato) valor "$@"; formato=$2; shift 2 ;;
     *) erro "opção desconhecida: $1" ;;
   esac
 done
@@ -38,7 +39,7 @@ json=$(gh repo list "$dono" --topic "$topico" --limit 1000 --json name,descripti
 if [ "$formato" = markdown ]; then
   printf '| Repositório | Propósito | Visibilidade |\n| --- | --- | --- |\n'
   printf '%s' "$json" | jq -r 'sort_by(.name)[] |
-    "| [\(.name)](\(.url)) | \((.description // "") | gsub("\\|"; "\\|")) | \(.visibility | ascii_downcase) |"'
+    "| [\(.name)](\(.url)) | \((.description // "") | gsub("[\\r\\n]+"; " ") | gsub("\\|"; "\\|")) | \(.visibility | ascii_downcase) |"'
 else
   printf '%s' "$json" | jq -r 'sort_by(.name)[] | [.name, (.description // ""), (.visibility | ascii_downcase), .url] | @tsv'
 fi

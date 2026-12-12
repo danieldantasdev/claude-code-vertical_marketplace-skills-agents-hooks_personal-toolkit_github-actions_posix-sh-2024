@@ -123,7 +123,7 @@ Agentes, cada um com contexto próprio:
 | Agente | Faz |
 | --- | --- |
 | `revisor-de-codigo` | Revisa a branch antes do PR, contra o `PADROES.md`, o glossário e a tarefa ligada (e a spec da issue-mãe) |
-| `implementador` | Implementa uma tarefa só, com testes antes do código, sem decidir o que a tarefa não decidiu; não faz commit, devolve a prova de que funciona. Roda no Sonnet, para que a revisão venha de outro modelo |
+| `implementador` | Implementa uma tarefa só, com testes antes do código, sem decidir o que a tarefa não decidiu; não faz commit, devolve a prova de que funciona. Roda no Sonnet (`model: sonnet`); numa conversa em outro modelo de linguagem, a revisão do `revisor-de-codigo` vem de um modelo diferente |
 | `revisor-de-texto` | Revisa capítulos de livro (`.qmd`): erros técnicos, fontes, estrutura, clareza, termos, português e leitura em tela pequena |
 
 **Alinhar antes, aprender depois (ADR006).** Todo repositório tem um `PADROES.md`, com a régua de qualidade e as regras, e um `documentacoes/glossario.md`, com uma palavra para cada ideia. O CLAUDE.md global manda o agente ler os dois antes de mudar algo. Mudança grande começa pela skill `entrevistar`, vira uma spec com tarefas verticais (`spec-para-tarefas`) e, ao fechar a milestone, passa pela `retro`, que transforma as correções em regras. O comando `repositorios-listar` faz o papel do mapa dos repositórios filhos, gerado na hora. A ideia vem do método "Skills for Real Engineers", de Matt Pocock, adotado com texto próprio; as fontes estão no ADR006.
