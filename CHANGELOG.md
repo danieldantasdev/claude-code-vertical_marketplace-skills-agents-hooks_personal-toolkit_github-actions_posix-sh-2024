@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- O repositório central passa a usar a licença MIT, no LICENSE e no plugin, para poder ficar público (ADR003). O histórico foi auditado atrás de segredos e dados pessoais.
+
 ## [1.7.3] · Dependency graph - 2026-12-12
 
 ### Alterado

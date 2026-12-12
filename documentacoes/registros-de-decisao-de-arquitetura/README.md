@@ -14,3 +14,4 @@ Um ADR registra uma decisão que vale por muito tempo: por que foi tomada, que o
 | --- | --- | --- |
 | [ADR001](ADR001-protecao-da-main-por-hooks-locais.md) | Proteção da main por hooks locais | Aceito |
 | [ADR002](ADR002-organizacao-das-pastas.md) | Organização das pastas | Aceito |
+| [ADR003](ADR003-repositorio-central-publico.md) | Repositório central público | Aceito |

@@ -107,7 +107,7 @@ Um repositório criado pela skill `github-criar-repositorio` já nasce com esses
 | `.gitignore` | Sistema, editores, segredos (`.env`, chaves) e temporários, mais o que cada modelo gera (build do .NET, saídas do Quarto e do LaTeX) |
 | `.editorconfig` e `.gitattributes` | UTF-8, LF e indentação padrão; binários marcados |
 
-Os modelos ficam em `codigos-fontes/plugins/base/skills/github-criar-repositorio/modelos/comum/` e as licenças em `licencas/`. Este repositório central tem os mesmos arquivos, com o seu histórico no `CHANGELOG.md` e o ADR001 (proteção da main por hooks locais).
+Os modelos ficam em `codigos-fontes/plugins/base/skills/github-criar-repositorio/modelos/comum/` e as licenças em `licencas/`. Este repositório central tem os mesmos arquivos, com o seu histórico no `CHANGELOG.md`, e é público com licença MIT (ADR003).
 
 **Documentação junto com a mudança.** O `CHANGELOG.md` e os documentos afetados (README, CLAUDE.md, ROADMAP, CONTRIBUTING, registros de decisão) são atualizados no mesmo PR da mudança. A regra está nas skills `git-criar-commit`, `github-criar-pr` e `github-mesclar-pr` e no agente `revisor-de-codigo`, e o workflow `changelog` (neste repositório e em todo repositório novo) recusa PR que não mexe no CHANGELOG, salvo com o rótulo `sem changelog`, para mudanças só internas. Cada mudança entra em `## [Não lançado]`; no último PR da milestone, ainda na branch do PR, `changelog-versao --fechar` transforma essa seção em `## [X.Y.Z] · Tema - data`, e o release usa essa seção como notas.
 
@@ -150,7 +150,7 @@ jobs:
 
 Os projetos apontam para uma tag (`@v1`), não para a `main`. Uma mudança aqui só chega a eles quando a tag é movida ou uma nova é criada. Parâmetro novo entra sempre com valor padrão.
 
-Enquanto este repositório for privado, os workflows só podem ser usados por outros repositórios depois de liberar o acesso em Settings → Actions → General → Access.
+Como este repositório é público, qualquer repositório pode usar os workflows reutilizáveis.
 
 ## Desenvolver
 
