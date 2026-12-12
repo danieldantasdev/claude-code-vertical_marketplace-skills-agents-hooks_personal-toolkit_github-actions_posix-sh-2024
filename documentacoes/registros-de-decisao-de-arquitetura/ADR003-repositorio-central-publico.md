@@ -22,5 +22,5 @@ Tornar o repositório público, com licença MIT, depois de auditar o histórico
 
 - O ruleset é aplicado com `aplicar-protecao.sh` logo depois da mudança de visibilidade, e os hooks locais (ADR001) continuam como segunda camada.
 - Nada que seja segredo ou dado pessoal pode entrar no repositório; os hooks de token e o pre-push continuam valendo.
-- Os commits trazem o e-mail do autor; para os próximos, usar o e-mail `noreply` do GitHub.
+- Os commits trazem o e-mail profissional do autor, que pode ficar público; o histórico não é reescrito.
 - Os outros repositórios do Daniel continuam com a licença que a skill `github-criar-repositorio` escolher.
