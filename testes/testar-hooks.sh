@@ -83,6 +83,18 @@ caso 2 bloquear-push-na-main.sh 'gh api -X DELETE repos/d/r/git/refs/heads/main'
 caso 2 bloquear-push-na-main.sh 'git config --unset core.hooksPath'
 caso 2 bloquear-push-na-main.sh 'git -c core.hooksPath=/dev/null push origin feature/x/1'
 caso 0 bloquear-push-na-main.sh 'git config core.hooksPath .githooks'
+caso 2 bloquear-push-na-main.sh 'cd repo && git push origin main'
+caso 2 bloquear-push-na-main.sh 'git -C repo push origin HEAD:master'
+caso 2 bloquear-push-na-main.sh 'GIT_TRACE=1 git push origin main'
+caso 2 bloquear-push-na-main.sh 'echo ok; git push --delete origin main'
+# Texto que só cita os termos não é bloqueado
+caso 0 bloquear-push-na-main.sh 'cat > pr.md <<FIM
+- depois do merge, um push na main deve rodar só o CI
+FIM
+gh pr create --body-file pr.md'
+caso 0 bloquear-push-na-main.sh 'git commit -m "docs: explica que o push na main é bloqueado"'
+caso 0 bloquear-push-na-main.sh 'git push -q origin v1.3.1 && gh run list --branch main'
+caso 0 bloquear-push-na-main.sh 'gh issue create --title "bugfix: guarda bloqueia push na main citado em texto"'
 caso 0 bloquear-push-na-main.sh 'cat > notas.md <<FIM
 o core.hooksPath aponta para .githooks
 FIM'
