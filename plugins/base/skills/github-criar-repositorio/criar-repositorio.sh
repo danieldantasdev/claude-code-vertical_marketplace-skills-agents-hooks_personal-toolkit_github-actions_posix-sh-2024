@@ -24,6 +24,7 @@ Opções:
   --projeto NUMERO     usa um GitHub Project que já existe (padrão: cria um Project só deste repositório)
   --destino PASTA      onde montar o clone local (padrão: ./NOME)
   --marketplace REPO   repositório do marketplace (padrão: o repositório central do Daniel)
+  --licenca TIPO       reservados (padrão: todos os direitos reservados) | mit (código aberto)
   --milestone TITULO   primeira milestone (padrão: "v0.1.0 · Estrutura inicial")
   --entrega DATA       data de entrega da milestone e da tarefa inicial, AAAA-MM-DD (padrão: daqui a 14 dias)
   --sem-tarefa-inicial não cria a milestone nem a primeira tarefa
@@ -35,7 +36,7 @@ erro() { printf 'erro: %s\n' "$1" >&2; exit 1; }
 
 nome="" descricao="" tipo="" topicos="" visibilidade="--private" conteudo="" projeto=""
 destino="" marketplace="$MARKETPLACE_REPO_PADRAO" simular=0
-milestone="v0.1.0 · Estrutura inicial" entrega="" tarefa_inicial=1
+milestone="v0.1.0 · Estrutura inicial" entrega="" tarefa_inicial=1 licenca="reservados"
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -49,6 +50,7 @@ while [ $# -gt 0 ]; do
     --destino) destino=${2-}; shift 2 ;;
     --marketplace) marketplace=${2-}; shift 2 ;;
     --simular) simular=1; shift ;;
+    --licenca) licenca=${2-}; shift 2 ;;
     --milestone) milestone=${2-}; shift 2 ;;
     --entrega) entrega=${2-}; shift 2 ;;
     --sem-tarefa-inicial) tarefa_inicial=0; shift ;;
@@ -76,6 +78,7 @@ case "$nome" in
 esac
 
 base_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+[ -f "$base_dir/licencas/$licenca.txt" ] || erro "licença desconhecida: $licenca (use reservados ou mit)"
 modelos="$base_dir/modelos"
 [ -d "$modelos/$tipo" ] || erro "tipo desconhecido: $tipo (veja $modelos)"
 
@@ -106,6 +109,7 @@ fi
 cp -R "$modelos/comum/." "$destino/"
 cp -R "$modelos/$tipo/." "$destino/"
 rm -f "$destino/.gitkeep"
+cp "$base_dir/licencas/$licenca.txt" "$destino/LICENSE"
 if [ -f "$destino/gitignore.extra" ]; then
   { printf '\n'; cat "$destino/gitignore.extra"; } >>"$destino/.gitignore"
   rm "$destino/gitignore.extra"
@@ -121,6 +125,7 @@ find "$destino" -type f ! -path '*/.git/*' | while IFS= read -r arquivo; do
         -e "s|{{PROJETO}}|$(escapar "$projeto_texto")|g" \
         -e "s|{{MARKETPLACE_REPO}}|$(escapar "$marketplace")|g" \
         -e "s|{{MARKETPLACE_NOME}}|$(escapar "$MARKETPLACE_NOME")|g" \
+        -e "s|{{ANO}}|$(date +%Y)|g" \
         "$arquivo" >"$arquivo.tmp"
     mv "$arquivo.tmp" "$arquivo"
   fi
@@ -152,6 +157,7 @@ git commit -q -F - <<EOF
 chore(repositorio): cria estrutura inicial do projeto
 
 - adiciona modelo $tipo com README, CLAUDE.md e .gitignore
+- adiciona licença, guias de contribuição, conduta, segurança, suporte e governança, mantenedores, roadmap, changelog, ADRs e modelos de issue e de PR
 - configura o marketplace $MARKETPLACE_NOME e o plugin base do Claude Code
 $( [ -n "$conteudo" ] && printf -- '- importa o conteúdo inicial de %s' "$(basename -- "$conteudo")" )
 EOF

@@ -82,6 +82,28 @@ Rótulos padrão, em `plugins/base/skills/github-criar-repositorio/rotulos/`: to
 
 Um repositório criado pela skill `github-criar-repositorio` já nasce com esses rótulos, os 20 tópicos, o seu próprio Project, com a milestone "v0.1.0 · Estrutura inicial" e a primeira tarefa preenchida.
 
+**Arquivos de comunidade.** Todo repositório criado pela skill `github-criar-repositorio` nasce com os arquivos que projetos maduros costumam ter, todos em português e com texto próprio (a lista teve como referência o repositório público ReceitaFederal/calculadora-rtc-regime-regular):
+
+| Arquivo | Para quê |
+| --- | --- |
+| `LICENSE` | "Todos os direitos reservados" por padrão (conteúdo privado ou à venda); MIT com `--licenca mit` |
+| `CONTRIBUTING.md` | O fluxo de tarefa, branch, commit, PR e merge |
+| `CODE_OF_CONDUCT.md` | Código de conduta |
+| `SECURITY.md` | Como relatar falhas de segurança em particular |
+| `SUPPORT.md` | Onde pedir ajuda, por tipo de pedido |
+| `GOVERNANCE.md` | Mantenedor único, decisões por issue, PR e ADR |
+| `MAINTAINERS.md` | Quem mantém e revisa |
+| `ROADMAP.md` | Agora, próximo, depois e fora do escopo |
+| `CHANGELOG.md` | Mudanças por versão, no formato Keep a Changelog |
+| `documentacoes/registros-de-decisao-de-arquitetura/` | Índice e modelo de registro de decisão de arquitetura |
+| `.github/ISSUE_TEMPLATE/` | Modelos Funcionalidade, Erro e Tarefa, já com o tipo de issue; issue em branco desligada |
+| `.github/pull_request_template.md` | As seções do PR (O que mudou, Tarefa, Como testar, Checklist, Observações) |
+| `.github/CODEOWNERS` | O Daniel como revisor de tudo |
+| `.gitignore` | Sistema, editores, segredos (`.env`, chaves) e temporários, mais o que cada modelo gera (build do .NET, saídas do Quarto e do LaTeX) |
+| `.editorconfig` e `.gitattributes` | UTF-8, LF e indentação padrão; binários marcados |
+
+Os modelos ficam em `plugins/base/skills/github-criar-repositorio/modelos/comum/` e as licenças em `licencas/`. Este repositório central tem os mesmos arquivos, com o seu histórico no `CHANGELOG.md` e o ADR001 (proteção da main por hooks locais).
+
 Agente: `revisor-de-codigo`, que revisa a branch antes do PR.
 
 **Proteção da main.** A proteção que vale hoje é local, por hooks, porque a conta é GitHub Free e repositório privado não aceita proteção de branch no GitHub. São duas camadas: (1) o `pre-push` versionado em `.githooks/` (todo repositório novo traz) recusa push direto, push forçado e exclusão da `main` ou `master`, para qualquer pessoa ou ferramenta na máquina; ele é ativado com `core.hooksPath` pelo `instalar.sh`, pela skill `github-criar-repositorio` e, em qualquer clone, pelo hook `SessionStart` do plugin (`ativar-githooks.sh`); (2) o hook do Claude `bloquear-push-na-main` bloqueia o mesmo antes do comando rodar, a exclusão pela API e mudanças no `core.hooksPath`. Revisão: 0 aprovações obrigatórias, porque o autor não pode aprovar o próprio PR; o merge do Daniel é a revisão. Para quando o plano permitir, fica pronto o ruleset "Proteção da main" (`aplicar-protecao.sh DONO/REPO [--aprovacoes N] [--checagem NOME]`): mudança só por PR, conversas resolvidas, sem push forçado e sem apagar a branch, com checagens de CI obrigatórias quando informadas. O `.github/CODEOWNERS` põe o Daniel como revisor de tudo. Duas limitações do GitHub: (1) no plano Free, repositório **privado** não aceita ruleset nem proteção de branch, só com GitHub Pro ou repositório público; (2) o autor não pode aprovar o próprio PR, então o padrão é 0 aprovações obrigatórias (com `--aprovacoes 1`, o dono mescla pelo bypass do ruleset). Em qualquer caso, o hook `bloquear-push-na-main` impede o Claude de enviar direto para a main.
