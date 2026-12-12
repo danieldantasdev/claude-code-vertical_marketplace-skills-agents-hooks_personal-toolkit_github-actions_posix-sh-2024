@@ -186,5 +186,24 @@ preparar bugfix
 (FALSO_FILA=bugfix FALSO_MODO=commit && export FALSO_FILA FALSO_MODO && rodar --voltas 1)
 confere "$(tem_ramo_remoto bugfix/loop-autonomo/7)" sim "título bugfix(escopo) gera branch bugfix/"
 
+# 10. Opção --base: a volta parte de dev e o PR vai para dev
+preparar base-dev
+git -C "$caso/repo" checkout -q -b dev
+echo dev >"$caso/repo/dev.txt"
+git -C "$caso/repo" add dev.txt
+git -C "$caso/repo" commit -q -m "chore(repositorio): cria a branch dev"
+git -C "$caso/repo" push -q origin dev
+git -C "$caso/repo" checkout -q main
+dev_antes=$(git -C "$caso/origem.git" rev-parse dev)
+main_antes=$(git -C "$caso/origem.git" rev-parse main)
+(FALSO_MODO=commit && export FALSO_MODO && rodar --base dev --voltas 1)
+confere "$?" 0 "volta com --base dev roda"
+confere "$(tem_ramo_remoto feature/loop-autonomo/7)" sim "--base dev envia a branch da tarefa"
+confere "$(git -C "$caso/origem.git" merge-base --is-ancestor "$dev_antes" feature/loop-autonomo/7 && echo sim || echo não)" sim "a branch enviada parte de dev"
+confere "$(git -C "$caso/origem.git" rev-list --count "$dev_antes..feature/loop-autonomo/7")" 1 "a branch enviada só acrescenta o commit da volta a dev"
+confere "$(grep -c -- '--draft --base dev --head feature/loop-autonomo/7' "$caso/registro/gh.log")" 1 "abre PR em rascunho da branch para dev"
+confere "$(git -C "$caso/origem.git" rev-parse dev)" "$dev_antes" "não mexe na dev do remoto"
+confere "$(git -C "$caso/origem.git" rev-parse main)" "$main_antes" "não mexe na main do remoto com --base dev"
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
