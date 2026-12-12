@@ -1,0 +1,44 @@
+#!/bin/sh
+# Lista os repositórios filhos do repositório central: os que têm o tópico claude-code, que a skill
+# github-criar-repositorio põe em todo repositório novo. A lista vem do GitHub na hora, sem arquivo
+# para ficar desatualizado.
+# Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
+# POSIX sh. Requer gh e jq.
+#
+# Uso: repositorios-listar [--dono DONO] [--topico TOPICO] [--formato tabela|markdown]
+#   --dono     dono dos repositórios (padrão: a conta logada no gh)
+#   --topico   tópico que marca um repositório filho (padrão: claude-code)
+#   --formato  tabela (padrão, separada por tabulação) ou markdown
+
+set -eu
+
+erro() { printf 'erro: %s\n' "$1" >&2; exit 1; }
+
+dono="" topico="claude-code" formato="tabela"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --dono) dono=${2-}; shift 2 ;;
+    --topico) topico=${2-}; shift 2 ;;
+    --formato) formato=${2-}; shift 2 ;;
+    *) erro "opção desconhecida: $1" ;;
+  esac
+done
+
+case "$formato" in tabela | markdown) ;; *) erro "formato desconhecido: $formato (use tabela ou markdown)" ;; esac
+command -v gh >/dev/null 2>&1 || erro "gh não encontrado"
+command -v jq >/dev/null 2>&1 || erro "jq não encontrado"
+
+if [ -z "$dono" ]; then
+  dono=$(gh api user --jq .login) || erro "não consegui descobrir a conta logada no gh"
+fi
+
+json=$(gh repo list "$dono" --topic "$topico" --limit 1000 --json name,description,url,visibility) ||
+  erro "não consegui listar os repositórios de $dono"
+
+if [ "$formato" = markdown ]; then
+  printf '| Repositório | Propósito | Visibilidade |\n| --- | --- | --- |\n'
+  printf '%s' "$json" | jq -r 'sort_by(.name)[] |
+    "| [\(.name)](\(.url)) | \((.description // "") | gsub("\\|"; "\\|")) | \(.visibility | ascii_downcase) |"'
+else
+  printf '%s' "$json" | jq -r 'sort_by(.name)[] | [.name, (.description // ""), (.visibility | ascii_downcase), .url] | @tsv'
+fi

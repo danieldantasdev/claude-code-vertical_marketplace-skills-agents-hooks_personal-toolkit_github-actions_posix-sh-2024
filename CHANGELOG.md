@@ -10,6 +10,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 - ADR006: alinhar antes de executar e aprender depois do merge, a partir do método "Skills for Real Engineers".
 - Skills `entrevistar` (uma pergunta por vez, com a resposta recomendada, antes de qualquer plano), `glossario` (registra e confere termos), `spec-para-tarefas` (issue-mãe com a spec, tarefas verticais, sub-issues e bloqueios) e `retro` (cada correção da milestone vira regra, documento ou skill).
 - Rótulos `execução: autônoma` e `execução: com humano` em todo repositório.
+- Agentes `implementador` (uma tarefa, testes antes, sem decisão fora da tarefa, sem commit) e `revisor-de-texto` (revisão de capítulos de livro).
+- Comando `repositorios-listar`: os repositórios filhos, com o tópico `claude-code`, direto do GitHub.
 
 ### Alterado
 
