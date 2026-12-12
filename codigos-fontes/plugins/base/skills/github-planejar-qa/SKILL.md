@@ -9,7 +9,7 @@ Testes verdes não provam que a mudança funciona para quem usa. Antes do merge,
 
 ## 1. Achar as portas sem volta
 
-Ler o diff (`git diff origin/main...HEAD`) e a tarefa. É porta sem volta o que um revert não desfaz:
+Ler o diff (`git diff origin/main...HEAD`) e a tarefa. É porta sem volta o que um revert não desfaz. Esta tabela é a lista única dos tipos; o glossário, o modelo de PR e o `PADROES.md` apontam para ela:
 
 | Tipo | Exemplos |
 | --- | --- |
@@ -18,7 +18,7 @@ Ler o diff (`git diff origin/main...HEAD`) e a tarefa. É porta sem volta o que 
 | Segurança | autenticação, permissões, visibilidade de repositório ou de Project, segredos |
 | Histórico | licença, tags e releases publicados, reescrita do git |
 
-O `PADROES.md` do repositório pode listar outras. Se houver alguma:
+A seção "Portas sem volta" do `PADROES.md` do repositório dá os exemplos de lá. Se houver alguma:
 
 - pôr o rótulo `revisão: porta sem volta` no PR (`gh pr edit "$pr" --add-label "revisão: porta sem volta"`);
 - preencher a seção `## Porta sem volta` do PR com o que é, o arquivo e como seria desfazer à mão;

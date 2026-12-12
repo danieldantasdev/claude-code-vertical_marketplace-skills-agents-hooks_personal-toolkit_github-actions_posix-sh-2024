@@ -32,4 +32,4 @@ As regras que o código deste repositório segue. O agente lê este arquivo ante
 
 ## Portas sem volta
 
-Mudanças que não se desfazem com um revert pedem revisão atenta do Daniel e são marcadas no PR: visibilidade de repositório ou de Project, licença, exclusão de dados no GitHub, tags e releases já publicados e o histórico do git.
+Mudanças que não se desfazem com um revert pedem revisão atenta do Daniel e são marcadas no PR, com o rótulo `revisão: porta sem volta` e a seção "Porta sem volta". Os tipos (dados, fora do repositório, segurança e histórico) estão numa lista só, na tabela da skill `github-planejar-qa`; aqui ficam só os exemplos deste repositório: visibilidade de repositório ou de Project, licença, exclusão de dados no GitHub, tags e releases já publicados, o histórico do git e o comando `tarefas-executar` rodando de verdade.

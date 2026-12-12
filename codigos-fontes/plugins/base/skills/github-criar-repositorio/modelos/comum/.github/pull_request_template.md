@@ -12,7 +12,7 @@ Closes #
 
 ## Porta sem volta
 
-- (o que um revert não desfaz: migração, chamada externa, segurança, licença, publicação; apagar a seção se não houver)
+- (o que um revert não desfaz, pelos tipos da skill `github-planejar-qa` e os exemplos do `PADROES.md`; com algo aqui, rótulo `revisão: porta sem volta`; apagar a seção se não houver)
 
 ## Checklist
 

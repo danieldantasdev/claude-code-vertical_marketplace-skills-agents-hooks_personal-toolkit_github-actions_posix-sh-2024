@@ -74,5 +74,6 @@ A spec é o capítulo (ou o livro): problema do leitor, objetivos de aprendizage
 - Tarefa grande demais para uma conversa vira duas.
 - A issue-mãe fecha pelo PR da última sub-issue aberta, que leva também `Closes #<mãe>` (skill `github-criar-pr`). Sem isso, a milestone não fecha.
 - Spec concluída não vira documento no repositório, para não enganar conversas futuras.
+- Tarefa `execução: autônoma` pode ser feita pelo loop autônomo (comando `tarefas-executar`, ADR007); por isso precisa de critério de pronto com teste e nenhuma decisão aberta.
 - Bloqueio entre tarefas usa a ligação "bloqueada por"; o rótulo `situação: bloqueada` fica para dependência de algo de fora do repositório.
 - Tudo em português.

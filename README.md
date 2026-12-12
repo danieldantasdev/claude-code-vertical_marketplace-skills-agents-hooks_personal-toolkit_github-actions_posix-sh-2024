@@ -76,7 +76,7 @@ Skills:
 | `codigo-diagnosticar-erro` | Investiga um erro a partir de uma reprodução, que vira teste antes da correção |
 | `github-fazer-retrospectiva` | Lê os comentários dos PRs da milestone e propõe a regra, o documento ou a skill que evitaria cada correção |
 
-Tipos de tarefa, branch e commit: `feature`, `bugfix`, `hotfix`, `docs`, `chore`, `refactor`, `test`.
+Tipos de tarefa, branch e commit: `feature`, `bugfix`, `hotfix`, `docs`, `chore`, `refactor`, `test`. Fora desse formato, só a branch de protótipo `prototipo/{resumo}`, que nunca é mesclada, e a `{tipo}/loop-autonomo/{número}` do loop autônomo.
 
 **Um GitHub Project por repositório.** Cada repositório tem o seu Project, com o mesmo nome, ligado a ele, com a mesma visibilidade do repositório e com o número anotado no `CLAUDE.md`. O comando `projeto-criar` monta o Project em português: Status com A fazer, Em andamento, Em revisão e Concluído (mantendo as automações nativas, como item fechado → Concluído), descrição, readme, os campos de issue da conta como colunas e três visualizações: Tabela, Quadro (por Status) e Linha do tempo (comando `projeto-criar-visualizacoes`, que também ajusta um Project existente). Na Linha do tempo, as datas (Data de início e Data de entrega) são escolhidas uma vez na interface, em "Date fields", porque a API não permite configurá-las. Os demais comandos acham o Project pelo vínculo com o repositório, sem precisar do número. O Project deste repositório central é o 8.
 
@@ -85,7 +85,7 @@ Cada tarefa é completa e em português: responsável (o Daniel), tipo de issue,
 - **Tipos de issue da conta:** Funcionalidade, Erro, Tarefa, Documentação, Manutenção, Refatoração e Testes.
 - **Campos de issue da conta:** Prioridade (Urgente, Alta, Média, Baixa), Esforço (Alto, Médio, Baixo), Data de início, Data de entrega e Estimativa (horas). Eles aparecem em todos os repositórios e também como colunas do Project de cada repositório.
 - **Configuração da conta:** `codigos-fontes/conta/configurar-conta.sh` cria e traduz os tipos e campos (precisa de `gh auth refresh -s user`). Os campos ficam com visibilidade pública, para que o Project de um repositório público possa ser público. Pode rodar de novo sem efeito colateral.
-- **Comandos no PATH do plugin** (`codigos-fontes/plugins/base/bin/`): `issue-definir-campos` define tipo e campos de issue pelo nome; `projeto-criar` cria o Project de um repositório; `projeto-criar-visualizacoes` cria as visualizações Tabela, Quadro e Linha do tempo; `projeto-atualizar-tarefa` põe a issue ou o PR no Project do repositório e define o Status; `changelog-versao` confere a seção "Não lançado" do CHANGELOG, fecha a versão (`--fechar vX.Y.Z --tema "Tema"`) e imprime as notas de uma versão (`--notas vX.Y.Z`); `repositorios-listar` lista, direto do GitHub, os repositórios filhos (os que têm o tópico `claude-code`), em tabela ou em Markdown (`--formato markdown`).
+- **Comandos no PATH do plugin** (`codigos-fontes/plugins/base/bin/`): `issue-definir-campos` define tipo e campos de issue pelo nome; `projeto-criar` cria o Project de um repositório; `projeto-criar-visualizacoes` cria as visualizações Tabela, Quadro e Linha do tempo; `projeto-atualizar-tarefa` põe a issue ou o PR no Project do repositório e define o Status; `changelog-versao` confere a seção "Não lançado" do CHANGELOG, fecha a versão (`--fechar vX.Y.Z --tema "Tema"`) e imprime as notas de uma versão (`--notas vX.Y.Z`); `tarefas-executar` é o loop autônomo (seção abaixo); `repositorios-listar` lista, direto do GitHub, os repositórios filhos (os que têm o tópico `claude-code`), em tabela ou em Markdown (`--formato markdown`).
 - **Status da própria issue** (recurso em preview do GitHub): a lista é fixa e em inglês, sem opção de renomear nem pela API nem nas configurações. O `projeto-atualizar-tarefa` mantém esse status alinhado ao Status do Project: A fazer → Todo, Em andamento → In progress, Em revisão → In review; Concluído vem do fechamento da issue no merge (Done).
 
 Tópicos: todo repositório usa os **20** que o GitHub permite (só minúsculas, números e hífen, até 50 caracteres). Os do modelo ficam em `codigos-fontes/plugins/base/skills/github-criar-repositorio/topicos/` (`comum.txt` mais um arquivo por modelo) e o resto vem do tema do repositório. `aplicar-topicos.sh DONO/REPO CONJUNTO "tema1,tema2"` valida e aplica tudo de uma vez (`--listar` só mostra). Este repositório já tem os 20.
@@ -147,6 +147,26 @@ Hooks (`PreToolUse` no Bash), em POSIX `sh`: cada um tem uma mensagem própria (
 
 Os hooks leem a entrada com `jq` e falham abertos: sem `jq`, não bloqueiam nada. Eles só leem o texto do comando, então citar `--no-verify` dentro de uma mensagem de commit também é bloqueado.
 
+## Loop autônomo
+
+O comando `tarefas-executar` (ADR007) faz sozinho as tarefas marcadas como `execução: autônoma`, uma por volta, e entrega cada uma num PR em rascunho. Serve para deixar rodando e revisar os PRs depois.
+
+```sh
+claude setup-token                        # uma vez; guarde o token no gerenciador de senhas
+export CLAUDE_CODE_OAUTH_TOKEN=...        # na sessão do terminal, nunca em arquivo
+tarefas-executar --uma-vez                # com humano: uma volta, branch só local, para calibrar
+tarefas-executar --voltas 10              # sem ninguém olhando: até 10 voltas ou até a fila acabar
+```
+
+| Passo | Onde roda |
+| --- | --- |
+| Montar a fila: tarefas abertas com `execução: autônoma`, sem bloqueio aberto, sem `situação: bloqueada` ou `situação: precisa de decisão` e sem branch, com a spec da issue-mãe; consulta que falha deixa a tarefa de fora | na máquina, com o `gh` |
+| Copiar só a branch base atualizada para um repositório novo numa pasta temporária | na máquina |
+| Escolher uma tarefa, implementar com testes antes, rodar as verificações, atualizar o CHANGELOG e fazer commit (`codigos-fontes/plugins/base/loop/instrucoes.md`) | no container Docker (`loop/Dockerfile`), com o uid de quem chamou, sem capacidades extras, com limite de tempo (`--minutos`, padrão 60) e só com a cópia e o token do Claude; a branch sai num git bundle |
+| Ler o bundle e conferir os commits com a configuração da máquina (partem da base, pelo menos um, sem atribuição nem o token), enviar `{tipo}/loop-autonomo/{número}` e abrir o PR em rascunho | na máquina; nunca na `main` |
+
+Pergunta do agente vira comentário na tarefa, com o rótulo `situação: precisa de decisão`. Erro ou tempo esgotado no container descarta a volta. O progresso e os registros das últimas 20 voltas ficam em `.git/tarefas-executar/`. A imagem é reconstruída quando o `Dockerfile` muda e fixa a versão do Claude Code. Precisa de Docker e gasta uso do plano do Claude a cada volta.
+
 ## Workflows reutilizáveis
 
 Funcionam como os templates do Azure Pipelines referenciados em `resources`: este repositório só **guarda** os modelos, e quem os executa é o repositório que aponta para eles. Aqui roda apenas o workflow `ci` (nome "ci do repositório central"), que valida o próprio repositório. Os modelos só têm o gatilho `workflow_call`, então nunca disparam sozinhos aqui; o nome de cada um começa com "modelo reutilizável:" para ficar claro na aba Actions. O GitHub exige que os reutilizáveis fiquem em `.github/workflows/`, por isso eles convivem com o `ci.yml` na mesma pasta. O CI valida todos eles com o [actionlint](https://github.com/rhysd/actionlint), inclusive o `livro.yml` gerado pelo modelo de livro.
@@ -179,7 +199,7 @@ claude plugin validate .
 ```
 
 - **Unitários** (`testes/unitarios/`): hooks e os comandos `changelog-versao` e `repositorios-listar`, com entradas simuladas (um `gh` falso no PATH).
-- **Integração** (`testes/integracoes/`): cria um repositório simulado de cada modelo e confere pastas, arquivos de comunidade, marcadores e commit único.
+- **Integração** (`testes/integracoes/`): cria um repositório simulado de cada modelo e confere pastas, arquivos de comunidade, marcadores e commit único; roda o `tarefas-executar` com git de verdade, um remoto local e `docker` e `gh` simulados.
 - **Arquitetura** (`testes/arquiteturas/`): raiz organizada, testes nas três pastas, marketplace apontando para o plugin com a mesma versão, cada skill com `SKILL.md`, cada agente com `name` e `description`, scripts em POSIX sh e hooks do `hooks.json` existentes.
 
 O CI roda também `shellcheck --shell=sh` em todos os scripts e o actionlint nos workflows.

@@ -18,3 +18,4 @@ Um ADR registra uma decisão que vale por muito tempo: por que foi tomada, que o
 | [ADR004](ADR004-licenca-nao-comercial.md) | Licença não comercial nos repositórios públicos | Substituído por ADR005 |
 | [ADR005](ADR005-licenca-agpl.md) | AGPL-3.0 nos repositórios públicos de código | Aceito |
 | [ADR006](ADR006-metodo-de-alinhamento-e-retro.md) | Alinhar antes de executar e aprender depois do merge | Aceito |
+| [ADR007](ADR007-loop-autonomo-em-container.md) | Loop autônomo em container, com entrega só por PR | Aceito |
