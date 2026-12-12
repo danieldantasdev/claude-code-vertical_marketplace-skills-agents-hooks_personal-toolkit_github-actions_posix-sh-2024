@@ -28,4 +28,6 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Protótipo | Variante descartável, numa branch `prototipo/...` que nunca é mesclada, construída para tomar uma decisão (skill `alinhamento-criar-prototipo`) | POC, spike |
 | Passagem de contexto | Documento curto que deixa outra conversa continuar o trabalho, guardado num comentário da tarefa (skill `sessao-criar-passagem`) | handoff |
 | Reprodução | O menor caso que faz um erro acontecer, transformado em teste antes da correção (skill `codigo-diagnosticar-erro`) | repro |
+| Loop autônomo | O comando `tarefas-executar`, que faz as tarefas autônomas uma por volta, num container, e entrega cada uma num PR em rascunho (ADR007) | Ralph, loop noturno |
+| Volta | Uma execução do agente dentro do loop autônomo: uma tarefa, um clone, um PR | iteração |
 | Milestone | Conjunto de tarefas que vira uma versão `vX.Y.Z · Tema`, com tag e release | sprint |

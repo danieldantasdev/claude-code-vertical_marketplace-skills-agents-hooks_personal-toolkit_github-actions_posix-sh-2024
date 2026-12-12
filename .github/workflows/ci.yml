@@ -34,6 +34,10 @@ jobs:
           git config --global user.email ci@example.invalid
           sh testes/integracoes/testar-criar-repositorio.sh "$RUNNER_TEMP/modelos"
 
+      - name: Testes de integração (loop autônomo com docker e gh simulados)
+        shell: sh
+        run: sh testes/integracoes/testar-tarefas-executar.sh
+
       - name: Testes de arquitetura
         shell: sh
         run: sh testes/arquiteturas/testar-estrutura.sh
