@@ -12,8 +12,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Depois
 
-- Proteção da `main` no GitHub (ruleset) se o plano mudar para Pro.
 
 ## Fora do escopo
 
-- Publicar o plugin no diretório de plugins do claude.ai: o kit é pessoal e o repositório continua privado.
+- Publicar o plugin no diretório de plugins do claude.ai: o kit é pessoal, mesmo com o repositório público.

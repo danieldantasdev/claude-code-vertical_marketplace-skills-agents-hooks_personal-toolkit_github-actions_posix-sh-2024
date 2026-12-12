@@ -1,15 +1,21 @@
-Copyright (c) 2026 Daniel Dantas (danieldantasdev). Todos os direitos reservados.
+MIT License
 
-Este repositório e todo o seu conteúdo (textos, código, figuras, dados e demais
-materiais) são de propriedade do autor e protegidos pela Lei nº 9.610/1998
-(Lei de Direitos Autorais) e pelos tratados internacionais aplicáveis.
+Copyright (c) 2026 Daniel Dantas (danieldantasdev)
 
-Nenhuma parte deste conteúdo pode ser copiada, reproduzida, distribuída,
-modificada, publicada ou usada para criar obras derivadas, por qualquer meio,
-sem autorização prévia e por escrito do autor.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-O acesso a este repositório não concede nenhuma licença de uso, salvo a que
-for combinada por escrito com o autor.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-O CONTEÚDO É FORNECIDO "NO ESTADO EM QUE SE ENCONTRA", SEM GARANTIAS DE
-QUALQUER TIPO. O AUTOR NÃO SE RESPONSABILIZA POR DANOS DECORRENTES DO SEU USO.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
