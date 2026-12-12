@@ -54,7 +54,7 @@ done
 ok "hooks do hooks.json existem"
 
 # 7. Workflows reutilizáveis ficam em .github/workflows e o pre-push do modelo é igual ao do repositório
-cmp -s .githooks/pre-push codigos-fontes/plugins/base/skills/github-criar-repositorio/modelos/comum/.githooks/pre-push && ok "pre-push igual ao do modelo" || falha "pre-push difere do modelo"
+if cmp -s .githooks/pre-push codigos-fontes/plugins/base/skills/github-criar-repositorio/modelos/comum/.githooks/pre-push; then ok "pre-push igual ao do modelo"; else falha "pre-push difere do modelo"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

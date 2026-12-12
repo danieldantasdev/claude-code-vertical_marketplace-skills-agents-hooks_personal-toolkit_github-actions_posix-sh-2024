@@ -30,7 +30,7 @@ for tipo in generico curso-dotnet livro-quarto; do
     confere "$(existe "$destino" "$item")" sim "$tipo: $item"
   done
 
-  restantes=$(cd "$destino" && ls -A | grep -Ev '^(\.[^.].*|[A-Z_]+\.md|LICENSE|codigos-fontes|documentacoes|testes)$' || true)
+  restantes=$(find "$destino" -mindepth 1 -maxdepth 1 -exec basename {} \; | grep -Ev '^(\.[^.].*|[A-Z_]+\.md|LICENSE|codigos-fontes|documentacoes|testes)$' || true)
   confere "${restantes:-nenhuma}" nenhuma "$tipo: raiz só com codigos-fontes, documentacoes, testes e arquivos de raiz"
   confere "$(grep -rlE '\{\{[A-Z_]+\}\}' "$destino" --exclude-dir=.git | head -1)" "" "$tipo: marcadores preenchidos"
   confere "$(git -C "$destino" rev-list --count HEAD)" 1 "$tipo: commit único"
