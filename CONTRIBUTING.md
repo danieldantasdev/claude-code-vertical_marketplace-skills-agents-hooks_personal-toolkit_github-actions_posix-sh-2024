@@ -25,7 +25,7 @@ Tipos aceitos em tarefa, branch e commit: `feature`, `bugfix`, `hotfix`, `docs`,
 - Não coloque senhas, tokens ou chaves em arquivos ou commits.
 - Escreva em português do Brasil, na norma culta.
 - Mudanças de comportamento entram no [CHANGELOG.md](CHANGELOG.md), na seção "Não lançado".
-- Decisões de arquitetura ou de ferramenta que valem por muito tempo viram um ADR em [docs/adr](docs/adr/ADRs.md).
+- Decisões de arquitetura ou de ferramenta que valem por muito tempo viram um ADR em [documentacao/decisoes](documentacao/decisoes/README.md).
 
 ## Licença
 

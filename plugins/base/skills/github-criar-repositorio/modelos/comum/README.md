@@ -23,5 +23,5 @@ Detalhes em [CONTRIBUTING.md](CONTRIBUTING.md).
 | [MAINTAINERS.md](MAINTAINERS.md) | Quem mantém o projeto |
 | [ROADMAP.md](ROADMAP.md) | Direção do projeto |
 | [CHANGELOG.md](CHANGELOG.md) | Histórico de mudanças por versão |
-| [docs/adr](docs/adr/ADRs.md) | Registros de decisão de arquitetura |
+| [documentacao/decisoes](documentacao/decisoes/README.md) | Registros de decisão de arquitetura |
 | [LICENSE](LICENSE) | Licença |

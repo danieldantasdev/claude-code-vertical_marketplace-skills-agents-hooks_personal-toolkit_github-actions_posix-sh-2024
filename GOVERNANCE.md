@@ -7,7 +7,7 @@ claude-code-vertical (repositório central do Claude Code) segue o modelo de **m
 ## Como as decisões são tomadas
 
 - **Dia a dia:** cada mudança nasce de uma issue e entra por PR revisado. O merge é feito pelo mantenedor.
-- **Decisões duradouras** (arquitetura, ferramentas, formato, convenções): são registradas como ADR em [docs/adr](docs/adr/ADRs.md), com contexto, opções consideradas e consequências.
+- **Decisões duradouras** (arquitetura, ferramentas, formato, convenções): são registradas como ADR em [documentacao/decisoes](documentacao/decisoes/README.md), com contexto, opções consideradas e consequências.
 - **Prioridades:** ficam no GitHub Project do repositório (campo Prioridade) e no [ROADMAP.md](ROADMAP.md).
 - **Versões:** cada milestone `vX.Y.Z · Tema` vira uma versão, com tag, release e entrada no [CHANGELOG.md](CHANGELOG.md), seguindo o versionamento semântico.
 
