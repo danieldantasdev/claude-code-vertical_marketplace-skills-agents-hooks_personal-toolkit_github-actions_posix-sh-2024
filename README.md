@@ -99,7 +99,7 @@ Um repositório criado pela skill `github-criar-repositorio` já nasce com esses
 | `.github/ISSUE_TEMPLATE/` | Modelos Funcionalidade, Erro e Tarefa, já com o tipo de issue; issue em branco desligada |
 | `.github/pull_request_template.md` | As seções do PR (O que mudou, Tarefa, Como testar, Checklist, Observações) |
 | `.github/workflows/changelog.yml` | Recusa PR sem mudança no CHANGELOG, salvo com o rótulo `sem changelog` |
-| `.github/FUNDING.yml` | Botão "Sponsor" ligado ao GitHub Sponsors do Daniel (`github: [danieldantasdev]`); a opção "Sponsorships" é ativada uma vez em Settings → General → Features, porque a API do GitHub não permite ligá-la |
+| `.github/FUNDING.yml` | Botão "Sponsor" ligado ao GitHub Sponsors do Daniel (`github: [danieldantasdev]`); a skill liga a opção "Sponsorships" pela API (GraphQL `updateRepository` com `hasSponsorshipsEnabled`) |
 | `.github/CODEOWNERS` | O Daniel como revisor de tudo |
 | `.gitignore` | Sistema, editores, segredos (`.env`, chaves) e temporários, mais o que cada modelo gera (build do .NET, saídas do Quarto e do LaTeX) |
 | `.editorconfig` e `.gitattributes` | UTF-8, LF e indentação padrão; binários marcados |
