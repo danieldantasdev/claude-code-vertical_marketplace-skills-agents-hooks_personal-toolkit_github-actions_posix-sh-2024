@@ -32,7 +32,7 @@ Limite do GitHub: 100 caracteres. Se passar, propor onde encurtar.
 | Descrição | uma ou duas frases |
 | Tópicos | **sempre os 20** que o GitHub permite. O script já soma os do modelo (`topicos/comum.txt` + `topicos/<tipo>.txt`); completar com os do tema até dar 20: assunto, linguagens e versões, ferramentas, público, formato. Só minúsculas, números e hífen, até 50 caracteres, sem acento (ex.: `estruturas-de-dados`, `ciencia-da-computacao`) |
 | Visibilidade | **sempre perguntar** se o pedido não disser: `publico` ou `privado` (`--visibilidade`, obrigatório). Público: a `main` nasce protegida pelo ruleset do GitHub, com 0 aprovações, e o relato privado de vulnerabilidades ligado. Privado: no plano Free o GitHub não aceita ruleset, então vale só a guarda local por hooks |
-| Licença | segue a visibilidade: `mit` para público e `reservados` (todos os direitos reservados) para privado. Perguntar só se o caso fugir disso, por exemplo um livro à venda num repositório público; aí passar `--licenca reservados` |
+| Licença | segue a visibilidade, **sem uso comercial por terceiros** (ADR004): privado, `reservados` (todos os direitos reservados); público, `polyform-nc` (PolyForm Noncommercial 1.0.0, para código) ou, no modelo `livro-quarto`, `cc-by-nc-sa` (Creative Commons BY-NC-SA 4.0, para conteúdo). `mit` só se o usuário pedir uso comercial liberado. Perguntar só se o caso fugir disso, por exemplo um livro à venda num repositório público; aí passar `--licenca reservados` |
 | Conteúdo inicial | pasta ou `.zip`, opcional |
 | GitHub Project | padrão: um Project novo, só deste repositório, com o mesmo nome; usar um Project existente (`--projeto N`) só se o usuário pedir |
 | Milestone inicial e entrega | padrão: "v0.1.0 · Estrutura inicial", entrega daqui a 14 dias |
@@ -48,7 +48,7 @@ Antes de escolher a versão de uma ferramenta para o nome, conferir a estável o
    sh "${CLAUDE_PLUGIN_ROOT}/skills/github-criar-repositorio/criar-repositorio.sh" \
      --nome "$nome" --descricao "$descricao" --tipo "$tipo" \
      --topicos "$topicos" --milestone "$milestone" --entrega "$entrega" \
-     --visibilidade publico|privado [--licenca mit|reservados] [--conteudo "$caminho"] [--projeto N]
+     --visibilidade publico|privado [--licenca reservados|polyform-nc|cc-by-nc-sa|mit] [--conteudo "$caminho"] [--projeto N]
    ```
 4. O script já deixa o repositório completo, tudo em português:
    - os 20 tópicos aplicados de uma vez (`aplicar-topicos.sh`, que valida o formato e o limite);

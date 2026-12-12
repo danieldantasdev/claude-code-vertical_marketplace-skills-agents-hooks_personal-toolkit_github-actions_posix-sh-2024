@@ -50,7 +50,12 @@ simula() {
 }
 primeira_linha() { head -1 "$saida/vis-$1/LICENSE" 2>/dev/null || echo sem-licenca; }
 confere "$(simula publico --visibilidade publico)" 0 "público: simulação roda"
-confere "$(primeira_linha publico)" "MIT License" "público: licença MIT por padrão"
+confere "$(grep -c "^# PolyForm Noncommercial License 1.0.0" "$saida/vis-publico/LICENSE")" 1 "público: PolyForm Noncommercial por padrão"
+confere "$(primeira_linha publico)" "Required Notice: Copyright (c) $(date +%Y) Daniel Dantas (danieldantasdev)" "público: aviso de copyright com o ano"
+confere "$(simula livro --visibilidade publico --tipo livro-quarto)" 0 "livro público: simulação roda"
+confere "$(grep -c "Atribuição-NãoComercial-CompartilhaIgual 4.0" "$saida/vis-livro/LICENSE")" 1 "livro público: CC BY-NC-SA 4.0 por padrão"
+confere "$(simula mit --visibilidade publico --licenca mit)" 0 "público com --licenca mit: simulação roda"
+confere "$(primeira_linha mit)" "MIT License" "--licenca mit continua disponível"
 confere "$(simula privado --visibilidade privado)" 0 "privado: simulação roda"
 confere "$(grep -c "Todos os direitos reservados" "$saida/vis-privado/LICENSE")" 1 "privado: todos os direitos reservados por padrão"
 confere "$(simula troca --visibilidade publico --licenca reservados)" 0 "público com --licenca reservados: simulação roda"
