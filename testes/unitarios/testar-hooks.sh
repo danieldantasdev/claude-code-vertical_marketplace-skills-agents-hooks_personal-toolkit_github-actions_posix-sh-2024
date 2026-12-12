@@ -89,6 +89,7 @@ caso 0 bloquear-push-na-main.sh 'git config --get core.hooksPath'
 caso 0 bloquear-push-na-main.sh 'git -C repo config --show-origin --get core.hooksPath'
 caso 0 bloquear-push-na-main.sh 'git config get core.hooksPath'
 caso 0 bloquear-push-na-main.sh 'git config --list | grep -i core.hookspath'
+# shellcheck disable=SC2016 # o $(...) é parte do comando testado, não deve expandir aqui
 caso 0 bloquear-push-na-main.sh 'echo "$(git config core.hooksPath)"'
 caso 0 bloquear-push-na-main.sh 'git config set core.hooksPath .githooks'
 caso 0 bloquear-push-na-main.sh 'git -c core.hooksPath=.githooks status'
