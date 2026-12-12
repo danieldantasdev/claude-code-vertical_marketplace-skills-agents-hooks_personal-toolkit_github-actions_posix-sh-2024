@@ -4,7 +4,17 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
-## [1.4.0] · Arquivos de comunidade
+### Adicionado
+
+- Regra de documentação junto com a mudança nas skills `git-criar-commit`, `github-criar-pr` e `github-mesclar-pr` e no agente `revisor-de-codigo`: cada PR atualiza o CHANGELOG e os documentos afetados.
+- Comando `changelog-versao` (`--checar`, `--fechar`, `--notas`): no último PR da milestone, "Não lançado" vira a seção da versão, que serve de notas do release.
+- Workflow `changelog` neste repositório e nos repositórios novos: recusa PR sem mudança no CHANGELOG, salvo com o rótulo `sem changelog`, que entra nos rótulos padrão.
+
+### Corrigido
+
+- Data que faltava na versão 1.4.0 deste histórico.
+
+## [1.4.0] · Arquivos de comunidade - 2026-12-12
 
 ### Adicionado
 

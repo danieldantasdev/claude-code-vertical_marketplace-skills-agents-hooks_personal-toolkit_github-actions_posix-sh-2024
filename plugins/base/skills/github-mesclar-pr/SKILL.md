@@ -29,6 +29,15 @@ Só rodar com pedido explícito do usuário para mesclar aquele PR. "Ficou bom" 
    rm -f "$corpo"
    ```
    Conferir que não sobrou nenhum `- [ ]`: `gh issue view "$tarefa" --json body --jq .body | grep -c '\[ \]'` deve dar 0. Nunca mesclar com item feito sem marcar.
+5. **Documentação em dia**: o PR atualiza o `CHANGELOG.md` (item em `## [Não lançado]`) ou tem o rótulo `sem changelog`, e os demais documentos afetados (README, CLAUDE.md, ROADMAP, registros de decisão) foram conferidos, como na skill `github-criar-pr`. Faltando algo, completar na branch do PR (commit `docs`) e esperar o CI antes de mesclar. O workflow `changelog` também confere isso.
+6. **Fechar a versão no último PR da milestone**: se este PR fecha a última tarefa aberta da milestone (`open_issues` igual a 1 e a tarefa do PR é dessa milestone), a versão é fechada **na branch do PR, antes do merge**, porque a main não aceita commit direto:
+   ```sh
+   milestone=$(gh pr view "$pr" --json milestone --jq .milestone.title)   # ex.: "v1.5.0 · Tema"
+   versao=${milestone%% *}; tema=${milestone#* · }
+   git switch "$branch" && git pull --ff-only
+   changelog-versao --fechar "$versao" --tema "$tema"
+   ```
+   O conteúdo de `## [Não lançado]` vira `## [X.Y.Z] · Tema - AAAA-MM-DD` e a seção "Não lançado" fica vazia para a próxima versão. No mesmo commit, atualizar o `ROADMAP.md` (a versão sai de "Agora"). Commit `docs(changelog): fecha a versão X.Y.Z`, enviar a branch e esperar o CI. Sem `CHANGELOG.md` no repositório, pular este passo.
 
 ## Mesclar e limpar
 
@@ -77,10 +86,14 @@ Se `abertas` for 0:
    git tag -a "$versao" -m "$milestone"
    git push origin "$versao"
    ```
-2. Release com as notas geradas pelo GitHub:
+2. Release com as notas da versão tiradas do `CHANGELOG.md` (a lista de PRs gerada pelo GitHub vem logo abaixo):
    ```sh
-   gh release create "$versao" --title "$milestone" --generate-notes --verify-tag
+   notas=$(mktemp)
+   changelog-versao --notas "$versao" >"$notas" 2>/dev/null || : >"$notas"
+   gh release create "$versao" --title "$milestone" --notes-file "$notas" --generate-notes --verify-tag
+   rm -f "$notas"
    ```
+   Sem a versão no CHANGELOG (repositório sem o arquivo), o release fica só com as notas geradas.
 3. Repositório com workflows reutilizáveis (algum `.github/workflows/*.yml` com `workflow_call`): mover a tag da versão principal (`v1`, `v2`...), que é a referência usada pelos outros repositórios (`uses: ...@v1`):
    ```sh
    principal=${versao%%.*}
@@ -93,7 +106,7 @@ Com tarefas ainda abertas na milestone, não criar tag: avisar quantas faltam.
 
 ## Regras
 
-- Nunca mesclar sem pedido explícito, com CI vermelho, em rascunho ou com checklist da tarefa ou do PR sem conferir.
+- Nunca mesclar sem pedido explícito, com CI vermelho, em rascunho ou com checklist da tarefa ou do PR sem conferir, nem com o CHANGELOG sem a mudança (salvo rótulo `sem changelog`).
 - Nunca enviar direto para a main nem usar `--admin` para pular regras.
 - Versões seguem SemVer: `vMAIOR.MENOR.CORREÇÃO`. Mudança que quebra quem usa os workflows ou o plugin sobe a MAIOR.
 - Devolver ao usuário: link do PR mesclado, confirmação de que a branch foi apagada (remota e local) e, se houve, a tag e o link do release.

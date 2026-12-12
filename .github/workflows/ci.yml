@@ -26,6 +26,9 @@ jobs:
       - name: Testar hooks
         run: sh testes/testar-hooks.sh
 
+      - name: Testar changelog-versao
+        run: sh testes/testar-changelog.sh
+
       - name: Testar criação de repositório (simulação)
         shell: sh
         run: |

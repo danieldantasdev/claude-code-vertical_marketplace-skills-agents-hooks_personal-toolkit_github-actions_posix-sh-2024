@@ -24,7 +24,8 @@ Tipos aceitos em tarefa, branch e commit: `feature`, `bugfix`, `hotfix`, `docs`,
 - Não pule as verificações do git (`--no-verify`).
 - Não coloque senhas, tokens ou chaves em arquivos ou commits.
 - Escreva em português do Brasil, na norma culta.
-- Mudanças de comportamento entram no [CHANGELOG.md](CHANGELOG.md), na seção "Não lançado".
+- Toda mudança que quem usa percebe entra no [CHANGELOG.md](CHANGELOG.md), na seção "Não lançado", no mesmo PR. O CI recusa PR sem mudança no CHANGELOG, salvo com o rótulo `sem changelog` (mudança só interna). No último PR de cada milestone, "Não lançado" vira a seção da versão, que também serve de notas do release.
+- README, CLAUDE.md, ROADMAP e os demais documentos afetados são atualizados no mesmo PR da mudança, nunca depois.
 - Decisões de arquitetura ou de ferramenta que valem por muito tempo viram um ADR em [documentacoes/registros-de-decisao-de-arquitetura](documentacoes/registros-de-decisao-de-arquitetura/README.md).
 
 ## Licença

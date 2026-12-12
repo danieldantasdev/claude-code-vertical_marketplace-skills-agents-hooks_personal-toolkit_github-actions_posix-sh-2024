@@ -73,7 +73,7 @@ Cada tarefa é completa e em português: responsável (o Daniel), tipo de issue,
 - **Tipos de issue da conta:** Funcionalidade, Erro, Tarefa, Documentação, Manutenção, Refatoração e Testes.
 - **Campos de issue da conta:** Prioridade (Urgente, Alta, Média, Baixa), Esforço (Alto, Médio, Baixo), Data de início, Data de entrega e Estimativa (horas). Eles aparecem em todos os repositórios e também como colunas do Project de cada repositório.
 - **Configuração da conta:** `conta/configurar-conta.sh` cria e traduz os tipos e campos (precisa de `gh auth refresh -s user`). Pode rodar de novo sem efeito colateral.
-- **Comandos no PATH do plugin** (`plugins/base/bin/`): `issue-definir-campos` define tipo e campos de issue pelo nome; `projeto-criar` cria o Project de um repositório; `projeto-criar-visualizacoes` cria as visualizações Tabela, Quadro e Linha do tempo; `projeto-atualizar-tarefa` põe a issue ou o PR no Project do repositório e define o Status.
+- **Comandos no PATH do plugin** (`plugins/base/bin/`): `issue-definir-campos` define tipo e campos de issue pelo nome; `projeto-criar` cria o Project de um repositório; `projeto-criar-visualizacoes` cria as visualizações Tabela, Quadro e Linha do tempo; `projeto-atualizar-tarefa` põe a issue ou o PR no Project do repositório e define o Status; `changelog-versao` confere a seção "Não lançado" do CHANGELOG, fecha a versão (`--fechar vX.Y.Z --tema "Tema"`) e imprime as notas de uma versão (`--notas vX.Y.Z`).
 - **Status da própria issue** (recurso em preview do GitHub): a lista é fixa e em inglês, sem opção de renomear nem pela API nem nas configurações. O `projeto-atualizar-tarefa` mantém esse status alinhado ao Status do Project: A fazer → Todo, Em andamento → In progress, Em revisão → In review; Concluído vem do fechamento da issue no merge (Done).
 
 Tópicos: todo repositório usa os **20** que o GitHub permite (só minúsculas, números e hífen, até 50 caracteres). Os do modelo ficam em `plugins/base/skills/github-criar-repositorio/topicos/` (`comum.txt` mais um arquivo por modelo) e o resto vem do tema do repositório. `aplicar-topicos.sh DONO/REPO CONJUNTO "tema1,tema2"` valida e aplica tudo de uma vez (`--listar` só mostra). Este repositório já tem os 20.
@@ -98,11 +98,14 @@ Um repositório criado pela skill `github-criar-repositorio` já nasce com esses
 | `documentacoes/registros-de-decisao-de-arquitetura/` | Índice e modelo de registro de decisão de arquitetura |
 | `.github/ISSUE_TEMPLATE/` | Modelos Funcionalidade, Erro e Tarefa, já com o tipo de issue; issue em branco desligada |
 | `.github/pull_request_template.md` | As seções do PR (O que mudou, Tarefa, Como testar, Checklist, Observações) |
+| `.github/workflows/changelog.yml` | Recusa PR sem mudança no CHANGELOG, salvo com o rótulo `sem changelog` |
 | `.github/CODEOWNERS` | O Daniel como revisor de tudo |
 | `.gitignore` | Sistema, editores, segredos (`.env`, chaves) e temporários, mais o que cada modelo gera (build do .NET, saídas do Quarto e do LaTeX) |
 | `.editorconfig` e `.gitattributes` | UTF-8, LF e indentação padrão; binários marcados |
 
 Os modelos ficam em `plugins/base/skills/github-criar-repositorio/modelos/comum/` e as licenças em `licencas/`. Este repositório central tem os mesmos arquivos, com o seu histórico no `CHANGELOG.md` e o ADR001 (proteção da main por hooks locais).
+
+**Documentação junto com a mudança.** O `CHANGELOG.md` e os documentos afetados (README, CLAUDE.md, ROADMAP, CONTRIBUTING, registros de decisão) são atualizados no mesmo PR da mudança. A regra está nas skills `git-criar-commit`, `github-criar-pr` e `github-mesclar-pr` e no agente `revisor-de-codigo`, e o workflow `changelog` (neste repositório e em todo repositório novo) recusa PR que não mexe no CHANGELOG, salvo com o rótulo `sem changelog`, para mudanças só internas. Cada mudança entra em `## [Não lançado]`; no último PR da milestone, ainda na branch do PR, `changelog-versao --fechar` transforma essa seção em `## [X.Y.Z] · Tema - data`, e o release usa essa seção como notas.
 
 Agente: `revisor-de-codigo`, que revisa a branch antes do PR.
 
