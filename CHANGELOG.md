@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- Os repositórios novos nascem com o GitHub Discussions desligado, porque as categorias de discussão não podem ser configuradas pela API.
+
 ## [1.7.1] · Leitura do core.hooksPath - 2026-12-12
 
 ### Corrigido

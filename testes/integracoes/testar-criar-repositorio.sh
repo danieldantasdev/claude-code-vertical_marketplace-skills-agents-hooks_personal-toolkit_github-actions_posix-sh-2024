@@ -41,6 +41,7 @@ confere "$(existe "$saida/livro-quarto" codigos-fontes/_quarto.yml)" sim "livro-
 confere "$(grep -c 'pasta: codigos-fontes' "$saida/livro-quarto/.github/workflows/livro.yml")" 1 "livro-quarto: workflow aponta para codigos-fontes/"
 confere "$(existe "$saida/livro-quarto" codigos-fontes/.gitkeep)" não "livro-quarto: sem .gitkeep em codigos-fontes/ com conteúdo"
 confere "$(existe "$saida/generico" codigos-fontes/.gitkeep)" sim "generico: codigos-fontes/ vazio guarda o .gitkeep"
+confere "$(grep -c -- '--enable-discussions=false' "$script")" 1 "repositório real nasce com o Discussions desligado"
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

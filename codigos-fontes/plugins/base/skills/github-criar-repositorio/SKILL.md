@@ -60,6 +60,7 @@ Antes de escolher a versão de uma ferramenta para o nome, conferir a estável o
    - `main` como branch padrão, protegida pelo ruleset "Proteção da main" (`aplicar-protecao.sh`: só por PR, conversas resolvidas, sem push forçado nem exclusão) e `.github/CODEOWNERS` com o Daniel como revisor. Se o GitHub recusar por causa do plano (privado no Free), o script avisa e segue; avisar o usuário;
    - arquivos de comunidade, em português: `LICENSE` (conforme `--licenca`, textos em `licencas/`), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`, `GOVERNANCE.md`, `MAINTAINERS.md`, `ROADMAP.md`, `CHANGELOG.md`, `documentacoes/registros-de-decisao-de-arquitetura/` (índice e modelo de ADR), modelos de issue (Funcionalidade, Erro e Tarefa, já com o tipo de issue) e de PR em `.github/`, o workflow `changelog` (recusa PR sem mudança no CHANGELOG, salvo com o rótulo `sem changelog`), o `.github/FUNDING.yml` (botão "Sponsor" para o GitHub Sponsors do Daniel; o script liga a opção "Sponsorships" do repositório pelo GraphQL), `.editorconfig` e `.gitattributes`. Com eles o perfil de comunidade do GitHub (Insights → Community Standards) fica completo;
    - branch apagada automaticamente depois do merge do PR.
+   - GitHub Discussions desligado: a API do GitHub não cria nem renomeia categorias de discussão, e o padrão é não ter passo manual;
 5. Devolver o link do repositório, do Project, da milestone e da tarefa inicial.
 
 ## Regras
