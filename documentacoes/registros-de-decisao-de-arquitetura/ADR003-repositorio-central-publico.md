@@ -1,6 +1,6 @@
 # ADR003: repositório central público
 
-- **Situação:** Aceito; a licença MIT foi substituída pelo ADR004
+- **Situação:** Aceito; a licença MIT foi substituída pelo ADR004 e depois pelo ADR005
 - **Data:** 2026-12-12
 - **Tarefa:** #30
 

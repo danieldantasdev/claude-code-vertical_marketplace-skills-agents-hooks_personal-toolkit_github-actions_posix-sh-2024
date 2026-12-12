@@ -1,6 +1,6 @@
 # ADR004: licença não comercial nos repositórios públicos
 
-- **Situação:** Aceito
+- **Situação:** Substituído por ADR005
 - **Data:** 2026-12-12
 - **Tarefa:** #34
 

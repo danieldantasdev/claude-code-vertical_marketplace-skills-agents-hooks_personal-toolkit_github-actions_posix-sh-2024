@@ -15,4 +15,5 @@ Um ADR registra uma decisão que vale por muito tempo: por que foi tomada, que o
 | [ADR001](ADR001-protecao-da-main-por-hooks-locais.md) | Proteção da main por hooks locais | Aceito |
 | [ADR002](ADR002-organizacao-das-pastas.md) | Organização das pastas | Aceito |
 | [ADR003](ADR003-repositorio-central-publico.md) | Repositório central público | Aceito |
-| [ADR004](ADR004-licenca-nao-comercial.md) | Licença não comercial nos repositórios públicos | Aceito |
+| [ADR004](ADR004-licenca-nao-comercial.md) | Licença não comercial nos repositórios públicos | Substituído por ADR005 |
+| [ADR005](ADR005-licenca-agpl.md) | AGPL-3.0 nos repositórios públicos de código | Aceito |
