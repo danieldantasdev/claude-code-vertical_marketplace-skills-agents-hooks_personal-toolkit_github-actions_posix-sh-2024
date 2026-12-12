@@ -15,6 +15,7 @@ Este arquivo é a fonte canônica das regras que valem em qualquer projeto. Ele 
 - Toda mudança começa por uma tarefa (issue) no GitHub Project do repositório: skill `github-criar-tarefa`.
 - Branch no formato `{tipo}/{resumo}/{número-da-issue}`: skill `git-criar-branch`.
 - Commit no formato `{tipo}({escopo}): mensagem no presente, 3ª pessoa`: skill `git-criar-commit`.
+- CHANGELOG (seção "Não lançado") e documentos afetados (README, CLAUDE.md, ROADMAP, registros de decisão) atualizados no mesmo PR da mudança; no último PR da milestone, "Não lançado" vira a versão.
 - PR com `Closes #N`: skill `github-criar-pr`. Nunca enviar direto para a `main`: ela é protegida e toda mudança entra por PR.
 - Merge só com pedido explícito: skill `github-mesclar-pr`. A branch é apagada (remota e local) e, ao fim de cada milestone (`vX.Y.Z · Tema`), sai a tag de versão com release.
 - Repositório novo: skill `github-criar-repositorio`. Todo repositório tem os 20 tópicos que o GitHub permite.

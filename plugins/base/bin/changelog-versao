@@ -1,0 +1,73 @@
+#!/bin/sh
+# Trabalha com o CHANGELOG.md no formato do Daniel (seção "## [Não lançado]" no topo,
+# versões como "## [X.Y.Z] · Tema - AAAA-MM-DD").
+# Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
+# POSIX sh e awk.
+#
+# Uso:
+#   changelog-versao --checar [--arquivo CHANGELOG.md]
+#       sai com 0 se "Não lançado" tem pelo menos um item, 1 se está vazia
+#   changelog-versao --fechar vX.Y.Z --tema "Tema" [--data AAAA-MM-DD] [--arquivo CHANGELOG.md]
+#       transforma o conteúdo de "Não lançado" na seção da versão e deixa "Não lançado" vazia
+#   changelog-versao --notas vX.Y.Z [--arquivo CHANGELOG.md]
+#       imprime o conteúdo da seção da versão (para as notas do release)
+
+set -eu
+
+erro() { printf 'erro: %s\n' "$1" >&2; exit 2; }
+
+acao="" versao="" tema="" data="" arquivo="CHANGELOG.md"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --checar) acao=checar; shift ;;
+    --fechar) acao=fechar; versao=${2-}; shift 2 ;;
+    --notas) acao=notas; versao=${2-}; shift 2 ;;
+    --tema) tema=${2-}; shift 2 ;;
+    --data) data=${2-}; shift 2 ;;
+    --arquivo) arquivo=${2-}; shift 2 ;;
+    *) erro "opção desconhecida: $1" ;;
+  esac
+done
+
+[ -n "$acao" ] || erro "use --checar, --fechar ou --notas"
+[ -f "$arquivo" ] || erro "arquivo não encontrado: $arquivo"
+versao=${versao#v}
+case "$acao" in
+  fechar | notas)
+    printf '%s\n' "$versao" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || erro "versão inválida: $versao (use vX.Y.Z)" ;;
+esac
+
+# Conteúdo da seção "Não lançado", sem linhas em branco nas pontas.
+nao_lancado() {
+  awk '/^## \[Não lançado\]/ { dentro = 1; next } /^## / { dentro = 0 } dentro' "$arquivo" |
+    awk 'NF { achou = 1 } achou' | awk '{ linhas[NR] = $0 } NF { ultima = NR } END { for (i = 1; i <= ultima; i++) print linhas[i] }'
+}
+
+case "$acao" in
+  checar)
+    grep -q '^## \[Não lançado\]' "$arquivo" || erro "falta a seção \"## [Não lançado]\" em $arquivo"
+    nao_lancado | grep -q '^[[:space:]]*[-*] ' && exit 0
+    printf '"Não lançado" está vazia em %s\n' "$arquivo" >&2
+    exit 1
+    ;;
+  fechar)
+    [ -n "$tema" ] || erro "informe --tema"
+    [ -n "$data" ] || data=$(date +%Y-%m-%d)
+    grep -q '^## \[Não lançado\]' "$arquivo" || erro "falta a seção \"## [Não lançado]\" em $arquivo"
+    if grep -Fq "## [$versao]" "$arquivo"; then erro "a versão $versao já está em $arquivo"; fi
+    conteudo=$(nao_lancado)
+    printf '%s\n' "$conteudo" | grep -q '^[[:space:]]*[-*] ' || erro "\"Não lançado\" está vazia: nada para lançar"
+    temporario=$(mktemp)
+    CONTEUDO=$conteudo awk -v titulo="## [$versao] · $tema - $data" '
+      /^## \[Não lançado\]/ { print; print ""; print titulo; print ""; print ENVIRON["CONTEUDO"]; print ""; pulando = 1; next }
+      pulando && /^## / { pulando = 0 }
+      !pulando' "$arquivo" >"$temporario"
+    mv "$temporario" "$arquivo"
+    printf 'Versão %s fechada em %s\n' "$versao" "$arquivo"
+    ;;
+  notas)
+    grep -Fq "## [$versao]" "$arquivo" || erro "a versão $versao não está em $arquivo"
+    awk -v v="## [$versao]" 'index($0, v) == 1 { dentro = 1; next } /^## / { dentro = 0 } dentro' "$arquivo" |
+      awk 'NF { achou = 1 } achou' | awk '{ linhas[NR] = $0 } NF { ultima = NR } END { for (i = 1; i <= ultima; i++) print linhas[i] }'
+    ;;
+esac

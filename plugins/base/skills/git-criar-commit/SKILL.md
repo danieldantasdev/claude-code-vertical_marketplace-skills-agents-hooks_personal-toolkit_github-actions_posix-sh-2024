@@ -21,6 +21,7 @@ description: Monta e cria um commit no padrão semântico do Daniel, em portugu�
 3. **`{escopo}`** (opcional): a área alterada, por exemplo `capitulo-3`, `hooks`, `ci`, `webapi`.
 4. **Mensagem**: verbo no presente, 3ª pessoa (`cria`, `corrige`, `adiciona`, `remove`, `documenta`, `ajusta`, `refatora`). Nunca infinitivo nem inglês. Sem ponto final.
 5. **Corpo**: lista com hífen, um item por mudança relevante.
+   - **Documentação junto**: se a mudança muda o que quem usa vê ou faz, o mesmo trabalho atualiza o `CHANGELOG.md` (item na seção `## [Não lançado]`, sob Adicionado, Alterado, Corrigido, Removido, Obsoleto ou Segurança) e os documentos afetados: `README.md`, `CLAUDE.md`, `ROADMAP.md`, `CONTRIBUTING.md`, registros de decisão em `documentacoes/registros-de-decisao-de-arquitetura/`. Pode ir no mesmo commit ou num commit `docs` da mesma branch;
 6. **Confirmar** a mensagem com o usuário antes de rodar `git commit`.
 
 ## Regras

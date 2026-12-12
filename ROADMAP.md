@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- v1.4.0 · Arquivos de comunidade: todo repositório com licença, guias, modelos de issue e de PR, changelog e ADRs.
+- (próxima milestone a definir)
 
 ## Próximo
 
