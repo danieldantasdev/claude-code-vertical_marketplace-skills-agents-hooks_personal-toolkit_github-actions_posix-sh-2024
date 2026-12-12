@@ -19,12 +19,14 @@ Sem entrevistar de novo: usar o que já foi decidido. Se faltar decisão, voltar
 - `## Fora do escopo`
 - `## Perguntas abertas`
 - `## Portas sem volta`: o que um revert não desfaz, se houver.
+- `## O que fazer`: preenchida no passo 3, com um `- [ ] #N` por tarefa.
+- `## Critério de pronto`: todas as sub-issues fechadas e o critério de pronto da solução.
 
-Mostrar ao usuário e esperar a confirmação. Criar como tarefa pela skill `github-criar-tarefa`, com título `{tipo}: spec de <assunto>`, tipo de issue pela natureza da mudança e a milestone.
+A issue-mãe segue a skill `github-criar-tarefa` em tudo (responsável, tipo de issue, campos, milestone, Status), menos nas seções do corpo, que são estas. O título segue a mesma regra das tarefas, por exemplo `feature: exporta o livro em EPUB`. Mostrar ao usuário e esperar a confirmação antes de criar.
 
 ## 2. Propor as tarefas
 
-Cada tarefa é uma **fatia vertical**: um comportamento atravessando todas as camadas, que dá para demonstrar sozinho. Nunca cortar por camada ("primeiro o esquema, depois a API, depois a tela"). A primeira fatia é a mais fina que passa por tudo, e o trabalho arriscado (arquitetura, integração, o que ninguém sabe ainda) vem antes do acabamento.
+Cada tarefa é uma **tarefa vertical**: um comportamento atravessando todas as camadas, que dá para demonstrar sozinho. Nunca cortar por camada ("primeiro o esquema, depois a API, depois a tela"). A primeira tarefa é a mais fina que passa por tudo, e o trabalho arriscado (arquitetura, integração, o que ninguém sabe ainda) vem antes do acabamento.
 
 Para cada tarefa, propor:
 
@@ -38,7 +40,13 @@ Mostrar a lista inteira ao usuário, com a ordem e os bloqueios, e esperar a con
 
 ## 3. Criar as tarefas
 
-Na ordem das dependências, para que cada bloqueio já exista:
+Na ordem das dependências, para que cada bloqueio já exista. Os comandos usam o repositório e os números assim:
+
+```sh
+repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
+mae=<número da issue-mãe>; numero=<número da tarefa>; bloqueadora=<número da tarefa que a bloqueia>
+```
+
 
 1. Criar cada tarefa pela skill `github-criar-tarefa`, com o rótulo de execução, a mesma milestone da spec e Status "A fazer".
 2. Ligar à issue-mãe como sub-issue:
@@ -52,15 +60,19 @@ Na ordem das dependências, para que cada bloqueio já exista:
    gh api -X POST "repos/$repo/issues/$numero/dependencies/blocked_by" -F issue_id="$id_bloqueadora" >/dev/null
    ```
 
+4. Pôr na seção `## O que fazer` da issue-mãe um `- [ ] #N` por tarefa (`gh issue edit "$mae" --body-file ...`).
+
 Devolver a lista com número, título, execução e bloqueios. As tarefas sem bloqueio são as que podem começar já.
 
 ## Num livro
 
-A spec é o capítulo (ou o livro): problema do leitor, objetivos de aprendizagem, sumário das seções, exemplos, exercícios e o que fica para outro capítulo. A fatia vertical é uma seção completa (texto, exemplo testado em `codigo/`, figura e exercício), não "todo o texto primeiro, todos os exemplos depois".
+A spec é o capítulo (ou o livro): problema do leitor, objetivos de aprendizagem, sumário das seções, exemplos, exercícios e o que fica para outro capítulo. A tarefa vertical é uma seção completa (texto, exemplo testado em `codigo/`, figura e exercício), não "todo o texto primeiro, todos os exemplos depois".
 
 ## Regras
 
 - Nenhuma tarefa sem a spec confirmada, e nenhuma criada sem a lista confirmada.
 - Tarefa grande demais para uma conversa vira duas.
-- Ao terminar a spec, a issue-mãe fecha com a última tarefa; spec concluída não fica como documento no repositório, para não enganar conversas futuras.
+- A issue-mãe fecha pelo PR da última sub-issue aberta, que leva também `Closes #<mãe>` (skill `github-criar-pr`). Sem isso, a milestone não fecha.
+- Spec concluída não vira documento no repositório, para não enganar conversas futuras.
+- Bloqueio entre tarefas usa a ligação "bloqueada por"; o rótulo `situação: bloqueada` fica para dependência de algo de fora do repositório.
 - Tudo em português.
