@@ -4,6 +4,11 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- As instruções do loop autônomo pedem que cada volta rode todos os testes (`for t in testes/*/*.sh`) e as verificações do README antes do commit, e liste o resultado de cada uma no resumo.
+- O teste do loop autônomo cobre a opção `--base`: a volta parte de `dev` e o PR é aberto contra `dev`. Foi a primeira tarefa feita pelo próprio loop.
+
 ## [1.14.0] · Protótipo, QA e loop autônomo - 2026-12-12
 
 ### Adicionado
@@ -14,7 +19,6 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ### Alterado
 
-- O teste do loop autônomo cobre a opção `--base`: a volta parte de `dev` e o PR é aberto contra `dev`.
 - `github-criar-pr` chama a `github-planejar-qa` antes do merge; `github-mesclar-pr` confirma com o Daniel um PR com porta sem volta; o `revisor-de-codigo` aponta porta sem volta sem o rótulo.
 
 ## [1.13.1] · Nomes das skills - 2026-12-12
