@@ -22,10 +22,21 @@ parte_contem() { printf '%s\n' "$partes" | grep -Eiq -- "$1"; }
 if parte_contem '^gh[[:space:]]+api.*(DELETE|--method[[:space:]]+delete).*refs/heads/(main|master)'; then
   bloquear "$mensagem"
 fi
-if parte_contem '^git([[:space:]]+(-C[[:space:]]+[^[:space:]]+|-[^[:space:]]+))*[[:space:]]+(config|-c)[[:space:]].*core\.hookspath' &&
-  ! parte_contem 'core\.hookspath[[:space:]=]+\.githooks([[:space:])]|$)'; then
-  bloquear "não altere o core.hooksPath: ele mantém ativo o pre-push que protege a main."
-fi
+# core.hooksPath: só bloqueia o que muda ou apaga o valor; ler é livre.
+aviso_hookspath="não altere o core.hooksPath: ele mantém ativo o pre-push que protege a main."
+printf '%s\n' "$partes" | grep -Ei 'core\.hookspath' | while IFS= read -r parte; do
+  # git -c core.hooksPath=VALOR <comando>: troca a pasta de hooks só para aquele comando
+  if printf '%s\n' "$parte" | grep -Eiq '^git([[:space:]]+[^[:space:]]+)*[[:space:]]+-c[[:space:]]+core\.hookspath=' &&
+    ! printf '%s\n' "$parte" | grep -Eiq -- '-c[[:space:]]+core\.hookspath=\.githooks([[:space:])]|$)'; then
+    echo bloquear
+  fi
+  # git config ...: leitura passa; definir outro valor ou apagar é bloqueado
+  printf '%s\n' "$parte" | grep -Eiq '^git([[:space:]]+(-C[[:space:]]+[^[:space:]]+|-[^[:space:]]+))*[[:space:]]+config[[:space:]]' || continue
+  if printf '%s\n' "$parte" | grep -Eiq -- '(--unset(-all)?|[[:space:]]unset)[[:space:]]'; then echo bloquear; continue; fi
+  if printf '%s\n' "$parte" | grep -Eiq -- '[[:space:]](--get(-all|-regexp)?|-l|--list|get|list)([[:space:]]|$)'; then continue; fi
+  if printf '%s\n' "$parte" | grep -Eiq 'core\.hookspath[[:space:])]*$'; then continue; fi
+  printf '%s\n' "$parte" | grep -Eiq 'core\.hookspath[[:space:]=]+\.githooks([[:space:])]|$)' || echo bloquear
+done | grep -q bloquear && bloquear "$aviso_hookspath"
 
 pushes=$(printf '%s\n' "$partes" | grep -Ei '^git([[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+|-[^[:space:]]+))*[[:space:]]+push([[:space:]]|$)' || true)
 [ -n "$pushes" ] || exit 0

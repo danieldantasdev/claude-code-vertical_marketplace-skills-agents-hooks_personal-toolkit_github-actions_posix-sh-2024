@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Corrigido
+
+- A guarda da main deixa ler o `core.hooksPath` (`git config core.hooksPath`, `--get`, `--list`, `git config get`) e só bloqueia o que muda ou apaga o valor.
+
 ## [1.7.0] · Organização das pastas - 2026-12-12
 
 ### Alterado
