@@ -13,7 +13,7 @@ Só rodar com pedido explícito do usuário para mesclar aquele PR. "Ficou bom" 
    - estado `OPEN`, não rascunho, `mergeable` igual a `MERGEABLE`;
    - `baseRefName` é a branch padrão.
 2. CI verde: `gh pr checks "$pr"`. Com checagem falhando ou pendente, parar e avisar.
-3. Conversas de revisão resolvidas e descrição do PR atualizada com tudo o que entrou.
+3. Conversas de revisão resolvidas e descrição do PR atualizada com tudo o que entrou. PR com o rótulo `revisão: porta sem volta`: confirmar com o Daniel que ele leu a seção "Porta sem volta" antes de mesclar.
 4. **Checklists marcados, sempre**: na descrição da tarefa (`O que fazer`) e na do PR, todo item feito fica `- [x]`. Ler os itens e conferir cada um contra o que entrou no PR:
    - item feito: marcar;
    - item feito de outro jeito: reescrever o texto para dizer o que foi feito e marcar;

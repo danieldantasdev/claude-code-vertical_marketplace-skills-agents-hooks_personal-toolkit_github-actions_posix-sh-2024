@@ -20,7 +20,7 @@ Procure, nesta ordem:
 4. Testes faltando para comportamento novo ou corrigido, ou testes que só repetem o código.
 5. Segredos, tokens ou dados pessoais no diff.
 6. Termos que não seguem o glossário, ou um termo novo usado sem entrar nele.
-7. Portas sem volta (licença, visibilidade, migração, histórico, publicação) que o PR não marca.
+7. Portas sem volta (licença, visibilidade, migração, histórico, publicação) que o PR não marca com o rótulo `revisão: porta sem volta` e a seção "Porta sem volta".
 8. Documentação desatualizada: mudança visível para quem usa sem item em `## [Não lançado]` do `CHANGELOG.md`; README, CLAUDE.md, ROADMAP ou registros de decisão que descrevem algo que a branch mudou (comandos, opções, pastas, exemplos).
 
 Se o repositório não tiver `PADROES.md` ou glossário, diga isso no fim da revisão e siga com o resto.

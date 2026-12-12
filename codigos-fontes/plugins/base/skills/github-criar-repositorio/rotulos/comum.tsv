@@ -8,3 +8,4 @@ origem: revisão-técnica	fef2c0	Veio de revisão técnica
 sem changelog	ededed	Mudança que não precisa de entrada no CHANGELOG (só interna)
 execução: autônoma	0e8a16	Um agente termina sem parar para perguntar
 execução: com humano	fbca04	Precisa de decisão ou conferência do Daniel no meio
+revisão: porta sem volta	b60205	Tem mudança que um revert não desfaz; o Daniel lê antes do merge

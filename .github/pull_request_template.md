@@ -10,6 +10,10 @@ Closes #
 
 -
 
+## Porta sem volta
+
+- (o que um revert não desfaz: migração, chamada externa, segurança, licença, publicação; apagar a seção se não houver)
+
 ## Checklist
 
 - [ ] A branch segue `{tipo}/{resumo}/{número-da-issue}` e os commits seguem `{tipo}({escopo}): mensagem`
