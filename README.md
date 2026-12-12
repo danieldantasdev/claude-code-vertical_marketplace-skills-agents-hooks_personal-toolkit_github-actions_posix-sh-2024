@@ -170,7 +170,7 @@ claude plugin validate .
 
 - **Unitários** (`testes/unitarios/`): hooks e o comando `changelog-versao`, com entradas simuladas.
 - **Integração** (`testes/integracoes/`): cria um repositório simulado de cada modelo e confere pastas, arquivos de comunidade, marcadores e commit único.
-- **Arquitetura** (`testes/arquiteturas/`): raiz organizada, testes nas três pastas, marketplace apontando para o plugin com a mesma versão, cada skill com `SKILL.md`, scripts em POSIX sh e hooks do `hooks.json` existentes.
+- **Arquitetura** (`testes/arquiteturas/`): raiz organizada, testes nas três pastas, marketplace apontando para o plugin com a mesma versão, cada skill com `SKILL.md`, cada agente com `name` e `description`, scripts em POSIX sh e hooks do `hooks.json` existentes.
 
 O CI roda também `shellcheck --shell=sh` em todos os scripts e o actionlint nos workflows.
 
