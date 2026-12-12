@@ -104,6 +104,8 @@ Se `abertas` for 0:
 
 Com tarefas ainda abertas na milestone, não criar tag: avisar quantas faltam.
 
+Depois de fechar a milestone, sugerir ao usuário a skill `retro` sobre ela.
+
 ## Regras
 
 - Nunca mesclar sem pedido explícito, com CI vermelho, em rascunho ou com checklist da tarefa ou do PR sem conferir, nem com o CHANGELOG sem a mudança (salvo rótulo `sem changelog`).
