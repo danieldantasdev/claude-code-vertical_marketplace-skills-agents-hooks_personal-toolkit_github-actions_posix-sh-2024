@@ -42,6 +42,7 @@ confere "$(grep -c 'pasta: codigos-fontes' "$saida/livro-quarto/.github/workflow
 confere "$(existe "$saida/livro-quarto" codigos-fontes/.gitkeep)" não "livro-quarto: sem .gitkeep em codigos-fontes/ com conteúdo"
 confere "$(existe "$saida/generico" codigos-fontes/.gitkeep)" sim "generico: codigos-fontes/ vazio guarda o .gitkeep"
 confere "$(grep -c -- '--enable-discussions=false' "$script")" 1 "repositório real nasce com o Discussions desligado"
+confere "$(grep -c 'vulnerability-alerts"' "$script")" 1 "repositório real nasce com o Dependency graph ligado"
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
