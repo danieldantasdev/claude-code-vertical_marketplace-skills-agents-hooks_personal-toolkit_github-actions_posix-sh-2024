@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [1.10.0] · Licença não comercial - 2026-12-12
+
 ### Adicionado
 
 - Licenças PolyForm Noncommercial 1.0.0 (`polyform-nc`, para código) e Creative Commons BY-NC-SA 4.0 (`cc-by-nc-sa`, para conteúdo) na skill `github-criar-repositorio` (ADR004).
