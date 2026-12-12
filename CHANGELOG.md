@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [1.14.0] · Protótipo, QA e loop autônomo - 2026-12-12
+
 ### Adicionado
 
 - Skills `alinhamento-criar-prototipo` (variantes descartáveis para decidir), `github-planejar-qa` (portas sem volta e plano de QA no PR), `sessao-criar-passagem` (passagem de contexto para outra conversa) e `codigo-diagnosticar-erro` (reprodução que vira teste antes da correção).
