@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [1.5.0] · Documentação junto com as mudanças - 2026-12-12
+
 ### Adicionado
 
 - Regra de documentação junto com a mudança nas skills `git-criar-commit`, `github-criar-pr` e `github-mesclar-pr` e no agente `revisor-de-codigo`: cada PR atualiza o CHANGELOG e os documentos afetados.
