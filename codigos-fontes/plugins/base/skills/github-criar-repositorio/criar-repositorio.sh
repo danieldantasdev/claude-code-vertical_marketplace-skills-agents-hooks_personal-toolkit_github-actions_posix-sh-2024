@@ -19,12 +19,13 @@ Obrigatórios:
 
 Opções:
   --topicos LISTA      tópicos do tema, separados por vírgula; somados aos do modelo (topicos/), o total deve chegar a 20
-  --publico            cria público (padrão: privado)
+  --visibilidade VIS   publico | privado (obrigatório). Público: licença MIT e a main protegida pelo ruleset
+                       do GitHub. Privado: licença "todos os direitos reservados" e só a guarda local por hooks
   --conteudo CAMINHO   pasta ou .zip com conteúdo inicial (vai para codigos-fontes/)
   --projeto NUMERO     usa um GitHub Project que já existe (padrão: cria um Project só deste repositório)
   --destino PASTA      onde montar o clone local (padrão: ./NOME)
   --marketplace REPO   repositório do marketplace (padrão: o repositório central do Daniel)
-  --licenca TIPO       reservados (padrão: todos os direitos reservados) | mit (código aberto)
+  --licenca TIPO       reservados | mit; troca a licença padrão da visibilidade
   --milestone TITULO   primeira milestone (padrão: "v0.1.0 · Estrutura inicial")
   --entrega DATA       data de entrega da milestone e da tarefa inicial, AAAA-MM-DD (padrão: daqui a 14 dias)
   --sem-tarefa-inicial não cria a milestone nem a primeira tarefa
@@ -34,9 +35,9 @@ EOF
 
 erro() { printf 'erro: %s\n' "$1" >&2; exit 1; }
 
-nome="" descricao="" tipo="" topicos="" visibilidade="--private" conteudo="" projeto=""
+nome="" descricao="" tipo="" topicos="" visibilidade="" conteudo="" projeto=""
 destino="" marketplace="$MARKETPLACE_REPO_PADRAO" simular=0
-milestone="v0.1.0 · Estrutura inicial" entrega="" tarefa_inicial=1 licenca="reservados"
+milestone="v0.1.0 · Estrutura inicial" entrega="" tarefa_inicial=1 licenca=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -44,7 +45,7 @@ while [ $# -gt 0 ]; do
     --descricao) descricao=${2-}; shift 2 ;;
     --tipo) tipo=${2-}; shift 2 ;;
     --topicos) topicos=${2-}; shift 2 ;;
-    --publico) visibilidade="--public"; shift ;;
+    --visibilidade) visibilidade=${2-}; shift 2 ;;
     --conteudo) conteudo=${2-}; shift 2 ;;
     --projeto) projeto=${2-}; shift 2 ;;
     --destino) destino=${2-}; shift 2 ;;
@@ -62,6 +63,13 @@ done
 [ -n "$nome" ] || erro "--nome é obrigatório"
 [ -n "$descricao" ] || erro "--descricao é obrigatória"
 [ -n "$tipo" ] || erro "--tipo é obrigatório"
+case "$visibilidade" in
+  publico) licenca_padrao=mit ;;
+  privado) licenca_padrao=reservados ;;
+  "") erro "--visibilidade é obrigatória: publico ou privado" ;;
+  *) erro "visibilidade desconhecida: $visibilidade (use publico ou privado)" ;;
+esac
+[ -n "$licenca" ] || licenca=$licenca_padrao
 
 hoje=$(date +%Y-%m-%d)
 if [ -z "$entrega" ]; then
@@ -173,7 +181,8 @@ if [ "$simular" -eq 1 ]; then
 fi
 
 # 5. Cria o repositório remoto e envia
-gh repo create "$dono/$nome" "$visibilidade" --description "$descricao" --source . --remote origin --push
+if [ "$visibilidade" = publico ]; then opcao_visibilidade=--public; else opcao_visibilidade=--private; fi
+gh repo create "$dono/$nome" "$opcao_visibilidade" --description "$descricao" --source . --remote origin --push
 git config core.hooksPath .githooks
 
 sh "$base_dir/aplicar-topicos.sh" "$dono/$nome" "$tipo" "$topicos" >/dev/null || \
@@ -200,8 +209,14 @@ id_repo=$(gh api "repos/$dono/$nome" --jq .node_id)
 gh api graphql -f query='mutation($id: ID!) { updateRepository(input: {repositoryId: $id, hasSponsorshipsEnabled: true}) { repository { hasSponsorshipsEnabled } } }' \
   -f id="$id_repo" >/dev/null || printf 'aviso: não consegui ligar o Sponsorships do repositório\n' >&2
 
-sh "$base_dir/aplicar-protecao.sh" "$dono/$nome" >/dev/null || \
-  printf 'aviso: a main não ficou protegida no GitHub (veja a mensagem acima); o hook bloquear-push-na-main continua valendo\n' >&2
+# Público: a main é protegida pelo GitHub e o SECURITY.md aponta para o relato privado de vulnerabilidades.
+# Privado: no plano Free o GitHub não aceita ruleset; vale só a guarda local (pre-push e hook do Claude).
+if [ "$visibilidade" = publico ]; then
+  sh "$base_dir/aplicar-protecao.sh" "$dono/$nome" >/dev/null || \
+    printf 'aviso: a main não ficou protegida no GitHub (veja a mensagem acima); a guarda local continua valendo\n' >&2
+  gh api -X PUT "repos/$dono/$nome/private-vulnerability-reporting" >/dev/null || \
+    printf 'aviso: não consegui ligar o relato privado de vulnerabilidades\n' >&2
+fi
 
 if [ "$tarefa_inicial" -eq 1 ]; then
   gh api "repos/$dono/$nome/milestones" -f title="$milestone" \

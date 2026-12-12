@@ -4,6 +4,16 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [1.9.0] · Visibilidade na criação - 2026-12-12
+
+### Adicionado
+
+- Parâmetro obrigatório `--visibilidade publico|privado` na skill `github-criar-repositorio`, que pergunta a visibilidade quando o pedido não diz. Repositório público nasce com a `main` protegida pelo ruleset "Proteção da main" (0 aprovações), o relato privado de vulnerabilidades ligado e a licença MIT. Repositório privado fica com a guarda local por hooks e a licença "todos os direitos reservados". `--licenca` troca a licença padrão.
+
+### Removido
+
+- A opção `--publico`, substituída por `--visibilidade publico`.
+
 ## [1.8.0] · Repositório público - 2026-12-12
 
 ### Alterado
