@@ -24,4 +24,6 @@ Detalhes em [CONTRIBUTING.md](CONTRIBUTING.md).
 | [ROADMAP.md](ROADMAP.md) | Direção do projeto |
 | [CHANGELOG.md](CHANGELOG.md) | Histórico de mudanças por versão |
 | [documentacoes/registros-de-decisao-de-arquitetura](documentacoes/registros-de-decisao-de-arquitetura/README.md) | Registros de decisão de arquitetura |
+| [documentacoes/glossario.md](documentacoes/glossario.md) | Os termos do projeto, uma palavra por ideia |
+| [PADROES.md](PADROES.md) | A régua de qualidade e as regras de código ou de texto |
 | [LICENSE](LICENSE) | Licença |

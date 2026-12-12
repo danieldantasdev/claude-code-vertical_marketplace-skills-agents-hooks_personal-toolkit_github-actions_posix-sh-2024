@@ -8,6 +8,7 @@ Este arquivo é a fonte canônica das regras que valem em qualquer projeto. Ele 
 - Nomes e textos de código em português, salvo quando o projeto disser outra coisa.
 - Motivo de uma correção vai no commit e no PR, não em comentário no código.
 - Antes de escolher a versão de uma ferramenta ou pacote, conferir a estável ou LTS atual na fonte oficial.
+- Antes de mudar um repositório, ler o `PADROES.md` e o `documentacoes/glossario.md` dele, quando existirem, e usar os termos do glossário (ADR006 do repositório central).
 
 ## Fluxo de trabalho no GitHub
 

@@ -10,7 +10,8 @@ Fonte canônica pessoal do Claude Code: tudo o que vale para todos os meus proje
 | `.github/workflows` | Workflows reutilizáveis do GitHub Actions | `uses: danieldantasdev/<este-repositório>/.github/workflows/<arquivo>.yml@v1` |
 | `codigos-fontes/conta/configurar-conta.sh` | Tipos e campos de issue da conta, em português | Roda uma vez por conta (idempotente) |
 | `testes/unitarios`, `testes/integracoes`, `testes/arquiteturas` | Testes dos hooks e comandos, da criação de repositório (simulada) e das regras de organização | CI deste repositório |
-| `documentacoes` | Registros de decisão de arquitetura | Leitura |
+| `documentacoes` | Registros de decisão de arquitetura e glossário | Leitura |
+| `PADROES.md` | Régua de qualidade e regras do código deste repositório | Leitura; o `revisor-de-codigo` confere o diff contra ele |
 
 Na raiz ficam só `codigos-fontes/`, `documentacoes/` e `testes/`, além dos arquivos `.md`, da licença, do `.github`, do `.claude-plugin` (o Claude Code exige o `marketplace.json` na raiz) e dos arquivos de configuração. Os repositórios criados pela skill `github-criar-repositorio` seguem a mesma organização (ADR002).
 
@@ -98,6 +99,8 @@ Um repositório criado pela skill `github-criar-repositorio` já nasce com esses
 | `MAINTAINERS.md` | Quem mantém e revisa |
 | `ROADMAP.md` | Agora, próximo, depois e fora do escopo |
 | `CHANGELOG.md` | Mudanças por versão, no formato Keep a Changelog |
+| `PADROES.md` | A régua de qualidade e as regras do repositório, que o agente lê e o `revisor-de-codigo` confere |
+| `documentacoes/glossario.md` | Os termos do projeto, uma palavra por ideia |
 | `documentacoes/registros-de-decisao-de-arquitetura/` | Índice e modelo de registro de decisão de arquitetura |
 | `.github/ISSUE_TEMPLATE/` | Modelos Funcionalidade, Erro e Tarefa, já com o tipo de issue; issue em branco desligada |
 | `.github/pull_request_template.md` | As seções do PR (O que mudou, Tarefa, Como testar, Checklist, Observações) |
@@ -111,7 +114,9 @@ Os modelos ficam em `codigos-fontes/plugins/base/skills/github-criar-repositorio
 
 **Documentação junto com a mudança.** O `CHANGELOG.md` e os documentos afetados (README, CLAUDE.md, ROADMAP, CONTRIBUTING, registros de decisão) são atualizados no mesmo PR da mudança. A regra está nas skills `git-criar-commit`, `github-criar-pr` e `github-mesclar-pr` e no agente `revisor-de-codigo`, e o workflow `changelog` (neste repositório e em todo repositório novo) recusa PR que não mexe no CHANGELOG, salvo com o rótulo `sem changelog`, para mudanças só internas. Cada mudança entra em `## [Não lançado]`; no último PR da milestone, ainda na branch do PR, `changelog-versao --fechar` transforma essa seção em `## [X.Y.Z] · Tema - data`, e o release usa essa seção como notas.
 
-Agente: `revisor-de-codigo`, que revisa a branch antes do PR.
+Agente: `revisor-de-codigo`, que revisa a branch antes do PR em contexto novo, contra o `PADROES.md`, o glossário e a tarefa ligada.
+
+**Alinhar antes, aprender depois (ADR006).** Todo repositório tem um `PADROES.md`, com a régua de qualidade e as regras, e um `documentacoes/glossario.md`, com uma palavra para cada ideia. O CLAUDE.md global manda o agente ler os dois antes de mudar algo. A ideia vem do método "Skills for Real Engineers", de Matt Pocock, adotado com texto próprio; as fontes estão no ADR006.
 
 **Proteção da main.** Neste repositório, que é público, vale o ruleset "Proteção da main" do GitHub (ADR003). A skill `github-criar-repositorio` pergunta a visibilidade de todo repositório novo e, se for público, já o cria com esse ruleset. Nos repositórios privados da conta GitHub Free, a proteção é local, por hooks, porque eles não aceitam proteção de branch no GitHub. São duas camadas locais: (1) o `pre-push` versionado em `.githooks/` (todo repositório novo traz) recusa push direto, push forçado e exclusão da `main` ou `master`, para qualquer pessoa ou ferramenta na máquina; ele é ativado com `core.hooksPath` pelo `instalar.sh`, pela skill `github-criar-repositorio` e, em qualquer clone, pelo hook `SessionStart` do plugin (`ativar-githooks.sh`); (2) o hook do Claude `bloquear-push-na-main` bloqueia o mesmo antes do comando rodar, a exclusão pela API e mudanças no `core.hooksPath`. Revisão: 0 aprovações obrigatórias, porque o autor não pode aprovar o próprio PR; o merge do Daniel é a revisão. Para quando o plano permitir, fica pronto o ruleset "Proteção da main" (`aplicar-protecao.sh DONO/REPO [--aprovacoes N] [--checagem NOME]`): mudança só por PR, conversas resolvidas, sem push forçado e sem apagar a branch, com checagens de CI obrigatórias quando informadas. O `.github/CODEOWNERS` põe o Daniel como revisor de tudo. Duas limitações do GitHub: (1) no plano Free, repositório **privado** não aceita ruleset nem proteção de branch, só com GitHub Pro ou repositório público; (2) o autor não pode aprovar o próprio PR, então o padrão é 0 aprovações obrigatórias (com `--aprovacoes 1`, o dono mescla pelo bypass do ruleset). Em qualquer caso, o hook `bloquear-push-na-main` impede o Claude de enviar direto para a main.
 
