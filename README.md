@@ -99,6 +99,7 @@ Um repositório criado pela skill `github-criar-repositorio` já nasce com esses
 | `.github/ISSUE_TEMPLATE/` | Modelos Funcionalidade, Erro e Tarefa, já com o tipo de issue; issue em branco desligada |
 | `.github/pull_request_template.md` | As seções do PR (O que mudou, Tarefa, Como testar, Checklist, Observações) |
 | `.github/CODEOWNERS` | O Daniel como revisor de tudo |
+| `.gitignore` | Sistema, editores, segredos (`.env`, chaves) e temporários, mais o que cada modelo gera (build do .NET, saídas do Quarto e do LaTeX) |
 | `.editorconfig` e `.gitattributes` | UTF-8, LF e indentação padrão; binários marcados |
 
 Os modelos ficam em `plugins/base/skills/github-criar-repositorio/modelos/comum/` e as licenças em `licencas/`. Este repositório central tem os mesmos arquivos, com o seu histórico no `CHANGELOG.md` e o ADR001 (proteção da main por hooks locais).

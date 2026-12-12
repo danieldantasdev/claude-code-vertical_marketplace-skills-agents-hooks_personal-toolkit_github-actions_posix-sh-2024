@@ -10,7 +10,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 - Todo repositório novo nasce com LICENSE, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, SUPPORT, GOVERNANCE, MAINTAINERS, ROADMAP, CHANGELOG, `documentacoes/registros-de-decisao-de-arquitetura` (índice e modelo), modelos de issue (funcionalidade, erro, tarefa) e de PR, `.editorconfig` e `.gitattributes`.
 - Opção `--licenca reservados|mit` na skill `github-criar-repositorio`; o padrão é "todos os direitos reservados".
-- Os mesmos arquivos no repositório central.
+- `.gitignore` mais completo (editores, segredos como `.env` e chaves, temporários; no livro, saídas do LaTeX e dos exemplos de código).
+- Os mesmos arquivos no repositório central, que passa a ter `.gitignore`.
 
 ## [1.3.2] · Guarda da main mais precisa - 2026-12-12
 
