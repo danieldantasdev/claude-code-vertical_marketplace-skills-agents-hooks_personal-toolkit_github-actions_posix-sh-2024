@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.1.0] · Publicação automática - 2026-12-13
+
 ### Adicionado
 
 - Publicação automática (CD): depois do merge na `main`, o workflow `publicar` lê a última versão fechada no `CHANGELOG.md` e, se ela ainda não tem tag, cria a tag `vX.Y.Z`, o release com as notas da versão e fecha a milestone. Aqui ele também move a tag `v2`. Vale para este repositório e para todo repositório novo (`publicar.yml` no modelo `comum`), e no livro também gera o EPUB e o PDF e os anexa ao release (ADR010).
