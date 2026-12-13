@@ -12,6 +12,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 - Repositório novo nasce com um `changelog.yml` fino, que só chama o `changelog.yml@v1` deste repositório. Uma correção no workflow passa a valer em todos os repositórios quando a tag `v1` é movida. Nos repositórios que já existem, basta trocar o arquivo pelo do modelo `comum`.
 
+### Corrigido
+
+- O build do livro (`livro-quarto.yml`) volta a entregar o EPUB junto com o PDF. Cada formato apagava o anterior, e o artefato e a release saíam só com o PDF. Agora o job falha se algum formato pedido não gerar o seu arquivo.
+
 ## [1.14.1] · Calibração do loop autônomo - 2026-12-12
 
 ### Alterado
