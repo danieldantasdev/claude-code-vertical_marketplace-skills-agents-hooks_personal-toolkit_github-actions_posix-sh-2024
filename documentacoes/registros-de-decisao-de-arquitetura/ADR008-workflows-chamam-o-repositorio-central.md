@@ -22,7 +22,7 @@ Opção 2. Todo workflow que o modelo gera é fino: gatilho, permissões e um jo
 
 - Parâmetro novo num workflow reutilizável entra sempre com valor padrão, para não quebrar quem já chama.
 - Mudança incompatível vai para uma tag `v2`, e os repositórios migram quando quiserem.
-- O `changelog.yml` daqui tem os dois gatilhos: `pull_request`, para conferir os PRs deste repositório, e `workflow_call`, para os outros.
+- O `changelog.yml` daqui tinha os dois gatilhos (`pull_request` e `workflow_call`). Desde o ADR009, o reutilizável é o `modelo-changelog.yml`, e o `changelog.yml` daqui só o chama, como nos outros repositórios.
 - O que o GitHub não deixa herdar de outro repositório continua copiado pelo modelo:
   - `.githooks/pre-push`: o git não baixa hooks; o clone liga a pasta com `core.hooksPath`.
   - `.github/CODEOWNERS`, `LICENSE`, `.gitignore`, `.editorconfig` e `.gitattributes`: o GitHub e o git só leem o arquivo do próprio repositório.

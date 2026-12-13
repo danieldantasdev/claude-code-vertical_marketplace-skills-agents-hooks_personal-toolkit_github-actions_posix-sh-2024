@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   construir:
-    uses: {{MARKETPLACE_REPO}}/.github/workflows/livro-quarto.yml@v1
+    uses: {{MARKETPLACE_REPO}}/.github/workflows/modelo-livro-quarto.yml@v2
     with:
       pasta: codigos-fontes
       publicar-release: ${{ startsWith(github.ref, 'refs/tags/') }}

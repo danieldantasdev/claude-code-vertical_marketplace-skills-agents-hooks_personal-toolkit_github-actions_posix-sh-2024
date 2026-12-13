@@ -4,6 +4,25 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.0.0] · Modelos separados - 2026-12-13
+
+### Adicionado
+
+- Modelo de repositório `frontend/node` (projeto Node, como Angular, em `codigos-fontes/`), com `.gitignore`, rótulos e tópicos próprios.
+- ADR009: modelos separados do que é do repositório central.
+
+### Alterado
+
+- **Incompatível:** os workflows reutilizáveis ganham o prefixo `modelo-` (`modelo-changelog.yml`, `modelo-livro-quarto.yml`, `modelo-ci-dotnet.yml`, `modelo-ci-node.yml`) e passam a ser chamados pela tag `v2`. Quem chama `@v1` continua funcionando, porque a `v1` fica na 1.15.0. Para migrar, troque o nome do arquivo e a tag no `uses:`.
+- Os modelos de repositório saem de dentro da skill e vão para `codigos-fontes/plugins/base/modelos/`, organizados por categoria e tecnologia: `comum/`, `backend/dotnet/`, `frontend/node/` e `livro/quarto/`. Uma linguagem nova entra como mais uma pasta, como `backend/go/`.
+- **Incompatível:** o `--tipo` passa a ser `categoria/tecnologia`: `curso-dotnet` vira `backend/dotnet` e `livro-quarto` vira `livro/quarto`. Rótulos e tópicos seguem as mesmas pastas (`rotulos/backend/dotnet.tsv`, `topicos/livro/quarto.txt`); o `aplicar-rotulos.sh` recebe o conjunto no mesmo formato.
+- O `--tipo` passa a ser opcional: sem ele, o repositório recebe só o modelo `comum`.
+- O `changelog.yml` deste repositório passa a ser um workflow fino que chama o `modelo-changelog.yml`, como nos repositórios gerados.
+
+### Removido
+
+- **Incompatível:** o tipo `generico`, que era uma pasta vazia e dava o mesmo resultado que o `comum`. Use `criar-repositorio.sh` sem `--tipo`. Os rótulos de área dele (`área: código`, `área: ci`, `área: documentação`) passam para os comuns, em todo repositório.
+
 ## [1.15.0] · Workflows reutilizáveis - 2026-12-13
 
 ### Adicionado

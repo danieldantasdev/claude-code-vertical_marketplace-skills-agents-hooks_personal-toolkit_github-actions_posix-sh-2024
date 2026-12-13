@@ -7,7 +7,8 @@ Fonte canônica pessoal do Claude Code: tudo o que vale para todos os meus proje
 | `.claude-plugin/marketplace.json` | Marketplace `danieldantasdev` | `claude plugin marketplace add` (uma vez por máquina) ou `extraKnownMarketplaces` no `.claude/settings.json` do projeto |
 | `codigos-fontes/plugins/base` | Skills, agente e hooks usados em todo projeto | Plugin `base@danieldantasdev` |
 | `codigos-fontes/claude-md/CLAUDE.md` | Regras globais | Link simbólico em `~/.claude/CLAUDE.md`, criado pelo `codigos-fontes/instalar.sh` |
-| `.github/workflows` | Workflows reutilizáveis do GitHub Actions | `uses: danieldantasdev/<este-repositório>/.github/workflows/<arquivo>.yml@v1` |
+| `.github/workflows/modelo-*.yml` | Workflows reutilizáveis do GitHub Actions (o prefixo `modelo-` os separa dos workflows deste repositório) | `uses: danieldantasdev/<este-repositório>/.github/workflows/modelo-<nome>.yml@v2` |
+| `codigos-fontes/plugins/base/modelos` | Modelos de repositório: `comum/`, a base de todo repositório, e um por tipo (`backend/dotnet`, `frontend/node`, `livro/quarto`), copiado por cima dela | Copiados pela skill `github-criar-repositorio` |
 | `codigos-fontes/conta/configurar-conta.sh` | Tipos e campos de issue da conta, em português | Roda uma vez por conta (idempotente) |
 | `testes/unitarios`, `testes/integracoes`, `testes/arquiteturas` | Testes dos hooks e comandos, da criação de repositório (simulada) e das regras de organização | CI deste repositório |
 | `documentacoes` | Registros de decisão de arquitetura e glossário | Leitura |
@@ -66,7 +67,7 @@ Skills:
 | `git-criar-commit` | Commit `{tipo}({escopo}): mensagem no presente, 3ª pessoa`, corpo em lista |
 | `github-criar-pr` | PR com `Closes #N`, sem rodapé de atribuição |
 | `github-mesclar-pr` | Merge só com pedido explícito; marca os checklists da tarefa e do PR; apaga a branch remota e local; Concluído no Project; ao fim da milestone, tag `vX.Y.Z`, release e, em repositório de workflows, a tag principal `vX` |
-| `github-criar-repositorio` | Repositório novo a partir de um modelo (`generico`, `curso-dotnet`, `livro-quarto`), com commit único e Project próprio |
+| `github-criar-repositorio` | Repositório novo a partir do modelo `comum`, com um tipo opcional (`backend/dotnet`, `frontend/node`, `livro/quarto`), com commit único e Project próprio |
 | `alinhamento-entrevistar-mudanca` | Entrevista o Daniel antes de qualquer plano, uma pergunta por vez e com a resposta recomendada, até fechar as decisões |
 | `documentacao-manter-glossario` | Registra e confere os termos do `documentacoes/glossario.md`, testando o nome em frases reais |
 | `github-criar-spec` | Escreve a spec numa issue-mãe e a corta em tarefas verticais, com `execução: autônoma` ou `execução: com humano`, sub-issues e bloqueios |
@@ -98,7 +99,7 @@ Um repositório criado pela skill `github-criar-repositorio` já nasce com esses
 
 | Arquivo | Para quê |
 | --- | --- |
-| `LICENSE` | Só licenças que o GitHub reconhece (ADR005): AGPL-3.0 em código público; "todos os direitos reservados" em privado e em livro (`livro-quarto`), mesmo público; `--licenca` troca, inclusive por `mit` |
+| `LICENSE` | Só licenças que o GitHub reconhece (ADR005): AGPL-3.0 em código público; "todos os direitos reservados" em privado e em livro (`livro/quarto`), mesmo público; `--licenca` troca, inclusive por `mit` |
 | `CONTRIBUTING.md` | O fluxo de tarefa, branch, commit, PR e merge |
 | `CODE_OF_CONDUCT.md` | Código de conduta |
 | `SECURITY.md` | Como relatar falhas de segurança em particular |
@@ -112,13 +113,13 @@ Um repositório criado pela skill `github-criar-repositorio` já nasce com esses
 | `documentacoes/registros-de-decisao-de-arquitetura/` | Índice e modelo de registro de decisão de arquitetura |
 | `.github/ISSUE_TEMPLATE/` | Modelos Funcionalidade, Erro e Tarefa, já com o tipo de issue; issue em branco desligada |
 | `.github/pull_request_template.md` | As seções do PR (O que mudou, Tarefa, Como testar, Checklist, Observações) |
-| `.github/workflows/changelog.yml` | Recusa PR sem mudança no CHANGELOG, salvo com o rótulo `sem changelog` |
+| `.github/workflows/changelog.yml` | Recusa PR sem mudança no CHANGELOG, salvo com o rótulo `sem changelog`; só chama o `modelo-changelog.yml@v2` daqui |
 | `.github/FUNDING.yml` | Botão "Sponsor" ligado ao GitHub Sponsors do Daniel (`github: [danieldantasdev]`); a skill liga a opção "Sponsorships" pela API (GraphQL `updateRepository` com `hasSponsorshipsEnabled`) |
 | `.github/CODEOWNERS` | O Daniel como revisor de tudo |
 | `.gitignore` | Sistema, editores, segredos (`.env`, chaves) e temporários, mais o que cada modelo gera (build do .NET, saídas do Quarto e do LaTeX) |
 | `.editorconfig` e `.gitattributes` | UTF-8, LF e indentação padrão; binários marcados |
 
-Os modelos ficam em `codigos-fontes/plugins/base/skills/github-criar-repositorio/modelos/comum/` e as licenças em `licencas/`. Este repositório central tem os mesmos arquivos, com o seu histórico no `CHANGELOG.md`, e é público com a licença AGPL-3.0 (ADR003 e ADR005).
+Os modelos ficam em `codigos-fontes/plugins/base/modelos/comum/` e as licenças em `codigos-fontes/plugins/base/skills/github-criar-repositorio/licencas/`. Este repositório central tem os mesmos arquivos, com o seu histórico no `CHANGELOG.md`, e é público com a licença AGPL-3.0 (ADR003 e ADR005).
 
 **Documentação junto com a mudança.** O `CHANGELOG.md` e os documentos afetados (README, CLAUDE.md, ROADMAP, CONTRIBUTING, registros de decisão) são atualizados no mesmo PR da mudança. A regra está nas skills `git-criar-commit`, `github-criar-pr` e `github-mesclar-pr` e no agente `revisor-de-codigo`, e o workflow `changelog` (neste repositório e em todo repositório novo) recusa PR que não mexe no CHANGELOG, salvo com o rótulo `sem changelog`, para mudanças só internas. Cada mudança entra em `## [Não lançado]`; no último PR da milestone, ainda na branch do PR, `changelog-versao --fechar` transforma essa seção em `## [X.Y.Z] · Tema - data`, e o release usa essa seção como notas.
 
@@ -169,30 +170,30 @@ Pergunta do agente vira comentário na tarefa, com o rótulo `situação: precis
 
 ## Workflows reutilizáveis
 
-Funcionam como os templates do Azure Pipelines referenciados em `resources`: este repositório só **guarda** os modelos, e quem os executa é o repositório que aponta para eles. Aqui roda apenas o workflow `ci` (nome "ci do repositório central"), que valida o próprio repositório. Os modelos só têm o gatilho `workflow_call`, então nunca disparam sozinhos aqui (a exceção é o `changelog.yml`, que também confere os PRs deste repositório); o nome de cada um começa com "modelo reutilizável:" para ficar claro na aba Actions. O GitHub exige que os reutilizáveis fiquem em `.github/workflows/`, por isso eles convivem com o `ci.yml` na mesma pasta. O CI valida todos eles com o [actionlint](https://github.com/rhysd/actionlint), inclusive o `livro.yml` gerado pelo modelo de livro.
+Funcionam como os templates do Azure Pipelines referenciados em `resources`: este repositório só **guarda** os modelos, e quem os executa é o repositório que aponta para eles. O GitHub exige que os reutilizáveis fiquem em `.github/workflows/`, sem subpastas, por isso eles convivem ali com os workflows deste repositório. Para separar, o arquivo de todo reutilizável começa com `modelo-` e só tem o gatilho `workflow_call`, então nunca dispara sozinho; o nome na aba Actions começa com "modelo reutilizável:". Os workflows deste repositório são os que não têm o prefixo: o `ci.yml` ("ci do repositório central") e o `changelog.yml`, que chama o `modelo-changelog.yml` daqui mesmo (ADR009). O teste de arquitetura recusa reutilizável sem o prefixo e `modelo-` com outro gatilho. O CI valida todos eles com o [actionlint](https://github.com/rhysd/actionlint), inclusive o `livro.yml` gerado pelo modelo de livro.
 
 Uso num repositório (equivalente ao `template: ...@ferramentas` do Azure):
 
 ```yaml
 jobs:
   ci:
-    uses: danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024/.github/workflows/ci-dotnet.yml@v1
+    uses: danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024/.github/workflows/modelo-ci-dotnet.yml@v2
     with:
       caminho: src/MinhaSolucao.sln
 ```
 
 | Workflow | Para |
 | --- | --- |
-| `changelog.yml` | Recusa PR sem mudança no `CHANGELOG.md` (salvo com o rótulo `sem changelog`); também roda nos PRs deste repositório |
-| `livro-quarto.yml` | Gera EPUB e PDF com Quarto; em tags, anexa à release |
-| `ci-dotnet.yml` | Restaura, compila, confere formatação e testa .NET |
-| `ci-node.yml` | `npm ci`, build e testes de projetos Node |
+| `modelo-changelog.yml` | Recusa PR sem mudança no `CHANGELOG.md` (salvo com o rótulo `sem changelog`) |
+| `modelo-livro-quarto.yml` | Gera EPUB e PDF com Quarto; em tags, anexa à release |
+| `modelo-ci-dotnet.yml` | Restaura, compila, confere formatação e testa .NET |
+| `modelo-ci-node.yml` | `npm ci`, build e testes de projetos Node |
 
-Os projetos apontam para uma tag (`@v1`), não para a `main`. Uma mudança aqui só chega a eles quando a tag é movida ou uma nova é criada. Parâmetro novo entra sempre com valor padrão.
+Os projetos apontam para uma tag (`@v2`), não para a `main`. A `v1` continua apontando para a 1.15.0, com os nomes antigos (`changelog.yml`, `livro-quarto.yml`, `ci-dotnet.yml`, `ci-node.yml`). Uma mudança aqui só chega a eles quando a tag é movida ou uma nova é criada. Parâmetro novo entra sempre com valor padrão.
 
 Como este repositório é público, qualquer repositório pode usar os workflows reutilizáveis.
 
-Os repositórios criados pela skill `github-criar-repositorio` nascem só com workflows finos, que chamam estes pela tag `v1` (ADR008): o `changelog.yml` em todos e o `livro.yml` no modelo de livro. O que o GitHub não deixa herdar de outro repositório (hooks do git, `CODEOWNERS`, licença, `.gitignore`, `.editorconfig`, `.gitattributes`, Dependabot) continua copiado.
+Os repositórios criados pela skill `github-criar-repositorio` nascem só com workflows finos, que chamam estes pela tag `v2` (ADR008): o `changelog.yml` em todos e o `livro.yml` no modelo de livro. O que o GitHub não deixa herdar de outro repositório (hooks do git, `CODEOWNERS`, licença, `.gitignore`, `.editorconfig`, `.gitattributes`, Dependabot) continua copiado.
 
 ## Desenvolver
 

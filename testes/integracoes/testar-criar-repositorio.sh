@@ -17,9 +17,11 @@ confere() {
 }
 existe() { [ -e "$1/$2" ] && echo sim || echo não; }
 
-for tipo in generico curso-dotnet livro-quarto; do
+for tipo in comum backend/dotnet frontend/node livro/quarto; do
   destino="$saida/$tipo"
-  sh "$script" --nome "teste_$tipo" --descricao "teste" --tipo "$tipo" --destino "$destino" --visibilidade privado --simular >/dev/null 2>&1
+  if [ "$tipo" = comum ]; then opcao_tipo=""; else opcao_tipo="--tipo $tipo"; fi
+  # shellcheck disable=SC2086 # opcao_tipo vazio some de propósito
+  sh "$script" --nome "teste_$(printf %s "$tipo" | tr / -)" --descricao "teste" $opcao_tipo --destino "$destino" --visibilidade privado --simular >/dev/null 2>&1
   confere $? 0 "$tipo: simulação roda"
 
   for item in codigos-fontes documentacoes/registros-de-decisao-de-arquitetura/README.md \
@@ -36,31 +38,37 @@ for tipo in generico curso-dotnet livro-quarto; do
   confere "$(grep -rlE '\{\{[A-Z_]+\}\}' "$destino" --exclude-dir=.git | head -1)" "" "$tipo: marcadores preenchidos"
   confere "$(git -C "$destino" rev-list --count HEAD)" 1 "$tipo: commit único"
 
-  # Workflows finos: cada um só chama o repositório central pela tag v1 (ADR008)
+  # Workflows finos: cada um só chama o repositório central pela tag v2 (ADR008 e ADR009)
   for wf in "$destino"/.github/workflows/*.yml; do
     nome_wf="$tipo: $(basename "$wf")"
-    confere "$(grep -cE '^ +uses: danieldantasdev/claude-code-vertical_[^/]+/\.github/workflows/[a-z-]+\.yml@v1$' "$wf")" 1 "$nome_wf chama o repositório central pela tag v1"
+    confere "$(grep -cE '^ +uses: danieldantasdev/claude-code-vertical_[^/]+/\.github/workflows/modelo-[a-z-]+\.yml@v2$' "$wf")" 1 "$nome_wf chama um modelo- do repositório central pela tag v2"
     confere "$(grep -cE '^ +(runs-on|steps):' "$wf" || true)" 0 "$nome_wf sem passos copiados"
   done
 done
 
-confere "$(existe "$saida/curso-dotnet" codigos-fontes/.gitignore)" sim "curso-dotnet: .gitignore do .NET em codigos-fontes/"
-confere "$(existe "$saida/livro-quarto" codigos-fontes/_quarto.yml)" sim "livro-quarto: projeto Quarto em codigos-fontes/"
-confere "$(grep -c 'pasta: codigos-fontes' "$saida/livro-quarto/.github/workflows/livro.yml")" 1 "livro-quarto: workflow aponta para codigos-fontes/"
-confere "$(existe "$saida/livro-quarto" codigos-fontes/.gitkeep)" não "livro-quarto: sem .gitkeep em codigos-fontes/ com conteúdo"
-confere "$(existe "$saida/generico" codigos-fontes/.gitkeep)" sim "generico: codigos-fontes/ vazio guarda o .gitkeep"
+confere "$(existe "$saida/backend/dotnet" codigos-fontes/.gitignore)" sim "backend/dotnet: .gitignore do .NET em codigos-fontes/"
+confere "$(grep -c '^node_modules/$' "$saida/frontend/node/codigos-fontes/.gitignore")" 1 "frontend/node: .gitignore do Node em codigos-fontes/"
+confere "$(existe "$saida/livro/quarto" codigos-fontes/_quarto.yml)" sim "livro/quarto: projeto Quarto em codigos-fontes/"
+confere "$(grep -c 'pasta: codigos-fontes' "$saida/livro/quarto/.github/workflows/livro.yml")" 1 "livro/quarto: workflow aponta para codigos-fontes/"
+confere "$(existe "$saida/livro/quarto" codigos-fontes/.gitkeep)" não "livro/quarto: sem .gitkeep em codigos-fontes/ com conteúdo"
+confere "$(existe "$saida/comum" codigos-fontes/.gitkeep)" sim "sem tipo: codigos-fontes/ vazio guarda o .gitkeep"
+confere "$(sh "$script" --nome teste_tipo_comum --descricao teste --tipo comum --destino "$saida/tipo-comum" --visibilidade privado --simular >/dev/null 2>&1 && echo aceita || echo recusa)" recusa "--tipo comum: recusa"
+confere "$(existe "$(dirname "$script")/../../modelos" generico)" não "sem a pasta generico/"
+for invalido in backend generico ../modelos/comum backend/dotnet/x; do
+  confere "$(sh "$script" --nome teste_invalido --descricao teste --tipo "$invalido" --destino "$saida/invalido" --visibilidade privado --simular >/dev/null 2>&1 && echo aceita || echo recusa)" recusa "--tipo $invalido: recusa"
+done
 confere "$(grep -c -- '--enable-discussions=false' "$script")" 1 "repositório real nasce com o Discussions desligado"
 
 # Visibilidade: licença padrão, troca pela --licenca e parâmetro obrigatório
 simula() {
   caso=$1; shift
-  if sh "$script" --nome "teste_$caso" --descricao "teste" --tipo generico --destino "$saida/vis-$caso" --simular "$@" >/dev/null 2>&1; then echo 0; else echo 1; fi
+  if sh "$script" --nome "teste_$caso" --descricao "teste" --destino "$saida/vis-$caso" --simular "$@" >/dev/null 2>&1; then echo 0; else echo 1; fi
 }
 primeira_linha() { head -1 "$saida/vis-$1/LICENSE" 2>/dev/null || echo sem-licenca; }
 confere "$(simula publico --visibilidade publico)" 0 "público: simulação roda"
 confere "$(grep -c "GNU AFFERO GENERAL PUBLIC LICENSE" "$saida/vis-publico/LICENSE")" 1 "público: AGPL-3.0 por padrão"
 confere "$(cmp -s "$saida/vis-publico/LICENSE" "$(dirname "$script")/licencas/agpl-3.0.txt" && echo igual || echo diferente)" igual "público: texto oficial da AGPL-3.0, sem modificações"
-confere "$(simula livro --visibilidade publico --tipo livro-quarto)" 0 "livro público: simulação roda"
+confere "$(simula livro --visibilidade publico --tipo livro/quarto)" 0 "livro público: simulação roda"
 confere "$(grep -c "Todos os direitos reservados" "$saida/vis-livro/LICENSE")" 1 "livro público: todos os direitos reservados por padrão"
 confere "$(simula mit --visibilidade publico --licenca mit)" 0 "público com --licenca mit: simulação roda"
 confere "$(primeira_linha mit)" "MIT License" "--licenca mit continua disponível"

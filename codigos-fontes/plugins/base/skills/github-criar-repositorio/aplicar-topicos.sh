@@ -7,6 +7,7 @@
 # POSIX sh. Requer gh e jq (exceto com --listar).
 #
 # Uso: aplicar-topicos.sh [--listar] DONO/REPO CONJUNTO [TÓPICOS separados por vírgula]
+# CONJUNTO vazio (""): só os tópicos de topicos/comum.txt.
 # --listar: só valida e mostra a lista final, sem mexer no GitHub.
 
 set -eu
@@ -19,11 +20,12 @@ listar=0
 repo=$1 conjunto=$2 extras=${3-}
 
 dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)/topicos
-[ -f "$dir/$conjunto.txt" ] || erro "conjunto de tópicos desconhecido: $conjunto (veja $dir)"
+[ -z "$conjunto" ] || [ -f "$dir/$conjunto.txt" ] || erro "conjunto de tópicos desconhecido: $conjunto (veja $dir)"
 
 lista=$(
   {
-    cat "$dir/comum.txt" "$dir/$conjunto.txt"
+    cat "$dir/comum.txt"
+    [ -z "$conjunto" ] || cat "$dir/$conjunto.txt"
     printf '%s\n' "$extras" | tr ',' '\n'
   } | tr '[:upper:]' '[:lower:]' | tr ' _' '--' | sed 's/^-*//; s/-*$//' | awk 'NF && !visto[$0]++'
 )

@@ -2,7 +2,7 @@
 # Uso no repositório do livro:
 #   jobs:
 #     construir:
-#       uses: danieldantasdev/<repositório-central>/.github/workflows/livro-quarto.yml@v1
+#       uses: danieldantasdev/<repositório-central>/.github/workflows/modelo-livro-quarto.yml@v2
 #       with:
 #         pasta: codigos-fontes
 #         publicar-release: ${{ startsWith(github.ref, 'refs/tags/') }}

@@ -1,6 +1,6 @@
 # Confere que o PR registra a mudança no CHANGELOG.md (seção "Não lançado").
 # Para mudanças só internas, sem efeito para quem usa, aplique o rótulo "sem changelog".
-# O conteúdo fica no repositório central e chega aqui pela tag v1: uma correção feita lá vale
+# O conteúdo fica no repositório central e chega aqui pela tag v2: uma correção feita lá vale
 # para este repositório quando a tag é movida, sem editar este arquivo.
 name: changelog
 
@@ -13,4 +13,4 @@ permissions:
 
 jobs:
   changelog:
-    uses: {{MARKETPLACE_REPO}}/.github/workflows/changelog.yml@v1
+    uses: {{MARKETPLACE_REPO}}/.github/workflows/modelo-changelog.yml@v2

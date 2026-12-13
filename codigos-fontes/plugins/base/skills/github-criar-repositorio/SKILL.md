@@ -5,7 +5,7 @@ description: Cria um repositório no GitHub no padrão do Daniel (nome verboso, 
 
 # Criar repositório no GitHub
 
-O trabalho é feito pelo script `criar-repositorio.sh`, nesta mesma pasta. A skill monta os argumentos com o usuário, mostra o plano e só então roda o script.
+O trabalho é feito pelo script `criar-repositorio.sh`, nesta mesma pasta. Os arquivos copiados vêm de `${CLAUDE_PLUGIN_ROOT}/modelos/` (`comum/` mais a pasta do tipo). A skill monta os argumentos com o usuário, mostra o plano e só então roda o script.
 
 ## Padrão de nome
 
@@ -27,12 +27,12 @@ Limite do GitHub: 100 caracteres. Se passar, propor onde encurtar.
 
 | Campo | Opções ou regra |
 | --- | --- |
-| Tipo | `generico`, `curso-dotnet` (projeto .NET em `codigos-fontes/`), `livro-quarto` (projeto Quarto do livro em `codigos-fontes/`, para Kindle) |
+| Tipo | nenhum (só o modelo `comum`, omitindo `--tipo`), `backend/dotnet` (projeto .NET em `codigos-fontes/`), `frontend/node` (projeto Node, como Angular, em `codigos-fontes/`), `livro/quarto` (projeto Quarto do livro em `codigos-fontes/`, para Kindle) |
 | Partes do nome | projeto, tipo de aplicação, contexto (curso, portfólio, livro), ferramentas e versões |
 | Descrição | uma ou duas frases |
 | Tópicos | **sempre os 20** que o GitHub permite. O script já soma os do modelo (`topicos/comum.txt` + `topicos/<tipo>.txt`); completar com os do tema até dar 20: assunto, linguagens e versões, ferramentas, público, formato. Só minúsculas, números e hífen, até 50 caracteres, sem acento (ex.: `estruturas-de-dados`, `ciencia-da-computacao`) |
 | Visibilidade | **sempre perguntar** se o pedido não disser: `publico` ou `privado` (`--visibilidade`, obrigatório). Público: a `main` nasce protegida pelo ruleset do GitHub, com 0 aprovações, e o relato privado de vulnerabilidades ligado. Privado: no plano Free o GitHub não aceita ruleset, então vale só a guarda local por hooks |
-| Licença | só licenças que o GitHub reconhece (ADR005). Código público: `agpl-3.0` (texto oficial, sem modificações; quem distribuir ou oferecer como serviço um derivado tem que abrir o código). Privado e livro (`livro-quarto`), mesmo público: `reservados` (todos os direitos reservados). `mit` só se o usuário pedir |
+| Licença | só licenças que o GitHub reconhece (ADR005). Código público: `agpl-3.0` (texto oficial, sem modificações; quem distribuir ou oferecer como serviço um derivado tem que abrir o código). Privado e livro (`livro/quarto`), mesmo público: `reservados` (todos os direitos reservados). `mit` só se o usuário pedir |
 | Conteúdo inicial | pasta ou `.zip`, opcional |
 | GitHub Project | padrão: um Project novo, só deste repositório, com o mesmo nome; usar um Project existente (`--projeto N`) só se o usuário pedir |
 | Milestone inicial e entrega | padrão: "v0.1.0 · Estrutura inicial", entrega daqui a 14 dias |
@@ -46,7 +46,7 @@ Antes de escolher a versão de uma ferramenta para o nome, conferir a estável o
 3. Rodar de verdade:
    ```sh
    sh "${CLAUDE_PLUGIN_ROOT}/skills/github-criar-repositorio/criar-repositorio.sh" \
-     --nome "$nome" --descricao "$descricao" --tipo "$tipo" \
+     --nome "$nome" --descricao "$descricao" [--tipo "$tipo"] \
      --topicos "$topicos" --milestone "$milestone" --entrega "$entrega" \
      --visibilidade publico|privado [--licenca reservados|agpl-3.0|mit] [--conteudo "$caminho"] [--projeto N]
    ```
@@ -58,7 +58,7 @@ Antes de escolher a versão de uma ferramenta para o nome, conferir a estável o
    - primeira tarefa, "chore: completa a configuração inicial do repositório", no nome do Daniel, com tipo de issue Manutenção, campos de issue (Prioridade Média, Esforço Baixo, datas e estimativa), a milestone e o Status "A fazer" no Project;
    - `.githooks/pre-push` versionado e ativado no clone (`core.hooksPath`): recusa push direto, forçado e exclusão da `main`. Em repositório privado, é a proteção que vale no plano Free;
    - `main` como branch padrão e `.github/CODEOWNERS` com o Daniel como revisor. Só em repositório público, a `main` também fica protegida pelo ruleset "Proteção da main" (`aplicar-protecao.sh`: só por PR, conversas resolvidas, sem push forçado nem exclusão, 0 aprovações) e o relato privado de vulnerabilidades é ligado. Em repositório privado o script não tenta aplicar o ruleset, porque o plano Free recusa;
-   - arquivos de comunidade, em português: `LICENSE` (conforme `--licenca`, textos em `licencas/`), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`, `GOVERNANCE.md`, `MAINTAINERS.md`, `ROADMAP.md`, `CHANGELOG.md`, `documentacoes/registros-de-decisao-de-arquitetura/` (índice e modelo de ADR), modelos de issue (Funcionalidade, Erro e Tarefa, já com o tipo de issue) e de PR em `.github/`, o workflow `changelog` (recusa PR sem mudança no CHANGELOG, salvo com o rótulo `sem changelog`; o arquivo só chama o `changelog.yml@v1` do repositório central, ADR008), o `.github/FUNDING.yml` (botão "Sponsor" para o GitHub Sponsors do Daniel; o script liga a opção "Sponsorships" do repositório pelo GraphQL), `.editorconfig` e `.gitattributes`. Com eles o perfil de comunidade do GitHub (Insights → Community Standards) fica completo;
+   - arquivos de comunidade, em português: `LICENSE` (conforme `--licenca`, textos em `licencas/`), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`, `GOVERNANCE.md`, `MAINTAINERS.md`, `ROADMAP.md`, `CHANGELOG.md`, `documentacoes/registros-de-decisao-de-arquitetura/` (índice e modelo de ADR), modelos de issue (Funcionalidade, Erro e Tarefa, já com o tipo de issue) e de PR em `.github/`, o workflow `changelog` (recusa PR sem mudança no CHANGELOG, salvo com o rótulo `sem changelog`; o arquivo só chama o `modelo-changelog.yml@v2` do repositório central, ADR008), o `.github/FUNDING.yml` (botão "Sponsor" para o GitHub Sponsors do Daniel; o script liga a opção "Sponsorships" do repositório pelo GraphQL), `.editorconfig` e `.gitattributes`. Com eles o perfil de comunidade do GitHub (Insights → Community Standards) fica completo;
    - branch apagada automaticamente depois do merge do PR.
    - GitHub Discussions desligado: a API do GitHub não cria nem renomeia categorias de discussão, e o padrão é não ter passo manual;
    - Dependency graph ligado, junto com os alertas do Dependabot: a API não tem chave só para o Dependency graph, e ligar os alertas (`PUT /repos/DONO/REPO/vulnerability-alerts`) liga os dois;

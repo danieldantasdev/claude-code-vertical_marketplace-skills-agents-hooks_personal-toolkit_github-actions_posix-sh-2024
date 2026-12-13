@@ -10,14 +10,14 @@ MARKETPLACE_NOME="danieldantasdev"
 
 uso() {
   cat <<'EOF'
-Uso: criar-repositorio.sh --nome NOME --descricao TEXTO --tipo TIPO [opções]
+Uso: criar-repositorio.sh --nome NOME --descricao TEXTO [--tipo TIPO] [opções]
 
 Obrigatórios:
   --nome NOME          nome do repositório (até 100 caracteres: letras, números, . _ -)
   --descricao TEXTO    descrição do repositório
-  --tipo TIPO          generico | curso-dotnet | livro-quarto
 
 Opções:
+  --tipo TIPO          backend/dotnet | frontend/node | livro/quarto; sem --tipo, só o modelo comum
   --topicos LISTA      tópicos do tema, separados por vírgula; somados aos do modelo (topicos/), o total deve chegar a 20
   --visibilidade VIS   publico | privado (obrigatório). Público: licença AGPL-3.0 (código) e a main protegida pelo ruleset
                        do GitHub. Privado: licença "todos os direitos reservados" e só a guarda local por hooks
@@ -26,7 +26,7 @@ Opções:
   --destino PASTA      onde montar o clone local (padrão: ./NOME)
   --marketplace REPO   repositório do marketplace (padrão: o repositório central do Daniel)
   --licenca TIPO       reservados | agpl-3.0 | mit; troca a licença padrão. Padrão: agpl-3.0 em código
-                       público; reservados em privado e em livro (livro-quarto), mesmo público
+                       público; reservados em privado e em livro (livro/quarto), mesmo público
   --milestone TITULO   primeira milestone (padrão: "v0.1.0 · Estrutura inicial")
   --entrega DATA       data de entrega da milestone e da tarefa inicial, AAAA-MM-DD (padrão: daqui a 14 dias)
   --sem-tarefa-inicial não cria a milestone nem a primeira tarefa
@@ -63,9 +63,8 @@ done
 
 [ -n "$nome" ] || erro "--nome é obrigatório"
 [ -n "$descricao" ] || erro "--descricao é obrigatória"
-[ -n "$tipo" ] || erro "--tipo é obrigatório"
 case "$visibilidade" in
-  publico) if [ "$tipo" = livro-quarto ]; then licenca_padrao=reservados; else licenca_padrao=agpl-3.0; fi ;;
+  publico) case "$tipo" in livro/*) licenca_padrao=reservados ;; *) licenca_padrao=agpl-3.0 ;; esac ;;
   privado) licenca_padrao=reservados ;;
   "") erro "--visibilidade é obrigatória: publico ou privado" ;;
   *) erro "visibilidade desconhecida: $visibilidade (use publico ou privado)" ;;
@@ -88,8 +87,14 @@ esac
 
 base_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 [ -f "$base_dir/licencas/$licenca.txt" ] || erro "licença desconhecida: $licenca (use reservados, agpl-3.0 ou mit)"
-modelos="$base_dir/modelos"
-[ -d "$modelos/$tipo" ] || erro "tipo desconhecido: $tipo (veja $modelos)"
+modelos=$(CDPATH='' cd -- "$base_dir/../../modelos" && pwd)
+case "$tipo" in
+  comum|comum/*) erro "comum não é tipo: é a base de todo repositório; para só ela, omita --tipo" ;;
+  "") ;;
+  *[!a-z0-9/-]*|*/*/*|/*|*/) erro "tipo inválido: $tipo (use categoria/tecnologia, como backend/dotnet)" ;;
+  */*) [ -d "$modelos/$tipo" ] || erro "tipo desconhecido: $tipo (veja $modelos)" ;;
+  *) erro "tipo inválido: $tipo (use categoria/tecnologia, como backend/dotnet)" ;;
+esac
 
 command -v git >/dev/null 2>&1 || erro "git não encontrado"
 if [ "$simular" -eq 0 ]; then
@@ -114,9 +119,9 @@ if [ "$simular" -eq 0 ] && [ -z "$projeto" ]; then
   printf "Project criado: https://github.com/users/%s/projects/%s\n" "$dono" "$projeto"
 fi
 
-# 1. Modelo comum + modelo do tipo
+# 1. Modelo comum + modelo do tipo, se houver
 cp -R "$modelos/comum/." "$destino/"
-cp -R "$modelos/$tipo/." "$destino/"
+[ -z "$tipo" ] || cp -R "$modelos/$tipo/." "$destino/"
 rm -f "$destino/.gitkeep"
 cp "$base_dir/licencas/$licenca.txt" "$destino/LICENSE"
 if [ -f "$destino/gitignore.extra" ]; then
@@ -169,7 +174,7 @@ git add -A
 git commit -q -F - <<EOF
 chore(repositorio): cria estrutura inicial do projeto
 
-- adiciona modelo $tipo com README, CLAUDE.md e .gitignore
+- adiciona modelo ${tipo:-comum} com README, CLAUDE.md e .gitignore
 - adiciona licença, guias de contribuição, conduta, segurança, suporte e governança, mantenedores, roadmap, changelog, padrões, glossário, ADRs e modelos de issue e de PR
 - configura o marketplace $MARKETPLACE_NOME e o plugin base do Claude Code
 $( [ -n "$conteudo" ] && printf -- '- importa o conteúdo inicial de %s' "$(basename -- "$conteudo")" )
@@ -189,7 +194,7 @@ git config core.hooksPath .githooks
 sh "$base_dir/aplicar-topicos.sh" "$dono/$nome" "$tipo" "$topicos" >/dev/null || \
   printf 'aviso: não consegui aplicar os tópicos\n' >&2
 
-sh "$base_dir/aplicar-rotulos.sh" "$dono/$nome" "$tipo" >/dev/null || \
+sh "$base_dir/aplicar-rotulos.sh" "$dono/$nome" ${tipo:+"$tipo"} >/dev/null || \
   printf 'aviso: não consegui aplicar os rótulos padrão\n' >&2
 
 if [ -n "$projeto" ]; then

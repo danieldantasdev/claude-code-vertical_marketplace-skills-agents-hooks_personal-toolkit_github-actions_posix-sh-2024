@@ -4,11 +4,12 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- v1.15.0 · Workflows reutilizáveis: os workflows dos repositórios gerados chamam o repositório central pela tag `v1` (ADR008), e o build do livro volta a entregar o EPUB junto com o PDF.
+- v2.0.0 · Modelos separados: os modelos de repositório ficam em `codigos-fontes/plugins/base/modelos/`, por categoria e tecnologia (`backend/dotnet`, `frontend/node`, `livro/quarto`), e os workflows reutilizáveis ganham o prefixo `modelo-` e a tag `v2` (ADR009).
 
 ## Próximo
 
-- Usar o kit no primeiro repositório de livro (modelo `livro-quarto`) e ajustar o que faltar.
+- Usar o kit no primeiro repositório de livro (modelo `livro/quarto`) e ajustar o que faltar.
+- Repositórios `backend/*` e `frontend/*` gerados já com um CI que chame o `modelo-ci-*.yml`, e rótulos de área próprios para os repositórios de livro (sem `área: código` e `área: ci`).
 
 ## Depois
 
