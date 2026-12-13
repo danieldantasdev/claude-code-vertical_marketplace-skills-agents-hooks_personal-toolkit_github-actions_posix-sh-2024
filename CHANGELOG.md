@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [1.15.0] · Workflows reutilizáveis - 2026-12-13
+
 ### Adicionado
 
 - ADR008: os workflows dos repositórios chamam o repositório central pela tag `v1`, como os templates do Azure Pipelines, e o ADR lista o que o GitHub só aceita copiado.
