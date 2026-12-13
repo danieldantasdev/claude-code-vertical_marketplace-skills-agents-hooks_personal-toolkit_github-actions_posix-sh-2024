@@ -51,6 +51,25 @@ done
 for tipo in comum backend/dotnet frontend/node livro/quarto; do
   confere "$(existe "$saida/$tipo" .github/workflows/publicar.yml)" sim "$tipo: publicar.yml (CD) depois do merge na main"
 done
+confere "$(grep -c 'modelo-ci-dotnet.yml@v2' "$saida/backend/dotnet/.github/workflows/ci.yml")" 1 "backend/dotnet: ci.yml chama o modelo-ci-dotnet.yml"
+confere "$(grep -c 'caminho: codigos-fontes' "$saida/backend/dotnet/.github/workflows/ci.yml")" 1 "backend/dotnet: CI em codigos-fontes/"
+confere "$(grep -c 'modelo-ci-node.yml@v2' "$saida/frontend/node/.github/workflows/ci.yml")" 1 "frontend/node: ci.yml chama o modelo-ci-node.yml"
+confere "$(grep -c 'pasta: codigos-fontes' "$saida/frontend/node/.github/workflows/ci.yml")" 1 "frontend/node: CI em codigos-fontes/"
+confere "$(existe "$saida/comum" .github/workflows/ci.yml)" não "sem tipo: sem CI de linguagem"
+confere "$(existe "$saida/livro/quarto" .github/workflows/ci.yml)" não "livro/quarto: sem CI de linguagem (o livro.yml faz o build)"
+
+# Rótulos: área: código e área: ci não são comuns; vêm do tipo ou do sem-tipo
+rotulos="$(dirname "$script")/rotulos"
+area() { cut -f1 "$rotulos/$1.tsv" | grep -cx "área: $2" || true; }
+confere "$(area comum código)$(area comum ci)" 00 "comuns sem área: código nem área: ci"
+confere "$(area comum documentação)" 1 "comuns com área: documentação (rótulo da tarefa inicial)"
+confere "$(area sem-tipo código)$(area sem-tipo ci)" 11 "sem-tipo com área: código e área: ci"
+confere "$(area livro/quarto ci)" 0 "livro/quarto sem área: ci"
+for tipo in backend/dotnet frontend/node; do
+  confere "$(area "$tipo" código)$(area "$tipo" ci)$(area "$tipo" testes)" 111 "$tipo com área: código, ci e testes"
+done
+# shellcheck disable=SC2016 # o ${tipo:-sem-tipo} é texto procurado no script, não deve expandir aqui
+confere "$(grep -c '"${tipo:-sem-tipo}"' "$script")" 1 "repositório sem --tipo recebe os rótulos sem-tipo"
 confere "$(grep -c 'modelo-livro-quarto.yml@v2' "$saida/livro/quarto/.github/workflows/publicar.yml")" 1 "livro/quarto: publicar.yml gera o EPUB e o PDF do release"
 confere "$(grep -c 'tags:' "$saida/livro/quarto/.github/workflows/livro.yml" || true)" 0 "livro/quarto: livro.yml só roda nos PRs"
 confere "$(existe "$saida/backend/dotnet" codigos-fontes/.gitignore)" sim "backend/dotnet: .gitignore do .NET em codigos-fontes/"

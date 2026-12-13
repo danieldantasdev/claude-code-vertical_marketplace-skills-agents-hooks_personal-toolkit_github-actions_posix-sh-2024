@@ -194,7 +194,7 @@ git config core.hooksPath .githooks
 sh "$base_dir/aplicar-topicos.sh" "$dono/$nome" "$tipo" "$topicos" >/dev/null || \
   printf 'aviso: não consegui aplicar os tópicos\n' >&2
 
-sh "$base_dir/aplicar-rotulos.sh" "$dono/$nome" ${tipo:+"$tipo"} >/dev/null || \
+sh "$base_dir/aplicar-rotulos.sh" "$dono/$nome" "${tipo:-sem-tipo}" >/dev/null || \
   printf 'aviso: não consegui aplicar os rótulos padrão\n' >&2
 
 if [ -n "$projeto" ]; then

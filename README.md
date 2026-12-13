@@ -187,15 +187,15 @@ jobs:
 | --- | --- |
 | `modelo-changelog.yml` | Recusa PR sem mudança no `CHANGELOG.md` (salvo com o rótulo `sem changelog`) |
 | `modelo-livro-quarto.yml` | Gera EPUB e PDF com Quarto; em tags, anexa à release |
-| `modelo-ci-dotnet.yml` | Restaura, compila, confere formatação e testa .NET |
-| `modelo-ci-node.yml` | `npm ci`, build e testes de projetos Node |
+| `modelo-ci-dotnet.yml` | Restaura, compila, confere formatação e testa .NET; sem solução nem projeto, avisa e passa. Chamado pelo `ci.yml` dos repositórios `backend/dotnet` |
+| `modelo-ci-node.yml` | `npm ci`, build e testes de projetos Node; sem `package.json`, avisa e passa. Chamado pelo `ci.yml` dos repositórios `frontend/node` |
 | `modelo-publicar.yml` | Depois do merge na `main`, publica a última versão fechada no CHANGELOG: tag `vX.Y.Z`, release com as notas, milestone fechada e, se pedido, a tag principal movida (ADR010) |
 
 Os projetos apontam para uma tag (`@v2`), não para a `main`. A `v1` continua apontando para a 1.15.0, com os nomes antigos (`changelog.yml`, `livro-quarto.yml`, `ci-dotnet.yml`, `ci-node.yml`). Uma mudança aqui só chega a eles quando a tag é movida ou uma nova é criada. Parâmetro novo entra sempre com valor padrão.
 
 Como este repositório é público, qualquer repositório pode usar os workflows reutilizáveis.
 
-Os repositórios criados pela skill `github-criar-repositorio` nascem só com workflows finos, que chamam estes pela tag `v2` (ADR008): o `changelog.yml` em todos e o `livro.yml` no modelo de livro. O que o GitHub não deixa herdar de outro repositório (hooks do git, `CODEOWNERS`, licença, `.gitignore`, `.editorconfig`, `.gitattributes`, Dependabot) continua copiado.
+Os repositórios criados pela skill `github-criar-repositorio` nascem só com workflows finos, que chamam estes pela tag `v2` (ADR008): o `changelog.yml` e o `publicar.yml` em todos, o `ci.yml` em `backend/dotnet` e `frontend/node` e o `livro.yml` no modelo de livro. O que o GitHub não deixa herdar de outro repositório (hooks do git, `CODEOWNERS`, licença, `.gitignore`, `.editorconfig`, `.gitattributes`, Dependabot) continua copiado.
 
 ## Desenvolver
 

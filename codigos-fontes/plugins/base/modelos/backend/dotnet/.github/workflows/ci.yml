@@ -1,0 +1,18 @@
+# Restaura, compila, confere a formatação e testa o projeto .NET em codigos-fontes/ a cada PR
+# e a cada push na main. Enquanto não houver solução ou projeto, o job só avisa e passa.
+# O conteúdo fica no repositório central e chega aqui pela tag v2.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: {{MARKETPLACE_REPO}}/.github/workflows/modelo-ci-dotnet.yml@v2
+    with:
+      caminho: codigos-fontes

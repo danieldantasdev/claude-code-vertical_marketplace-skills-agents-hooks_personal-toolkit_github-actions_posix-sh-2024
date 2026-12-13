@@ -4,12 +4,11 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- v2.1.0 · Publicação automática: depois do merge, o workflow `publicar` cria a tag, o release e fecha a milestone, aqui e em todo repositório gerado; no livro, anexa o EPUB e o PDF (ADR010).
+- v2.2.0 · Modelos completos: CI gerado para `backend/dotnet` e `frontend/node`, que passa enquanto não há projeto, e rótulos de área por tipo (o livro sem `área: ci`).
 
 ## Próximo
 
 - Usar o kit no primeiro repositório de livro (modelo `livro/quarto`) e ajustar o que faltar.
-- Repositórios `backend/*` e `frontend/*` gerados já com um CI que chame o `modelo-ci-*.yml`, e rótulos de área próprios para os repositórios de livro (sem `área: código` e `área: ci`).
 
 ## Depois
 

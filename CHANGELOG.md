@@ -4,6 +4,17 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.2.0] · Modelos completos - 2026-12-13
+
+### Adicionado
+
+- Repositórios `backend/dotnet` e `frontend/node` nascem com um `ci.yml` fino, que chama o `modelo-ci-dotnet.yml` ou o `modelo-ci-node.yml` em `codigos-fontes/` a cada PR e a cada push na `main`.
+
+### Alterado
+
+- `modelo-ci-dotnet.yml` e `modelo-ci-node.yml` avisam e passam quando ainda não há solução, projeto ou `package.json`, para o CI de um repositório recém-criado não nascer vermelho.
+- Os rótulos `área: código` e `área: ci` deixam de ser comuns: vêm do tipo (`backend/dotnet` e `frontend/node` ganham `área: ci`) ou, num repositório sem `--tipo`, do novo conjunto `sem-tipo`. Repositório de livro não recebe mais `área: ci`. Nos repositórios que já existem, rodar de novo `aplicar-rotulos.sh <dono/repositorio> <tipo ou sem-tipo>`.
+
 ## [2.1.0] · Publicação automática - 2026-12-13
 
 ### Adicionado
