@@ -21,3 +21,4 @@ Um ADR registra uma decisão que vale por muito tempo: por que foi tomada, que o
 | [ADR007](ADR007-loop-autonomo-em-container.md) | Loop autônomo em container, com entrega só por PR | Aceito |
 | [ADR008](ADR008-workflows-chamam-o-repositorio-central.md) | Workflows dos repositórios chamam o repositório central | Aceito |
 | [ADR009](ADR009-modelos-separados-do-repositorio-central.md) | Modelos separados do que é do repositório central | Aceito |
+| [ADR010](ADR010-publicacao-automatica.md) | Publicação automática depois do merge | Aceito |

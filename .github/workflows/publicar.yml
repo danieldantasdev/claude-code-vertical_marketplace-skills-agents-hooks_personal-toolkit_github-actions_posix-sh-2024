@@ -1,0 +1,23 @@
+# Publica este repositório depois de cada merge na main: tag vX.Y.Z, release com as notas do
+# CHANGELOG, tag principal movida e milestone fechada (ADR010). Usa o próprio commit para o
+# comando versao-publicar, então uma mudança nele já vale no merge que a traz.
+name: "publicar"
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    uses: ./.github/workflows/modelo-publicar.yml
+    with:
+      mover-tag-principal: true
+      ref-central: ${{ github.sha }}

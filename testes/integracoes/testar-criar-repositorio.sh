@@ -41,11 +41,18 @@ for tipo in comum backend/dotnet frontend/node livro/quarto; do
   # Workflows finos: cada um só chama o repositório central pela tag v2 (ADR008 e ADR009)
   for wf in "$destino"/.github/workflows/*.yml; do
     nome_wf="$tipo: $(basename "$wf")"
-    confere "$(grep -cE '^ +uses: danieldantasdev/claude-code-vertical_[^/]+/\.github/workflows/modelo-[a-z-]+\.yml@v2$' "$wf")" 1 "$nome_wf chama um modelo- do repositório central pela tag v2"
+    usos=$(grep -cE '^ +uses:' "$wf" || true)
+    usos_v2=$(grep -cE '^ +uses: danieldantasdev/claude-code-vertical_[^/]+/\.github/workflows/modelo-[a-z-]+\.yml@v2$' "$wf" || true)
+    confere "$( [ "$usos" -ge 1 ] && [ "$usos" -eq "$usos_v2" ] && echo sim || echo não)" sim "$nome_wf só chama modelo- do repositório central pela tag v2"
     confere "$(grep -cE '^ +(runs-on|steps):' "$wf" || true)" 0 "$nome_wf sem passos copiados"
   done
 done
 
+for tipo in comum backend/dotnet frontend/node livro/quarto; do
+  confere "$(existe "$saida/$tipo" .github/workflows/publicar.yml)" sim "$tipo: publicar.yml (CD) depois do merge na main"
+done
+confere "$(grep -c 'modelo-livro-quarto.yml@v2' "$saida/livro/quarto/.github/workflows/publicar.yml")" 1 "livro/quarto: publicar.yml gera o EPUB e o PDF do release"
+confere "$(grep -c 'tags:' "$saida/livro/quarto/.github/workflows/livro.yml" || true)" 0 "livro/quarto: livro.yml só roda nos PRs"
 confere "$(existe "$saida/backend/dotnet" codigos-fontes/.gitignore)" sim "backend/dotnet: .gitignore do .NET em codigos-fontes/"
 confere "$(grep -c '^node_modules/$' "$saida/frontend/node/codigos-fontes/.gitignore")" 1 "frontend/node: .gitignore do Node em codigos-fontes/"
 confere "$(existe "$saida/livro/quarto" codigos-fontes/_quarto.yml)" sim "livro/quarto: projeto Quarto em codigos-fontes/"

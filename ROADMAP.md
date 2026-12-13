@@ -4,6 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
+- v2.1.0 · Publicação automática: depois do merge, o workflow `publicar` cria a tag, o release e fecha a milestone, aqui e em todo repositório gerado; no livro, anexa o EPUB e o PDF (ADR010).
 - v2.0.0 · Modelos separados: os modelos de repositório ficam em `codigos-fontes/plugins/base/modelos/`, por categoria e tecnologia (`backend/dotnet`, `frontend/node`, `livro/quarto`), e os workflows reutilizáveis ganham o prefixo `modelo-` e a tag `v2` (ADR009).
 
 ## Próximo

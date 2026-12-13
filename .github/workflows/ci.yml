@@ -38,6 +38,10 @@ jobs:
         shell: sh
         run: sh testes/integracoes/testar-tarefas-executar.sh
 
+      - name: Testes de integração (publicação da versão com gh simulado)
+        shell: sh
+        run: sh testes/integracoes/testar-versao-publicar.sh
+
       - name: Testes de arquitetura
         shell: sh
         run: sh testes/arquiteturas/testar-estrutura.sh
@@ -45,4 +49,4 @@ jobs:
       - name: Validar workflows (actionlint)
         run: |
           bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
-          ./actionlint -color .github/workflows/*.yml "$RUNNER_TEMP"/modelos/livro/quarto/.github/workflows/*.yml
+          ./actionlint -color .github/workflows/*.yml "$RUNNER_TEMP"/modelos/livro/quarto/.github/workflows/*.yml "$RUNNER_TEMP"/modelos/comum/.github/workflows/*.yml

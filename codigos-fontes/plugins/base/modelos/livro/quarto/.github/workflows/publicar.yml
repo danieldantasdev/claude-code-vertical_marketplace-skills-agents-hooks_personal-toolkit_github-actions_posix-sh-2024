@@ -1,0 +1,29 @@
+# Publica a versão do livro depois de cada merge na main (CD): quando o CHANGELOG.md tem uma
+# versão fechada sem tag, cria a tag vX.Y.Z e o release, gera o EPUB e o PDF e anexa os dois ao
+# release. O conteúdo fica no repositório central e chega aqui pela tag v2.
+name: publicar
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    uses: {{MARKETPLACE_REPO}}/.github/workflows/modelo-publicar.yml@v2
+
+  construir:
+    needs: publicar
+    if: needs.publicar.outputs.publicou == 'sim'
+    uses: {{MARKETPLACE_REPO}}/.github/workflows/modelo-livro-quarto.yml@v2
+    with:
+      pasta: codigos-fontes
+      publicar-release: true
+      tag: ${{ needs.publicar.outputs.tag }}
