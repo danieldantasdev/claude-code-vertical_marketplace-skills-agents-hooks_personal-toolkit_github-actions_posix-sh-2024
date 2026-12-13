@@ -63,7 +63,26 @@ done
 ok "hooks do hooks.json existem"
 
 # 7. Workflows reutilizáveis ficam em .github/workflows e o pre-push do modelo é igual ao do repositório
-if cmp -s .githooks/pre-push codigos-fontes/plugins/base/skills/github-criar-repositorio/modelos/comum/.githooks/pre-push; then ok "pre-push igual ao do modelo"; else falha "pre-push difere do modelo"; fi
+if cmp -s .githooks/pre-push codigos-fontes/plugins/base/modelos/comum/.githooks/pre-push; then ok "pre-push igual ao do modelo"; else falha "pre-push difere do modelo"; fi
+
+# 8. Em .github/workflows, todo reutilizável (workflow_call) começa com modelo- e todo modelo- é só reutilizável (ADR009)
+for wf in .github/workflows/*.yml; do
+  nome=$(basename "$wf")
+  if grep -q '^  workflow_call:' "$wf"; then reutilizavel=sim; else reutilizavel=não; fi
+  case "$nome" in
+    modelo-*) [ "$reutilizavel" = sim ] || falha "$nome começa com modelo- mas não tem workflow_call" ;;
+    *) [ "$reutilizavel" = não ] || falha "$nome tem workflow_call mas não começa com modelo-" ;;
+  esac
+  case "$nome" in modelo-*) grep -qE '^  (push|pull_request|schedule|workflow_dispatch):' "$wf" && falha "$nome é modelo e não pode disparar sozinho" ;; esac
+done
+ok "reutilizáveis com prefixo modelo- e só com workflow_call"
+
+# 9. Os modelos de repositório ficam em codigos-fontes/plugins/base/modelos/, fora das skills
+if [ -d codigos-fontes/plugins/base/modelos/comum ] && [ -z "$(find codigos-fontes/plugins/base/skills -type d -name modelos)" ]; then
+  ok "modelos de repositório em codigos-fontes/plugins/base/modelos/"
+else
+  falha "modelos de repositório fora de codigos-fontes/plugins/base/modelos/"
+fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

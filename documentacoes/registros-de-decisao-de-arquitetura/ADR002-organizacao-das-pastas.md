@@ -19,6 +19,6 @@ Opção 2, no repositório central e nos modelos da skill `github-criar-reposito
 
 ## Consequências
 
-- Os workflows reutilizáveis continuam em `.github/workflows`, onde o GitHub exige; o `livro-quarto.yml` ganhou a entrada `pasta` para o projeto Quarto em `codigos-fontes/`.
+- Os workflows reutilizáveis continuam em `.github/workflows`, onde o GitHub exige, com o prefixo `modelo-` desde o ADR009; o `livro-quarto.yml` (hoje `modelo-livro-quarto.yml`) ganhou a entrada `pasta` para o projeto Quarto em `codigos-fontes/`.
 - O teste `testes/arquiteturas/testar-estrutura.sh` impede que algo novo volte a ficar solto na raiz.
 - Em cada máquina já instalada, depois do `git pull`, é preciso rodar `sh codigos-fontes/instalar.sh` de novo, porque o link do `~/.claude/CLAUDE.md` aponta para o caminho antigo.

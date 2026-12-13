@@ -15,7 +15,7 @@ Uso: criar-repositorio.sh --nome NOME --descricao TEXTO --tipo TIPO [opções]
 Obrigatórios:
   --nome NOME          nome do repositório (até 100 caracteres: letras, números, . _ -)
   --descricao TEXTO    descrição do repositório
-  --tipo TIPO          generico | curso-dotnet | livro-quarto
+  --tipo TIPO          generico | backend-dotnet | frontend-node | livro-quarto
 
 Opções:
   --topicos LISTA      tópicos do tema, separados por vírgula; somados aos do modelo (topicos/), o total deve chegar a 20
@@ -88,7 +88,7 @@ esac
 
 base_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 [ -f "$base_dir/licencas/$licenca.txt" ] || erro "licença desconhecida: $licenca (use reservados, agpl-3.0 ou mit)"
-modelos="$base_dir/modelos"
+modelos=$(CDPATH='' cd -- "$base_dir/../../modelos" && pwd)
 [ -d "$modelos/$tipo" ] || erro "tipo desconhecido: $tipo (veja $modelos)"
 
 command -v git >/dev/null 2>&1 || erro "git não encontrado"

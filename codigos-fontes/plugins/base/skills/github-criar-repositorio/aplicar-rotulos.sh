@@ -4,7 +4,7 @@
 # uso, como os padrões do GitHub em inglês; rótulo fora do padrão que já marca alguma issue ou PR é
 # mantido, com aviso.
 # Uso: aplicar-rotulos.sh dono/repositorio [conjunto...]
-#   conjuntos: generico, curso-dotnet, livro-quarto, repositorio-central
+#   conjuntos: generico, backend-dotnet, frontend-node, livro-quarto, repositorio-central
 # POSIX sh. Requer gh autenticado.
 
 set -eu

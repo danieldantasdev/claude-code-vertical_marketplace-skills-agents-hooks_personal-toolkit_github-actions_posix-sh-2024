@@ -128,7 +128,7 @@ prepush_caso 1 'refs/heads/main abc refs/heads/main def'
 prepush_caso 1 '(delete) 0000 refs/heads/main def'
 prepush_caso 1 'refs/heads/x abc refs/heads/master def'
 prepush_caso 0 'refs/heads/feature/x/1 abc refs/heads/feature/x/1 def'
-cmp -s "$prepush" "$raiz/codigos-fontes/plugins/base/skills/github-criar-repositorio/modelos/comum/.githooks/pre-push" || { printf 'FALHA pre-push do modelo difere do .githooks/pre-push\n'; falhas=$((falhas + 1)); }
+cmp -s "$prepush" "$raiz/codigos-fontes/plugins/base/modelos/comum/.githooks/pre-push" || { printf 'FALHA pre-push do modelo difere do .githooks/pre-push\n'; falhas=$((falhas + 1)); }
 
 if [ "$falhas" -gt 0 ]; then
   printf '\n%s caso(s) falharam\n' "$falhas"

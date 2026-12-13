@@ -1,34 +1,14 @@
-# Confere que o PR registra a mudança no CHANGELOG.md (seção "Não lançado").
-# Para mudanças só internas, sem efeito para quem usa, aplique o rótulo "sem changelog".
-# Roda nos PRs deste repositório e também é reutilizável (workflow_call): os repositórios criados
-# pela skill github-criar-repositorio só chamam este arquivo pela tag v1, sem copiar o conteúdo.
+# Confere que os PRs deste repositório registram a mudança no CHANGELOG.md, com o mesmo
+# workflow reutilizável que os repositórios gerados chamam (modelo-changelog.yml).
 name: "changelog"
 
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
-  workflow_call:
 
 permissions:
   contents: read
 
 jobs:
-  conferir:
-    if: ${{ !contains(github.event.pull_request.labels.*.name, 'sem changelog') }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: CHANGELOG atualizado no PR
-        shell: sh
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          if git diff --name-only "$BASE"...HEAD | grep -qx 'CHANGELOG.md'; then
-            echo "CHANGELOG.md atualizado."
-          else
-            echo "::error file=CHANGELOG.md::O PR não altera o CHANGELOG.md. Registre a mudança em \"Não lançado\" ou aplique o rótulo \"sem changelog\"."
-            exit 1
-          fi
+  changelog:
+    uses: ./.github/workflows/modelo-changelog.yml

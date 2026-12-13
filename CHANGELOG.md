@@ -4,6 +4,18 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Adicionado
+
+- Modelo de repositório `frontend-node` (projeto Node, como Angular, em `codigos-fontes/`), com `.gitignore`, rótulos e tópicos próprios.
+- ADR009: modelos separados do que é do repositório central.
+
+### Alterado
+
+- **Incompatível:** os workflows reutilizáveis ganham o prefixo `modelo-` (`modelo-changelog.yml`, `modelo-livro-quarto.yml`, `modelo-ci-dotnet.yml`, `modelo-ci-node.yml`) e passam a ser chamados pela tag `v2`. Quem chama `@v1` continua funcionando, porque a `v1` fica na 1.15.0. Para migrar, troque o nome do arquivo e a tag no `uses:`.
+- Os modelos de repositório saem de dentro da skill e vão para `codigos-fontes/plugins/base/modelos/`, com uma pasta por tipo.
+- O tipo `curso-dotnet` vira `backend-dotnet` (`--tipo backend-dotnet`), com os rótulos e tópicos renomeados.
+- O `changelog.yml` deste repositório passa a ser um workflow fino que chama o `modelo-changelog.yml`, como nos repositórios gerados.
+
 ## [1.15.0] · Workflows reutilizáveis - 2026-12-13
 
 ### Adicionado

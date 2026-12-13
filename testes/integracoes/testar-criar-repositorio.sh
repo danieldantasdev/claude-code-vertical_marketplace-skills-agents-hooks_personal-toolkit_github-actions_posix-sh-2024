@@ -17,7 +17,7 @@ confere() {
 }
 existe() { [ -e "$1/$2" ] && echo sim || echo não; }
 
-for tipo in generico curso-dotnet livro-quarto; do
+for tipo in generico backend-dotnet frontend-node livro-quarto; do
   destino="$saida/$tipo"
   sh "$script" --nome "teste_$tipo" --descricao "teste" --tipo "$tipo" --destino "$destino" --visibilidade privado --simular >/dev/null 2>&1
   confere $? 0 "$tipo: simulação roda"
@@ -36,15 +36,16 @@ for tipo in generico curso-dotnet livro-quarto; do
   confere "$(grep -rlE '\{\{[A-Z_]+\}\}' "$destino" --exclude-dir=.git | head -1)" "" "$tipo: marcadores preenchidos"
   confere "$(git -C "$destino" rev-list --count HEAD)" 1 "$tipo: commit único"
 
-  # Workflows finos: cada um só chama o repositório central pela tag v1 (ADR008)
+  # Workflows finos: cada um só chama o repositório central pela tag v2 (ADR008 e ADR009)
   for wf in "$destino"/.github/workflows/*.yml; do
     nome_wf="$tipo: $(basename "$wf")"
-    confere "$(grep -cE '^ +uses: danieldantasdev/claude-code-vertical_[^/]+/\.github/workflows/[a-z-]+\.yml@v1$' "$wf")" 1 "$nome_wf chama o repositório central pela tag v1"
+    confere "$(grep -cE '^ +uses: danieldantasdev/claude-code-vertical_[^/]+/\.github/workflows/modelo-[a-z-]+\.yml@v2$' "$wf")" 1 "$nome_wf chama um modelo- do repositório central pela tag v2"
     confere "$(grep -cE '^ +(runs-on|steps):' "$wf" || true)" 0 "$nome_wf sem passos copiados"
   done
 done
 
-confere "$(existe "$saida/curso-dotnet" codigos-fontes/.gitignore)" sim "curso-dotnet: .gitignore do .NET em codigos-fontes/"
+confere "$(existe "$saida/backend-dotnet" codigos-fontes/.gitignore)" sim "backend-dotnet: .gitignore do .NET em codigos-fontes/"
+confere "$(grep -c '^node_modules/$' "$saida/frontend-node/codigos-fontes/.gitignore")" 1 "frontend-node: .gitignore do Node em codigos-fontes/"
 confere "$(existe "$saida/livro-quarto" codigos-fontes/_quarto.yml)" sim "livro-quarto: projeto Quarto em codigos-fontes/"
 confere "$(grep -c 'pasta: codigos-fontes' "$saida/livro-quarto/.github/workflows/livro.yml")" 1 "livro-quarto: workflow aponta para codigos-fontes/"
 confere "$(existe "$saida/livro-quarto" codigos-fontes/.gitkeep)" não "livro-quarto: sem .gitkeep em codigos-fontes/ com conteúdo"
