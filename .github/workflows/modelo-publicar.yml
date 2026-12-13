@@ -1,0 +1,79 @@
+# Workflow reutilizável: publica a versão depois do merge na branch padrão (CD).
+# Lê a última versão fechada no CHANGELOG.md ("## [X.Y.Z] · Tema - data"); se ela ainda não tem
+# tag, cria a tag vX.Y.Z, o release com as notas da seção e, se pedido, move a tag principal (vX)
+# e fecha a milestone "vX.Y.Z · Tema". Sem versão nova, não faz nada.
+# Uso no repositório (ADR010):
+#   on:
+#     push:
+#       branches: [main]
+#   permissions:
+#     contents: write
+#     issues: write
+#   jobs:
+#     publicar:
+#       uses: danieldantasdev/<repositório-central>/.github/workflows/modelo-publicar.yml@v2
+name: "modelo reutilizável: publicar"
+
+on:
+  workflow_call:
+    inputs:
+      mover-tag-principal:
+        description: "Move a tag principal (v1, v2...) para a versão publicada; use em repositório com workflows reutilizáveis"
+        type: boolean
+        default: false
+      fechar-milestone:
+        description: 'Fecha a milestone aberta cujo título começa com "vX.Y.Z"'
+        type: boolean
+        default: true
+      ref-central:
+        description: "Ref do repositório central de onde vem o comando versao-publicar"
+        type: string
+        default: v2
+    outputs:
+      publicou:
+        description: '"sim" quando uma versão nova foi publicada'
+        value: ${{ jobs.publicar.outputs.publicou }}
+      versao:
+        description: "Versão lida do CHANGELOG (X.Y.Z)"
+        value: ${{ jobs.publicar.outputs.versao }}
+      tag:
+        description: "Tag da versão (vX.Y.Z)"
+        value: ${{ jobs.publicar.outputs.tag }}
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    outputs:
+      publicou: ${{ steps.publicar.outputs.publicou }}
+      versao: ${{ steps.publicar.outputs.versao }}
+      tag: ${{ steps.publicar.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Buscar o comando versao-publicar no repositório central
+        uses: actions/checkout@v7
+        with:
+          repository: danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024
+          ref: ${{ inputs.ref-central }}
+          path: .repositorio-central
+          sparse-checkout: codigos-fontes/plugins/base/bin
+
+      - name: Publicar a versão
+        id: publicar
+        shell: sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MOVER: ${{ inputs.mover-tag-principal }}
+          FECHAR: ${{ inputs.fechar-milestone }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          set --
+          [ "$MOVER" = true ] && set -- "$@" --mover-principal
+          [ "$FECHAR" = true ] && set -- "$@" --fechar-milestone
+          sh .repositorio-central/codigos-fontes/plugins/base/bin/versao-publicar "$@"

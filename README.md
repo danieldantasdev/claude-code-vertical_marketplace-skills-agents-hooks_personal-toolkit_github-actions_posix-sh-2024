@@ -114,6 +114,7 @@ Um repositório criado pela skill `github-criar-repositorio` já nasce com esses
 | `.github/ISSUE_TEMPLATE/` | Modelos Funcionalidade, Erro e Tarefa, já com o tipo de issue; issue em branco desligada |
 | `.github/pull_request_template.md` | As seções do PR (O que mudou, Tarefa, Como testar, Checklist, Observações) |
 | `.github/workflows/changelog.yml` | Recusa PR sem mudança no CHANGELOG, salvo com o rótulo `sem changelog`; só chama o `modelo-changelog.yml@v2` daqui |
+| `.github/workflows/publicar.yml` | Depois do merge na `main`, publica a versão fechada no CHANGELOG (tag, release, milestone); no livro, também o EPUB e o PDF; só chama o `modelo-publicar.yml@v2` daqui |
 | `.github/FUNDING.yml` | Botão "Sponsor" ligado ao GitHub Sponsors do Daniel (`github: [danieldantasdev]`); a skill liga a opção "Sponsorships" pela API (GraphQL `updateRepository` com `hasSponsorshipsEnabled`) |
 | `.github/CODEOWNERS` | O Daniel como revisor de tudo |
 | `.gitignore` | Sistema, editores, segredos (`.env`, chaves) e temporários, mais o que cada modelo gera (build do .NET, saídas do Quarto e do LaTeX) |
@@ -170,7 +171,7 @@ Pergunta do agente vira comentário na tarefa, com o rótulo `situação: precis
 
 ## Workflows reutilizáveis
 
-Funcionam como os templates do Azure Pipelines referenciados em `resources`: este repositório só **guarda** os modelos, e quem os executa é o repositório que aponta para eles. O GitHub exige que os reutilizáveis fiquem em `.github/workflows/`, sem subpastas, por isso eles convivem ali com os workflows deste repositório. Para separar, o arquivo de todo reutilizável começa com `modelo-` e só tem o gatilho `workflow_call`, então nunca dispara sozinho; o nome na aba Actions começa com "modelo reutilizável:". Os workflows deste repositório são os que não têm o prefixo: o `ci.yml` ("ci do repositório central") e o `changelog.yml`, que chama o `modelo-changelog.yml` daqui mesmo (ADR009). O teste de arquitetura recusa reutilizável sem o prefixo e `modelo-` com outro gatilho. O CI valida todos eles com o [actionlint](https://github.com/rhysd/actionlint), inclusive o `livro.yml` gerado pelo modelo de livro.
+Funcionam como os templates do Azure Pipelines referenciados em `resources`: este repositório só **guarda** os modelos, e quem os executa é o repositório que aponta para eles. O GitHub exige que os reutilizáveis fiquem em `.github/workflows/`, sem subpastas, por isso eles convivem ali com os workflows deste repositório. Para separar, o arquivo de todo reutilizável começa com `modelo-` e só tem o gatilho `workflow_call`, então nunca dispara sozinho; o nome na aba Actions começa com "modelo reutilizável:". Os workflows deste repositório são os que não têm o prefixo: o `ci.yml` ("ci do repositório central"), o `changelog.yml`, que chama o `modelo-changelog.yml` daqui mesmo (ADR009), e o `publicar.yml`, que chama o `modelo-publicar.yml` com o comando `versao-publicar` do próprio commit e move a tag `v2` (ADR010). O teste de arquitetura recusa reutilizável sem o prefixo e `modelo-` com outro gatilho. O CI valida todos eles com o [actionlint](https://github.com/rhysd/actionlint), inclusive o `livro.yml` gerado pelo modelo de livro.
 
 Uso num repositório (equivalente ao `template: ...@ferramentas` do Azure):
 
@@ -188,6 +189,7 @@ jobs:
 | `modelo-livro-quarto.yml` | Gera EPUB e PDF com Quarto; em tags, anexa à release |
 | `modelo-ci-dotnet.yml` | Restaura, compila, confere formatação e testa .NET |
 | `modelo-ci-node.yml` | `npm ci`, build e testes de projetos Node |
+| `modelo-publicar.yml` | Depois do merge na `main`, publica a última versão fechada no CHANGELOG: tag `vX.Y.Z`, release com as notas, milestone fechada e, se pedido, a tag principal movida (ADR010) |
 
 Os projetos apontam para uma tag (`@v2`), não para a `main`. A `v1` continua apontando para a 1.15.0, com os nomes antigos (`changelog.yml`, `livro-quarto.yml`, `ci-dotnet.yml`, `ci-node.yml`). Uma mudança aqui só chega a eles quando a tag é movida ou uma nova é criada. Parâmetro novo entra sempre com valor padrão.
 

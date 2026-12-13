@@ -1,6 +1,6 @@
 ---
 name: github-mesclar-pr
-description: Mescla um Pull Request no padrão do Daniel e fecha o ciclo - apaga a branch (remota e local), atualiza a main local, marca tarefa e PR como Concluído e, quando a milestone termina, cria a tag de versão, o release e fecha a milestone. Use só quando o usuário pedir explicitamente para mesclar, fazer merge ou fechar um PR.
+description: Mescla um Pull Request no padrão do Daniel e fecha o ciclo - apaga a branch (remota e local), atualiza a main local, marca tarefa e PR como Concluído e, quando a milestone termina, confere a tag, o release e a milestone fechada pelo workflow publicar (CD). Use só quando o usuário pedir explicitamente para mesclar, fazer merge ou fechar um PR.
 ---
 
 # Mesclar Pull Request
@@ -70,39 +70,19 @@ projeto-atualizar-tarefa --issue "$url_do_pr" --status "Concluído"
 
 ## Versão (tag e release)
 
-Cada milestone é uma versão: o título começa por `vX.Y.Z` (ex.: `v1.0.0 · Estrutura inicial`). Quando o merge fecha a última tarefa aberta da milestone:
+A publicação é automática (ADR010). Depois do merge na branch padrão, o workflow `publicar` do repositório (que chama o `modelo-publicar.yml` do repositório central) lê a última versão fechada no `CHANGELOG.md` e, se ela ainda não tem tag, cria a tag anotada `vX.Y.Z` com o título da milestone, o release com as notas da versão, fecha a milestone e, no repositório central, move a tag principal (`v1`, `v2`...). No livro, o mesmo workflow gera o EPUB e o PDF e anexa os dois ao release. Por isso o passo 6 de "Antes de mesclar" (fechar a versão na branch) é o que dispara a publicação.
+
+Depois do merge que fecha a versão, só conferir:
 
 ```sh
-milestone=$(gh pr view "$pr" --json milestone --jq .milestone.title)
-numero=$(gh api "repos/{owner}/{repo}/milestones?state=open" --jq ".[] | select(.title == \"$milestone\") | .number")
-abertas=$(gh api "repos/{owner}/{repo}/milestones/$numero" --jq .open_issues)
-versao=${milestone%% *}
+gh run list --workflow publicar --branch "$base" --limit 1 --json databaseId,conclusion,status
+gh run watch "$(gh run list --workflow publicar --branch "$base" --limit 1 --json databaseId --jq '.[0].databaseId')"
+gh release view "$versao" --json tagName,name,url
 ```
 
-Se `abertas` for 0:
-
-1. Tag anotada na main, em português:
-   ```sh
-   git tag -a "$versao" -m "$milestone"
-   git push origin "$versao"
-   ```
-2. Release com as notas da versão tiradas do `CHANGELOG.md` (a lista de PRs gerada pelo GitHub vem logo abaixo):
-   ```sh
-   notas=$(mktemp)
-   changelog-versao --notas "$versao" >"$notas" 2>/dev/null || : >"$notas"
-   gh release create "$versao" --title "$milestone" --notes-file "$notas" --generate-notes --verify-tag
-   rm -f "$notas"
-   ```
-   Sem a versão no CHANGELOG (repositório sem o arquivo), o release fica só com as notas geradas.
-3. Repositório com workflows reutilizáveis (algum `.github/workflows/*.yml` com `workflow_call`): mover a tag da versão principal (`v1`, `v2`...), que é a referência usada pelos outros repositórios (`uses: ...@v1`):
-   ```sh
-   principal=${versao%%.*}
-   git tag -fa "$principal" -m "$milestone" && git push origin "refs/tags/$principal" --force
-   ```
-   Só a tag principal pode ser movida; tags `vX.Y.Z` nunca mudam depois de enviadas.
-4. Fechar a milestone: `gh api -X PATCH "repos/{owner}/{repo}/milestones/$numero" -f state=closed`.
-
-Com tarefas ainda abertas na milestone, não criar tag: avisar quantas faltam.
+- Run com falha: ler o log (`gh run view --log-failed`), corrigir na causa e, se a tag não chegou a ser criada, rodar de novo o workflow (`gh run rerun`). Último recurso, com o Daniel avisado: rodar `versao-publicar --fechar-milestone` (e `--mover-principal` no repositório central) de dentro do clone atualizado; o comando não repete o que já foi feito.
+- Sem versão fechada no merge (tarefas ainda abertas na milestone), o workflow não faz nada: avisar quantas faltam.
+- Só a tag principal pode ser movida; tags `vX.Y.Z` nunca mudam depois de enviadas.
 
 Depois de fechar a milestone, sugerir ao usuário a skill `github-fazer-retrospectiva` sobre ela.
 
@@ -111,4 +91,4 @@ Depois de fechar a milestone, sugerir ao usuário a skill `github-fazer-retrospe
 - Nunca mesclar sem pedido explícito, com CI vermelho, em rascunho ou com checklist da tarefa ou do PR sem conferir, nem com o CHANGELOG sem a mudança (salvo rótulo `sem changelog`).
 - Nunca enviar direto para a main nem usar `--admin` para pular regras.
 - Versões seguem SemVer: `vMAIOR.MENOR.CORREÇÃO`. Mudança que quebra quem usa os workflows ou o plugin sobe a MAIOR.
-- Devolver ao usuário: link do PR mesclado, confirmação de que a branch foi apagada (remota e local) e, se houve, a tag e o link do release.
+- Devolver ao usuário: link do PR mesclado, confirmação de que a branch foi apagada (remota e local) e, se houve, a tag e o link do release criados pelo workflow `publicar`.

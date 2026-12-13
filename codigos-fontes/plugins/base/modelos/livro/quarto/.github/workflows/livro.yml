@@ -1,10 +1,11 @@
+# Gera o EPUB e o PDF em cada PR, para conferir o livro antes do merge. A publicação no
+# release é feita pelo publicar.yml, depois do merge.
 name: livro
 
 on:
   pull_request:
-  push:
-    tags: ['v*']
 
+# O modelo pede contents: write para poder anexar ao release; aqui ele só gera o artefato.
 permissions:
   contents: write
 
@@ -13,4 +14,3 @@ jobs:
     uses: {{MARKETPLACE_REPO}}/.github/workflows/modelo-livro-quarto.yml@v2
     with:
       pasta: codigos-fontes
-      publicar-release: ${{ startsWith(github.ref, 'refs/tags/') }}

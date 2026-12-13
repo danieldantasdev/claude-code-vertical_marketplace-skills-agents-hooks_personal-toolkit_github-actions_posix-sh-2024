@@ -1,0 +1,83 @@
+#!/bin/sh
+# Publica a última versão fechada no CHANGELOG.md, se ela ainda não tem tag: cria a tag
+# anotada vX.Y.Z, o release com as notas da seção da versão e, se pedido, move a tag principal
+# (vX) e fecha a milestone "vX.Y.Z · Tema". Sem versão nova, não faz nada.
+# Feito para rodar no workflow reutilizável modelo-publicar.yml, depois do merge na branch padrão,
+# mas também roda à mão, de dentro do clone. POSIX sh. Requer git e gh autenticado (GH_TOKEN).
+#
+# Uso: versao-publicar [--mover-principal] [--fechar-milestone] [--arquivo CHANGELOG.md] [--remoto origin]
+# Saída: publicou=sim|não, versao=X.Y.Z e tag=vX.Y.Z, também em $GITHUB_OUTPUT quando existir.
+
+set -eu
+
+erro() { printf 'erro: %s\n' "$1" >&2; exit 2; }
+
+mover_principal=0 fechar_milestone=0 arquivo="CHANGELOG.md" remoto="origin"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --mover-principal) mover_principal=1; shift ;;
+    --fechar-milestone) fechar_milestone=1; shift ;;
+    --arquivo) arquivo=${2-}; shift 2 ;;
+    --remoto) remoto=${2-}; shift 2 ;;
+    *) erro "opção desconhecida: $1" ;;
+  esac
+done
+
+bin_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+
+saida() {
+  printf '%s=%s\n' "$1" "$2"
+  if [ -n "${GITHUB_OUTPUT:-}" ]; then printf '%s=%s\n' "$1" "$2" >>"$GITHUB_OUTPUT"; fi
+}
+
+[ -f "$arquivo" ] || erro "arquivo não encontrado: $arquivo"
+
+# Primeira versão fechada: "## [X.Y.Z] · Tema - AAAA-MM-DD"
+cabecalho=$(grep -E '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' "$arquivo" | head -1 || true)
+if [ -z "$cabecalho" ]; then
+  printf 'Nenhuma versão fechada em %s; nada a publicar.\n' "$arquivo"
+  saida publicou não
+  exit 0
+fi
+versao=$(printf '%s\n' "$cabecalho" | sed 's/^## \[\([^]]*\)\].*/\1/')
+tag="v$versao"
+tema=$(printf '%s\n' "$cabecalho" | sed -n 's/^## \[[^]]*\] · \(.*\) - [0-9][0-9-]*$/\1/p')
+if [ -n "$tema" ]; then titulo="$tag · $tema"; else titulo=$tag; fi
+saida versao "$versao"
+saida tag "$tag"
+
+git fetch --quiet --tags "$remoto"
+if git rev-parse --quiet --verify "refs/tags/$tag" >/dev/null; then
+  printf 'A tag %s já existe; nada a publicar.\n' "$tag"
+  saida publicou não
+  exit 0
+fi
+
+notas=$(mktemp)
+trap 'rm -f "$notas"' EXIT
+sh "$bin_dir/changelog-versao" --notas "$tag" --arquivo "$arquivo" >"$notas"
+
+git tag -a "$tag" -m "$titulo"
+git push --quiet "$remoto" "refs/tags/$tag"
+gh release create "$tag" --title "$titulo" --notes-file "$notas" --generate-notes --verify-tag >/dev/null
+printf 'Publicada a versão %s (%s).\n' "$versao" "$titulo"
+
+if [ "$mover_principal" -eq 1 ]; then
+  principal=${tag%%.*}
+  git tag -fa "$principal" -m "$titulo"
+  git push --quiet --force "$remoto" "refs/tags/$principal"
+  printf 'Tag %s movida para %s.\n' "$principal" "$tag"
+fi
+
+if [ "$fechar_milestone" -eq 1 ]; then
+  numero=$(gh api "repos/{owner}/{repo}/milestones?state=open&per_page=100" \
+    --jq ".[] | select(.title | startswith(\"$tag \") or . == \"$tag\") | .number" | head -1)
+  if [ -n "$numero" ]; then
+    gh api -X PATCH "repos/{owner}/{repo}/milestones/$numero" -f state=closed >/dev/null
+    printf 'Milestone %s fechada.\n' "$numero"
+  else
+    printf 'Nenhuma milestone aberta de %s.\n' "$tag"
+  fi
+fi
+
+saida publicou sim

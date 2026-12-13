@@ -5,7 +5,7 @@
 #       uses: danieldantasdev/<repositório-central>/.github/workflows/modelo-livro-quarto.yml@v2
 #       with:
 #         pasta: codigos-fontes
-#         publicar-release: ${{ startsWith(github.ref, 'refs/tags/') }}
+# Para anexar ao release, depois do modelo-publicar.yml: publicar-release: true e tag: <vX.Y.Z>.
 name: "modelo reutilizável: livro-quarto"
 
 on:
@@ -24,9 +24,13 @@ on:
         type: string
         default: epub pdf
       publicar-release:
-        description: "Anexa os arquivos a uma release do GitHub (use em tags)"
+        description: "Anexa os arquivos ao release do GitHub"
         type: boolean
         default: false
+      tag:
+        description: "Tag do release que recebe os arquivos (padrão: a ref que disparou o workflow)"
+        type: string
+        default: ""
 
 jobs:
   construir:
@@ -87,6 +91,7 @@ jobs:
         if: inputs.publicar-release
         uses: softprops/action-gh-release@v3
         with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
           files: |
             ${{ runner.temp }}/livro/*.epub
             ${{ runner.temp }}/livro/*.pdf

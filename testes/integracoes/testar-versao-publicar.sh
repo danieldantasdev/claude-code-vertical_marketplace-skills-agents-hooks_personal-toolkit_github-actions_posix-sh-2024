@@ -1,0 +1,72 @@
+#!/bin/sh
+# Testes do comando versao-publicar (CD) com git de verdade, um remoto local e gh simulado no
+# PATH. Nada sai da máquina.
+# Uso: sh testes/integracoes/testar-versao-publicar.sh
+set -u
+
+raiz=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
+cmd="$raiz/codigos-fontes/plugins/base/bin/versao-publicar"
+base_teste=$(mktemp -d)
+trap 'rm -rf "$base_teste"' EXIT
+falhas=0
+confere() {
+  if [ "$1" = "$2" ]; then printf 'ok    %s\n' "$3"; else printf 'FALHA %s (esperado %s, obtido %s)\n' "$3" "$2" "$1"; falhas=$((falhas + 1)); fi
+}
+
+# gh simulado: registra as chamadas; a consulta de milestones devolve a 7.
+mkdir "$base_teste/falsos"
+cat >"$base_teste/falsos/gh" <<'GH'
+#!/bin/sh
+printf '%s\n' "$*" >>"$FALSO_DIR/gh.log"
+case "$*" in
+  *"milestones?state=open"*) echo 7 ;;
+esac
+exit 0
+GH
+chmod +x "$base_teste/falsos/gh"
+export FALSO_DIR="$base_teste" PATH="$base_teste/falsos:$PATH"
+: >"$base_teste/gh.log"
+
+git init -q --bare "$base_teste/remoto.git"
+git clone -q "$base_teste/remoto.git" "$base_teste/clone" 2>/dev/null
+cd "$base_teste/clone" || exit 1
+git config user.name teste; git config user.email teste@example.invalid
+git checkout -q -b main
+
+tag_remota() { git ls-remote --tags "$base_teste/remoto.git" "refs/tags/$1^{}" | cut -c1-7; }
+
+# 1. Só "Não lançado": nada a publicar
+printf '# Histórico\n\n## [Não lançado]\n\n- item\n' >CHANGELOG.md
+git add -A && git commit -qm inicial && git push -q origin main
+saida=$(sh "$cmd" --mover-principal --fechar-milestone)
+confere "$(printf '%s\n' "$saida" | grep -c '^publicou=não$')" 1 "sem versão fechada: não publica"
+confere "$(git ls-remote --tags "$base_teste/remoto.git" | wc -l | tr -d ' ')" 0 "sem versão fechada: nenhuma tag"
+
+# 2. Versão fechada sem tag: publica, move a principal e fecha a milestone
+printf '# Histórico\n\n## [Não lançado]\n\n## [2.1.0] · Publicação automática - 2026-12-13\n\n### Adicionado\n\n- CD\n\n## [2.0.0] · Antes - 2026-12-12\n\n- antigo\n' >CHANGELOG.md
+git commit -qam "fecha a 2.1.0" && git push -q origin main
+saida=$(GITHUB_OUTPUT="$base_teste/saida" sh "$cmd" --mover-principal --fechar-milestone)
+commit=$(git rev-parse --short=7 HEAD)
+confere "$(printf '%s\n' "$saida" | grep -c '^publicou=sim$')" 1 "versão nova: publica"
+confere "$(grep -c '^tag=v2.1.0$' "$base_teste/saida")" 1 "saída tag=v2.1.0 no GITHUB_OUTPUT"
+confere "$(tag_remota v2.1.0)" "$commit" "tag v2.1.0 enviada no commit do merge"
+confere "$(git cat-file -p v2.1.0 | sed -n '6p')" "v2.1.0 · Publicação automática" "tag anotada com o título da milestone"
+confere "$(tag_remota v2)" "$commit" "tag principal v2 movida"
+confere "$(grep -c '^release create v2.1.0 --title v2.1.0 · Publicação automática --notes-file .* --generate-notes --verify-tag$' "$base_teste/gh.log")" 1 "release criado com título e notas"
+confere "$(grep -c 'milestones/7 -f state=closed' "$base_teste/gh.log")" 1 "milestone fechada"
+
+# 3. Rodar de novo não repete nada
+: >"$base_teste/gh.log"
+saida=$(sh "$cmd" --mover-principal --fechar-milestone)
+confere "$(printf '%s\n' "$saida" | grep -c '^publicou=não$')" 1 "tag já existe: não publica de novo"
+confere "$(wc -l <"$base_teste/gh.log" | tr -d ' ')" 0 "tag já existe: nenhuma chamada ao gh"
+
+# 4. Sem --mover-principal, a principal fica onde está
+printf '# Histórico\n\n## [Não lançado]\n\n## [2.1.1] · Correção - 2026-12-14\n\n- ajuste\n\n## [2.1.0] · Publicação automática - 2026-12-13\n\n- CD\n' >CHANGELOG.md
+git commit -qam "fecha a 2.1.1" && git push -q origin main
+sh "$cmd" >/dev/null
+confere "$(tag_remota v2.1.1)" "$(git rev-parse --short=7 HEAD)" "sem --mover-principal: publica a 2.1.1"
+confere "$(tag_remota v2)" "$commit" "sem --mover-principal: v2 não muda"
+
+if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
+echo "Todos os casos passaram"
