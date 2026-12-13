@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.0.0] · Modelos separados - 2026-12-13
+
 ### Adicionado
 
 - Modelo de repositório `frontend/node` (projeto Node, como Angular, em `codigos-fontes/`), com `.gitignore`, rótulos e tópicos próprios.
