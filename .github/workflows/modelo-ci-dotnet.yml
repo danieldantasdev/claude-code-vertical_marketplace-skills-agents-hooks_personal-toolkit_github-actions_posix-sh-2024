@@ -1,4 +1,6 @@
 # Workflow reutilizável: restaura, compila, confere formatação e testa um projeto .NET.
+# Sem solução (.sln, .slnx) nem projeto (.csproj) no caminho, avisa e passa: o repositório recém-criado
+# ainda não tem código, e o CI não deve nascer vermelho.
 name: "modelo reutilizável: ci-dotnet"
 
 on:
@@ -23,19 +25,36 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Procurar a solução ou o projeto
+        id: projeto
+        shell: sh
+        env:
+          CAMINHO: ${{ inputs.caminho }}
+        run: |
+          if [ -f "$CAMINHO" ] || { [ -d "$CAMINHO" ] && [ -n "$(find "$CAMINHO" -maxdepth 1 \( -name '*.sln' -o -name '*.slnx' -o -name '*.csproj' \) -print -quit)" ]; }; then
+            echo "existe=sim" >>"$GITHUB_OUTPUT"
+          else
+            echo "::notice::Nenhuma solução ou projeto .NET em $CAMINHO; nada a compilar ainda."
+            echo "existe=não" >>"$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-dotnet@v6
+        if: steps.projeto.outputs.existe == 'sim'
         with:
           dotnet-version: ${{ inputs.versao-dotnet }}
 
       - name: Restaurar
+        if: steps.projeto.outputs.existe == 'sim'
         run: dotnet restore "${{ inputs.caminho }}"
 
       - name: Compilar
+        if: steps.projeto.outputs.existe == 'sim'
         run: dotnet build "${{ inputs.caminho }}" --configuration Release --no-restore
 
       - name: Conferir formatação
-        if: inputs.verificar-formatacao
+        if: steps.projeto.outputs.existe == 'sim' && inputs.verificar-formatacao
         run: dotnet format "${{ inputs.caminho }}" --verify-no-changes --no-restore
 
       - name: Testar
+        if: steps.projeto.outputs.existe == 'sim'
         run: dotnet test "${{ inputs.caminho }}" --configuration Release --no-build

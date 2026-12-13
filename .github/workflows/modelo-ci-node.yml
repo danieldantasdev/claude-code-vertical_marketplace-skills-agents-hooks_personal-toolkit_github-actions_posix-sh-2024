@@ -1,4 +1,6 @@
 # Workflow reutilizável: instala dependências, compila e testa um projeto Node (ex.: Angular).
+# Sem package.json na pasta, avisa e passa: o repositório recém-criado ainda não tem código, e o CI
+# não deve nascer vermelho.
 name: "modelo reutilizável: ci-node"
 
 on:
@@ -22,12 +24,30 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Procurar o package.json
+        id: projeto
+        shell: sh
+        working-directory: .
+        env:
+          PASTA: ${{ inputs.pasta }}
+        run: |
+          if [ -f "$PASTA/package.json" ]; then
+            echo "existe=sim" >>"$GITHUB_OUTPUT"
+          else
+            echo "::notice::Nenhum package.json em $PASTA; nada a compilar ainda."
+            echo "existe=não" >>"$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-node@v7
+        if: steps.projeto.outputs.existe == 'sim'
         with:
           node-version: ${{ inputs.versao-node }}
           cache: npm
           cache-dependency-path: ${{ inputs.pasta }}/package-lock.json
 
-      - run: npm ci
-      - run: npm run build --if-present
-      - run: npm test --if-present
+      - if: steps.projeto.outputs.existe == 'sim'
+        run: npm ci
+      - if: steps.projeto.outputs.existe == 'sim'
+        run: npm run build --if-present
+      - if: steps.projeto.outputs.existe == 'sim'
+        run: npm test --if-present

@@ -1,0 +1,18 @@
+# Instala as dependências, compila e testa o projeto Node em codigos-fontes/ a cada PR e a cada
+# push na main. Enquanto não houver package.json, o job só avisa e passa.
+# O conteúdo fica no repositório central e chega aqui pela tag v2.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: {{MARKETPLACE_REPO}}/.github/workflows/modelo-ci-node.yml@v2
+    with:
+      pasta: codigos-fontes
