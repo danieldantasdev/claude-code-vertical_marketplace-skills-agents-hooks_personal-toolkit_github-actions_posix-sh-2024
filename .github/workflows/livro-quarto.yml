@@ -41,23 +41,52 @@ jobs:
           version: ${{ inputs.versao-quarto }}
           tinytex: true
 
+      # Num projeto do tipo book, cada "quarto render" limpa o _book/. Por isso a saída de cada
+      # formato é copiada para uma pasta que junta todos antes do próximo render.
       - name: Gerar formatos
         shell: sh
         working-directory: ${{ inputs.pasta }}
+        env:
+          FORMATOS: ${{ inputs.formatos }}
+          SAIDA: ${{ runner.temp }}/livro
         run: |
-          for formato in ${{ inputs.formatos }}; do
+          mkdir -p "$SAIDA"
+          for formato in $FORMATOS; do
             quarto render --to "$formato"
+            cp -R _book/. "$SAIDA/"
           done
+
+      - name: Conferir que cada formato gerou o seu arquivo
+        shell: sh
+        env:
+          FORMATOS: ${{ inputs.formatos }}
+          SAIDA: ${{ runner.temp }}/livro
+        run: |
+          falta=0
+          for formato in $FORMATOS; do
+            case "$formato" in
+              html) continue ;;
+            esac
+            arquivo=$(find "$SAIDA" -maxdepth 1 -name "*.$formato" -print | head -1)
+            if [ -n "$arquivo" ]; then
+              echo "ok: $(basename "$arquivo")"
+            else
+              echo "::error::O formato $formato não gerou nenhum arquivo .$formato."
+              falta=1
+            fi
+          done
+          exit "$falta"
 
       - uses: actions/upload-artifact@v7
         with:
           name: livro
-          path: ${{ inputs.pasta }}/_book/
+          path: ${{ runner.temp }}/livro/
+          if-no-files-found: error
 
       - name: Publicar release
         if: inputs.publicar-release
         uses: softprops/action-gh-release@v3
         with:
           files: |
-            ${{ inputs.pasta }}/_book/*.epub
-            ${{ inputs.pasta }}/_book/*.pdf
+            ${{ runner.temp }}/livro/*.epub
+            ${{ runner.temp }}/livro/*.pdf
