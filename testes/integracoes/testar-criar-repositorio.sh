@@ -35,6 +35,13 @@ for tipo in generico curso-dotnet livro-quarto; do
   confere "${restantes:-nenhuma}" nenhuma "$tipo: raiz só com codigos-fontes, documentacoes, testes e arquivos de raiz"
   confere "$(grep -rlE '\{\{[A-Z_]+\}\}' "$destino" --exclude-dir=.git | head -1)" "" "$tipo: marcadores preenchidos"
   confere "$(git -C "$destino" rev-list --count HEAD)" 1 "$tipo: commit único"
+
+  # Workflows finos: cada um só chama o repositório central pela tag v1 (ADR008)
+  for wf in "$destino"/.github/workflows/*.yml; do
+    nome_wf="$tipo: $(basename "$wf")"
+    confere "$(grep -cE '^ +uses: danieldantasdev/claude-code-vertical_[^/]+/\.github/workflows/[a-z-]+\.yml@v1$' "$wf")" 1 "$nome_wf chama o repositório central pela tag v1"
+    confere "$(grep -cE '^ +(runs-on|steps):' "$wf" || true)" 0 "$nome_wf sem passos copiados"
+  done
 done
 
 confere "$(existe "$saida/curso-dotnet" codigos-fontes/.gitignore)" sim "curso-dotnet: .gitignore do .NET em codigos-fontes/"

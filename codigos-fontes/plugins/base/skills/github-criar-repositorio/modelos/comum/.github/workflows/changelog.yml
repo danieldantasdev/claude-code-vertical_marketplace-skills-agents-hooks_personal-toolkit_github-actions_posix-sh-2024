@@ -1,6 +1,8 @@
 # Confere que o PR registra a mudança no CHANGELOG.md (seção "Não lançado").
 # Para mudanças só internas, sem efeito para quem usa, aplique o rótulo "sem changelog".
-name: "changelog"
+# O conteúdo fica no repositório central e chega aqui pela tag v1: uma correção feita lá vale
+# para este repositório quando a tag é movida, sem editar este arquivo.
+name: changelog
 
 on:
   pull_request:
@@ -10,22 +12,5 @@ permissions:
   contents: read
 
 jobs:
-  conferir:
-    if: ${{ !contains(github.event.pull_request.labels.*.name, 'sem changelog') }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: CHANGELOG atualizado no PR
-        shell: sh
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          if git diff --name-only "$BASE"...HEAD | grep -qx 'CHANGELOG.md'; then
-            echo "CHANGELOG.md atualizado."
-          else
-            echo "::error file=CHANGELOG.md::O PR não altera o CHANGELOG.md. Registre a mudança em \"Não lançado\" ou aplique o rótulo \"sem changelog\"."
-            exit 1
-          fi
+  changelog:
+    uses: {{MARKETPLACE_REPO}}/.github/workflows/changelog.yml@v1

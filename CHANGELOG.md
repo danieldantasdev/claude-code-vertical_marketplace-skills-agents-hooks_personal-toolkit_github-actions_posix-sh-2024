@@ -4,6 +4,16 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [1.15.0] · Workflows reutilizáveis - 2026-12-13
+
+### Adicionado
+
+- ADR008: os workflows dos repositórios chamam o repositório central pela tag `v1`, como os templates do Azure Pipelines, e o ADR lista o que o GitHub só aceita copiado.
+
+### Alterado
+
+- Repositório novo nasce com um `changelog.yml` fino, que só chama o `changelog.yml@v1` deste repositório. Uma correção no workflow passa a valer em todos os repositórios quando a tag `v1` é movida. Nos repositórios que já existem, basta trocar o arquivo pelo do modelo `comum`.
+
 ### Corrigido
 
 - O build do livro (`livro-quarto.yml`) volta a entregar o EPUB junto com o PDF. Cada formato apagava o anterior, e o artefato e a release saíam só com o PDF. Agora o job falha se algum formato pedido não gerar o seu arquivo.

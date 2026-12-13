@@ -169,7 +169,7 @@ Pergunta do agente vira comentário na tarefa, com o rótulo `situação: precis
 
 ## Workflows reutilizáveis
 
-Funcionam como os templates do Azure Pipelines referenciados em `resources`: este repositório só **guarda** os modelos, e quem os executa é o repositório que aponta para eles. Aqui roda apenas o workflow `ci` (nome "ci do repositório central"), que valida o próprio repositório. Os modelos só têm o gatilho `workflow_call`, então nunca disparam sozinhos aqui; o nome de cada um começa com "modelo reutilizável:" para ficar claro na aba Actions. O GitHub exige que os reutilizáveis fiquem em `.github/workflows/`, por isso eles convivem com o `ci.yml` na mesma pasta. O CI valida todos eles com o [actionlint](https://github.com/rhysd/actionlint), inclusive o `livro.yml` gerado pelo modelo de livro.
+Funcionam como os templates do Azure Pipelines referenciados em `resources`: este repositório só **guarda** os modelos, e quem os executa é o repositório que aponta para eles. Aqui roda apenas o workflow `ci` (nome "ci do repositório central"), que valida o próprio repositório. Os modelos só têm o gatilho `workflow_call`, então nunca disparam sozinhos aqui (a exceção é o `changelog.yml`, que também confere os PRs deste repositório); o nome de cada um começa com "modelo reutilizável:" para ficar claro na aba Actions. O GitHub exige que os reutilizáveis fiquem em `.github/workflows/`, por isso eles convivem com o `ci.yml` na mesma pasta. O CI valida todos eles com o [actionlint](https://github.com/rhysd/actionlint), inclusive o `livro.yml` gerado pelo modelo de livro.
 
 Uso num repositório (equivalente ao `template: ...@ferramentas` do Azure):
 
@@ -183,6 +183,7 @@ jobs:
 
 | Workflow | Para |
 | --- | --- |
+| `changelog.yml` | Recusa PR sem mudança no `CHANGELOG.md` (salvo com o rótulo `sem changelog`); também roda nos PRs deste repositório |
 | `livro-quarto.yml` | Gera EPUB e PDF com Quarto; em tags, anexa à release |
 | `ci-dotnet.yml` | Restaura, compila, confere formatação e testa .NET |
 | `ci-node.yml` | `npm ci`, build e testes de projetos Node |
@@ -190,6 +191,8 @@ jobs:
 Os projetos apontam para uma tag (`@v1`), não para a `main`. Uma mudança aqui só chega a eles quando a tag é movida ou uma nova é criada. Parâmetro novo entra sempre com valor padrão.
 
 Como este repositório é público, qualquer repositório pode usar os workflows reutilizáveis.
+
+Os repositórios criados pela skill `github-criar-repositorio` nascem só com workflows finos, que chamam estes pela tag `v1` (ADR008): o `changelog.yml` em todos e o `livro.yml` no modelo de livro. O que o GitHub não deixa herdar de outro repositório (hooks do git, `CODEOWNERS`, licença, `.gitignore`, `.editorconfig`, `.gitattributes`, Dependabot) continua copiado.
 
 ## Desenvolver
 

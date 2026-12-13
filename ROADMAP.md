@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- v1.14.0 · Protótipo, QA e loop autônomo: skills de protótipo, plano de QA, passagem de contexto e diagnóstico de erro, e o loop autônomo `tarefas-executar` (ADR007).
+- v1.15.0 · Workflows reutilizáveis: os workflows dos repositórios gerados chamam o repositório central pela tag `v1` (ADR008), e o build do livro volta a entregar o EPUB junto com o PDF.
 
 ## Próximo
 
