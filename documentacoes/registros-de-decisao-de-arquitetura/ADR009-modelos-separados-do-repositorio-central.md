@@ -23,7 +23,7 @@ Duas restrições:
 
 Opção 1, escolhida pelo Daniel.
 
-- Modelos de repositório em `codigos-fontes/plugins/base/modelos/`: `comum/`, `generico/`, `backend-dotnet/` (antes `curso-dotnet`), `frontend-node/` (novo) e `livro-quarto/`.
+- Modelos de repositório em `codigos-fontes/plugins/base/modelos/`: `comum/`, a base de todo repositório, e uma pasta por tipo: `backend-dotnet/` (antes `curso-dotnet`), `frontend-node/` (novo) e `livro-quarto/`. O tipo `generico`, que era uma pasta vazia, sai: sem `--tipo`, o repositório recebe só o `comum`. Os rótulos de área que eram do `generico` (código, ci, documentação) passam para os comuns.
 - Todo workflow reutilizável se chama `modelo-<nome>.yml` e só tem o gatilho `workflow_call`. O que não tem o prefixo é deste repositório.
 - O `changelog.yml` daqui passa a ser um workflow fino que chama o `modelo-changelog.yml` local, igual aos repositórios gerados.
 

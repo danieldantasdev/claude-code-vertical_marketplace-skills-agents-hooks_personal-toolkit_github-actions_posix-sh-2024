@@ -27,7 +27,7 @@ Limite do GitHub: 100 caracteres. Se passar, propor onde encurtar.
 
 | Campo | Opções ou regra |
 | --- | --- |
-| Tipo | `generico`, `backend-dotnet` (projeto .NET em `codigos-fontes/`), `frontend-node` (projeto Node, como Angular, em `codigos-fontes/`), `livro-quarto` (projeto Quarto do livro em `codigos-fontes/`, para Kindle) |
+| Tipo | nenhum (só o modelo `comum`, omitindo `--tipo`), `backend-dotnet` (projeto .NET em `codigos-fontes/`), `frontend-node` (projeto Node, como Angular, em `codigos-fontes/`), `livro-quarto` (projeto Quarto do livro em `codigos-fontes/`, para Kindle) |
 | Partes do nome | projeto, tipo de aplicação, contexto (curso, portfólio, livro), ferramentas e versões |
 | Descrição | uma ou duas frases |
 | Tópicos | **sempre os 20** que o GitHub permite. O script já soma os do modelo (`topicos/comum.txt` + `topicos/<tipo>.txt`); completar com os do tema até dar 20: assunto, linguagens e versões, ferramentas, público, formato. Só minúsculas, números e hífen, até 50 caracteres, sem acento (ex.: `estruturas-de-dados`, `ciencia-da-computacao`) |
@@ -46,7 +46,7 @@ Antes de escolher a versão de uma ferramenta para o nome, conferir a estável o
 3. Rodar de verdade:
    ```sh
    sh "${CLAUDE_PLUGIN_ROOT}/skills/github-criar-repositorio/criar-repositorio.sh" \
-     --nome "$nome" --descricao "$descricao" --tipo "$tipo" \
+     --nome "$nome" --descricao "$descricao" [--tipo "$tipo"] \
      --topicos "$topicos" --milestone "$milestone" --entrega "$entrega" \
      --visibilidade publico|privado [--licenca reservados|agpl-3.0|mit] [--conteudo "$caminho"] [--projeto N]
    ```
