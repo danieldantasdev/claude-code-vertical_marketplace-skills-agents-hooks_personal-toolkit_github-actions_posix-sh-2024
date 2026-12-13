@@ -27,12 +27,12 @@ Limite do GitHub: 100 caracteres. Se passar, propor onde encurtar.
 
 | Campo | Opções ou regra |
 | --- | --- |
-| Tipo | nenhum (só o modelo `comum`, omitindo `--tipo`), `backend-dotnet` (projeto .NET em `codigos-fontes/`), `frontend-node` (projeto Node, como Angular, em `codigos-fontes/`), `livro-quarto` (projeto Quarto do livro em `codigos-fontes/`, para Kindle) |
+| Tipo | nenhum (só o modelo `comum`, omitindo `--tipo`), `backend/dotnet` (projeto .NET em `codigos-fontes/`), `frontend/node` (projeto Node, como Angular, em `codigos-fontes/`), `livro/quarto` (projeto Quarto do livro em `codigos-fontes/`, para Kindle) |
 | Partes do nome | projeto, tipo de aplicação, contexto (curso, portfólio, livro), ferramentas e versões |
 | Descrição | uma ou duas frases |
 | Tópicos | **sempre os 20** que o GitHub permite. O script já soma os do modelo (`topicos/comum.txt` + `topicos/<tipo>.txt`); completar com os do tema até dar 20: assunto, linguagens e versões, ferramentas, público, formato. Só minúsculas, números e hífen, até 50 caracteres, sem acento (ex.: `estruturas-de-dados`, `ciencia-da-computacao`) |
 | Visibilidade | **sempre perguntar** se o pedido não disser: `publico` ou `privado` (`--visibilidade`, obrigatório). Público: a `main` nasce protegida pelo ruleset do GitHub, com 0 aprovações, e o relato privado de vulnerabilidades ligado. Privado: no plano Free o GitHub não aceita ruleset, então vale só a guarda local por hooks |
-| Licença | só licenças que o GitHub reconhece (ADR005). Código público: `agpl-3.0` (texto oficial, sem modificações; quem distribuir ou oferecer como serviço um derivado tem que abrir o código). Privado e livro (`livro-quarto`), mesmo público: `reservados` (todos os direitos reservados). `mit` só se o usuário pedir |
+| Licença | só licenças que o GitHub reconhece (ADR005). Código público: `agpl-3.0` (texto oficial, sem modificações; quem distribuir ou oferecer como serviço um derivado tem que abrir o código). Privado e livro (`livro/quarto`), mesmo público: `reservados` (todos os direitos reservados). `mit` só se o usuário pedir |
 | Conteúdo inicial | pasta ou `.zip`, opcional |
 | GitHub Project | padrão: um Project novo, só deste repositório, com o mesmo nome; usar um Project existente (`--projeto N`) só se o usuário pedir |
 | Milestone inicial e entrega | padrão: "v0.1.0 · Estrutura inicial", entrega daqui a 14 dias |

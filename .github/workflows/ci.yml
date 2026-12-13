@@ -45,4 +45,4 @@ jobs:
       - name: Validar workflows (actionlint)
         run: |
           bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
-          ./actionlint -color .github/workflows/*.yml "$RUNNER_TEMP"/modelos/livro-quarto/.github/workflows/*.yml
+          ./actionlint -color .github/workflows/*.yml "$RUNNER_TEMP"/modelos/livro/quarto/.github/workflows/*.yml

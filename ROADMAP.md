@@ -8,7 +8,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Próximo
 
-- Usar o kit no primeiro repositório de livro (modelo `livro-quarto`) e ajustar o que faltar.
+- Usar o kit no primeiro repositório de livro (modelo `livro/quarto`) e ajustar o que faltar.
 
 ## Depois
 

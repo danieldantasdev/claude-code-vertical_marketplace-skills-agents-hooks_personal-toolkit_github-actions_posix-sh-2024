@@ -17,7 +17,7 @@ Obrigatórios:
   --descricao TEXTO    descrição do repositório
 
 Opções:
-  --tipo TIPO          backend-dotnet | frontend-node | livro-quarto; sem --tipo, só o modelo comum
+  --tipo TIPO          backend/dotnet | frontend/node | livro/quarto; sem --tipo, só o modelo comum
   --topicos LISTA      tópicos do tema, separados por vírgula; somados aos do modelo (topicos/), o total deve chegar a 20
   --visibilidade VIS   publico | privado (obrigatório). Público: licença AGPL-3.0 (código) e a main protegida pelo ruleset
                        do GitHub. Privado: licença "todos os direitos reservados" e só a guarda local por hooks
@@ -26,7 +26,7 @@ Opções:
   --destino PASTA      onde montar o clone local (padrão: ./NOME)
   --marketplace REPO   repositório do marketplace (padrão: o repositório central do Daniel)
   --licenca TIPO       reservados | agpl-3.0 | mit; troca a licença padrão. Padrão: agpl-3.0 em código
-                       público; reservados em privado e em livro (livro-quarto), mesmo público
+                       público; reservados em privado e em livro (livro/quarto), mesmo público
   --milestone TITULO   primeira milestone (padrão: "v0.1.0 · Estrutura inicial")
   --entrega DATA       data de entrega da milestone e da tarefa inicial, AAAA-MM-DD (padrão: daqui a 14 dias)
   --sem-tarefa-inicial não cria a milestone nem a primeira tarefa
@@ -64,7 +64,7 @@ done
 [ -n "$nome" ] || erro "--nome é obrigatório"
 [ -n "$descricao" ] || erro "--descricao é obrigatória"
 case "$visibilidade" in
-  publico) if [ "$tipo" = livro-quarto ]; then licenca_padrao=reservados; else licenca_padrao=agpl-3.0; fi ;;
+  publico) case "$tipo" in livro/*) licenca_padrao=reservados ;; *) licenca_padrao=agpl-3.0 ;; esac ;;
   privado) licenca_padrao=reservados ;;
   "") erro "--visibilidade é obrigatória: publico ou privado" ;;
   *) erro "visibilidade desconhecida: $visibilidade (use publico ou privado)" ;;
@@ -89,9 +89,11 @@ base_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 [ -f "$base_dir/licencas/$licenca.txt" ] || erro "licença desconhecida: $licenca (use reservados, agpl-3.0 ou mit)"
 modelos=$(CDPATH='' cd -- "$base_dir/../../modelos" && pwd)
 case "$tipo" in
-  comum) erro "comum não é tipo: é a base de todo repositório; para só ela, omita --tipo" ;;
+  comum|comum/*) erro "comum não é tipo: é a base de todo repositório; para só ela, omita --tipo" ;;
   "") ;;
-  *) [ -d "$modelos/$tipo" ] || erro "tipo desconhecido: $tipo (veja $modelos)" ;;
+  *[!a-z0-9/-]*|*/*/*|/*|*/) erro "tipo inválido: $tipo (use categoria/tecnologia, como backend/dotnet)" ;;
+  */*) [ -d "$modelos/$tipo" ] || erro "tipo desconhecido: $tipo (veja $modelos)" ;;
+  *) erro "tipo inválido: $tipo (use categoria/tecnologia, como backend/dotnet)" ;;
 esac
 
 command -v git >/dev/null 2>&1 || erro "git não encontrado"

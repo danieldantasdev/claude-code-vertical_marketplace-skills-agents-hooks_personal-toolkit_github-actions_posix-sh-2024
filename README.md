@@ -8,7 +8,7 @@ Fonte canônica pessoal do Claude Code: tudo o que vale para todos os meus proje
 | `codigos-fontes/plugins/base` | Skills, agente e hooks usados em todo projeto | Plugin `base@danieldantasdev` |
 | `codigos-fontes/claude-md/CLAUDE.md` | Regras globais | Link simbólico em `~/.claude/CLAUDE.md`, criado pelo `codigos-fontes/instalar.sh` |
 | `.github/workflows/modelo-*.yml` | Workflows reutilizáveis do GitHub Actions (o prefixo `modelo-` os separa dos workflows deste repositório) | `uses: danieldantasdev/<este-repositório>/.github/workflows/modelo-<nome>.yml@v2` |
-| `codigos-fontes/plugins/base/modelos` | Modelos de repositório: `comum/`, a base de todo repositório, e um por tipo (`backend-dotnet`, `frontend-node`, `livro-quarto`), copiado por cima dela | Copiados pela skill `github-criar-repositorio` |
+| `codigos-fontes/plugins/base/modelos` | Modelos de repositório: `comum/`, a base de todo repositório, e um por tipo (`backend/dotnet`, `frontend/node`, `livro/quarto`), copiado por cima dela | Copiados pela skill `github-criar-repositorio` |
 | `codigos-fontes/conta/configurar-conta.sh` | Tipos e campos de issue da conta, em português | Roda uma vez por conta (idempotente) |
 | `testes/unitarios`, `testes/integracoes`, `testes/arquiteturas` | Testes dos hooks e comandos, da criação de repositório (simulada) e das regras de organização | CI deste repositório |
 | `documentacoes` | Registros de decisão de arquitetura e glossário | Leitura |
@@ -67,7 +67,7 @@ Skills:
 | `git-criar-commit` | Commit `{tipo}({escopo}): mensagem no presente, 3ª pessoa`, corpo em lista |
 | `github-criar-pr` | PR com `Closes #N`, sem rodapé de atribuição |
 | `github-mesclar-pr` | Merge só com pedido explícito; marca os checklists da tarefa e do PR; apaga a branch remota e local; Concluído no Project; ao fim da milestone, tag `vX.Y.Z`, release e, em repositório de workflows, a tag principal `vX` |
-| `github-criar-repositorio` | Repositório novo a partir do modelo `comum`, com um tipo opcional (`backend-dotnet`, `frontend-node`, `livro-quarto`), com commit único e Project próprio |
+| `github-criar-repositorio` | Repositório novo a partir do modelo `comum`, com um tipo opcional (`backend/dotnet`, `frontend/node`, `livro/quarto`), com commit único e Project próprio |
 | `alinhamento-entrevistar-mudanca` | Entrevista o Daniel antes de qualquer plano, uma pergunta por vez e com a resposta recomendada, até fechar as decisões |
 | `documentacao-manter-glossario` | Registra e confere os termos do `documentacoes/glossario.md`, testando o nome em frases reais |
 | `github-criar-spec` | Escreve a spec numa issue-mãe e a corta em tarefas verticais, com `execução: autônoma` ou `execução: com humano`, sub-issues e bloqueios |
@@ -99,7 +99,7 @@ Um repositório criado pela skill `github-criar-repositorio` já nasce com esses
 
 | Arquivo | Para quê |
 | --- | --- |
-| `LICENSE` | Só licenças que o GitHub reconhece (ADR005): AGPL-3.0 em código público; "todos os direitos reservados" em privado e em livro (`livro-quarto`), mesmo público; `--licenca` troca, inclusive por `mit` |
+| `LICENSE` | Só licenças que o GitHub reconhece (ADR005): AGPL-3.0 em código público; "todos os direitos reservados" em privado e em livro (`livro/quarto`), mesmo público; `--licenca` troca, inclusive por `mit` |
 | `CONTRIBUTING.md` | O fluxo de tarefa, branch, commit, PR e merge |
 | `CODE_OF_CONDUCT.md` | Código de conduta |
 | `SECURITY.md` | Como relatar falhas de segurança em particular |

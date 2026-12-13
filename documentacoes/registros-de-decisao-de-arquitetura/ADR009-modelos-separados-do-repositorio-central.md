@@ -6,7 +6,7 @@
 
 ## Contexto
 
-Em `.github/` ficavam misturados o que é deste repositório (o `ci.yml`, os modelos de issue e de PR) e o que é modelo para os outros (`livro-quarto.yml`, `ci-dotnet.yml`, `ci-node.yml` e o `changelog.yml`, que fazia os dois papéis). Os arquivos copiados para repositórios novos ficavam escondidos em `codigos-fontes/plugins/base/skills/github-criar-repositorio/modelos/`. O Daniel pediu uma pasta de modelos com subpastas por tipo (comum, backend, frontend, livro).
+Em `.github/` ficavam misturados o que é deste repositório (o `ci.yml`, os modelos de issue e de PR) e o que é modelo para os outros (`livro-quarto.yml`, `ci-dotnet.yml`, `ci-node.yml` e o `changelog.yml`, que fazia os dois papéis). Os arquivos copiados para repositórios novos ficavam escondidos em `codigos-fontes/plugins/base/skills/github-criar-repositorio/modelos/`. O Daniel pediu uma pasta de modelos com subpastas por categoria e tecnologia (comum, backend/dotnet, frontend/node, livro/quarto), para crescer com novas linguagens.
 
 Duas restrições:
 
@@ -23,7 +23,7 @@ Duas restrições:
 
 Opção 1, escolhida pelo Daniel.
 
-- Modelos de repositório em `codigos-fontes/plugins/base/modelos/`: `comum/`, a base de todo repositório, e uma pasta por tipo: `backend-dotnet/` (antes `curso-dotnet`), `frontend-node/` (novo) e `livro-quarto/`. O tipo `generico`, que era uma pasta vazia, sai: sem `--tipo`, o repositório recebe só o `comum`. Os rótulos de área que eram do `generico` (código, ci, documentação) passam para os comuns.
+- Modelos de repositório em `codigos-fontes/plugins/base/modelos/`: `comum/`, a base de todo repositório, e os tipos em `categoria/tecnologia`: `backend/dotnet/` (antes `curso-dotnet`), `frontend/node/` (novo) e `livro/quarto/` (antes `livro-quarto`). O tipo `generico`, que era uma pasta vazia, sai: sem `--tipo`, o repositório recebe só o `comum`. Os rótulos de área que eram do `generico` (código, ci, documentação) passam para os comuns. Uma linguagem nova entra como mais uma pasta, como `backend/go/`, e o `--tipo` usa o mesmo caminho. Os workflows reutilizáveis não podem seguir essa árvore, porque o GitHub não aceita subpasta em `.github/workflows/`; por isso ficam `modelo-<categoria>-<tecnologia>.yml`, como `modelo-livro-quarto.yml`.
 - Todo workflow reutilizável se chama `modelo-<nome>.yml` e só tem o gatilho `workflow_call`. O que não tem o prefixo é deste repositório.
 - O `changelog.yml` daqui passa a ser um workflow fino que chama o `modelo-changelog.yml` local, igual aos repositórios gerados.
 
