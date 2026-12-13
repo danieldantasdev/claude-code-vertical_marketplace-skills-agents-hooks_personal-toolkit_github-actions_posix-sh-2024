@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.2.0] · Modelos completos - 2026-12-13
+
 ### Adicionado
 
 - Repositórios `backend/dotnet` e `frontend/node` nascem com um `ci.yml` fino, que chama o `modelo-ci-dotnet.yml` ou o `modelo-ci-node.yml` em `codigos-fontes/` a cada PR e a cada push na `main`.
