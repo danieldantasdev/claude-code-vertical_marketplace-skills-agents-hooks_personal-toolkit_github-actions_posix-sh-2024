@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Corrigido
+
+- O build do livro (`livro-quarto.yml`) volta a entregar o EPUB junto com o PDF. Cada formato apagava o anterior, e o artefato e a release saíam só com o PDF. Agora o job falha se algum formato pedido não gerar o seu arquivo.
+
 ## [1.14.1] · Calibração do loop autônomo - 2026-12-12
 
 ### Alterado
