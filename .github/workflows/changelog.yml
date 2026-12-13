@@ -1,10 +1,13 @@
 # Confere que o PR registra a mudança no CHANGELOG.md (seção "Não lançado").
 # Para mudanças só internas, sem efeito para quem usa, aplique o rótulo "sem changelog".
+# Roda nos PRs deste repositório e também é reutilizável (workflow_call): os repositórios criados
+# pela skill github-criar-repositorio só chamam este arquivo pela tag v1, sem copiar o conteúdo.
 name: "changelog"
 
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
+  workflow_call:
 
 permissions:
   contents: read

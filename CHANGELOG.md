@@ -4,6 +4,14 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Adicionado
+
+- ADR008: os workflows dos repositórios chamam o repositório central pela tag `v1`, como os templates do Azure Pipelines, e o ADR lista o que o GitHub só aceita copiado.
+
+### Alterado
+
+- Repositório novo nasce com um `changelog.yml` fino, que só chama o `changelog.yml@v1` deste repositório. Uma correção no workflow passa a valer em todos os repositórios quando a tag `v1` é movida. Nos repositórios que já existem, basta trocar o arquivo pelo do modelo `comum`.
+
 ## [1.14.1] · Calibração do loop autônomo - 2026-12-12
 
 ### Alterado
