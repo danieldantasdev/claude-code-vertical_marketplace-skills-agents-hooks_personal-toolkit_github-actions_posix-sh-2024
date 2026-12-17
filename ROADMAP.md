@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- v2.2.0 · Modelos completos: CI gerado para `backend/dotnet` e `frontend/node`, que passa enquanto não há projeto, e rótulos de área por tipo (o livro sem `área: ci`).
+- v2.3.0 · Validação do EPUB: o modelo de livro valida o EPUB com o EPUBCheck, e a skill `github-mesclar-pr` fecha a versão no último PR da milestone sem contar PRs.
 
 ## Próximo
 

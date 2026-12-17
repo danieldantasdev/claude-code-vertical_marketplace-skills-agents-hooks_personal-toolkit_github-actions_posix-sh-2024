@@ -30,9 +30,11 @@ Só rodar com pedido explícito do usuário para mesclar aquele PR. "Ficou bom" 
    ```
    Conferir que não sobrou nenhum `- [ ]`: `gh issue view "$tarefa" --json body --jq .body | grep -c '\[ \]'` deve dar 0. Nunca mesclar com item feito sem marcar.
 5. **Documentação em dia**: o PR atualiza o `CHANGELOG.md` (item em `## [Não lançado]`) ou tem o rótulo `sem changelog`, e os demais documentos afetados (README, CLAUDE.md, ROADMAP, registros de decisão) foram conferidos, como na skill `github-criar-pr`. Faltando algo, completar na branch do PR (commit `docs`) e esperar o CI antes de mesclar. O workflow `changelog` também confere isso.
-6. **Fechar a versão no último PR da milestone**: se este PR fecha a última tarefa aberta da milestone (`open_issues` igual a 1 e a tarefa do PR é dessa milestone), a versão é fechada **na branch do PR, antes do merge**, porque a main não aceita commit direto:
+6. **Fechar a versão no último PR da milestone**: o PR é o último quando a única tarefa aberta da milestone é a dele (`$tarefa`). Contar só tarefas com `gh issue list`, nunca o contador da milestone na API, que conta também os PRs abertos, inclusive o deste merge. Se a tarefa não estiver na milestone do PR, a lista não bate e o PR não é o último. Sendo o último, a versão é fechada **na branch do PR, antes do merge**, porque a main não aceita commit direto:
    ```sh
    milestone=$(gh pr view "$pr" --json milestone --jq .milestone.title)   # ex.: "v1.5.0 · Tema"
+   abertas=$(gh issue list --milestone "$milestone" --state open --json number --jq 'map(.number) | join(",")')
+   [ "$abertas" = "$tarefa" ] || echo "não é o último PR da milestone: tarefas abertas $abertas"
    versao=${milestone%% *}; tema=${milestone#* · }
    git switch "$branch" && git pull --ff-only
    changelog-versao --fechar "$versao" --tema "$tema"

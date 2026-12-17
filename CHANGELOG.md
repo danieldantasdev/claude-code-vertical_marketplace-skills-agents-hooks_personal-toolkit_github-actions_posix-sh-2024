@@ -4,9 +4,15 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.3.0] · Validação do EPUB - 2026-12-17
+
 ### Adicionado
 
 - O `modelo-livro-quarto.yml` valida o EPUB com o EPUBCheck, o validador oficial do formato, e mostra o relatório no resumo do job. O passo roda por padrão em todo livro que chama o modelo pela tag `v2`, mas falha aberto: erro no EPUB, falha de download ou do próprio EPUBCheck viram só um aviso, para não travar PR nem publicação. As entradas novas são `validar-epub` (liga ou desliga o passo), `epubcheck-reprova` (faz o job falhar nesses casos) e `versao-epubcheck` (só dígitos e pontos; a versão padrão, 5.4.0, tem a soma SHA-256 conferida).
+
+### Corrigido
+
+- A skill `github-mesclar-pr` deixa de usar o contador da milestone na API para achar o último PR dela: esse contador inclui os PRs abertos, e a versão deixava de ser fechada no último PR. Agora ela conta só as tarefas abertas da milestone (`gh issue list --milestone`) e considera o PR o último quando a única tarefa aberta é a dele.
 
 ## [2.2.0] · Modelos completos - 2026-12-13
 
