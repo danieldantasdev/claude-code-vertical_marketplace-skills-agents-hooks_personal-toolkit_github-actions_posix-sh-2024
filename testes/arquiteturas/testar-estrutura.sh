@@ -100,5 +100,10 @@ else
 fi
 if grep -q 'epubcheck.jar' "$modelo"; then ok "modelo-livro-quarto: roda o EPUBCheck"; else falha "modelo-livro-quarto não roda o EPUBCheck"; fi
 
+# 11. A skill github-mesclar-pr acha o último PR da milestone contando só issues (a API conta PRs também)
+skill=codigos-fontes/plugins/base/skills/github-mesclar-pr/SKILL.md
+if grep -q 'open_issues' "$skill"; then falha "github-mesclar-pr usa open_issues, que conta PRs"; else ok "github-mesclar-pr não usa open_issues"; fi
+if grep -q 'gh issue list --milestone' "$skill"; then ok "github-mesclar-pr conta só issues da milestone"; else falha "github-mesclar-pr não conta só issues da milestone"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
