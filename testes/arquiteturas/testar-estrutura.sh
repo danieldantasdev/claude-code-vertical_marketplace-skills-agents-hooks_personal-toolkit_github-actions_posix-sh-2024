@@ -98,7 +98,7 @@ if awk '$0 == "      epubcheck-reprova:" { dentro = 1; next } dentro && /^      
 else
   falha "modelo-livro-quarto: epubcheck-reprova deve ter padrão false"
 fi
-grep -q 'epubcheck.jar' "$modelo" && ok "modelo-livro-quarto: roda o EPUBCheck" || falha "modelo-livro-quarto não roda o EPUBCheck"
+if grep -q 'epubcheck.jar' "$modelo"; then ok "modelo-livro-quarto: roda o EPUBCheck"; else falha "modelo-livro-quarto não roda o EPUBCheck"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
