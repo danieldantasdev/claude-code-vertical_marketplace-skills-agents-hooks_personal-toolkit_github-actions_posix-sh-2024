@@ -84,5 +84,21 @@ else
   falha "modelos de repositório fora de codigos-fontes/plugins/base/modelos/"
 fi
 
+# 10. O modelo de livro valida o EPUB sem quebrar quem o chama: toda entrada do EPUBCheck tem valor padrão e o erro só avisa
+modelo=.github/workflows/modelo-livro-quarto.yml
+for entrada in validar-epub epubcheck-reprova versao-epubcheck; do
+  if awk -v e="      $entrada:" '$0 == e { dentro = 1; next } dentro && /^      [a-z]/ { exit } dentro && /^        default:/ { achou = 1 } END { exit !achou }' "$modelo"; then
+    ok "modelo-livro-quarto: $entrada tem valor padrão"
+  else
+    falha "modelo-livro-quarto: $entrada sem valor padrão"
+  fi
+done
+if awk '$0 == "      epubcheck-reprova:" { dentro = 1; next } dentro && /^        default: false/ { achou = 1 } dentro && /^      [a-z]/ { exit } END { exit !achou }' "$modelo"; then
+  ok "modelo-livro-quarto: o erro do EPUBCheck só avisa por padrão"
+else
+  falha "modelo-livro-quarto: epubcheck-reprova deve ter padrão false"
+fi
+if grep -q 'epubcheck.jar' "$modelo"; then ok "modelo-livro-quarto: roda o EPUBCheck"; else falha "modelo-livro-quarto não roda o EPUBCheck"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
