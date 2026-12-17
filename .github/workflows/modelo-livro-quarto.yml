@@ -6,6 +6,8 @@
 #       with:
 #         pasta: codigos-fontes
 # Para anexar ao release, depois do modelo-publicar.yml: publicar-release: true e tag: <vX.Y.Z>.
+# O EPUB gerado passa pelo EPUBCheck (validar-epub, versao-epubcheck); por padrão um problema
+# dele só avisa, e epubcheck-reprova: true faz o job falhar.
 name: "modelo reutilizável: livro-quarto"
 
 on:
@@ -31,6 +33,18 @@ on:
         description: "Tag do release que recebe os arquivos (padrão: a ref que disparou o workflow)"
         type: string
         default: ""
+      validar-epub:
+        description: "Valida o EPUB com o EPUBCheck (só roda se o EPUB estiver em formatos)"
+        type: boolean
+        default: true
+      epubcheck-reprova:
+        description: "Erro do EPUBCheck reprova o job (padrão: só avisa)"
+        type: boolean
+        default: false
+      versao-epubcheck:
+        description: "Versão do EPUBCheck, de github.com/w3c/epubcheck/releases"
+        type: string
+        default: "5.4.0"
 
 jobs:
   construir:
@@ -80,6 +94,63 @@ jobs:
             fi
           done
           exit "$falta"
+
+      # O EPUBCheck é o validador oficial do formato. O Java já vem no ubuntu-latest. O passo falha
+      # aberto: sem epubcheck-reprova, qualquer problema (rede, download, o próprio EPUBCheck) vira
+      # aviso e o job continua, para não travar quem chama o modelo pela tag v2.
+      - name: Validar o EPUB com o EPUBCheck
+        if: inputs.validar-epub && contains(inputs.formatos, 'epub')
+        shell: sh
+        env:
+          SAIDA: ${{ runner.temp }}/livro
+          VERSAO: ${{ inputs.versao-epubcheck }}
+          REPROVA: ${{ inputs.epubcheck-reprova }}
+          TEMPORARIO: ${{ runner.temp }}
+        run: |
+          falhar() {
+            if [ "$REPROVA" = "true" ]; then
+              echo "::error::$1"
+              exit 1
+            fi
+            echo "::warning::$1"
+            exit 0
+          }
+          # A versão entra na URL e no caminho: só dígitos e pontos.
+          case "$VERSAO" in
+            "" | *[!0-9.]*) falhar "Versão do EPUBCheck inválida: $VERSAO." ;;
+          esac
+          arquivo=$(find "$SAIDA" -maxdepth 1 -name '*.epub' -print | head -1)
+          [ -n "$arquivo" ] || falhar "Nenhum EPUB para validar em $SAIDA."
+          pasta="$TEMPORARIO/epubcheck"
+          pacote="epubcheck-$VERSAO.zip"
+          mkdir -p "$pasta"
+          curl -fsSL -o "$pasta/$pacote" "https://github.com/w3c/epubcheck/releases/download/v$VERSAO/$pacote" \
+            || falhar "Não foi possível baixar o EPUBCheck $VERSAO."
+          # Soma de verificação da versão padrão, publicada no release oficial.
+          if [ "$VERSAO" = "5.4.0" ]; then
+            esperada=33350c61038e71dfb3d45a76aed04bf5481e6d5500cb780f6e98db8bbd15a28c
+            echo "$esperada  $pasta/$pacote" | sha256sum -c - >/dev/null 2>&1 \
+              || falhar "A soma SHA-256 do EPUBCheck $VERSAO não confere."
+          else
+            echo "::notice::EPUBCheck $VERSAO sem soma de verificação conferida."
+          fi
+          unzip -q "$pasta/$pacote" -d "$pasta" || falhar "Não foi possível abrir o pacote do EPUBCheck $VERSAO."
+          relatorio="$pasta/relatorio.txt"
+          resultado=0
+          java -jar "$pasta/epubcheck-$VERSAO/epubcheck.jar" "$arquivo" >"$relatorio" 2>&1 || resultado=$?
+          cat "$relatorio"
+          {
+            echo "### EPUBCheck $VERSAO: $(basename "$arquivo")"
+            echo
+            echo '```'
+            cat "$relatorio"
+            echo '```'
+          } >>"${GITHUB_STEP_SUMMARY:-/dev/null}"
+          case "$resultado" in
+            0) ;;
+            1) falhar "O EPUBCheck apontou erros no EPUB; veja o relatório no resumo do job." ;;
+            *) falhar "O EPUBCheck não conseguiu validar o EPUB (código de saída $resultado); veja o relatório no resumo do job." ;;
+          esac
 
       - uses: actions/upload-artifact@v7
         with:

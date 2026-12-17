@@ -186,7 +186,7 @@ jobs:
 | Workflow | Para |
 | --- | --- |
 | `modelo-changelog.yml` | Recusa PR sem mudança no `CHANGELOG.md` (salvo com o rótulo `sem changelog`) |
-| `modelo-livro-quarto.yml` | Gera EPUB e PDF com Quarto; em tags, anexa à release |
+| `modelo-livro-quarto.yml` | Gera EPUB e PDF com Quarto e valida o EPUB com o EPUBCheck (um erro só avisa; `epubcheck-reprova: true` faz o job falhar, e `validar-epub: false` desliga o passo); em tags, anexa à release |
 | `modelo-ci-dotnet.yml` | Restaura, compila, confere formatação e testa .NET; sem solução nem projeto, avisa e passa. Chamado pelo `ci.yml` dos repositórios `backend/dotnet` |
 | `modelo-ci-node.yml` | `npm ci`, build e testes de projetos Node; sem `package.json`, avisa e passa. Chamado pelo `ci.yml` dos repositórios `frontend/node` |
 | `modelo-publicar.yml` | Depois do merge na `main`, publica a última versão fechada no CHANGELOG: tag `vX.Y.Z`, release com as notas, milestone fechada e, se pedido, a tag principal movida (ADR010) |
