@@ -9,10 +9,20 @@ Só rodar com pedido explícito do usuário para mesclar aquele PR. "Ficou bom" 
 
 ## Antes de mesclar
 
-1. Conferir o PR: `gh pr view "$pr" --json state,mergeable,isDraft,baseRefName,headRefName,milestone,closingIssuesReferences`.
-   - estado `OPEN`, não rascunho, `mergeable` igual a `MERGEABLE`;
-   - `baseRefName` é a branch padrão.
-2. CI verde: `gh pr checks "$pr"`. Com checagem falhando ou pendente, parar e avisar.
+Todo o fluxo usa a API REST (`gh api`), nunca `gh pr view`, `gh pr checks`, `gh pr merge` nem `gh pr edit`: esses comandos usam o GraphQL, cujo limite de requisições estoura e bloqueia o merge (ocorreu em 18/12/2026).
+
+```sh
+dono_repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
+```
+
+1. Conferir o PR: `gh api "repos/$dono_repo/pulls/$pr" --jq '{state, draft, mergeable, base: .base.ref, head: .head.ref, sha: .head.sha, milestone: .milestone.title}'`.
+   - `state` igual a `open`, `draft` falso, `mergeable` verdadeiro;
+   - `base` é a branch padrão.
+2. CI verde: repetir a consulta abaixo a cada 30 segundos até nenhuma checagem estar `queued` nem `in_progress`. Com checagem falhando (conclusão diferente de `success`, `skipped` e `neutral`), parar e avisar.
+   ```sh
+   sha=$(gh api "repos/$dono_repo/pulls/$pr" --jq .head.sha)
+   gh api "repos/$dono_repo/commits/$sha/check-runs" --jq '.check_runs[] | "\(.name) \(.status) \(.conclusion)"'
+   ```
 3. Conversas de revisão resolvidas e descrição do PR atualizada com tudo o que entrou. PR com o rótulo `revisão: porta sem volta`: confirmar com o Daniel que ele leu a seção "Porta sem volta" antes de mesclar.
 4. **Checklists marcados, sempre**: na descrição da tarefa (`O que fazer`) e na do PR, todo item feito fica `- [x]`. Ler os itens e conferir cada um contra o que entrou no PR:
    - item feito: marcar;
@@ -22,17 +32,17 @@ Só rodar com pedido explícito do usuário para mesclar aquele PR. "Ficou bom" 
    Com todos os itens conferidos e feitos, marcar de uma vez (vale para a tarefa e para o PR):
    ```sh
    corpo=$(mktemp)
-   gh issue view "$tarefa" --json body --jq .body | sed 's/^\([[:space:]]*[-*]\) \[ \]/\1 [x]/' >"$corpo"
-   gh issue edit "$tarefa" --body-file "$corpo"
-   gh pr view "$pr" --json body --jq .body | sed 's/^\([[:space:]]*[-*]\) \[ \]/\1 [x]/' >"$corpo"
-   gh pr edit "$pr" --body-file "$corpo"
+   gh api "repos/$dono_repo/issues/$tarefa" --jq .body | sed 's/^\([[:space:]]*[-*]\) \[ \]/\1 [x]/' >"$corpo"
+   gh api -X PATCH "repos/$dono_repo/issues/$tarefa" -F body=@"$corpo" >/dev/null
+   gh api "repos/$dono_repo/pulls/$pr" --jq .body | sed 's/^\([[:space:]]*[-*]\) \[ \]/\1 [x]/' >"$corpo"
+   gh api -X PATCH "repos/$dono_repo/pulls/$pr" -F body=@"$corpo" >/dev/null
    rm -f "$corpo"
    ```
-   Conferir que não sobrou nenhum `- [ ]`: `gh issue view "$tarefa" --json body --jq .body | grep -c '\[ \]'` deve dar 0. Nunca mesclar com item feito sem marcar.
+   Conferir que não sobrou nenhum `- [ ]`: `gh api "repos/$dono_repo/issues/$tarefa" --jq .body | grep -c '\[ \]'` deve dar 0. Nunca mesclar com item feito sem marcar.
 5. **Documentação em dia**: o PR atualiza o `CHANGELOG.md` (item em `## [Não lançado]`) ou tem o rótulo `sem changelog`, e os demais documentos afetados (README, CLAUDE.md, ROADMAP, registros de decisão e, havendo `documentacoes/diagramas/`, os diagramas que o diff toca) foram conferidos, como na skill `github-criar-pr`; o item "Diagramas conferidos" do PR está marcado. Faltando algo, completar na branch do PR (commit `docs`) e esperar o CI antes de mesclar. O workflow `changelog` também confere isso.
 6. **Fechar a versão no último PR da milestone**: o PR é o último quando a única tarefa aberta da milestone é a dele (`$tarefa`). Contar só tarefas com `gh issue list`, nunca o contador da milestone na API, que conta também os PRs abertos, inclusive o deste merge. Se a tarefa não estiver na milestone do PR, a lista não bate e o PR não é o último. Sendo o último, a versão é fechada **na branch do PR, antes do merge**, porque a main não aceita commit direto:
    ```sh
-   milestone=$(gh pr view "$pr" --json milestone --jq .milestone.title)   # ex.: "v1.5.0 · Tema"
+   milestone=$(gh api "repos/$dono_repo/pulls/$pr" --jq .milestone.title)   # ex.: "v1.5.0 · Tema"
    abertas=$(gh issue list --milestone "$milestone" --state open --json number --jq 'map(.number) | join(",")')
    [ "$abertas" = "$tarefa" ] || echo "não é o último PR da milestone: tarefas abertas $abertas"
    versao=${milestone%% *}; tema=${milestone#* · }
@@ -44,12 +54,13 @@ Só rodar com pedido explícito do usuário para mesclar aquele PR. "Ficou bom" 
 ## Mesclar e limpar
 
 ```sh
-branch=$(gh pr view "$pr" --json headRefName --jq .headRefName)
-gh pr merge "$pr" --merge --delete-branch
+branch=$(gh api "repos/$dono_repo/pulls/$pr" --jq .head.ref)
+gh api -X PUT "repos/$dono_repo/pulls/$pr/merge" -f merge_method=merge
+gh api -X DELETE "repos/$dono_repo/git/refs/heads/$branch"
 ```
 
-- `--merge` mantém os commits do padrão `{tipo}({escopo}): mensagem` no histórico da main.
-- `--delete-branch` apaga a branch no GitHub e a local, e deixa o clone na main atualizada. Conferir e completar a limpeza:
+- `merge_method=merge` mantém os commits do padrão `{tipo}({escopo}): mensagem` no histórico da main.
+- A API não apaga a branch sozinha: o `DELETE` a apaga no GitHub, e a limpeza abaixo apaga a local e deixa o clone na main atualizada:
 
 ```sh
 git switch main
@@ -69,6 +80,8 @@ A tarefa fecha sozinha pelo `Closes #N`. Conferir e marcar tarefa e PR como Conc
 projeto-atualizar-tarefa --issue "$url_da_tarefa" --status "Concluído"
 projeto-atualizar-tarefa --issue "$url_do_pr" --status "Concluído"
 ```
+
+Com o limite do GraphQL estourado, o `projeto-atualizar-tarefa` também falha (ele usa o GraphQL): o merge não espera por isso. Avisar o usuário e refazer o status quando o limite voltar (`gh api rate_limit --jq .resources.graphql` mostra o horário em `reset`, em segundos desde 1970).
 
 ## Versão (tag e release)
 
