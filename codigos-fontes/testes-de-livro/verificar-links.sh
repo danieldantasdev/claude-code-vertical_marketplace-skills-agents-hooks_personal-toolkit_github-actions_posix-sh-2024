@@ -49,8 +49,12 @@ consultar() {
 classificar() {
   resposta=$(consultar -I "$1")
   codigo=${resposta% *}; rc=${resposta#* }
-  # Alguns servidores recusam o HEAD: tenta de novo com GET
-  case "$codigo" in 400|403|405|501) resposta=$(consultar "$1"); codigo=${resposta% *}; rc=${resposta#* } ;; esac
+  # Alguns servidores erram só no HEAD (o nuget.org responde 404 a páginas que existem): qualquer
+  # resposta que não seja 2xx nem 3xx é confirmada com GET, menos a falha de DNS, que o GET não muda
+  case "$codigo" in
+    2??|3??) ;;
+    *) if [ "$rc" != 6 ]; then resposta=$(consultar "$1"); codigo=${resposta% *}; rc=${resposta#* }; fi ;;
+  esac
   if [ "$rc" = 6 ]; then echo "quebrado DNS"; return; fi
   case "$codigo" in
     404|410) echo "quebrado $codigo" ;;

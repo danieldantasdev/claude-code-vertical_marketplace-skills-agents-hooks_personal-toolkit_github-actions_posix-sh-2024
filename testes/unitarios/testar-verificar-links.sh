@@ -98,6 +98,26 @@ confere "$(menciona '2 ok')" 1 "HEAD 405 e GET 200: ok"
 confere "$(grep -c '^GET https://exemplo.test/a' "$tmp/curl.log")" 1 "HEAD recusado: tenta o GET"
 confere "$(grep -c '^GET https://exemplo.test/b' "$tmp/curl.log")" 0 "HEAD aceito: não tenta o GET"
 
+# 5b. HEAD responde 404 e o GET responde 200 (como o nuget.org): ok, sem tarefa
+livro; resposta https://exemplo.test/a 404/0 200/0; resposta https://exemplo.test/b 200/0 200/0
+roda "$tmp/livro" >/dev/null
+confere "$(menciona '2 ok, 0 quebrados')" 1 "HEAD 404 e GET 200: ok, não quebrado"
+confere "$(criou)" 0 "HEAD 404 e GET 200: nenhuma tarefa"
+confere "$(grep -c '^GET https://exemplo.test/a' "$tmp/curl.log")" 1 "HEAD 404: confirma com o GET"
+# 404 que o GET também confirma continua quebrado, e 410 também
+livro; resposta https://exemplo.test/a 404/0 404/0; resposta https://exemplo.test/b 410/0 410/0
+roda "$tmp/livro" >/dev/null
+confere "$(criou)" 2 "HEAD e GET com 404 ou 410: continua quebrado"
+# HEAD 503 e GET 200: ok (o servidor só falhou no HEAD)
+livro; resposta https://exemplo.test/a 503/0 200/0; resposta https://exemplo.test/b 200/0 200/0
+roda "$tmp/livro" >/dev/null
+confere "$(menciona '2 ok')" 1 "HEAD 503 e GET 200: ok"
+# Falha de DNS não faz a segunda consulta
+livro; resposta https://exemplo.test/a 200/0 200/0; resposta https://exemplo.test/b 000/6 200/0
+roda "$tmp/livro" >/dev/null
+confere "$(grep -c '^GET https://exemplo.test/b' "$tmp/curl.log")" 0 "DNS: não repete com GET"
+confere "$(criou)" 1 "DNS: continua quebrado"
+
 # 6. Tarefa já aberta para a mesma chave: não repete
 livro; resposta https://exemplo.test/a 200/0 200/0; resposta https://exemplo.test/b 404/0 404/0
 printf 'docs: corrige o link quebrado de b-morto\nOutra tarefa\n' >"$tmp/abertas"

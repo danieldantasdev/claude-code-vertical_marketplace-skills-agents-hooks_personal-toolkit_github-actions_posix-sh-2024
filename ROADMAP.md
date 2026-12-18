@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.6.0 · Verificador de links entregou o `modelo-verificar-links.yml` e o `verificar-links.yml` do modelo de livro.
+- Nenhuma versão em andamento: a v2.6.1 · Correção do verificador de links corrigiu o falso positivo do `verificar-links.sh`, entregue na v2.6.0 junto com o `modelo-verificar-links.yml`.
 
 ## Próximo
 
