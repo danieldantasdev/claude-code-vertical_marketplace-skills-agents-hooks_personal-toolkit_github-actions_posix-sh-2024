@@ -29,7 +29,7 @@ Só rodar com pedido explícito do usuário para mesclar aquele PR. "Ficou bom" 
    rm -f "$corpo"
    ```
    Conferir que não sobrou nenhum `- [ ]`: `gh issue view "$tarefa" --json body --jq .body | grep -c '\[ \]'` deve dar 0. Nunca mesclar com item feito sem marcar.
-5. **Documentação em dia**: o PR atualiza o `CHANGELOG.md` (item em `## [Não lançado]`) ou tem o rótulo `sem changelog`, e os demais documentos afetados (README, CLAUDE.md, ROADMAP, registros de decisão) foram conferidos, como na skill `github-criar-pr`. Faltando algo, completar na branch do PR (commit `docs`) e esperar o CI antes de mesclar. O workflow `changelog` também confere isso.
+5. **Documentação em dia**: o PR atualiza o `CHANGELOG.md` (item em `## [Não lançado]`) ou tem o rótulo `sem changelog`, e os demais documentos afetados (README, CLAUDE.md, ROADMAP, registros de decisão e, havendo `documentacoes/diagramas/`, os diagramas que o diff toca) foram conferidos, como na skill `github-criar-pr`; o item "Diagramas conferidos" do PR está marcado. Faltando algo, completar na branch do PR (commit `docs`) e esperar o CI antes de mesclar. O workflow `changelog` também confere isso.
 6. **Fechar a versão no último PR da milestone**: o PR é o último quando a única tarefa aberta da milestone é a dele (`$tarefa`). Contar só tarefas com `gh issue list`, nunca o contador da milestone na API, que conta também os PRs abertos, inclusive o deste merge. Se a tarefa não estiver na milestone do PR, a lista não bate e o PR não é o último. Sendo o último, a versão é fechada **na branch do PR, antes do merge**, porque a main não aceita commit direto:
    ```sh
    milestone=$(gh pr view "$pr" --json milestone --jq .milestone.title)   # ex.: "v1.5.0 · Tema"

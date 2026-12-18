@@ -1,0 +1,10 @@
+| Diagrama de arquitetura | Desenho em Mermaid, em `documentacoes/diagramas/`, que documenta o projeto (processo, estrutura, trocas, estados, dados, linha do tempo); não é a figura do miolo do livro (ADR012 do repositório central) | figura (essa é a do miolo), esquema, mapa |
+| Figura | Imagem do miolo do livro, com legenda, fonte e texto alternativo | diagrama (esse é o de arquitetura) |
+| Diagrama de contexto | Diagrama de arquitetura que mostra o repositório e quem fica ao redor dele: pessoas e outros sistemas (C4 nível 1) | visão geral (como tipo) |
+| Diagrama de contêineres | Diagrama de arquitetura que mostra as peças por dentro do repositório e como se ligam (C4 nível 2) | diagrama de componentes |
+| Diagrama de processo | Diagrama de arquitetura que mostra um fluxo, com os passos e os pontos de decisão | diagrama de negócio, fluxograma (sozinho) |
+| Diagrama de sequência | Diagrama de arquitetura que mostra quem fala com quem, em que ordem, numa troca | diagrama de interação |
+| Diagrama de estados | Diagrama de arquitetura que mostra os estados de uma coisa e as passagens entre eles | máquina de estados |
+| Diagrama de dados | Diagrama de arquitetura que mostra como os dados andam ou se relacionam | modelo de dados |
+| Linha do tempo | Diagrama de arquitetura que mostra o que vem quando: milestones, versões e roadmap | cronograma |
+| Última conferência | Linha de cada arquivo de diagrama, com a data (AAAA-MM-DD) em que alguém releu o desenho contra o código | data de atualização |
