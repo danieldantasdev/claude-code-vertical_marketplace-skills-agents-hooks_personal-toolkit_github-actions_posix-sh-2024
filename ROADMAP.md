@@ -4,10 +4,11 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- v2.3.0 · Validação do EPUB: o modelo de livro valida o EPUB com o EPUBCheck, e a skill `github-mesclar-pr` fecha a versão no último PR da milestone sem contar PRs.
+- Nenhuma versão em andamento: a v2.4.0 · Testes dos livros entregou o `modelo-testes-livro.yml`.
 
 ## Próximo
 
+- Os livros da saga adotarem o modelo de testes dos livros (tarefas dos volumes 1 e 2).
 - Usar o kit no primeiro repositório de livro (modelo `livro/quarto`) e ajustar o que faltar.
 
 ## Depois

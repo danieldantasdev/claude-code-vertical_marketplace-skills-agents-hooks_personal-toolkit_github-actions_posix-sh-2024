@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.4.0] · Testes dos livros - 2026-12-18
+
 ### Adicionado
 
 - O `modelo-testes-livro.yml` roda os testes de um livro em três jobs (unitários, de integração e de arquitetura); livro sem testes avisa e passa. As regras de arquitetura (raiz organizada, chaves de citação, capítulos do `_quarto.yml`, exemplos e testes, independência dos exemplos, figuras com descrição em texto e, opcional, marcas de processo) ficam em `codigos-fontes/testes-de-livro/`, com os executores `executar-todos.sh`, `executar-unitarios.sh`, `executar-integracoes.sh` e `executar-arquitetura.sh`, que servem ao CI e à máquina local.
