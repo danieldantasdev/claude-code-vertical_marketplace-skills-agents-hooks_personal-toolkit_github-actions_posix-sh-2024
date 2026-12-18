@@ -20,6 +20,7 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
    - `ROADMAP.md`: item entregue sai de "Agora" ou "Próximo"; plano novo entra;
    - `CONTRIBUTING.md`, `SECURITY.md`, `SUPPORT.md`: se o fluxo, a política ou os canais mudaram;
    - decisão duradoura (arquitetura, ferramenta, formato): novo registro em `documentacoes/registros-de-decisao-de-arquitetura/` e linha no índice.
+   - diagramas: se o repositório tem `documentacoes/diagramas/`, ver quais arquivos o diff toca (skill `documentacao-criar-diagramas`, "Atualizar e conferir"); o que mudou é redesenhado, o que continua certo ganha só a "Última conferência" nova. A regra 8 de arquitetura confere o índice e a data, mas não se o desenho está certo.
 
    O que faltar entra na branch antes do PR. O workflow `changelog` dos repositórios bloqueia PR sem mudança no `CHANGELOG.md` (salvo com o rótulo `sem changelog`).
 6. **Revisão opcional**: oferecer rodar o agente `revisor-de-codigo` antes de abrir o PR.
@@ -52,6 +53,7 @@ Closes #12
 ## Documentação
 - [ ] CHANGELOG.md (Não lançado) atualizado, ou rótulo `sem changelog`
 - [ ] README, CLAUDE.md, ROADMAP e registros de decisão conferidos
+- [ ] Diagramas conferidos (os de `documentacoes/diagramas/` que o diff toca, com a "Última conferência" atualizada; sem a pasta, não se aplica)
 
 ## Observações
 - riscos, pendências ou decisões (omitir a seção se não houver)

@@ -6,6 +6,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ### Adicionado
 
+- O item "Diagramas conferidos" entra na lista de documentação do PR (skill `github-criar-pr`, modelo de PR e conferência da skill `github-mesclar-pr`) e na revisão do `revisor-de-codigo`.
+- O modelo `livro/quarto` nasce com `documentacoes/diagramas/README.md`, a seção "Diagramas" no `PADROES.md` e os termos de diagrama no glossário; o modelo de um tipo pode acrescentar ao `PADROES.md` e ao glossário com os arquivos `padroes.extra` e `glossario.extra`.
 - Regra 8 de arquitetura (`regra-08-diagramas.sh`), que confere `documentacoes/diagramas/`: todo diagrama está no índice, toda linha do índice aponta para um arquivo que existe, todo diagrama tem "Última conferência: AAAA-MM-DD" e as pastas são só as dos tipos. Roda nos livros pelo modelo de testes e neste repositório pelo CI; sem a pasta, passa.
 - Skill `documentacao-criar-diagramas`: cria, atualiza e confere diagramas de arquitetura em Mermaid, com o modelo de arquivo (pergunta, tipo, assunto, o que descreve, data da última conferência, legenda), o índice e a lista dos diagramas que o diff de um PR toca.
 - Diagramas: `documentacoes/diagramas/` nasce com o índice e o diagrama de contexto do repositório central (`contexto/visao-geral.md`).

@@ -128,6 +128,14 @@ if [ -f "$destino/gitignore.extra" ]; then
   { printf '\n'; cat "$destino/gitignore.extra"; } >>"$destino/.gitignore"
   rm "$destino/gitignore.extra"
 fi
+# O modelo do tipo pode acrescentar à seção de padrões e ao glossário do modelo comum
+for extra in padroes.extra:PADROES.md glossario.extra:documentacoes/glossario.md; do
+  origem=${extra%%:*}; alvo=${extra#*:}
+  if [ -f "$destino/$origem" ]; then
+    cat "$destino/$origem" >>"$destino/$alvo"
+    rm "$destino/$origem"
+  fi
+done
 
 # 2. Preenche os marcadores {{...}} nos arquivos de texto
 escapar() { printf '%s' "$1" | sed 's/[&|\\]/\\&/g'; }
