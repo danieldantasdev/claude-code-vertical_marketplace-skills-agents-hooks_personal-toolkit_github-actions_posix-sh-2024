@@ -9,6 +9,7 @@ Fonte canônica pessoal do Claude Code: tudo o que vale para todos os meus proje
 | `codigos-fontes/claude-md/CLAUDE.md` | Regras globais | Link simbólico em `~/.claude/CLAUDE.md`, criado pelo `codigos-fontes/instalar.sh` |
 | `.github/workflows/modelo-*.yml` | Workflows reutilizáveis do GitHub Actions (o prefixo `modelo-` os separa dos workflows deste repositório) | `uses: danieldantasdev/<este-repositório>/.github/workflows/modelo-<nome>.yml@v2` |
 | `codigos-fontes/plugins/base/modelos` | Modelos de repositório: `comum/`, a base de todo repositório, e um por tipo (`backend/dotnet`, `frontend/node`, `livro/quarto`), copiado por cima dela | Copiados pela skill `github-criar-repositorio` |
+| `codigos-fontes/testes-de-livro` | Scripts de teste dos livros da saga: as regras de arquitetura (`regra-01` a `regra-07`) e os executores dos três tipos de teste (`executar-todos.sh`) | Chamados pelo `modelo-testes-livro.yml`; na máquina local, `sh codigos-fontes/testes-de-livro/executar-todos.sh <raiz-do-livro>` |
 | `codigos-fontes/conta/configurar-conta.sh` | Tipos e campos de issue da conta, em português | Roda uma vez por conta (idempotente) |
 | `testes/unitarios`, `testes/integracoes`, `testes/arquiteturas` | Testes dos hooks e comandos, da criação de repositório (simulada) e das regras de organização | CI deste repositório |
 | `documentacoes` | Registros de decisão de arquitetura e glossário | Leitura |
@@ -186,6 +187,7 @@ jobs:
 | Workflow | Para |
 | --- | --- |
 | `modelo-changelog.yml` | Recusa PR sem mudança no `CHANGELOG.md` (salvo com o rótulo `sem changelog`) |
+| `modelo-testes-livro.yml` | Roda os testes de um livro em três jobs: unitários (`testes/unitarios/**/testar*.sh`), integração (`dotnet test` em `testes/integracoes/` e os `testar*.sh` de lá, com os SDKs de `dotnet-versoes`) e arquitetura (as regras de `codigos-fontes/testes-de-livro/`); pasta sem testes avisa e passa |
 | `modelo-livro-quarto.yml` | Gera EPUB e PDF com Quarto e valida o EPUB com o EPUBCheck (um erro só avisa; `epubcheck-reprova: true` faz o job falhar, e `validar-epub: false` desliga o passo); em tags, anexa à release |
 | `modelo-ci-dotnet.yml` | Restaura, compila, confere formatação e testa .NET; sem solução nem projeto, avisa e passa. Chamado pelo `ci.yml` dos repositórios `backend/dotnet` |
 | `modelo-ci-node.yml` | `npm ci`, build e testes de projetos Node; sem `package.json`, avisa e passa. Chamado pelo `ci.yml` dos repositórios `frontend/node` |
@@ -207,6 +209,8 @@ claude plugin validate .
 - **Unitários** (`testes/unitarios/`): hooks e os comandos `changelog-versao` e `repositorios-listar`, com entradas simuladas (um `gh` falso no PATH).
 - **Integração** (`testes/integracoes/`): cria um repositório simulado de cada modelo e confere pastas, arquivos de comunidade, marcadores e commit único; roda o `tarefas-executar` com git de verdade, um remoto local e `docker` e `gh` simulados.
 - **Arquitetura** (`testes/arquiteturas/`): raiz organizada, testes nas três pastas, marketplace apontando para o plugin com a mesma versão, cada skill com `SKILL.md`, cada agente com `name` e `description`, scripts em POSIX sh e hooks do `hooks.json` existentes.
+
+- **Testes dos livros** (`codigos-fontes/testes-de-livro/`): o `modelo-testes-livro.yml` roda os testes de um livro. As regras de arquitetura são, em ordem: raiz organizada; toda chave `[@x]` existe no `.bib` e toda entrada é citada; todo capítulo do `_quarto.yml` existe e nenhum `.qmd` fica órfão; todo exemplo de `codigos-fontes/codigo/` tem teste (o que não dá para testar vai em `testes/exemplos-sem-teste.txt`, com o motivo); exemplo não referencia outro e o teste não depende dos capítulos; toda imagem existe e tem `fig-alt`; e, com `regras-opcionais: true`, o texto não traz marca de processo. Cada regra tem em `testes/unitarios/testar-regras-de-livro.sh` um livro de mentira que passa e uma variação com o defeito de propósito. Na máquina local: `sh codigos-fontes/testes-de-livro/executar-todos.sh <raiz-do-livro>`, de um clone deste repositório.
 
 O CI roda também `shellcheck --shell=sh` em todos os scripts e o actionlint nos workflows.
 

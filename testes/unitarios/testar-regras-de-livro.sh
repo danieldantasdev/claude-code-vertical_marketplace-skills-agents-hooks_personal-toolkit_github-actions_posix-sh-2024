@@ -1,0 +1,124 @@
+#!/bin/sh
+# Testes das regras de arquitetura de livro (codigos-fontes/testes-de-livro/regra-*.sh): um livro
+# de mentira passa em todas, e cada regra falha quando recebe o defeito de propósito.
+# Uso: sh testes/unitarios/testar-regras-de-livro.sh
+set -u
+
+raiz=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
+regras="$raiz/codigos-fontes/testes-de-livro"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+falhas=0
+confere() {
+  if [ "$1" = "$2" ]; then printf 'ok    %s\n' "$3"; else printf 'FALHA %s (esperado %s, obtido %s)\n' "$3" "$2" "$1"; falhas=$((falhas + 1)); fi
+}
+
+# O livro de mentira, com um capítulo, uma figura, um exemplo e o teste dele.
+base="$tmp/base"
+mkdir -p "$base/codigos-fontes/capitulos" "$base/codigos-fontes/figuras" "$base/codigos-fontes/codigo/cap01-ex" \
+  "$base/documentacoes" "$base/testes/integracoes/ExemplosDoLivro.Testes"
+: >"$base/LICENSE"
+: >"$base/README.md"
+: >"$base/.gitignore"
+cat >"$base/codigos-fontes/_quarto.yml" <<'X'
+project:
+  type: book
+book:
+  chapters:
+    - index.qmd
+    - capitulos/01-a.qmd
+    - referencias.qmd
+bibliography: referencias.bib
+X
+printf '# Prefácio\n' >"$base/codigos-fontes/index.qmd"
+printf '# Referências\n' >"$base/codigos-fontes/referencias.qmd"
+cat >"$base/codigos-fontes/capitulos/01-a.qmd" <<'X'
+# Capítulo
+
+Fato [@chave-um; @chave-dois]. Veja a @fig-um. Contato: alguem@example.com e a diretiva `@rendermode`.
+
+![Legenda. Fonte: [@chave-um].](../figuras/f.svg){#fig-um fig-alt="Descrição com @rendermode"}
+
+```csharp
+var texto = @"não é citação";
+```
+X
+printf '@book{chave-um,\n  title={Um}\n}\n@book{chave-dois,\n  title={Dois}\n}\n' >"$base/codigos-fontes/referencias.bib"
+printf '<svg xmlns="http://www.w3.org/2000/svg"/>\n' >"$base/codigos-fontes/figuras/f.svg"
+printf '<Project Sdk="Microsoft.NET.Sdk"/>\n' >"$base/codigos-fontes/codigo/cap01-ex/Ex.csproj"
+printf 'Console.WriteLine("oi");\n' >"$base/codigos-fontes/codigo/cap01-ex/Program.cs"
+printf 'class T { void A() { ExecutorDeExemplos.CopiarExemplo("cap01-ex"); } }\n' >"$base/testes/integracoes/ExemplosDoLivro.Testes/Capitulo01Testes.cs"
+printf '<Project Sdk="Microsoft.NET.Sdk"/>\n' >"$base/testes/integracoes/ExemplosDoLivro.Testes/ExemplosDoLivro.Testes.csproj"
+
+caso() { rm -rf "$tmp/caso"; cp -R "$base" "$tmp/caso"; }
+# roda <regra>: versiona o caso e devolve o código de saída; a saída fica em $tmp/saida
+roda() {
+  (cd "$tmp/caso" && rm -rf .git && git init -q && git add -A)
+  sh "$regras/$1" "$tmp/caso" >"$tmp/saida" 2>&1
+  echo $?
+}
+menciona() { grep -c -- "$1" "$tmp/saida" || true; }
+
+for regra in regra-01-raiz regra-02-chaves regra-03-capitulos regra-04-exemplos-e-testes regra-05-independencia regra-06-figuras regra-07-marcas-de-processo; do
+  caso; confere "$(roda "$regra.sh")" 0 "$regra: livro de mentira passa"
+done
+
+# 1. raiz
+caso; : >"$tmp/caso/solto.txt"
+confere "$(roda regra-01-raiz.sh)" 1 "regra 1: arquivo solto na raiz reprova"
+confere "$(menciona solto.txt)" 1 "regra 1: a mensagem cita o arquivo"
+
+# 2. chaves
+caso; printf '\nOutro fato [@inexistente].\n' >>"$tmp/caso/codigos-fontes/capitulos/01-a.qmd"
+confere "$(roda regra-02-chaves.sh)" 1 "regra 2: chave citada sem entrada reprova"
+confere "$(menciona inexistente)" 1 "regra 2: a mensagem cita a chave"
+caso; printf '@book{sobrando,\n  title={X}\n}\n' >>"$tmp/caso/codigos-fontes/referencias.bib"
+confere "$(roda regra-02-chaves.sh)" 1 "regra 2: entrada do .bib que ninguém cita reprova"
+confere "$(menciona sobrando)" 1 "regra 2: a mensagem cita a entrada"
+
+# 3. capítulos
+caso; rm "$tmp/caso/codigos-fontes/capitulos/01-a.qmd"
+confere "$(roda regra-03-capitulos.sh)" 1 "regra 3: capítulo listado e ausente reprova"
+caso; printf '# Órfão\n' >"$tmp/caso/codigos-fontes/capitulos/02-orfao.qmd"
+confere "$(roda regra-03-capitulos.sh)" 1 "regra 3: .qmd fora do _quarto.yml reprova"
+confere "$(menciona 02-orfao)" 1 "regra 3: a mensagem cita o órfão"
+
+# 4. exemplos e testes
+caso; rm "$tmp/caso/testes/integracoes/ExemplosDoLivro.Testes/Capitulo01Testes.cs"
+confere "$(roda regra-04-exemplos-e-testes.sh)" 1 "regra 4: exemplo sem teste reprova"
+confere "$(menciona cap01-ex)" 1 "regra 4: a mensagem cita o exemplo"
+printf 'cap01-ex: precisa de rede\n' >"$tmp/caso/testes/exemplos-sem-teste.txt"
+confere "$(roda regra-04-exemplos-e-testes.sh)" 0 "regra 4: exemplo listado em exemplos-sem-teste.txt com motivo passa"
+caso; printf 'cap01-ex:\n' >"$tmp/caso/testes/exemplos-sem-teste.txt"; rm "$tmp/caso/testes/integracoes/ExemplosDoLivro.Testes/Capitulo01Testes.cs"
+confere "$(roda regra-04-exemplos-e-testes.sh)" 1 "regra 4: exemplo listado sem motivo reprova"
+caso; printf 'class T { void A() { ExecutorDeExemplos.CopiarExemplo("nao-existe"); } }\n' >>"$tmp/caso/testes/integracoes/ExemplosDoLivro.Testes/Capitulo01Testes.cs"
+confere "$(roda regra-04-exemplos-e-testes.sh)" 1 "regra 4: teste que copia exemplo inexistente reprova"
+
+# 5. independência
+caso; mkdir -p "$tmp/caso/codigos-fontes/codigo/cap02-outro"; printf '<Project Sdk="Microsoft.NET.Sdk"/>\n' >"$tmp/caso/codigos-fontes/codigo/cap02-outro/Outro.csproj"
+printf 'class T { void A() { ExecutorDeExemplos.CopiarExemplo("cap02-outro"); } }\n' >>"$tmp/caso/testes/integracoes/ExemplosDoLivro.Testes/Capitulo01Testes.cs"
+printf '<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><ProjectReference Include="../cap02-outro/Outro.csproj" /></ItemGroup></Project>\n' >"$tmp/caso/codigos-fontes/codigo/cap01-ex/Ex.csproj"
+confere "$(roda regra-05-independencia.sh)" 1 "regra 5: exemplo que referencia outro exemplo reprova"
+caso; mkdir -p "$tmp/caso/codigos-fontes/codigo/cap01-ex/Biblioteca"; printf '<Project Sdk="Microsoft.NET.Sdk"/>\n' >"$tmp/caso/codigos-fontes/codigo/cap01-ex/Biblioteca/B.csproj"
+printf '<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><ProjectReference Include="Biblioteca/B.csproj" /></ItemGroup></Project>\n' >"$tmp/caso/codigos-fontes/codigo/cap01-ex/Ex.csproj"
+confere "$(roda regra-05-independencia.sh)" 0 "regra 5: referência dentro da pasta do exemplo passa"
+caso; printf '// lê codigos-fontes/capitulos/01-a.qmd\n' >>"$tmp/caso/testes/integracoes/ExemplosDoLivro.Testes/Capitulo01Testes.cs"
+confere "$(roda regra-05-independencia.sh)" 1 "regra 5: teste que lê os capítulos reprova"
+
+# 6. figuras
+caso; sed -i.bak 's/ fig-alt="[^"]*"//' "$tmp/caso/codigos-fontes/capitulos/01-a.qmd"; rm -f "$tmp/caso/codigos-fontes/capitulos/01-a.qmd.bak"
+confere "$(roda regra-06-figuras.sh)" 1 "regra 6: imagem sem fig-alt reprova"
+caso; rm "$tmp/caso/codigos-fontes/figuras/f.svg"
+confere "$(roda regra-06-figuras.sh)" 1 "regra 6: imagem que não existe reprova"
+caso; printf '\nVeja a @fig-fantasma.\n' >>"$tmp/caso/codigos-fontes/capitulos/01-a.qmd"
+confere "$(roda regra-06-figuras.sh)" 1 "regra 6: figura citada e não definida reprova"
+confere "$(menciona fig-fantasma)" 1 "regra 6: a mensagem cita a figura"
+
+# 7. marcas de processo (opcional)
+caso; printf '\nFato a VERIFICAR depois.\n' >>"$tmp/caso/codigos-fontes/capitulos/01-a.qmd"
+confere "$(roda regra-07-marcas-de-processo.sh)" 0 "regra 7: desligada por padrão, não reprova"
+(cd "$tmp/caso" && rm -rf .git && git init -q && git add -A)
+REGRAS_OPCIONAIS=1 sh "$regras/regra-07-marcas-de-processo.sh" "$tmp/caso" >"$tmp/saida" 2>&1
+confere "$?" 1 "regra 7: ligada, a marca VERIFICAR reprova"
+
+exit "$falhas"
