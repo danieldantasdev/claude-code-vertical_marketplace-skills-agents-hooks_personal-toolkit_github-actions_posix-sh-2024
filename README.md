@@ -12,7 +12,7 @@ Fonte canônica pessoal do Claude Code: tudo o que vale para todos os meus proje
 | `codigos-fontes/testes-de-livro` | Scripts de teste dos livros da saga: as regras de arquitetura (`regra-01` a `regra-07`) e os executores dos três tipos de teste (`executar-todos.sh`) | Chamados pelo `modelo-testes-livro.yml`; na máquina local, `sh codigos-fontes/testes-de-livro/executar-todos.sh <raiz-do-livro>` |
 | `codigos-fontes/conta/configurar-conta.sh` | Tipos e campos de issue da conta, em português | Roda uma vez por conta (idempotente) |
 | `testes/unitarios`, `testes/integracoes`, `testes/arquiteturas` | Testes dos hooks e comandos, da criação de repositório (simulada) e das regras de organização | CI deste repositório |
-| `documentacoes` | Registros de decisão de arquitetura e glossário | Leitura |
+| `documentacoes` | Registros de decisão de arquitetura, glossário e diagramas de arquitetura (`documentacoes/diagramas/`) | Leitura |
 | `PADROES.md` | Régua de qualidade e regras do código deste repositório | Leitura; o `revisor-de-codigo` confere o diff contra ele |
 
 Na raiz ficam só `codigos-fontes/`, `documentacoes/` e `testes/`, além dos arquivos `.md`, da licença, do `.github`, do `.claude-plugin` (o Claude Code exige o `marketplace.json` na raiz) e dos arquivos de configuração. Os repositórios criados pela skill `github-criar-repositorio` seguem a mesma organização (ADR002).
@@ -71,6 +71,7 @@ Skills:
 | `github-criar-repositorio` | Repositório novo a partir do modelo `comum`, com um tipo opcional (`backend/dotnet`, `frontend/node`, `livro/quarto`), com commit único e Project próprio |
 | `alinhamento-entrevistar-mudanca` | Entrevista o Daniel antes de qualquer plano, uma pergunta por vez e com a resposta recomendada, até fechar as decisões |
 | `documentacao-manter-glossario` | Registra e confere os termos do `documentacoes/glossario.md`, testando o nome em frases reais |
+| `documentacao-criar-diagramas` | Cria, atualiza e confere os diagramas de arquitetura em Mermaid de `documentacoes/diagramas/`, com o índice e a data da última conferência |
 | `github-criar-spec` | Escreve a spec numa issue-mãe e a corta em tarefas verticais, com `execução: autônoma` ou `execução: com humano`, sub-issues e bloqueios |
 | `alinhamento-criar-prototipo` | Responde uma dúvida de forma com duas ou três variantes descartáveis numa branch `prototipo/...`, registra a escolha e apaga o resto |
 | `github-planejar-qa` | Marca as portas sem volta do PR (rótulo `revisão: porta sem volta`) e escreve o plano de QA em "Como testar" |

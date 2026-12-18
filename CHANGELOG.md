@@ -6,6 +6,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ### Adicionado
 
+- Skill `documentacao-criar-diagramas`: cria, atualiza e confere diagramas de arquitetura em Mermaid, com o modelo de arquivo (pergunta, tipo, assunto, o que descreve, data da última conferência, legenda), o índice e a lista dos diagramas que o diff de um PR toca.
+- Diagramas: `documentacoes/diagramas/` nasce com o índice e o diagrama de contexto do repositório central (`contexto/visao-geral.md`).
 - Diagramas: o ADR012 registra a decisão de documentar o projeto com diagramas em Mermaid, por tipo, em `documentacoes/diagramas/`; o `PADROES.md` ganha a seção "Diagramas" e o glossário ganha os termos da seção (diagrama de arquitetura, de contexto, de contêineres, de processo, de sequência, de estados, de dados, linha do tempo e "Última conferência").
 
 ## [2.4.0] · Testes dos livros - 2026-12-18
