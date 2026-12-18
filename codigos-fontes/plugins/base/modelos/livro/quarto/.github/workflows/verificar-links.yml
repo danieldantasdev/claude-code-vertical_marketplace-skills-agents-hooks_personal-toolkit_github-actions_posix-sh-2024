@@ -1,0 +1,20 @@
+# Verifica os links do referencias.bib toda segunda-feira e quando pedido à mão. Cada link
+# quebrado (404, 410 ou falha de DNS) vira uma tarefa; os inconclusivos ficam só no resumo da
+# execução. Nunca roda em PR e não bloqueia nada. O conteúdo fica no repositório central e chega
+# aqui pela tag v2.
+name: verificar-links
+
+on:
+  schedule:
+    - cron: "0 12 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  verificar:
+    uses: {{MARKETPLACE_REPO}}/.github/workflows/modelo-verificar-links.yml@v2
+    with:
+      pasta: codigos-fontes

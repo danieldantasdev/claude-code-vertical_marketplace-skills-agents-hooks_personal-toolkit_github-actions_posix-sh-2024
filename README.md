@@ -9,7 +9,7 @@ Fonte canônica pessoal do Claude Code: tudo o que vale para todos os meus proje
 | `codigos-fontes/claude-md/CLAUDE.md` | Regras globais | Link simbólico em `~/.claude/CLAUDE.md`, criado pelo `codigos-fontes/instalar.sh` |
 | `.github/workflows/modelo-*.yml` | Workflows reutilizáveis do GitHub Actions (o prefixo `modelo-` os separa dos workflows deste repositório) | `uses: danieldantasdev/<este-repositório>/.github/workflows/modelo-<nome>.yml@v2` |
 | `codigos-fontes/plugins/base/modelos` | Modelos de repositório: `comum/`, a base de todo repositório, e um por tipo (`backend/dotnet`, `frontend/node`, `livro/quarto`), copiado por cima dela | Copiados pela skill `github-criar-repositorio` |
-| `codigos-fontes/testes-de-livro` | Scripts de teste dos livros da saga: as regras de arquitetura (`regra-01` a `regra-08`) e os executores dos três tipos de teste (`executar-todos.sh`) | Chamados pelo `modelo-testes-livro.yml`; na máquina local, `sh codigos-fontes/testes-de-livro/executar-todos.sh <raiz-do-livro>` |
+| `codigos-fontes/testes-de-livro` | Scripts de teste dos livros da saga: as regras de arquitetura (`regra-01` a `regra-08`) e os executores dos três tipos de teste (`executar-todos.sh`) e o `verificar-links.sh`, que confere os links do `referencias.bib` | Chamados pelo `modelo-testes-livro.yml`; na máquina local, `sh codigos-fontes/testes-de-livro/executar-todos.sh <raiz-do-livro>` |
 | `codigos-fontes/conta/configurar-conta.sh` | Tipos e campos de issue da conta, em português | Roda uma vez por conta (idempotente) |
 | `testes/unitarios`, `testes/integracoes`, `testes/arquiteturas` | Testes dos hooks e comandos, da criação de repositório (simulada) e das regras de organização | CI deste repositório |
 | `documentacoes` | Registros de decisão de arquitetura, glossário e diagramas de arquitetura (`documentacoes/diagramas/`) | Leitura |
@@ -189,6 +189,7 @@ jobs:
 | --- | --- |
 | `modelo-changelog.yml` | Recusa PR sem mudança no `CHANGELOG.md` (salvo com o rótulo `sem changelog`) |
 | `modelo-testes-livro.yml` | Roda os testes de um livro em três jobs: unitários (`testes/unitarios/**/testar*.sh`), integração (`dotnet test` em `testes/integracoes/` e os `testar*.sh` de lá, com os SDKs de `dotnet-versoes`) e arquitetura (as regras de `codigos-fontes/testes-de-livro/`); pasta sem testes avisa e passa |
+| `modelo-verificar-links.yml` | Verifica os links do `referencias.bib` de um livro e abre uma tarefa por link quebrado (404, 410 ou falha de DNS); 401, 403, 429, 5xx e tempo esgotado ficam só no resumo. Não bloqueia nada; o livro o chama toda semana e à mão, nunca em PR |
 | `modelo-livro-quarto.yml` | Gera EPUB e PDF com Quarto e valida o EPUB com o EPUBCheck (um erro só avisa; `epubcheck-reprova: true` faz o job falhar, e `validar-epub: false` desliga o passo); em tags, anexa à release |
 | `modelo-ci-dotnet.yml` | Restaura, compila, confere formatação e testa .NET; sem solução nem projeto, avisa e passa. Chamado pelo `ci.yml` dos repositórios `backend/dotnet` |
 | `modelo-ci-node.yml` | `npm ci`, build e testes de projetos Node; sem `package.json`, avisa e passa. Chamado pelo `ci.yml` dos repositórios `frontend/node` |
