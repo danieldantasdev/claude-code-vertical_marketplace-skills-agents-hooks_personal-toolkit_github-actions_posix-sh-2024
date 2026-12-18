@@ -14,3 +14,10 @@ jobs:
     uses: {{MARKETPLACE_REPO}}/.github/workflows/modelo-livro-quarto.yml@v2
     with:
       pasta: codigos-fontes
+
+  # Sem testes no livro, o job avisa e passa; os testes ficam em testes/unitarios/, testes/integracoes/
+  # e testes/arquiteturas/ (a arquitetura vem do repositório central).
+  testes:
+    uses: {{MARKETPLACE_REPO}}/.github/workflows/modelo-testes-livro.yml@v2
+    with:
+      pasta: codigos-fontes

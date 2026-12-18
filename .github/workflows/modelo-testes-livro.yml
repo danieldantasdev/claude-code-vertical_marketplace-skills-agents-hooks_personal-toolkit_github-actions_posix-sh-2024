@@ -1,0 +1,86 @@
+# Workflow reutilizável: roda os testes de um livro, em três jobs (unitários, de integração e de
+# arquitetura). Os testes de cada livro ficam no repositório dele, em testes/unitarios/,
+# testes/integracoes/ e testes/arquiteturas/; as regras de arquitetura vêm deste repositório
+# (codigos-fontes/testes-de-livro/). Pasta sem testes avisa e passa, para o CI de um livro novo
+# não nascer vermelho.
+# Uso no repositório do livro:
+#   jobs:
+#     testes:
+#       uses: danieldantasdev/<repositório-central>/.github/workflows/modelo-testes-livro.yml@v2
+#       with:
+#         pasta: codigos-fontes
+#         dotnet-versoes: |
+#           8.0.x
+#           10.0.x
+name: "modelo reutilizável: testes-livro"
+
+on:
+  workflow_call:
+    inputs:
+      pasta:
+        description: "Pasta do projeto Quarto (onde fica o _quarto.yml)"
+        type: string
+        default: codigos-fontes
+      dotnet-versoes:
+        description: "Versões do SDK do .NET para os testes de integração, uma por linha (vazio: não instala)"
+        type: string
+        default: ""
+      regras-opcionais:
+        description: "Liga as regras de arquitetura opcionais (marcas de processo nos textos)"
+        type: boolean
+        default: false
+      versao-do-central:
+        description: "Tag deste repositório de onde vêm os scripts de arquitetura"
+        type: string
+        default: v2
+
+permissions:
+  contents: read
+
+jobs:
+  unitarios:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024
+          ref: ${{ inputs.versao-do-central }}
+          path: .central
+      - name: Testes unitários
+        shell: sh
+        run: sh .central/codigos-fontes/testes-de-livro/executar-unitarios.sh .
+
+  integracao:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024
+          ref: ${{ inputs.versao-do-central }}
+          path: .central
+      - name: Instalar o SDK do .NET
+        if: inputs.dotnet-versoes != ''
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: ${{ inputs.dotnet-versoes }}
+      - name: Testes de integração
+        shell: sh
+        run: sh .central/codigos-fontes/testes-de-livro/executar-integracoes.sh .
+
+  arquitetura:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024
+          ref: ${{ inputs.versao-do-central }}
+          path: .central
+      - name: Testes de arquitetura
+        shell: sh
+        env:
+          PASTA: ${{ inputs.pasta }}
+          REGRAS_OPCIONAIS: ${{ inputs.regras-opcionais && '1' || '0' }}
+        run: sh .central/codigos-fontes/testes-de-livro/executar-arquitetura.sh . "$PASTA"
