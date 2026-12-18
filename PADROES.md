@@ -30,6 +30,15 @@ As regras que o código deste repositório segue. O agente lê este arquivo ante
 - Comportamento novo ou corrigido ganha um caso de teste na pasta certa: `unitarios/` (uma parte isolada, com entrada simulada), `integracoes/` (partes juntas) ou `arquiteturas/` (regras de organização).
 - O teste prova o comportamento pela interface (opções e saída do comando), não repete o código.
 
+## Diagramas
+
+| Regra | Como conferir |
+| --- | --- |
+| O diagrama de arquitetura do projeto é Mermaid, em arquivo `.md` de `documentacoes/diagramas/<tipo>/`; as figuras do miolo dos livros seguem o ADR002 e ficam fora desta regra | `ls documentacoes/diagramas`: só as pastas de tipo (`contexto`, `conteineres`, `processos`, `sequencias`, `estados`, `dados`, `linhas-do-tempo`) e o `README.md` |
+| Cada arquivo traz o título, a pergunta que o diagrama responde, o bloco Mermaid, a legenda e a linha "Última conferência: AAAA-MM-DD"; os rótulos seguem o glossário e ficam em português | A regra 8 de arquitetura (`testes-de-livro/regra-08-diagramas.sh`) confere a linha da data e o índice; ler os rótulos contra o glossário |
+| Todo diagrama está no `README.md` de `documentacoes/diagramas/`, na tabela por assunto | A regra 8 de arquitetura |
+| Mudou a arquitetura ou o processo que um diagrama mostra: o mesmo PR atualiza o diagrama e a data | O item "Diagramas conferidos" do corpo do PR; o `revisor-de-codigo` lê o diff contra a lista de diagramas |
+
 ## Portas sem volta
 
 Mudanças que não se desfazem com um revert pedem revisão atenta do Daniel e são marcadas no PR, com o rótulo `revisão: porta sem volta` e a seção "Porta sem volta". Os tipos (dados, fora do repositório, segurança e histórico) estão numa lista só, na tabela da skill `github-planejar-qa`; aqui ficam só os exemplos deste repositório: visibilidade de repositório ou de Project, licença, exclusão de dados no GitHub, tags e releases já publicados, o histórico do git e o comando `tarefas-executar` rodando de verdade.

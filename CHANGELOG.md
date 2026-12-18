@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Adicionado
+
+- Diagramas: o ADR012 registra a decisão de documentar o projeto com diagramas em Mermaid, por tipo, em `documentacoes/diagramas/`; o `PADROES.md` ganha a seção "Diagramas" e o glossário ganha os termos da seção (diagrama de arquitetura, de contexto, de contêineres, de processo, de sequência, de estados, de dados, linha do tempo e "Última conferência").
+
 ## [2.4.0] · Testes dos livros - 2026-12-18
 
 ### Adicionado

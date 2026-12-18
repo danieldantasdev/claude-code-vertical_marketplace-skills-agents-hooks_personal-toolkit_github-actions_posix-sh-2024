@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.4.0 · Testes dos livros entregou o `modelo-testes-livro.yml`.
+- v2.5.0 · Diagramas (janeiro de 2027): a seção de diagramas de arquitetura (ADR012, skill `documentacao-criar-diagramas`, regra 8 de arquitetura, item "Diagramas conferidos" no PR e os diagramas do central), com a spec #75.
 
 ## Próximo
 

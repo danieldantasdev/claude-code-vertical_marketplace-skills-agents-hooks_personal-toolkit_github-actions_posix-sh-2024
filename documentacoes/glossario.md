@@ -32,3 +32,13 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Fila | As tarefas que o loop autônomo pode pegar numa volta: abertas, com `execução: autônoma`, sem bloqueio, sem decisão pendente e sem branch | backlog |
 | Volta | Uma execução do agente dentro do loop autônomo, numa tarefa da fila; termina num PR em rascunho, numa branch local (modo com humano), numa pergunta na tarefa ou descartada | iteração, rodada |
 | Milestone | Conjunto de tarefas que vira uma versão `vX.Y.Z · Tema`, com tag e release | sprint |
+| Diagrama de arquitetura | Desenho em Mermaid, em `documentacoes/diagramas/`, que documenta o projeto (processo, estrutura, trocas, estados, dados, linha do tempo); não é a figura do miolo de um livro (ADR012) | figura (essa é a do miolo), esquema, mapa |
+| Figura | Imagem do miolo de um livro (SVG e PNG, com legenda, fonte e `fig-alt`), no estilo do ADR002 do volume 2 | diagrama (esse é o de arquitetura) |
+| Diagrama de contexto | Diagrama de arquitetura que mostra o repositório e quem fica ao redor dele: pessoas e outros sistemas (C4 nível 1) | visão geral (como tipo) |
+| Diagrama de contêineres | Diagrama de arquitetura que mostra as peças por dentro do repositório (skills, workflows, scripts, ferramentas) e como se ligam (C4 nível 2) | diagrama de componentes |
+| Diagrama de processo | Diagrama de arquitetura que mostra um fluxo, com os passos e os pontos de decisão, e as raias de quem faz cada um (fluxograma) | diagrama de negócio, fluxograma (sozinho) |
+| Diagrama de sequência | Diagrama de arquitetura que mostra quem fala com quem, em que ordem, numa troca | diagrama de interação |
+| Diagrama de estados | Diagrama de arquitetura que mostra os estados de uma coisa e as passagens entre eles, como o Status da tarefa | máquina de estados |
+| Diagrama de dados | Diagrama de arquitetura que mostra como os dados andam ou se relacionam: fluxo de dados e entidade-relacionamento | modelo de dados |
+| Linha do tempo | Diagrama de arquitetura que mostra o que vem quando: milestones, versões e roadmap | cronograma |
+| Última conferência | Linha de cada arquivo de diagrama, com a data (AAAA-MM-DD) em que alguém releu o desenho contra o código, mesmo sem mudá-lo | data de atualização |
