@@ -33,6 +33,19 @@ Duas exceções, feitas por outras ferramentas: `prototipo/{resumo}`, sem tarefa
    issue-definir-campos --issue "$url" --inicio "$(date +%Y-%m-%d)"
    ```
 
+## Com o limite da API estourado
+
+O `gh issue develop` e o `projeto-atualizar-tarefa` usam o GraphQL do GitHub; com o limite de requisições estourado, os dois falham (confirmar com `gh api rate_limit --jq .resources.graphql`). Não insistir em laço:
+
+1. Criar e enviar a branch sem o GraphQL:
+   ```sh
+   git fetch origin
+   git switch -c "$tipo/$resumo/$issue" "origin/$base"
+   git push -u origin "$tipo/$resumo/$issue"
+   ```
+2. Avisar o usuário de que a branch ainda não está ligada à tarefa e de que o Status "Em andamento" e a Data de início ficaram pendentes.
+3. Com o limite de volta, ligar a branch com `gh issue develop "$issue" --name "$tipo/$resumo/$issue"` (sem `--checkout`) e refazer o passo 6.
+
 ## Regras
 
 - O número da issue fica sempre no final, como último trecho do nome.
