@@ -6,6 +6,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ### Adicionado
 
+- Diagramas do central: as sequências do modelo de testes e da publicação da versão, os estados da tarefa e a relação entre milestones, tags e releases (`documentacoes/diagramas/sequencias/`, `estados/` e `dados/`).
 - Diagramas do central: contêineres do plugin `base` e dos testes dos livros, e o processo da tarefa ao release (`documentacoes/diagramas/conteineres/` e `processos/`).
 - O item "Diagramas conferidos" entra na lista de documentação do PR (skill `github-criar-pr`, modelo de PR e conferência da skill `github-mesclar-pr`) e na revisão do `revisor-de-codigo`.
 - O modelo `livro/quarto` nasce com `documentacoes/diagramas/README.md`, a seção "Diagramas" no `PADROES.md` e os termos de diagrama no glossário; o modelo de um tipo pode acrescentar ao `PADROES.md` e ao glossário com os arquivos `padroes.extra` e `glossario.extra`.
