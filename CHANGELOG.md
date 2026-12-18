@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.6.0] · Verificador de links - 2026-12-18
+
 ### Adicionado
 
 - Verificador de links dos livros: o `verificar-links.sh` lê as URLs do `referencias.bib`, abre uma tarefa por link quebrado (404, 410 ou falha de DNS) sem repetir a já aberta e deixa os inconclusivos (401, 403, 429, 5xx e tempo esgotado) só no resumo da execução. O `modelo-verificar-links.yml` o roda num workflow reutilizável, e o modelo `livro/quarto` ganha o `verificar-links.yml`, semanal e manual, nunca em PR. Não bloqueia nada.

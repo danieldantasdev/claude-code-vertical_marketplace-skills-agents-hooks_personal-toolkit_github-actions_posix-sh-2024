@@ -4,12 +4,13 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.5.0 · Diagramas entregou a seção de diagramas de arquitetura (ADR012, skill `documentacao-criar-diagramas`, regra 8 de arquitetura, item "Diagramas conferidos" no PR e os sete diagramas do central).
+- Nenhuma versão em andamento: a v2.6.0 · Verificador de links entregou o `modelo-verificar-links.yml` e o `verificar-links.yml` do modelo de livro.
 
 ## Próximo
 
 - Os livros da saga adotarem o modelo de testes dos livros (tarefas dos volumes 1 e 2).
 - Os dois livros desenharem os próprios diagramas (milestones v1.2.0 · Diagramas, depois da v1.1.0 · Publicação).
+- Os dois livros adotarem o verificador de links (uma tarefa em cada, depois da v1.1.0 · Publicação).
 - Usar o kit no primeiro repositório de livro (modelo `livro/quarto`) e ajustar o que faltar.
 
 ## Depois
