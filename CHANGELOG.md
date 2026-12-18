@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Corrigido
+
+- O verificador de links dos livros confirma com `GET` qualquer resposta de erro do `HEAD` antes de dar o link por quebrado (a falha de DNS fica de fora): servidores como o nuget.org respondem 404 ao `HEAD` de páginas que existem e abriam tarefas falsas.
+
 ## [2.6.0] · Verificador de links - 2026-12-18
 
 ### Adicionado
