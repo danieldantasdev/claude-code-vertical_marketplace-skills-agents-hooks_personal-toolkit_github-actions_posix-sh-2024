@@ -121,7 +121,7 @@ confere "$(menciona '1 quebrados')" 1 "--sem-tarefas: ainda lista o link quebrad
 livro; resposta https://exemplo.test/a 404/0 404/0; resposta https://exemplo.test/b 403/0 403/0
 GITHUB_STEP_SUMMARY="$tmp/resumo" roda "$tmp/livro" >/dev/null
 confere "$(grep -c 'a-ok' "$tmp/resumo")" 1 "resumo: lista o quebrado"
-confere "$(grep -c -- '^- `a-ok`: https://exemplo.test/a (404)$' "$tmp/resumo")" 1 "resumo: a linha do quebrado vem em Markdown, com a chave entre crases"
+confere "$(grep -c -- '^- .a-ok.: https://exemplo.test/a (404)$' "$tmp/resumo")" 1 "resumo: a linha do quebrado vem em Markdown, com a chave entre crases"
 confere "$(grep -c 'Inconclusivos' "$tmp/resumo")" 1 "resumo: lista os inconclusivos à parte"
 
 # 10. Livro sem referencias.bib: avisa e passa
