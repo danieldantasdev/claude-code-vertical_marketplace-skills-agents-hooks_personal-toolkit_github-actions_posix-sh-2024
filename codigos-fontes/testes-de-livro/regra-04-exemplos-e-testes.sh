@@ -36,9 +36,10 @@ if [ -z "$sem_teste" ]; then ok "todo exemplo tem teste"; else falha "exemplos s
 
 sem_exemplo=""
 while IFS= read -r arquivo; do
-  for nome in $(grep -oE 'CopiarExemplo\("[^"]+"' "$arquivo" | sed -E 's/CopiarExemplo\("//; s/"$//'); do
+  grep -oE 'CopiarExemplo\("[^"]+"' "$arquivo" | sed -E 's/CopiarExemplo\("//; s/"$//' >"$tmp/nomes" || true
+  while IFS= read -r nome; do
     [ -d "$pasta/codigo/$nome" ] || sem_exemplo="$sem_exemplo $nome"
-  done
+  done <"$tmp/nomes"
 done <"$tmp/testes"
 if [ -z "$sem_exemplo" ]; then ok "todo teste aponta para um exemplo que existe"; else falha "testes que apontam para exemplo inexistente:$sem_exemplo"; fi
 terminar
