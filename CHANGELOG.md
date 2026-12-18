@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.5.0] · Diagramas - 2026-12-18
+
 ### Adicionado
 
 - Diagramas do central: as sequências do modelo de testes e da publicação da versão, os estados da tarefa e a relação entre milestones, tags e releases (`documentacoes/diagramas/sequencias/`, `estados/` e `dados/`).
