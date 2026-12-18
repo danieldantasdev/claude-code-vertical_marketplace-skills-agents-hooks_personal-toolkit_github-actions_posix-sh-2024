@@ -50,6 +50,10 @@ printf 'Console.WriteLine("oi");\n' >"$base/codigos-fontes/codigo/cap01-ex/Progr
 printf 'class T { void A() { ExecutorDeExemplos.CopiarExemplo("cap01-ex"); } }\n' >"$base/testes/integracoes/ExemplosDoLivro.Testes/Capitulo01Testes.cs"
 printf '<Project Sdk="Microsoft.NET.Sdk"/>\n' >"$base/testes/integracoes/ExemplosDoLivro.Testes/ExemplosDoLivro.Testes.csproj"
 
+mkdir -p "$base/documentacoes/diagramas/contexto"
+printf '| Visão geral | Contexto | [visao-geral](contexto/visao-geral.md) | Quem está ao redor? | 2026-12-18 |\n' >"$base/documentacoes/diagramas/README.md"
+printf '# Visão geral\n\n- **Última conferência:** 2026-12-18\n' >"$base/documentacoes/diagramas/contexto/visao-geral.md"
+
 caso() { rm -rf "$tmp/caso"; cp -R "$base" "$tmp/caso"; }
 # roda <regra>: versiona o caso e devolve o código de saída; a saída fica em $tmp/saida
 roda() {
@@ -59,7 +63,7 @@ roda() {
 }
 menciona() { grep -c -- "$1" "$tmp/saida" || true; }
 
-for regra in regra-01-raiz regra-02-chaves regra-03-capitulos regra-04-exemplos-e-testes regra-05-independencia regra-06-figuras regra-07-marcas-de-processo; do
+for regra in regra-01-raiz regra-02-chaves regra-03-capitulos regra-04-exemplos-e-testes regra-05-independencia regra-06-figuras regra-07-marcas-de-processo regra-08-diagramas; do
   caso; confere "$(roda "$regra.sh")" 0 "$regra: livro de mentira passa"
 done
 
@@ -120,5 +124,25 @@ confere "$(roda regra-07-marcas-de-processo.sh)" 0 "regra 7: desligada por padr�
 (cd "$tmp/caso" && rm -rf .git && git init -q && git add -A)
 REGRAS_OPCIONAIS=1 sh "$regras/regra-07-marcas-de-processo.sh" "$tmp/caso" >"$tmp/saida" 2>&1
 confere "$?" 1 "regra 7: ligada, a marca VERIFICAR reprova"
+
+# 8. diagramas
+caso; printf '# Solto\n\n- **Última conferência:** 2026-12-18\n' >"$tmp/caso/documentacoes/diagramas/contexto/solto.md"
+confere "$(roda regra-08-diagramas.sh)" 1 "regra 8: diagrama fora do índice reprova"
+confere "$(menciona contexto/solto.md)" 1 "regra 8: a mensagem cita o diagrama"
+caso; printf '| X | Contexto | [fantasma](contexto/fantasma.md) | ? | 2026-12-18 |\n' >>"$tmp/caso/documentacoes/diagramas/README.md"
+confere "$(roda regra-08-diagramas.sh)" 1 "regra 8: linha do índice sem arquivo reprova"
+confere "$(menciona contexto/fantasma.md)" 1 "regra 8: a mensagem cita a linha"
+caso; printf '# Visão geral\n' >"$tmp/caso/documentacoes/diagramas/contexto/visao-geral.md"
+confere "$(roda regra-08-diagramas.sh)" 1 "regra 8: diagrama sem a última conferência reprova"
+confere "$(menciona contexto/visao-geral.md)" 1 "regra 8: a mensagem cita o arquivo sem data"
+caso; printf '# V\n\n- **Última conferência:** AAAA-MM-DD\n' >"$tmp/caso/documentacoes/diagramas/contexto/visao-geral.md"
+confere "$(roda regra-08-diagramas.sh)" 1 "regra 8: data fora do formato reprova"
+caso; mkdir "$tmp/caso/documentacoes/diagramas/assuntos"; printf '# A\n\n- **Última conferência:** 2026-12-18\n' >"$tmp/caso/documentacoes/diagramas/assuntos/a.md"
+confere "$(roda regra-08-diagramas.sh)" 1 "regra 8: pasta que não é de um tipo reprova"
+confere "$(menciona assuntos)" 2 "regra 8: a mensagem cita a pasta"
+caso; rm "$tmp/caso/documentacoes/diagramas/README.md"
+confere "$(roda regra-08-diagramas.sh)" 1 "regra 8: pasta de diagramas sem índice reprova"
+caso; rm -rf "$tmp/caso/documentacoes/diagramas"
+confere "$(roda regra-08-diagramas.sh)" 0 "regra 8: sem a pasta de diagramas passa"
 
 exit "$falhas"
