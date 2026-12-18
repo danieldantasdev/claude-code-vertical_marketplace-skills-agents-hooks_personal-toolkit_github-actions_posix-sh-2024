@@ -1,0 +1,33 @@
+# Da tarefa ao release
+
+- **Pergunta que responde:** que passos uma mudança percorre, da ideia ao release, e onde o Daniel decide?
+- **Tipo:** processo
+- **Assunto:** fluxo de trabalho
+- **Descreve:** `codigos-fontes/plugins/base/skills/`, `.github/workflows/publicar.yml`, `.github/workflows/modelo-publicar.yml`
+- **Última conferência:** 2026-12-18
+
+```mermaid
+flowchart TD
+    ideia(["Ideia ou problema"]) --> grande{"Mudança grande?"}
+    grande -->|sim| entrevista["Entrevista e spec<br/>alinhamento-entrevistar-mudanca e github-criar-spec"]
+    grande -->|não| tarefa["Tarefa no Project<br/>github-criar-tarefa"]
+    entrevista --> tarefa
+    tarefa --> branch["Branch<br/>git-criar-branch"]
+    branch --> codigo["Mudança com testes<br/>e documentação"]
+    codigo --> commit["Commit<br/>git-criar-commit"]
+    commit --> pr["Pull request com Closes<br/>github-criar-pr"]
+    pr --> ci{"CI passa?"}
+    ci -->|não| codigo
+    ci -->|sim| conferencia{{"Daniel confere e pede o merge"}}
+    conferencia --> merge["Merge e limpeza<br/>github-mesclar-pr"]
+    merge --> ultima{"Última tarefa<br/>da milestone?"}
+    ultima -->|não| fim(["Tarefa concluída"])
+    ultima -->|sim| versao["Versão fechada no CHANGELOG<br/>antes do merge"]
+    versao --> publicar["Workflow publicar<br/>tag, release e milestone fechada"]
+    publicar --> fim
+
+    classDef humano stroke-dasharray: 5 5
+    class conferencia humano
+```
+
+**Legenda:** losango é decisão e o hexágono tracejado é o ponto em que só o Daniel decide: nenhum merge acontece sem o pedido dele. O fechamento da versão entra na branch do último PR da milestone, antes do merge, porque a `main` não aceita commit direto. Os livros seguem o mesmo processo, com o EPUB e o PDF anexados ao release (diagrama próprio de cada livro).
