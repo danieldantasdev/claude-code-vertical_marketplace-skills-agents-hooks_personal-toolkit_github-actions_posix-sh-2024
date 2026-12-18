@@ -83,11 +83,11 @@ resumo="$tmp/resumo.md"
   printf '%s links: %s ok, %s quebrados, %s inconclusivos.\n' "$total" "$ok" "$n_quebrados" "$n_inconclusivos"
   if [ "$n_quebrados" -gt 0 ]; then
     printf '\n### Quebrados\n\n'
-    while IFS='	' read -r chave url codigo; do printf -- '- `%s`: %s (%s)\n' "$chave" "$url" "$codigo"; done <"$tmp/quebrados.tsv"
+    while IFS='	' read -r chave url codigo; do printf -- '- \140%s\140: %s (%s)\n' "$chave" "$url" "$codigo"; done <"$tmp/quebrados.tsv"
   fi
   if [ "$n_inconclusivos" -gt 0 ]; then
     printf '\n### Inconclusivos (conferir à mão; nenhuma tarefa aberta)\n\n'
-    while IFS='	' read -r chave url codigo; do printf -- '- `%s`: %s (%s)\n' "$chave" "$url" "$codigo"; done <"$tmp/inconclusivos.tsv"
+    while IFS='	' read -r chave url codigo; do printf -- '- \140%s\140: %s (%s)\n' "$chave" "$url" "$codigo"; done <"$tmp/inconclusivos.tsv"
   fi
 } >"$resumo"
 printf '\n'; cat "$resumo"
