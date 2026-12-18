@@ -42,3 +42,5 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Diagrama de dados | Diagrama de arquitetura que mostra como os dados andam ou se relacionam: fluxo de dados e entidade-relacionamento | modelo de dados |
 | Linha do tempo | Diagrama de arquitetura que mostra o que vem quando: milestones, versões e roadmap | cronograma |
 | Última conferência | Linha de cada arquivo de diagrama, com a data (AAAA-MM-DD) em que alguém releu o desenho contra o código, mesmo sem mudá-lo | data de atualização |
+| Link quebrado | URL do `referencias.bib` que responde 404 ou 410, ou cujo domínio não resolve (DNS); o verificador de links abre uma tarefa para cada um | link morto, link inválido |
+| Link inconclusivo | URL do `referencias.bib` que o verificador não consegue julgar (401, 403, 429, 5xx ou tempo esgotado); fica só no resumo da execução, para conferir à mão | link suspeito |

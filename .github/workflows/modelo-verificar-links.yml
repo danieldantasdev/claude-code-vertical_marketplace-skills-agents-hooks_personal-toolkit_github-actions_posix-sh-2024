@@ -1,0 +1,56 @@
+# Workflow reutilizável: verifica os links (campo url) do referencias.bib de um livro e abre uma
+# tarefa no repositório do livro para cada link quebrado (404, 410 ou falha de DNS). Links que
+# respondem 401, 403, 429, 5xx ou não respondem a tempo ficam só no resumo da execução. Não bloqueia
+# nada: serve para rodar toda semana e à mão, nunca em PR. O script vem deste repositório
+# (codigos-fontes/testes-de-livro/verificar-links.sh).
+# Uso no repositório do livro (o chamador precisa dar issues: write):
+#   permissions:
+#     contents: read
+#     issues: write
+#   jobs:
+#     verificar:
+#       uses: danieldantasdev/<repositório-central>/.github/workflows/modelo-verificar-links.yml@v2
+#       with:
+#         pasta: codigos-fontes
+name: "modelo reutilizável: verificar-links"
+
+on:
+  workflow_call:
+    inputs:
+      pasta:
+        description: "Pasta do projeto Quarto (onde fica o referencias.bib)"
+        type: string
+        default: codigos-fontes
+      abrir-tarefas:
+        description: "Abre uma tarefa por link quebrado; desligado, só lista no resumo"
+        type: boolean
+        default: true
+      versao-do-central:
+        description: "Tag deste repositório de onde vem o script"
+        type: string
+        default: v2
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024
+          ref: ${{ inputs.versao-do-central }}
+          path: .central
+      - name: Verificar os links
+        shell: sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PASTA: ${{ inputs.pasta }}
+          ABRIR: ${{ inputs.abrir-tarefas }}
+        run: |
+          set --
+          [ "$ABRIR" = true ] || set -- --sem-tarefas
+          sh .central/codigos-fontes/testes-de-livro/verificar-links.sh "$@" . "$PASTA"
