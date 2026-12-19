@@ -100,10 +100,11 @@ else
 fi
 if grep -q 'epubcheck.jar' "$modelo"; then ok "modelo-livro-quarto: roda o EPUBCheck"; else falha "modelo-livro-quarto não roda o EPUBCheck"; fi
 
-# 11. A skill github-mesclar-pr acha o último PR da milestone contando só issues (a API conta PRs também)
+# 11. A skill github-mesclar-pr acha o último PR da milestone contando só issues, pela REST (a lista da API traz PRs também e o GraphQL tem limite)
 skill=codigos-fontes/plugins/base/skills/github-mesclar-pr/SKILL.md
 if grep -q 'open_issues' "$skill"; then falha "github-mesclar-pr usa open_issues, que conta PRs"; else ok "github-mesclar-pr não usa open_issues"; fi
-if grep -q 'gh issue list --milestone' "$skill"; then ok "github-mesclar-pr conta só issues da milestone"; else falha "github-mesclar-pr não conta só issues da milestone"; fi
+if grep -q 'issues?milestone=' "$skill" && grep -q 'has("pull_request") | not' "$skill"; then ok "github-mesclar-pr conta só issues da milestone, pela REST"; else falha "github-mesclar-pr não conta só issues da milestone pela REST"; fi
+if grep -q 'gh issue list' "$skill"; then falha "github-mesclar-pr usa gh issue list, que usa o GraphQL"; else ok "github-mesclar-pr não usa gh issue list"; fi
 
 # 12. Tarefa e PR sempre têm milestone: as skills github-criar-pr e github-criar-tarefa dizem isso
 for nome in github-criar-pr github-criar-tarefa; do
