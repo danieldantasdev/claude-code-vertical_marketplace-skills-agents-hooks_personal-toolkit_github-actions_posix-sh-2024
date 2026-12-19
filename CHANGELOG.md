@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.7.1] · Absorvida no milestone-conferir - 2026-12-19
+
 ### Corrigido
 
 - O `milestone-conferir` aceita a tarefa absorvida por outra (comentário "Absorvida pela tarefa #N", "dono/repo#N" ou "#N do central", com `--central` para dizer qual é o central): ela deixa de ser acusada só quando a tarefa que a absorveu está fechada com PR, e a saída diz qual foi. A fechada à mão sem motivo continua acusada.
