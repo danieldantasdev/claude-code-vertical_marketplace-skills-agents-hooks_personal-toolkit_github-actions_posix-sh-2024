@@ -8,7 +8,7 @@
 #   changelog-versao --checar [--arquivo CHANGELOG.md]
 #       sai com 0 se "Não lançado" tem pelo menos um item, 1 se está vazia
 #   changelog-versao --fechar vX.Y.Z --tema "Tema" [--data AAAA-MM-DD] [--arquivo CHANGELOG.md]
-#       transforma o conteúdo de "Não lançado" na seção da versão e deixa "Não lançado" vazia
+#       transforma o conteúdo de "Não lançado" na seção da versão, na ordem decrescente das versões, e deixa "Não lançado" vazia
 #   changelog-versao --notas vX.Y.Z [--arquivo CHANGELOG.md]
 #       imprime o conteúdo da seção da versão (para as notas do release)
 
@@ -58,10 +58,22 @@ case "$acao" in
     conteudo=$(nao_lancado)
     printf '%s\n' "$conteudo" | grep -q '^[[:space:]]*[-*] ' || erro "\"Não lançado\" está vazia: nada para lançar"
     temporario=$(mktemp)
-    CONTEUDO=$conteudo awk -v titulo="## [$versao] · $tema - $data" '
-      /^## \[Não lançado\]/ { print; print ""; print titulo; print ""; print ENVIRON["CONTEUDO"]; print ""; pulando = 1; next }
+    # A versão entra antes da primeira seção de versão menor que ela (ordem decrescente);
+    # sem versão menor, vai para o fim. O versao-publicar lê a primeira seção, a maior.
+    CONTEUDO=$conteudo awk -v nova="$versao" -v titulo="## [$versao] · $tema - $data" '
+      function partes(v, p) { split(v, p, "."); return p[1] * 1000000 + p[2] * 1000 + p[3] }
+      function escreve() { print titulo; print ""; print ENVIRON["CONTEUDO"]; print ""; inserido = 1 }
+      /^## \[Não lançado\]/ { print; print ""; pulando = 1; ultima = ""; next }
       pulando && /^## / { pulando = 0 }
-      !pulando' "$arquivo" >"$temporario"
+      pulando { next }
+      /^## \[[0-9]+\.[0-9]+\.[0-9]+\]/ && !inserido {
+        v = $0; sub(/^## \[/, "", v); sub(/\].*/, "", v)
+        if (partes(v) < partes(nova)) escreve()
+      }
+      { print; ultima = $0 }
+      END { if (!inserido) { if (ultima != "") print ""; titulo_fim(); } }
+      function titulo_fim() { print titulo; print ""; print ENVIRON["CONTEUDO"] }
+    ' "$arquivo" >"$temporario"
     mv "$temporario" "$arquivo"
     printf 'Versão %s fechada em %s\n' "$versao" "$arquivo"
     ;;
