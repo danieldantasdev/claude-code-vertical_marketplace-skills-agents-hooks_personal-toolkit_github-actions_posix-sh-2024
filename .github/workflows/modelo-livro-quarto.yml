@@ -11,6 +11,8 @@
 # referencia-nao-resolvida-reprova: true faz o job falhar quando o quarto render acusa referência
 # cruzada não resolvida ("Unable to resolve crossref"); o script vem deste repositório, na tag
 # versao-do-central (codigos-fontes/testes-de-livro/renderizar-conferindo.sh).
+# citacao-nao-resolvida-reprova: true faz o mesmo para citação não resolvida ("Citeproc: citation
+# CHAVE not found"); os dois podem estar ligados juntos.
 name: "modelo reutilizável: livro-quarto"
 
 on:
@@ -52,8 +54,12 @@ on:
         description: "Referência cruzada não resolvida no quarto render reprova o job (padrão: não confere)"
         type: boolean
         default: false
+      citacao-nao-resolvida-reprova:
+        description: "Citação não resolvida no quarto render reprova o job (padrão: não confere)"
+        type: boolean
+        default: false
       versao-do-central:
-        description: "Tag deste repositório de onde vem o script da conferência de referências"
+        description: "Tag deste repositório de onde vem o script das conferências do render"
         type: string
         default: v2
 
@@ -70,8 +76,8 @@ jobs:
           version: ${{ inputs.versao-quarto }}
           tinytex: true
 
-      - name: Trazer o script de conferência de referências
-        if: inputs.referencia-nao-resolvida-reprova
+      - name: Trazer o script de conferência do render
+        if: inputs.referencia-nao-resolvida-reprova || inputs.citacao-nao-resolvida-reprova
         uses: actions/checkout@v7
         with:
           repository: danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024
@@ -87,12 +93,16 @@ jobs:
           FORMATOS: ${{ inputs.formatos }}
           SAIDA: ${{ runner.temp }}/livro
           REFERENCIA_REPROVA: ${{ inputs.referencia-nao-resolvida-reprova }}
+          CITACAO_REPROVA: ${{ inputs.citacao-nao-resolvida-reprova }}
           RENDERIZAR: ${{ github.workspace }}/.central/codigos-fontes/testes-de-livro/renderizar-conferindo.sh
         run: |
           mkdir -p "$SAIDA"
+          set --
+          [ "$REFERENCIA_REPROVA" != true ] || set -- "$@" --referencia-reprova
+          [ "$CITACAO_REPROVA" != true ] || set -- "$@" --citacao-reprova
           for formato in $FORMATOS; do
-            if [ "$REFERENCIA_REPROVA" = true ]; then
-              sh "$RENDERIZAR" --referencia-reprova quarto render --to "$formato" || exit 1
+            if [ $# -gt 0 ]; then
+              sh "$RENDERIZAR" "$@" quarto render --to "$formato" || exit 1
             else
               quarto render --to "$formato"
             fi
