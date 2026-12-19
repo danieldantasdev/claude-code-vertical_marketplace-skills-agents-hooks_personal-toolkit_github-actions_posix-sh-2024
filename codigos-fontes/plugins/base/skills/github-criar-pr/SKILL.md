@@ -14,6 +14,10 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
    ```sh
    gh issue view "$issue" --json labels,milestone --jq '{rotulos: [.labels[].name] | join(","), milestone: .milestone.title}'
    ```
+   **Tarefa e PR sempre têm milestone.** Com a milestone vazia, parar: não abrir o PR sem milestone. Escolher a milestone aberta a que a tarefa pertence (`gh api repos/{dono}/{repo}/milestones --jq '.[].title'`) ou, se não houver uma adequada, propor ao usuário criar uma `vX.Y.Z · Tema` (bugfix sobe a CORREÇÃO, funcionalidade sobe a MENOR), como na skill `github-criar-tarefa`. Anexar a tarefa e, depois de criado, o PR (REST, sem GraphQL):
+   ```sh
+   gh api -X PATCH "repos/{dono}/{repo}/issues/$issue" -F milestone="$numero_da_milestone"
+   ```
 5. **Documentação em dia**, antes de abrir o PR (e a cada novo commit nele): ver o que a branch mudou (`git diff --stat origin/$base...HEAD`) e conferir:
    - `CHANGELOG.md`: cada mudança visível para quem usa tem um item em `## [Não lançado]`, na seção certa (Adicionado, Alterado, Corrigido, Removido, Obsoleto, Segurança), escrito para quem usa e não para quem programa. Mudança só interna (refatoração sem efeito, CI) pode ficar fora, com o rótulo `sem changelog` no PR;
    - `README.md` e `CLAUDE.md`: comandos, opções, estrutura de pastas e exemplos que a mudança alterou;
