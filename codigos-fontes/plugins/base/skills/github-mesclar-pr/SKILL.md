@@ -46,9 +46,11 @@ dono_repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
    abertas=$(gh issue list --milestone "$milestone" --state open --json number --jq 'map(.number) | join(",")')
    [ "$abertas" = "$tarefa" ] || echo "não é o último PR da milestone: tarefas abertas $abertas"
    versao=${milestone%% *}; tema=${milestone#* · }
+   milestone-conferir --milestone "$milestone" || echo "avise o usuário: tarefa fechada sem PR"
    git switch "$branch" && git pull --ff-only
    changelog-versao --fechar "$versao" --tema "$tema"
    ```
+   O `milestone-conferir` lista as tarefas da milestone fechadas sem PR (fechadas à mão, sem `Closes #N` mesclado), que deixariam a versão sem commit para a tag. Com alguma na lista, parar e avisar o usuário antes de fechar a versão: reabrir a tarefa e fazê-la por PR, ou tirá-la da milestone. Sem o `gh` ou o `jq`, o comando só avisa e não bloqueia.
    O conteúdo de `## [Não lançado]` vira `## [X.Y.Z] · Tema - AAAA-MM-DD` e a seção "Não lançado" fica vazia para a próxima versão. No mesmo commit, atualizar o `ROADMAP.md` (a versão sai de "Agora"). Commit `docs(changelog): fecha a versão X.Y.Z`, enviar a branch e esperar o CI. Sem `CHANGELOG.md` no repositório, pular este passo.
 
 ## Mesclar e limpar

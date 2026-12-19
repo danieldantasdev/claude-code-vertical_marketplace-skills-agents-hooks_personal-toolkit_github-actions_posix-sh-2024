@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Adicionado
+
+- Comando `milestone-conferir`: lista as tarefas fechadas de uma milestone sem PR (fechadas à mão, sem `Closes #N` mesclado), que deixariam a versão sem commit para a tag. Usa só a API REST e falha aberto sem o `gh` ou o `jq`. A skill `github-mesclar-pr` o roda no passo de fechar a versão e avisa o usuário antes de fechar.
+
 ### Corrigido
 
 - A skill `github-mesclar-pr` espera o CI, mescla, apaga a branch e marca os checklists pela API REST (`gh api`), sem `gh pr checks --watch`, `gh pr merge` nem `gh pr edit`, que usam o GraphQL e travaram o merge quando o limite de requisições estourou. A skill `git-criar-branch` diz o que fazer quando o `gh issue develop` falha por esse limite: criar a branch com `git switch -c`, enviar e ligar à tarefa depois; as duas avisam que o `projeto-atualizar-tarefa` também falha e que o status se refaz depois.

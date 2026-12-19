@@ -1,0 +1,67 @@
+#!/bin/sh
+# Acusa as tarefas fechadas de uma milestone sem PR: uma tarefa fechada à mão deixa a versão sem
+# commit para a tag. Uma tarefa tem PR quando foi fechada por um commit (o merge de um PR com
+# "Closes #N") ou quando um PR já mesclado a cita. Tarefa fechada como "não planejada" fica de fora.
+# Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
+# POSIX sh. Requer gh e jq; sem uma das duas, avisa e sai com 0 (falha aberto, como os hooks).
+#
+# Uso: milestone-conferir --milestone "vX.Y.Z · Tema" [--repo DONO/REPO]
+#   --milestone  título da milestone, inteiro ou só a versão (vX.Y.Z)
+#   --repo       repositório (padrão: o do clone atual)
+# Saída: uma linha "#N título" por tarefa fechada sem PR. Sai com 0 se não há nenhuma e com 1 se há.
+# Usa só a API REST: o GraphQL do GitHub tem limite de requisições que já travou o fluxo de merge.
+
+set -eu
+
+erro() { printf 'erro: %s\n' "$1" >&2; exit 2; }
+valor() { [ $# -ge 2 ] && [ -n "$2" ] || erro "a opção $1 precisa de um valor"; }
+
+milestone="" repo=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --milestone) valor "$@"; milestone=$2; shift 2 ;;
+    --repo) valor "$@"; repo=$2; shift 2 ;;
+    *) erro "opção desconhecida: $1" ;;
+  esac
+done
+[ -n "$milestone" ] || erro "informe --milestone"
+
+for ferramenta in gh jq; do
+  command -v "$ferramenta" >/dev/null 2>&1 || {
+    printf 'aviso: %s não encontrado; conferência das tarefas sem PR pulada\n' "$ferramenta" >&2
+    exit 0
+  }
+done
+
+if [ -z "$repo" ]; then
+  repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner) || erro "não consegui descobrir o repositório"
+fi
+
+numero=$(gh api "repos/$repo/milestones?state=all&per_page=100" |
+  jq -r --arg m "$milestone" '[.[] | select(.title == $m or (.title | startswith($m + " ")))][0].number // empty') ||
+  erro "não consegui listar as milestones de $repo"
+[ -n "$numero" ] || erro "milestone não encontrada: $milestone"
+
+tarefas=$(gh api "repos/$repo/issues?milestone=$numero&state=closed&per_page=100" |
+  jq -r '.[] | select(has("pull_request") | not) | select(.state_reason != "not_planned") | [.number, .title] | @tsv') ||
+  erro "não consegui listar as tarefas da milestone"
+
+achou=0
+while IFS="$(printf '\t')" read -r n titulo; do
+  [ -n "$n" ] || continue
+  linha=$(gh api "repos/$repo/issues/$n/timeline?per_page=100" |
+    jq -r '[.[] | select((.event == "closed" and .commit_id != null) or
+      (.event == "cross-referenced" and .source.issue.pull_request.merged_at != null))] | length') ||
+    erro "não consegui ler a linha do tempo de #$n"
+  if [ "$linha" -eq 0 ]; then
+    printf '#%s %s\n' "$n" "$titulo"
+    achou=1
+  fi
+done <<FIM
+$tarefas
+FIM
+
+if [ "$achou" -eq 1 ]; then
+  printf 'tarefas fechadas sem PR em %s: a versão ficaria sem commit para a tag\n' "$milestone" >&2
+  exit 1
+fi
