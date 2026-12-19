@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.9.0 · Referência não resolvida reprova trouxe o input `referencia-nao-resolvida-reprova` do `modelo-livro-quarto.yml`, depois da v2.8.1 · ShellCheck local.
+- Nenhuma versão em andamento: a v2.10.0 · Citação não resolvida reprova trouxe o input `citacao-nao-resolvida-reprova` do `modelo-livro-quarto.yml`, depois da v2.9.0 · Referência não resolvida reprova.
 
 ## Próximo
 

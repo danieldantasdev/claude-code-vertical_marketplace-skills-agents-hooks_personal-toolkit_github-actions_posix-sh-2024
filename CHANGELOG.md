@@ -4,6 +4,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.10.0] · Citação não resolvida reprova - 2026-12-19
+
+### Adicionado
+
+- O `modelo-livro-quarto.yml` ganha o input `citacao-nao-resolvida-reprova` (padrão `false`, então nada muda para quem chama pela tag `v2`): com `true`, o passo "Gerar formatos" falha se o `quarto render` acusar citação não resolvida (`[WARNING] Citeproc: citation CHAVE not found`), citando as linhas; o render sai com status 0 mesmo com o aviso, por isso só a conferência do log pega. Vale também para a citação narrativa sem colchete. O `referencia-nao-resolvida-reprova` não muda, e os dois podem estar ligados juntos. O `renderizar-conferindo.sh` ganha a opção `--citacao-reprova`.
+
 ## [2.9.0] · Referência não resolvida reprova - 2026-12-19
 
 ### Adicionado
