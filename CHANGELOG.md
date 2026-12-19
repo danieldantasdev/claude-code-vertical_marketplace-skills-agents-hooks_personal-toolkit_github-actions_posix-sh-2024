@@ -4,6 +4,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.9.0] · Referência não resolvida reprova - 2026-12-19
+
+### Adicionado
+
+- O `modelo-livro-quarto.yml` ganha o input `referencia-nao-resolvida-reprova` (padrão `false`, então nada muda para quem chama pela tag `v2`): com `true`, o passo "Gerar formatos" mostra a saída de cada `quarto render` e falha se ela acusar referência cruzada não resolvida (`Unable to resolve crossref`), citando as linhas; o status do render nunca se perde. A lógica fica no `renderizar-conferindo.sh`, em `codigos-fontes/testes-de-livro/`, que o modelo traz da tag `versao-do-central` (input novo, padrão `v2`). Cada livro liga o input no seu `livro.yml`.
+
 ## [2.8.1] · ShellCheck local - 2026-12-19
 
 ### Adicionado
