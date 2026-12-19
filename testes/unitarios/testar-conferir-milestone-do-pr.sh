@@ -25,7 +25,7 @@ chmod +x "$falso/gh"
 PATH="$falso:$PATH"
 export PATH REPOSITORIO=dono/repo
 
-roda() { MILESTONE_DO_PR=$1 CORPO_DO_PR=$2 sh "$cmd" ${3:-} 2>&1; }
+roda() { MILESTONE_DO_PR=$1 CORPO_DO_PR=$2 sh "$cmd" ${3:+"$3"} 2>&1; }
 
 saida=$(roda "v2.8.0 · Tema" "Closes #1"); estado=$?
 confere "$estado" 0 "PR e tarefa com milestone passam"
