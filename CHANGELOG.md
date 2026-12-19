@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.7.0] · Fluxo de versão sem GraphQL - 2026-12-18
+
 ### Adicionado
 
 - Comando `milestone-conferir`: lista as tarefas fechadas de uma milestone sem PR (fechadas à mão, sem `Closes #N` mesclado), que deixariam a versão sem commit para a tag. Usa só a API REST e falha aberto sem o `gh` ou o `jq`. A skill `github-mesclar-pr` o roda no passo de fechar a versão e avisa o usuário antes de fechar.
