@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.7.0 · Fluxo de versão sem GraphQL passou o merge da skill `github-mesclar-pr` para a API REST, pôs o `changelog-versao` em ordem decrescente e trouxe o `milestone-conferir`, depois da v2.6.1 · Correção do verificador de links.
+- Nenhuma versão em andamento: a v2.7.1 · Absorvida no milestone-conferir fez o `milestone-conferir` aceitar a tarefa absorvida por outra, depois da v2.7.0 · Fluxo de versão sem GraphQL, que passou o merge da skill `github-mesclar-pr` para a API REST, pôs o `changelog-versao` em ordem decrescente e trouxe o `milestone-conferir`.
 
 ## Próximo
 

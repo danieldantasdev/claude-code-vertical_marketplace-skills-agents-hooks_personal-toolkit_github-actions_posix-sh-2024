@@ -50,7 +50,7 @@ dono_repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
    git switch "$branch" && git pull --ff-only
    changelog-versao --fechar "$versao" --tema "$tema"
    ```
-   O `milestone-conferir` lista as tarefas da milestone fechadas sem PR (fechadas à mão, sem `Closes #N` mesclado), que deixariam a versão sem commit para a tag. Com alguma na lista, parar e avisar o usuário antes de fechar a versão: reabrir a tarefa e fazê-la por PR, ou tirá-la da milestone. Sem o `gh` ou o `jq`, o comando só avisa e não bloqueia.
+   O `milestone-conferir` lista as tarefas da milestone fechadas sem PR (fechadas à mão, sem `Closes #N` mesclado), que deixariam a versão sem commit para a tag. Com alguma na lista, parar e avisar o usuário antes de fechar a versão: reabrir a tarefa e fazê-la por PR, ou tirá-la da milestone. Tarefa absorvida por outra (comentário "Absorvida pela tarefa #N", "dono/repo#N" ou "#N do central") só deixa de ser acusada quando a tarefa que a absorveu está fechada com PR; o comando diz qual foi, e a fechada à mão sem motivo continua acusada. Sem o `gh` ou o `jq`, o comando só avisa e não bloqueia.
    O conteúdo de `## [Não lançado]` vira `## [X.Y.Z] · Tema - AAAA-MM-DD` e a seção "Não lançado" fica vazia para a próxima versão. No mesmo commit, atualizar o `ROADMAP.md` (a versão sai de "Agora"). Commit `docs(changelog): fecha a versão X.Y.Z`, enviar a branch e esperar o CI. Sem `CHANGELOG.md` no repositório, pular este passo.
 
 ## Mesclar e limpar
