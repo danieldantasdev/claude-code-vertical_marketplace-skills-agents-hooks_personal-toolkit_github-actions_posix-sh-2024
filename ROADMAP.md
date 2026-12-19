@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.6.1 · Correção do verificador de links corrigiu o falso positivo do `verificar-links.sh`, entregue na v2.6.0 junto com o `modelo-verificar-links.yml`.
+- Nenhuma versão em andamento: a v2.7.0 · Fluxo de versão sem GraphQL passou o merge da skill `github-mesclar-pr` para a API REST, pôs o `changelog-versao` em ordem decrescente e trouxe o `milestone-conferir`, depois da v2.6.1 · Correção do verificador de links.
 
 ## Próximo
 
