@@ -53,6 +53,40 @@ confere "$(printf '%s\n' "$saida" | grep -c 'Unable to resolve crossref')" 1 "se
 saida=$(STATUS_QUARTO=5 sh "$cmd" quarto render --to epub 2>&1); estado=$?
 confere "$estado" 5 "sem a opção, o status do render também é preservado"
 
+# Citação não resolvida (Citeproc): padrão próprio, com a opção --citacao-reprova
+CITACAO='[WARNING] Citeproc: citation chave-que-nao-existe not found'
+
+saida=$(SAIDA_ERR="$CITACAO" sh "$cmd" --citacao-reprova quarto render --to epub 2>&1); estado=$?
+confere "$estado" 1 "citação não resolvida com a opção ligada, falha"
+confere "$(printf '%s\n' "$saida" | grep -c "^::error::.*citação não resolvida")" 1 "mensagem de erro da citação, em português"
+confere "$(printf '%s\n' "$saida" | grep -c 'Citeproc: citation chave-que-nao-existe not found')" 2 "mostra a saída do render e cita a linha da citação no erro"
+
+saida=$(SAIDA_OUT="Output created: livro.epub" sh "$cmd" --citacao-reprova quarto render --to epub 2>&1); estado=$?
+confere "$estado" 0 "sem citação não resolvida, passa"
+
+saida=$(sh "$cmd" --citacao-reprova quarto render --to epub 2>&1); estado=$?
+confere "$estado" 0 "log vazio passa com a opção da citação"
+
+saida=$(SAIDA_ERR="$CITACAO" sh "$cmd" --referencia-reprova quarto render --to epub 2>&1); estado=$?
+confere "$estado" 0 "a citação não resolvida não reprova só com a opção da referência"
+
+saida=$(SAIDA_ERR="$AVISO" sh "$cmd" --citacao-reprova quarto render --to epub 2>&1); estado=$?
+confere "$estado" 0 "a referência cruzada não reprova só com a opção da citação"
+
+saida=$(SAIDA_ERR="$CITACAO" sh "$cmd" quarto render --to epub 2>&1); estado=$?
+confere "$estado" 0 "sem opção, a citação não resolvida não reprova"
+
+saida=$(STATUS_QUARTO=4 SAIDA_ERR="$CITACAO" sh "$cmd" --citacao-reprova quarto render --to epub 2>&1); estado=$?
+confere "$estado" 4 "o status do render vale mais que a citação"
+
+saida=$(SAIDA_ERR="$AVISO
+$CITACAO" sh "$cmd" --referencia-reprova --citacao-reprova quarto render --to epub 2>&1); estado=$?
+confere "$estado" 1 "as duas opções juntas falham com os dois avisos"
+confere "$(printf '%s\n' "$saida" | grep -c '^::error::')" 2 "as duas opções juntas acusam as duas coisas"
+
+saida=$(SAIDA_ERR="$CITACAO" sh "$cmd" --citacao-reprova --referencia-reprova quarto render --to epub 2>&1); estado=$?
+confere "$estado" 1 "a ordem das opções não importa"
+
 saida=$(sh "$cmd" 2>&1); estado=$?
 confere "$estado" 2 "sem comando, falha"
 confere "$saida" "erro: informe o comando do render (por exemplo: quarto render --to epub)" "mensagem em português sem comando"
