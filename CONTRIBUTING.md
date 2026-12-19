@@ -30,6 +30,10 @@ Na raiz ficam só três pastas, além dos arquivos `.md`, da licença, do `.gith
 | `testes/integracoes/` | Testes de partes trabalhando juntas |
 | `testes/arquiteturas/` | Testes das regras de organização e de dependência |
 
+## Antes de abrir o PR
+
+Rode os testes (`for t in testes/*/*.sh; do sh "$t" || exit 1; done`) e instale o ShellCheck e o actionlint, que o CI também roda: `brew install shellcheck actionlint`. O teste de arquitetura roda os dois quando estão instalados e só avisa quando não estão; para rodar um deles à mão: `sh codigos-fontes/workflows/rodar-linters.sh shellcheck` (ou `actionlint`).
+
 ## Regras
 
 - A `main` é protegida: nada é enviado direto para ela.
