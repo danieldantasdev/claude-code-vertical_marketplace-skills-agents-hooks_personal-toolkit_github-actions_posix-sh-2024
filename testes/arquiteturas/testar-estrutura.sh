@@ -111,5 +111,14 @@ for nome in github-criar-pr github-criar-tarefa; do
   if grep -qi 'sem milestone' "codigos-fontes/plugins/base/skills/$nome/SKILL.md"; then ok "$nome não deixa tarefa ou PR sem milestone"; else falha "$nome não diz que tarefa e PR sempre têm milestone"; fi
 done
 
+# 13. ShellCheck e actionlint limpos, como no CI (sem a ferramenta instalada, só avisa)
+for ferramenta in shellcheck actionlint; do
+  if command -v "$ferramenta" >/dev/null 2>&1; then
+    if sh codigos-fontes/workflows/rodar-linters.sh "$ferramenta" >/dev/null 2>&1; then ok "$ferramenta limpo"; else falha "$ferramenta acusou problemas (rode: sh codigos-fontes/workflows/rodar-linters.sh $ferramenta)"; fi
+  else
+    printf 'aviso: %s não encontrado; conferência pulada (instale com: brew install %s)\n' "$ferramenta" "$ferramenta"
+  fi
+done
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

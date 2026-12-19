@@ -4,6 +4,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.8.1] · ShellCheck local - 2026-12-19
+
+### Adicionado
+
+- O teste de arquitetura roda o ShellCheck e o actionlint nos mesmos arquivos do CI quando estão instalados e só avisa quando não estão, para o erro aparecer antes do PR (`codigos-fontes/workflows/rodar-linters.sh`, que o `ci.yml` também usa para o ShellCheck). O `CONTRIBUTING.md` e o `PADROES.md` dizem como instalar e rodar.
+
 ## [2.8.0] · Milestone obrigatória e merge sem GraphQL - 2026-12-19
 
 ### Adicionado

@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.8.0 · Milestone obrigatória e merge sem GraphQL fez a `github-criar-pr` e a `github-criar-tarefa` exigirem milestone, trouxe a checagem no CI do PR sem milestone e tirou o GraphQL do passo de fechar a versão da `github-mesclar-pr`, depois da v2.7.1 · Absorvida no milestone-conferir.
+- Nenhuma versão em andamento: a v2.8.1 · ShellCheck local fez o teste de arquitetura rodar o ShellCheck e o actionlint quando instalados, depois da v2.8.0 · Milestone obrigatória e merge sem GraphQL.
 
 ## Próximo
 

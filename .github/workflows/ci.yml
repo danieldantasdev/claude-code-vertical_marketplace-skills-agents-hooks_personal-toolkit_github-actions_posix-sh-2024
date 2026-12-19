@@ -21,7 +21,7 @@ jobs:
       - name: ShellCheck (POSIX sh)
         shell: sh
         run: |
-          { find . -name '*.sh' -not -path './.git/*'; find codigos-fontes/plugins/*/bin -type f; find . -path '*/.githooks/*' -type f -not -path './.git/*'; } | xargs shellcheck --shell=sh --external-sources --source-path=SCRIPTDIR
+          sh codigos-fontes/workflows/rodar-linters.sh shellcheck
 
       - name: Testes unitários
         shell: sh
