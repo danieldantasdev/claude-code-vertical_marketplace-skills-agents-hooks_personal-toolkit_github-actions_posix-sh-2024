@@ -21,7 +21,7 @@ echo "$*" >>"$(dirname "$0")/chamadas"
 case "$1 $2" in
   "repo view") echo dono/repo ;;
   "api repos/dono/repo/milestones?state=all&per_page=100")
-    printf '%s\n' '[{"number":7,"title":"v2.7.0 · Tema"},{"number":8,"title":"v2.8.0 · Outro"}]' ;;
+    printf '%s\n' '[{"number":7,"title":"v2.7.0 · Tema"},{"number":8,"title":"v2.8.0 · Outro"},{"number":9,"title":"v2.9.0 · Absorvidas"}]' ;;
   "api repos/dono/repo/issues?milestone=7&state=closed&per_page=100")
     printf '%s\n' '[{"number":1,"title":"com PR","state_reason":"completed"},{"number":2,"title":"fechada à mão","state_reason":"completed"},{"number":3,"title":"citada por PR","state_reason":"completed"},{"number":4,"title":"PR aberto","state_reason":"completed"},{"number":5,"title":"cancelada","state_reason":"not_planned"},{"number":6,"title":"é um PR","state_reason":null,"pull_request":{}}]' ;;
   "api repos/dono/repo/issues?milestone=8&state=closed&per_page=100") echo '[]' ;;
@@ -29,6 +29,24 @@ case "$1 $2" in
   "api repos/dono/repo/issues/2/timeline?per_page=100") echo '[{"event":"closed","commit_id":null}]' ;;
   "api repos/dono/repo/issues/3/timeline?per_page=100") echo '[{"event":"closed","commit_id":null},{"event":"cross-referenced","source":{"issue":{"pull_request":{"merged_at":"2026-12-18T10:00:00Z"}}}}]' ;;
   "api repos/dono/repo/issues/4/timeline?per_page=100") echo '[{"event":"closed","commit_id":null},{"event":"cross-referenced","source":{"issue":{"pull_request":{"merged_at":null}}}}]' ;;
+  "api repos/dono/repo/issues?milestone=9&state=closed&per_page=100")
+    printf '%s\n' '[{"number":7,"title":"absorvida e feita","state_reason":"completed"},{"number":9,"title":"absorvida por tarefa sem PR","state_reason":"completed"},{"number":11,"title":"absorvida por outro repo","state_reason":"completed"},{"number":12,"title":"absorvida pelo central","state_reason":"completed"},{"number":13,"title":"absorvida por tarefa aberta","state_reason":"completed"},{"number":15,"title":"fechada sem motivo","state_reason":"completed"}]' ;;
+  "api repos/dono/repo/issues/7/comments?per_page=100") echo '[{"body":"Absorvida pela tarefa #8"}]' ;;
+  "api repos/dono/repo/issues/9/comments?per_page=100") echo '[{"body":"Absorvida pela tarefa #10."}]' ;;
+  "api repos/dono/repo/issues/11/comments?per_page=100") echo '[{"body":"absorvida pela tarefa outro/repo#5"}]' ;;
+  "api repos/dono/repo/issues/12/comments?per_page=100") echo '[{"body":"Fechada: absorvida pela tarefa #73 do central"}]' ;;
+  "api repos/dono/repo/issues/13/comments?per_page=100") echo '[{"body":"Absorvida pela tarefa #14"}]' ;;
+  "api repos/dono/repo/issues/8") echo '{"number":8,"state":"closed"}' ;;
+  "api repos/dono/repo/issues/10") echo '{"number":10,"state":"closed"}' ;;
+  "api repos/dono/repo/issues/14") echo '{"number":14,"state":"open"}' ;;
+  "api repos/outro/repo/issues/5") echo '{"number":5,"state":"closed"}' ;;
+  "api repos/central/repo/issues/73") echo '{"number":73,"state":"closed"}' ;;
+  "api repos/dono/repo/issues/"*"/timeline?per_page=100"|"api repos/outro/repo/issues/"*"/timeline?per_page=100"|"api repos/central/repo/issues/"*"/timeline?per_page=100")
+    case "$2" in
+      */issues/7/* | */issues/9/* | */issues/10/* | */issues/11/* | */issues/12/* | */issues/13/* | */issues/15/*) echo '[{"event":"closed","commit_id":null}]' ;;
+      *) echo '[{"event":"closed","commit_id":"abc"}]' ;;
+    esac ;;
+  "api repos/dono/repo/issues/"*"/comments?per_page=100") echo '[]' ;;
   *) exit 1 ;;
 esac
 GH
@@ -61,6 +79,15 @@ sh "$cmd" >/dev/null 2>&1
 confere "$?" 2 "exige --milestone"
 sh "$cmd" --outra >/dev/null 2>&1
 confere "$?" 2 "recusa opção desconhecida"
+
+# Tarefa absorvida por outra: deixa de ser acusada só quando a tarefa que absorveu está fechada com PR
+saida=$(sh "$cmd" --milestone v2.9.0 --central central/repo 2>"$falso/erros")
+confere "$?" 1 "absorvida: sai com 1 enquanto houver achado"
+confere "$(printf '%s\n' "$saida" | tr '\n' '|')" "#9 absorvida por tarefa sem PR [absorvida por dono/repo#10, que não está fechada com PR]|#13 absorvida por tarefa aberta [absorvida por dono/repo#14, que não está fechada com PR]|#15 fechada sem motivo|" "absorvida por tarefa sem PR ou aberta continua acusada, e a fechada sem motivo também"
+confere "$(grep -c 'absorvida por .*, fechada com PR' "$falso/erros")" 3 "mostra, para cada absorvida aceita, qual tarefa a absorveu"
+confere "$(grep -c '#7 absorvida e feita: absorvida por dono/repo#8, fechada com PR' "$falso/erros")" 1 "absorvida por tarefa do mesmo repositório"
+confere "$(grep -c '#11 .*outro/repo#5' "$falso/erros")" 1 "absorvida por tarefa de outro repositório (dono/repo#N)"
+confere "$(grep -c '#12 .*central/repo#73' "$falso/erros")" 1 "\"do central\" usa o repositório de --central"
 
 # Sem o jq, falha aberto: avisa e não bloqueia
 sem_jq=$(mktemp -d)

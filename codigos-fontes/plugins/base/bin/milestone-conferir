@@ -2,12 +2,15 @@
 # Acusa as tarefas fechadas de uma milestone sem PR: uma tarefa fechada à mão deixa a versão sem
 # commit para a tag. Uma tarefa tem PR quando foi fechada por um commit (o merge de um PR com
 # "Closes #N") ou quando um PR já mesclado a cita. Tarefa fechada como "não planejada" fica de fora.
+# Tarefa absorvida por outra (comentário "Absorvida pela tarefa #N", "dono/repo#N" ou "#N do central")
+# deixa de ser acusada só quando a tarefa que a absorveu está fechada com PR; a saída de erro diz qual.
 # Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
 # POSIX sh. Requer gh e jq; sem uma das duas, avisa e sai com 0 (falha aberto, como os hooks).
 #
-# Uso: milestone-conferir --milestone "vX.Y.Z · Tema" [--repo DONO/REPO]
+# Uso: milestone-conferir --milestone "vX.Y.Z · Tema" [--repo DONO/REPO] [--central DONO/REPO]
 #   --milestone  título da milestone, inteiro ou só a versão (vX.Y.Z)
 #   --repo       repositório (padrão: o do clone atual)
+#   --central    repositório a que "#N do central" se refere (padrão: o repositório central do mesmo dono)
 # Saída: uma linha "#N título" por tarefa fechada sem PR. Sai com 0 se não há nenhuma e com 1 se há.
 # Usa só a API REST: o GraphQL do GitHub tem limite de requisições que já travou o fluxo de merge.
 
@@ -16,11 +19,12 @@ set -eu
 erro() { printf 'erro: %s\n' "$1" >&2; exit 2; }
 valor() { [ $# -ge 2 ] && [ -n "$2" ] || erro "a opção $1 precisa de um valor"; }
 
-milestone="" repo=""
+milestone="" repo="" central=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --milestone) valor "$@"; milestone=$2; shift 2 ;;
     --repo) valor "$@"; repo=$2; shift 2 ;;
+    --central) valor "$@"; central=$2; shift 2 ;;
     *) erro "opção desconhecida: $1" ;;
   esac
 done
@@ -46,17 +50,41 @@ tarefas=$(gh api "repos/$repo/issues?milestone=$numero&state=closed&per_page=100
   jq -r '.[] | select(has("pull_request") | not) | select(.state_reason != "not_planned") | [.number, .title] | @tsv') ||
   erro "não consegui listar as tarefas da milestone"
 
+[ -n "$central" ] || central="${repo%%/*}/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024"
+
+# Conta os eventos que provam um PR na linha do tempo da tarefa $2 do repositório $1.
+com_pr() {
+  gh api "repos/$1/issues/$2/timeline?per_page=100" |
+    jq -r '[.[] | select((.event == "closed" and .commit_id != null) or
+      (.event == "cross-referenced" and .source.issue.pull_request.merged_at != null))] | length'
+}
+
+# Tarefa que absorveu a $1, no formato "repositório numero" (vazio se nenhum comentário a cita).
+absorvedora() {
+  gh api "repos/$repo/issues/$1/comments?per_page=100" |
+    jq -r --arg repo "$repo" --arg central "$central" '
+      [.[].body | capture("absorvid[ao] pel[ao] tarefa (?<r>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)?#(?<n>[0-9]+)(?<c> d[oa] central)?"; "i")][0]
+      | select(. != null) | "\(if .r != null then .r elif .c != null then $central else $repo end) \(.n)"'
+}
+
 achou=0
 while IFS="$(printf '\t')" read -r n titulo; do
   [ -n "$n" ] || continue
-  linha=$(gh api "repos/$repo/issues/$n/timeline?per_page=100" |
-    jq -r '[.[] | select((.event == "closed" and .commit_id != null) or
-      (.event == "cross-referenced" and .source.issue.pull_request.merged_at != null))] | length') ||
-    erro "não consegui ler a linha do tempo de #$n"
-  if [ "$linha" -eq 0 ]; then
-    printf '#%s %s\n' "$n" "$titulo"
-    achou=1
+  linha=$(com_pr "$repo" "$n") || erro "não consegui ler a linha do tempo de #$n"
+  [ "$linha" -eq 0 ] || continue
+  nota=""
+  absorvida=$(absorvedora "$n") || erro "não consegui ler os comentários de #$n"
+  if [ -n "$absorvida" ]; then
+    repo_a=${absorvida% *}; num_a=${absorvida#* }
+    estado=$(gh api "repos/$repo_a/issues/$num_a" 2>/dev/null | jq -r .state 2>/dev/null || true)
+    if [ "$estado" = closed ] && [ "$(com_pr "$repo_a" "$num_a" 2>/dev/null || echo 0)" -gt 0 ]; then
+      printf '#%s %s: absorvida por %s#%s, fechada com PR\n' "$n" "$titulo" "$repo_a" "$num_a" >&2
+      continue
+    fi
+    nota=" [absorvida por $repo_a#$num_a, que não está fechada com PR]"
   fi
+  printf '#%s %s%s\n' "$n" "$titulo" "$nota"
+  achou=1
 done <<FIM
 $tarefas
 FIM
