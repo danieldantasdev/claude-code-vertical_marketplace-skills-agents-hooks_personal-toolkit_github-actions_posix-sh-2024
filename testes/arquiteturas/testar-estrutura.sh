@@ -105,5 +105,10 @@ skill=codigos-fontes/plugins/base/skills/github-mesclar-pr/SKILL.md
 if grep -q 'open_issues' "$skill"; then falha "github-mesclar-pr usa open_issues, que conta PRs"; else ok "github-mesclar-pr não usa open_issues"; fi
 if grep -q 'gh issue list --milestone' "$skill"; then ok "github-mesclar-pr conta só issues da milestone"; else falha "github-mesclar-pr não conta só issues da milestone"; fi
 
+# 12. Tarefa e PR sempre têm milestone: as skills github-criar-pr e github-criar-tarefa dizem isso
+for nome in github-criar-pr github-criar-tarefa; do
+  if grep -qi 'sem milestone' "codigos-fontes/plugins/base/skills/$nome/SKILL.md"; then ok "$nome não deixa tarefa ou PR sem milestone"; else falha "$nome não diz que tarefa e PR sempre têm milestone"; fi
+done
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

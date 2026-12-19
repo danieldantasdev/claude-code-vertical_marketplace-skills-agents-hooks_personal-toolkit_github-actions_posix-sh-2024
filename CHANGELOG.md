@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Corrigido
+
+- A skill `github-criar-pr` para quando a tarefa não tem milestone e manda anexar uma (propondo criar a milestone, se faltar) antes de abrir o PR, e a `github-criar-tarefa` não cria tarefa sem milestone: tarefa e PR sempre têm milestone.
+
 ## [2.7.1] · Absorvida no milestone-conferir - 2026-12-19
 
 ### Corrigido
