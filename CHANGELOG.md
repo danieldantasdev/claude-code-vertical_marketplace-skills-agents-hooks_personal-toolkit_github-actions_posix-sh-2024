@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Adicionado
+
+- O `modelo-changelog.yml` ganha o job `milestone`, que confere que o PR e a tarefa que ele fecha (`Closes #N`) têm milestone: aviso por padrão e erro com o parâmetro novo `milestone-obrigatoria: true`, que o `changelog.yml` deste repositório liga. O PADROES.md ganha a seção "GitHub" com a regra.
+
 ### Corrigido
 
 - A skill `github-criar-pr` para quando a tarefa não tem milestone e manda anexar uma (propondo criar a milestone, se faltar) antes de abrir o PR, e a `github-criar-tarefa` não cria tarefa sem milestone: tarefa e PR sempre têm milestone.
