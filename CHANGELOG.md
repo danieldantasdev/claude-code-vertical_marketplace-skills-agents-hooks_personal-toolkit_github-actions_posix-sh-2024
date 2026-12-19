@@ -7,6 +7,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 ### Corrigido
 
 - A skill `github-criar-pr` para quando a tarefa não tem milestone e manda anexar uma (propondo criar a milestone, se faltar) antes de abrir o PR, e a `github-criar-tarefa` não cria tarefa sem milestone: tarefa e PR sempre têm milestone.
+- A skill `github-mesclar-pr` conta as tarefas abertas da milestone, no passo de fechar a versão, pela API REST (`issues?milestone=`, sem os PRs) em vez de `gh issue list`, que usa o GraphQL; o teste de arquitetura passa a conferir isso. O fluxo de merge inteiro roda sem GraphQL.
 
 ## [2.7.1] · Absorvida no milestone-conferir - 2026-12-19
 

@@ -40,10 +40,11 @@ dono_repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
    ```
    Conferir que não sobrou nenhum `- [ ]`: `gh api "repos/$dono_repo/issues/$tarefa" --jq .body | grep -c '\[ \]'` deve dar 0. Nunca mesclar com item feito sem marcar.
 5. **Documentação em dia**: o PR atualiza o `CHANGELOG.md` (item em `## [Não lançado]`) ou tem o rótulo `sem changelog`, e os demais documentos afetados (README, CLAUDE.md, ROADMAP, registros de decisão e, havendo `documentacoes/diagramas/`, os diagramas que o diff toca) foram conferidos, como na skill `github-criar-pr`; o item "Diagramas conferidos" do PR está marcado. Faltando algo, completar na branch do PR (commit `docs`) e esperar o CI antes de mesclar. O workflow `changelog` também confere isso.
-6. **Fechar a versão no último PR da milestone**: o PR é o último quando a única tarefa aberta da milestone é a dele (`$tarefa`). Contar só tarefas com `gh issue list`, nunca o contador da milestone na API, que conta também os PRs abertos, inclusive o deste merge. Se a tarefa não estiver na milestone do PR, a lista não bate e o PR não é o último. Sendo o último, a versão é fechada **na branch do PR, antes do merge**, porque a main não aceita commit direto:
+6. **Fechar a versão no último PR da milestone**: o PR é o último quando a única tarefa aberta da milestone é a dele (`$tarefa`). Contar só tarefas, nunca o contador da milestone na API, que conta também os PRs abertos, inclusive o deste merge: a lista `issues?milestone=` da REST traz PRs junto, então o filtro `has("pull_request") | not` os tira. Se a tarefa não estiver na milestone do PR, a lista não bate e o PR não é o último. Sendo o último, a versão é fechada **na branch do PR, antes do merge**, porque a main não aceita commit direto:
    ```sh
    milestone=$(gh api "repos/$dono_repo/pulls/$pr" --jq .milestone.title)   # ex.: "v1.5.0 · Tema"
-   abertas=$(gh issue list --milestone "$milestone" --state open --json number --jq 'map(.number) | join(",")')
+   numero=$(gh api "repos/$dono_repo/pulls/$pr" --jq .milestone.number)
+   abertas=$(gh api "repos/$dono_repo/issues?milestone=$numero&state=open&per_page=100" --jq '[.[] | select(has("pull_request") | not) | .number] | join(",")')
    [ "$abertas" = "$tarefa" ] || echo "não é o último PR da milestone: tarefas abertas $abertas"
    versao=${milestone%% *}; tema=${milestone#* · }
    milestone-conferir --milestone "$milestone" || echo "avise o usuário: tarefa fechada sem PR"
