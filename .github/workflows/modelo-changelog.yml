@@ -1,11 +1,22 @@
 # Confere que o PR registra a mudança no CHANGELOG.md (seção "Não lançado").
 # Para mudanças só internas, sem efeito para quem usa, aplique o rótulo "sem changelog".
+# Confere também que o PR e a tarefa que ele fecha têm milestone: aviso por padrão, erro com
+# "milestone-obrigatoria: true". O rótulo "sem changelog" não dispensa essa conferência.
 # Workflow reutilizável: os repositórios criados pela skill github-criar-repositorio só chamam este
 # arquivo pela tag v2, sem copiar o conteúdo (ADR008). Este repositório também o chama, pelo changelog.yml.
 name: "modelo reutilizável: changelog"
 
 on:
   workflow_call:
+    inputs:
+      milestone-obrigatoria:
+        description: "PR ou tarefa sem milestone falha a conferência; desligado, só avisa"
+        type: boolean
+        default: false
+      versao-do-central:
+        description: "Tag (ou commit) deste repositório de onde vem o script da conferência de milestone"
+        type: string
+        default: v2
 
 permissions:
   contents: read
@@ -30,3 +41,25 @@ jobs:
             echo "::error file=CHANGELOG.md::O PR não altera o CHANGELOG.md. Registre a mudança em \"Não lançado\" ou aplique o rótulo \"sem changelog\"."
             exit 1
           fi
+
+  milestone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024
+          ref: ${{ inputs.versao-do-central }}
+          path: .central
+
+      - name: PR e tarefa com milestone
+        shell: sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORIO: ${{ github.repository }}
+          MILESTONE_DO_PR: ${{ github.event.pull_request.milestone.title }}
+          CORPO_DO_PR: ${{ github.event.pull_request.body }}
+          OBRIGATORIA: ${{ inputs.milestone-obrigatoria }}
+        run: |
+          set --
+          [ "$OBRIGATORIA" = true ] || set -- --aviso
+          sh .central/codigos-fontes/workflows/conferir-milestone-do-pr.sh "$@"

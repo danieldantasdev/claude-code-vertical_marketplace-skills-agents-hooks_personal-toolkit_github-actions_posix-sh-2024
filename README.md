@@ -115,7 +115,7 @@ Um repositório criado pela skill `github-criar-repositorio` já nasce com esses
 | `documentacoes/registros-de-decisao-de-arquitetura/` | Índice e modelo de registro de decisão de arquitetura |
 | `.github/ISSUE_TEMPLATE/` | Modelos Funcionalidade, Erro e Tarefa, já com o tipo de issue; issue em branco desligada |
 | `.github/pull_request_template.md` | As seções do PR (O que mudou, Tarefa, Como testar, Checklist, Observações) |
-| `.github/workflows/changelog.yml` | Recusa PR sem mudança no CHANGELOG, salvo com o rótulo `sem changelog`; só chama o `modelo-changelog.yml@v2` daqui |
+| `.github/workflows/changelog.yml` | Recusa PR sem mudança no CHANGELOG, salvo com o rótulo `sem changelog`, e PR ou tarefa sem milestone; só chama o `modelo-changelog.yml` daqui |
 | `.github/workflows/publicar.yml` | Depois do merge na `main`, publica a versão fechada no CHANGELOG (tag, release, milestone); no livro, também o EPUB e o PDF; só chama o `modelo-publicar.yml@v2` daqui |
 | `.github/FUNDING.yml` | Botão "Sponsor" ligado ao GitHub Sponsors do Daniel (`github: [danieldantasdev]`); a skill liga a opção "Sponsorships" pela API (GraphQL `updateRepository` com `hasSponsorshipsEnabled`) |
 | `.github/CODEOWNERS` | O Daniel como revisor de tudo |
@@ -187,7 +187,7 @@ jobs:
 
 | Workflow | Para |
 | --- | --- |
-| `modelo-changelog.yml` | Recusa PR sem mudança no `CHANGELOG.md` (salvo com o rótulo `sem changelog`) |
+| `modelo-changelog.yml` | Recusa PR sem mudança no `CHANGELOG.md` (salvo com o rótulo `sem changelog`) e confere que o PR e a tarefa que ele fecha têm milestone: aviso por padrão, erro com `milestone-obrigatoria: true` (este repositório) |
 | `modelo-testes-livro.yml` | Roda os testes de um livro em três jobs: unitários (`testes/unitarios/**/testar*.sh`), integração (`dotnet test` em `testes/integracoes/` e os `testar*.sh` de lá, com os SDKs de `dotnet-versoes`) e arquitetura (as regras de `codigos-fontes/testes-de-livro/`); pasta sem testes avisa e passa |
 | `modelo-verificar-links.yml` | Verifica os links do `referencias.bib` de um livro e abre uma tarefa por link quebrado (404, 410 ou falha de DNS); 401, 403, 429, 5xx e tempo esgotado ficam só no resumo. Não bloqueia nada; o livro o chama toda semana e à mão, nunca em PR |
 | `modelo-livro-quarto.yml` | Gera EPUB e PDF com Quarto e valida o EPUB com o EPUBCheck (um erro só avisa; `epubcheck-reprova: true` faz o job falhar, e `validar-epub: false` desliga o passo); em tags, anexa à release |
@@ -208,7 +208,7 @@ for t in testes/unitarios/*.sh testes/integracoes/*.sh testes/arquiteturas/*.sh;
 claude plugin validate .
 ```
 
-- **Unitários** (`testes/unitarios/`): hooks e os comandos `changelog-versao`, `milestone-conferir` e `repositorios-listar`, com entradas simuladas (um `gh` falso no PATH).
+- **Unitários** (`testes/unitarios/`): hooks, o `conferir-milestone-do-pr.sh` e os comandos `changelog-versao`, `milestone-conferir` e `repositorios-listar`, com entradas simuladas (um `gh` falso no PATH).
 - **Integração** (`testes/integracoes/`): cria um repositório simulado de cada modelo e confere pastas, arquivos de comunidade, marcadores e commit único; roda o `tarefas-executar` com git de verdade, um remoto local e `docker` e `gh` simulados.
 - **Arquitetura** (`testes/arquiteturas/`): raiz organizada, testes nas três pastas, marketplace apontando para o plugin com a mesma versão, cada skill com `SKILL.md`, cada agente com `name` e `description`, scripts em POSIX sh e hooks do `hooks.json` existentes.
 

@@ -25,6 +25,10 @@ As regras que o código deste repositório segue. O agente lê este arquivo ante
 - Nomes de arquivos, variáveis, funções e mensagens em português, sem acento em nomes de arquivo e de variável.
 - O motivo de uma correção vai no commit e no PR, não em comentário. Comentário explica o que o código não deixa claro, como uma limitação da API.
 
+## GitHub
+
+- Tarefa e PR sempre têm milestone `vX.Y.Z · Tema`. O CI confere (`modelo-changelog.yml`, job `milestone`): neste repositório a falta é erro; nos repositórios gerados, aviso, até a regra apertar.
+
 ## Testes
 
 - Comportamento novo ou corrigido ganha um caso de teste na pasta certa: `unitarios/` (uma parte isolada, com entrada simulada), `integracoes/` (partes juntas) ou `arquiteturas/` (regras de organização).

@@ -1,10 +1,11 @@
 # Confere que os PRs deste repositório registram a mudança no CHANGELOG.md, com o mesmo
-# workflow reutilizável que os repositórios gerados chamam (modelo-changelog.yml).
+# workflow reutilizável que os repositórios gerados chamam (modelo-changelog.yml). Aqui, PR ou tarefa
+# sem milestone também falha; nos repositórios gerados é só aviso, até a regra apertar.
 name: "changelog"
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    types: [opened, synchronize, reopened, labeled, unlabeled, milestoned, demilestoned]
 
 permissions:
   contents: read
@@ -12,3 +13,6 @@ permissions:
 jobs:
   changelog:
     uses: ./.github/workflows/modelo-changelog.yml
+    with:
+      milestone-obrigatoria: true
+      versao-do-central: ${{ github.event.pull_request.head.sha }}
