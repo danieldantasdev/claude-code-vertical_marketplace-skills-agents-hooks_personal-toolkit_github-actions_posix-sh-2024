@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.7.1 · Absorvida no milestone-conferir fez o `milestone-conferir` aceitar a tarefa absorvida por outra, depois da v2.7.0 · Fluxo de versão sem GraphQL, que passou o merge da skill `github-mesclar-pr` para a API REST, pôs o `changelog-versao` em ordem decrescente e trouxe o `milestone-conferir`.
+- Nenhuma versão em andamento: a v2.8.0 · Milestone obrigatória e merge sem GraphQL fez a `github-criar-pr` e a `github-criar-tarefa` exigirem milestone, trouxe a checagem no CI do PR sem milestone e tirou o GraphQL do passo de fechar a versão da `github-mesclar-pr`, depois da v2.7.1 · Absorvida no milestone-conferir.
 
 ## Próximo
 
