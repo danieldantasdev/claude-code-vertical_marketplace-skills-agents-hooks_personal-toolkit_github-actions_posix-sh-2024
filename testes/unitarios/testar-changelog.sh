@@ -46,5 +46,39 @@ set +e
 sh "$cmd" --fechar v1.1.0 --tema "De novo" --arquivo "$arquivo" >/dev/null 2>&1; confere $? 2 "não fecha a mesma versão duas vezes"
 set -e
 
+# Ordem decrescente: a versão fechada entra antes da primeira seção de versão menor.
+ordem() { grep -o '^## \[[0-9.]*\]' "$1" | tr -d '#[] ' | tr '\n' ' '; }
+base_ordem() {
+  cat >"$1" <<'FIM'
+# Histórico de mudanças
+
+## [Não lançado]
+
+### Corrigido
+
+- corrige algo
+
+## [1.0.0] · Estrutura inicial - 2026-01-01
+
+- primeira versão
+
+## [0.7.0] · Antiga - 2025-12-01
+
+- versão antiga
+FIM
+}
+base_ordem "$dir/abaixo.md"
+sh "$cmd" --fechar v0.8.0 --tema "Meio" --data 2026-02-01 --arquivo "$dir/abaixo.md" >/dev/null
+confere "$(ordem "$dir/abaixo.md")" "1.0.0 0.8.0 0.7.0 " "versão menor entra no meio, em ordem decrescente"
+base_ordem "$dir/acima.md"
+sh "$cmd" --fechar v1.1.0 --tema "Topo" --data 2026-02-01 --arquivo "$dir/acima.md" >/dev/null
+confere "$(ordem "$dir/acima.md")" "1.1.0 1.0.0 0.7.0 " "versão maior entra no topo"
+base_ordem "$dir/fim.md"
+sh "$cmd" --fechar v0.1.0 --tema "Fim" --data 2026-02-01 --arquivo "$dir/fim.md" >/dev/null
+confere "$(ordem "$dir/fim.md")" "1.0.0 0.7.0 0.1.0 " "versão menor que todas vai para o fim"
+confere "$(sh "$cmd" --notas v0.8.0 --arquivo "$dir/abaixo.md" | tr '\n' '|')" "### Corrigido||- corrige algo|" "notas da versão fechada no meio"
+confere "$(sh "$cmd" --notas v1.0.0 --arquivo "$dir/abaixo.md" | tr '\n' '|')" "- primeira versão|" "versão vizinha segue intacta"
+confere "$(sed -n '/^## \[0.8.0\]/,/^## \[0.7.0\]/p' "$dir/abaixo.md" | grep -c '^$')" 3 "linhas em branco entre as seções"
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

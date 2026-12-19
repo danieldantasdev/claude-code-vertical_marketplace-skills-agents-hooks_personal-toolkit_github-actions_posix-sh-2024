@@ -7,6 +7,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 ### Corrigido
 
 - A skill `github-mesclar-pr` espera o CI, mescla, apaga a branch e marca os checklists pela API REST (`gh api`), sem `gh pr checks --watch`, `gh pr merge` nem `gh pr edit`, que usam o GraphQL e travaram o merge quando o limite de requisições estourou. A skill `git-criar-branch` diz o que fazer quando o `gh issue develop` falha por esse limite: criar a branch com `git switch -c`, enviar e ligar à tarefa depois; as duas avisam que o `projeto-atualizar-tarefa` também falha e que o status se refaz depois.
+- O `changelog-versao --fechar` põe a seção da versão fechada antes da primeira seção de versão menor que ela, mantendo o CHANGELOG em ordem decrescente (versão menor que todas vai para o fim), em vez de sempre no topo. O `versao-publicar` e os workflows `publicar` leem a primeira seção `## [X.Y.Z]`, que agora é sempre a maior versão: fechar uma versão antiga não a publica no lugar da mais nova.
 
 ## [2.6.1] · Correção do verificador de links - 2026-12-18
 
