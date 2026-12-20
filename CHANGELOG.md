@@ -4,6 +4,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.15.3] · Guarda da main: formas que faltam - 2026-12-20
+
+### Corrigido
+
+- O hook `bloquear-push-na-main` passa a barrar também o push que aponta a `main` (ou `master`) por `refs/heads/main`, com a branch entre aspas, com `git "push"` ou `"git" push` entre aspas, o push com `--mirror` ou `--all` (que envia todas as branches) e a exclusão pela API do GitHub quando a opção `-X DELETE` vem depois do caminho `refs/heads/main`. Branches de tarefa, como `feature/main/x` e `bugfix/main-menu/3`, e a leitura com `git log origin/main` continuam passando. Seguem fora do alcance do hook, e o `pre-push` local e o ruleset do GitHub cobrem o push real: o nome da branch montado por variável (`${b}`) ou por substituição, o curinga `refs/heads/*:refs/heads/*`, a quebra de linha no meio dos argumentos, `gh api graphql` com `deleteRef` e a exclusão da proteção da branch.
+
 ## [2.15.2] · Guarda da main sem brechas de forma - 2026-12-20
 
 ### Corrigido
