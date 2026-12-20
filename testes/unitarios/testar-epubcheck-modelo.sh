@@ -47,6 +47,7 @@ tem() { case "$1" in *"$2"*) echo sim ;; *) echo não ;; esac; }
 
 r=$(roda false 9.9.9)
 confere "$(codigo "$r")" 0 "EPUB válido passa"
+confere "$(tem "$r" '::warning::')" não "EPUB válido não emite aviso"
 
 # com um segundo EPUB (o com capa), os dois são validados
 : >"$tmp/livro/Livro com espaço-com-capa.epub"
@@ -58,7 +59,6 @@ confere "$(grep -c 'com-capa.epub' "$tmp/java.log")" 1 "o EPUB com capa é um do
 r=$(roda true 9.9.9 JAVA_SAIDA=1)
 confere "$(codigo "$r")" 1 "erro de um EPUB reprova com epubcheck-reprova"
 rm -f "$tmp/livro/Livro com espaço-com-capa.epub"
-confere "$(tem "$r" '::warning::')" não "EPUB válido não emite aviso"
 
 r=$(roda false 9.9.9 JAVA_SAIDA=1)
 confere "$(codigo "$r")" 0 "erros no EPUB só avisam por padrão"

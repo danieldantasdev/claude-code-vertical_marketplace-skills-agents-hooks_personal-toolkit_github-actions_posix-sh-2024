@@ -110,6 +110,12 @@ jobs:
           GERAR_CAPA: ${{ github.workspace }}/.central/codigos-fontes/testes-de-livro/gerar-epub-com-capa.sh
         run: |
           mkdir -p "$SAIDA"
+          if [ -n "$CAPA" ]; then
+            case " $FORMATOS " in
+              *" epub "*) ;;
+              *) echo "::error::capa-do-epub exige epub em formatos."; exit 1 ;;
+            esac
+          fi
           set --
           [ "$REFERENCIA_REPROVA" != true ] || set -- "$@" --referencia-reprova
           [ "$CITACAO_REPROVA" != true ] || set -- "$@" --citacao-reprova
@@ -122,10 +128,6 @@ jobs:
             cp -R _book/. "$SAIDA/"
           done
           if [ -n "$CAPA" ]; then
-            case " $FORMATOS " in
-              *" epub "*) ;;
-              *) echo "::error::capa-do-epub exige epub em formatos."; exit 1 ;;
-            esac
             sh "$GERAR_CAPA" "$@" "$CAPA" "$SAIDA" || exit 1
           fi
 
@@ -141,7 +143,8 @@ jobs:
             case "$formato" in
               html) continue ;;
             esac
-            arquivo=$(find "$SAIDA" -maxdepth 1 -name "*.$formato" -print | head -1)
+            # O EPUB com capa (*-com-capa.epub) não conta como o EPUB normal: o da KDP tem de existir.
+            arquivo=$(find "$SAIDA" -maxdepth 1 -name "*.$formato" ! -name '*-com-capa.epub' -print | head -1)
             if [ -n "$arquivo" ]; then
               echo "ok: $(basename "$arquivo")"
             else
