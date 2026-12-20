@@ -4,6 +4,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.12.0] · Retrospectiva com a causa confirmada - 2026-12-19
+
+### Alterado
+
+- A skill `github-fazer-retrospectiva` manda confirmar a causa de cada correção nos dados (corpo do PR, `closingIssuesReferences`, log do CI) antes de propor a tarefa: a lista mostrada ao usuário traz como cada causa foi confirmada, e a causa sem confirmação vai marcada como hipótese e não vira tarefa. Motivo: uma tarefa foi criada com a causa errada e teve de ser reescrita.
+
 ## [2.11.0] · Skills e CI mais robustos - 2026-12-19
 
 ### Adicionado

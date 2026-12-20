@@ -34,12 +34,25 @@ Para cada correção, uma linha com a causa:
 
 Uma checagem nova que o código antigo ainda não cumpre entra como aviso para o antigo e como erro para o novo, e aperta com o tempo.
 
+### Confirmar a causa nos dados
+
+Uma causa só vai para a lista depois de **confirmar a causa** nos dados, e não pela memória de quem a contou: corpo do PR, `closingIssuesReferences`, log do CI, histórico da tarefa, a própria linha do código. A causa que ainda não foi conferida vai marcada como **hipótese** e não vira tarefa até ser conferida.
+
+Exemplo: uma tarefa foi fechada e reaberta duas vezes, e a explicação contada era "os PRs diziam `Closes #28`". Conferindo, os PRs diziam `Refs #28`; quem fechou a tarefa foi a branch ligada pelo `gh issue develop`, que aparecia em `closingIssuesReferences`:
+
+```sh
+gh pr view "$pr" --json body,closingIssuesReferences --jq '{body, fecha: [.closingIssuesReferences[].number]}'
+```
+
+A tarefa criada com a causa errada teve de ser reescrita.
+
 ## 3. Propor e criar
 
-Mostrar ao usuário a lista (correção, causa, proposta) e esperar a confirmação. Cada proposta aceita vira uma tarefa pela skill `github-criar-tarefa`, no repositório certo, na próxima milestone. Mudança pequena só no `PADROES.md` ou no glossário pode ir numa tarefa só.
+Mostrar ao usuário a lista (correção, causa, **como a causa foi confirmada**, proposta), com a hipótese marcada como tal, e esperar a confirmação. Cada proposta aceita vira uma tarefa pela skill `github-criar-tarefa`, no repositório certo, na próxima milestone. Mudança pequena só no `PADROES.md` ou no glossário pode ir numa tarefa só.
 
 ## Regras
 
 - Não mudar os PRs já revisados nem reabrir tarefas: a retrospectiva muda o que vem depois.
 - Toda proposta aponta a correção que a motivou (PR e comentário).
+- Hipótese não vira tarefa: confirmar a causa nos dados primeiro, ou dizer ao usuário que ficou sem confirmação.
 - Tudo em português.
