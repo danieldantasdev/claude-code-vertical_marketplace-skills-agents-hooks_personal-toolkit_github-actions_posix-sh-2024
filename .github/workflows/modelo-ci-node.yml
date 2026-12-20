@@ -17,6 +17,9 @@ on:
 
 jobs:
   ci:
+    concurrency:
+      group: ${{ github.workflow }}-modelo-ci-node-ci-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     defaults:
       run:

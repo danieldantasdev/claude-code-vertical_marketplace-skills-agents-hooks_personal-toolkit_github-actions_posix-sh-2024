@@ -23,6 +23,9 @@ permissions:
 
 jobs:
   conferir:
+    concurrency:
+      group: ${{ github.workflow }}-modelo-changelog-conferir-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     if: ${{ !contains(github.event.pull_request.labels.*.name, 'sem changelog') }}
     runs-on: ubuntu-latest
     steps:
@@ -43,6 +46,9 @@ jobs:
           fi
 
   milestone:
+    concurrency:
+      group: ${{ github.workflow }}-modelo-changelog-milestone-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- Os modelos reutilizáveis que rodam em PR (`modelo-changelog`, `modelo-ci-dotnet`, `modelo-ci-node`, `modelo-livro-quarto`, `modelo-testes-livro` e `modelo-verificar-links`) e o `ci.yml` do repositório cancelam a execução anterior do mesmo PR quando chega um commit novo, o que poupa a cota de Actions. O cancelamento vale só para `pull_request`; execuções em `push` na `main` continuam completas, e o `publicar` nunca cancela. Quem chama os modelos pela tag `v2` não precisa mudar nada.
+
 ## [2.10.0] · Citação não resolvida reprova - 2026-12-19
 
 ### Adicionado

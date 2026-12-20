@@ -120,5 +120,15 @@ for ferramenta in shellcheck actionlint; do
   fi
 done
 
+# 14. Execução antiga de PR é cancelada: todo job dos modelos que rodam em PR e o ci.yml têm concurrency com cancelamento só em pull_request; o publicar nunca cancela
+for modelo in changelog ci-dotnet ci-node livro-quarto testes-livro verificar-links; do
+  arq=".github/workflows/modelo-$modelo.yml"
+  jobs=$(awk '/^jobs:/ { dentro = 1; next } dentro && /^  [a-z][a-z0-9-]*:$/ { n++ } END { print n + 0 }' "$arq")
+  com=$(grep -c "^      cancel-in-progress: \${{ github.event_name == 'pull_request' }}$" "$arq" || true)
+  if [ "$jobs" -gt 0 ] && [ "$jobs" -eq "$com" ]; then ok "modelo-$modelo: os $jobs job(s) cancelam execução antiga só em PR"; else falha "modelo-$modelo: $com de $jobs job(s) com concurrency que cancela só em pull_request"; fi
+done
+if grep -q "^  cancel-in-progress: \${{ github.event_name == 'pull_request' }}$" .github/workflows/ci.yml; then ok "ci.yml cancela execução antiga só em PR"; else falha "ci.yml sem concurrency que cancela só em pull_request"; fi
+if grep -q 'cancel-in-progress: false' .github/workflows/publicar.yml && ! grep -q 'cancel-in-progress' .github/workflows/modelo-publicar.yml; then ok "o publicar não cancela execução"; else falha "o publicar deve manter cancel-in-progress: false e o modelo-publicar não cancela"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
