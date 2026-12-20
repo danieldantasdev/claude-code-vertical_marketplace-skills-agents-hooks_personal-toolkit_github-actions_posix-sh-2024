@@ -39,6 +39,9 @@ permissions:
 
 jobs:
   unitarios:
+    concurrency:
+      group: ${{ github.workflow }}-modelo-testes-livro-unitarios-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -52,6 +55,9 @@ jobs:
         run: sh .central/codigos-fontes/testes-de-livro/executar-unitarios.sh .
 
   integracao:
+    concurrency:
+      group: ${{ github.workflow }}-modelo-testes-livro-integracao-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -70,6 +76,9 @@ jobs:
         run: sh .central/codigos-fontes/testes-de-livro/executar-integracoes.sh .
 
   arquitetura:
+    concurrency:
+      group: ${{ github.workflow }}-modelo-testes-livro-arquitetura-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

@@ -36,6 +36,9 @@ permissions:
 
 jobs:
   verificar:
+    concurrency:
+      group: ${{ github.workflow }}-modelo-verificar-links-verificar-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

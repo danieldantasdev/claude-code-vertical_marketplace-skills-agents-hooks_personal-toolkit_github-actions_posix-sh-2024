@@ -65,6 +65,9 @@ on:
 
 jobs:
   construir:
+    concurrency:
+      group: ${{ github.workflow }}-modelo-livro-quarto-construir-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
