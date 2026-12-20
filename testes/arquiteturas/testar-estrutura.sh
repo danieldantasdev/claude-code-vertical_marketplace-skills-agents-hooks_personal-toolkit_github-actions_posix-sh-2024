@@ -159,5 +159,27 @@ if grep -q 'read -r arquivo' "$modelo" && ! grep -q "name '\*.epub' -print | hea
 if grep -q 'livro/\*.epub$' "$modelo"; then ok "modelo-livro-quarto: a release sobe todos os EPUBs"; else falha "modelo-livro-quarto: a release deve subir *.epub"; fi
 if grep -q 'gerar-epub-com-capa.sh' "$modelo" && [ -f codigos-fontes/testes-de-livro/gerar-epub-com-capa.sh ]; then ok "modelo-livro-quarto: usa o gerar-epub-com-capa.sh"; else falha "modelo-livro-quarto: não usa o gerar-epub-com-capa.sh"; fi
 
+# 19. Lógica de passo de workflow tem teste de comportamento: o PADROES.md traz a regra e os passos com mais de uma condição que nenhum teste exercita saem como aviso
+if grep -qi 'passo de workflow' PADROES.md && grep -q 'testar-conferencia-formatos-modelo.sh' PADROES.md; then
+  ok "PADROES.md manda testar a lógica de passo de workflow, com o exemplo"
+else
+  falha "PADROES.md não traz a regra do passo de workflow (com o exemplo testar-conferencia-formatos-modelo.sh)"
+fi
+for modelo in .github/workflows/modelo-*.yml; do
+  awk '
+    /^      - name:/ { fecha(); nome = $0; sub(/^ *- name: */, "", nome); n = 0; c = 0; r = 0; next }
+    /^      - uses:/ { fecha(); nome = ""; r = 0; next }
+    /run: \|/ { r = 1; next }
+    r && /^      [a-z#-]/ { r = 0 }
+    r { n++; if ($0 ~ /(^| )(if|case|\|\||&&) /) c++ }
+    function fecha() { if (nome != "" && c > 1) print nome }
+    END { fecha() }
+  ' "$modelo" | while IFS= read -r passo; do
+    if ! grep -rqF -- "$passo" testes/unitarios testes/integracoes 2>/dev/null; then
+      printf 'aviso: %s: o passo "%s" tem mais de uma condição e nenhum teste o exercita\n' "$(basename "$modelo")" "$passo"
+    fi
+  done
+done
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
