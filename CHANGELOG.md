@@ -4,6 +4,16 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.13.0] · EPUB com capa na release - 2026-12-20
+
+### Adicionado
+
+- O `modelo-livro-quarto.yml` ganha o input `capa-do-epub` (caminho da imagem da capa, relativo à pasta do livro; padrão vazio, então nada muda para quem chama pela tag `v2`). Preenchido, o modelo gera também um EPUB com a capa dentro, com `-com-capa` antes de `.epub` no nome, ao lado do EPUB sem capa (o da Amazon KDP, que não muda); o EPUBCheck valida os dois, a conferência de arquivos cobre o EPUB com capa e a release sobe os dois. O render vem do novo `gerar-epub-com-capa.sh` e respeita as conferências de referência e de citação não resolvida. Exige `epub` em `formatos`.
+
+### Alterado
+
+- O EPUBCheck do `modelo-livro-quarto.yml` valida todos os EPUBs da saída, e não só o primeiro.
+
 ## [2.12.0] · Retrospectiva com a causa confirmada - 2026-12-19
 
 ### Alterado

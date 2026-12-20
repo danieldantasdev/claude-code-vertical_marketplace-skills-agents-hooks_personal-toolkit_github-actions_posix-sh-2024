@@ -148,5 +148,16 @@ if grep -qi 'confirmar a causa' "$skill"; then ok "github-fazer-retrospectiva ma
 if grep -qi 'hipótese' "$skill"; then ok "github-fazer-retrospectiva trata causa não confirmada como hipótese"; else falha "github-fazer-retrospectiva não trata causa não confirmada como hipótese"; fi
 if grep -q 'closingIssuesReferences' "$skill"; then ok "github-fazer-retrospectiva traz o exemplo da branch ligada"; else falha "github-fazer-retrospectiva sem o exemplo da branch ligada (closingIssuesReferences)"; fi
 
+# 18. O EPUB com capa não muda quem não o usa: capa-do-epub tem padrão vazio, o EPUBCheck valida todos os EPUBs e a release sobe todos
+modelo=.github/workflows/modelo-livro-quarto.yml
+if awk '$0 == "      capa-do-epub:" { dentro = 1; next } dentro && /^      [a-z]/ { exit } dentro && /^        default: ""/ { achou = 1 } END { exit !achou }' "$modelo"; then
+  ok "modelo-livro-quarto: capa-do-epub tem padrão vazio"
+else
+  falha "modelo-livro-quarto: capa-do-epub deve ter padrão vazio"
+fi
+if grep -q 'read -r arquivo' "$modelo" && ! grep -q "name '\*.epub' -print | head -1)\$" "$modelo"; then ok "modelo-livro-quarto: o EPUBCheck valida todos os EPUBs"; else falha "modelo-livro-quarto: o EPUBCheck deve validar todos os EPUBs, não só o primeiro"; fi
+if grep -q 'livro/\*.epub$' "$modelo"; then ok "modelo-livro-quarto: a release sobe todos os EPUBs"; else falha "modelo-livro-quarto: a release deve subir *.epub"; fi
+if grep -q 'gerar-epub-com-capa.sh' "$modelo" && [ -f codigos-fontes/testes-de-livro/gerar-epub-com-capa.sh ]; then ok "modelo-livro-quarto: usa o gerar-epub-com-capa.sh"; else falha "modelo-livro-quarto: não usa o gerar-epub-com-capa.sh"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
