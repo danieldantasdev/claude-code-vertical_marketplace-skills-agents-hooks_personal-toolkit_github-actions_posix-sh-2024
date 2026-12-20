@@ -4,6 +4,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.15.0] · Diagramas do fluxo do zero - 2026-12-20
+
+### Adicionado
+
+- Quatro diagramas de ponta a ponta do fluxo do zero, em `documentacoes/diagramas/`: do repositório vazio à primeira tarefa (o que a skill `github-criar-repositorio` cria e em que ordem), o ciclo de uma tarefa em sequência, com o Daniel, o Claude Code, as skills, os hooks, os agentes e o GitHub, os hooks por momento, com o que cada um bloqueia, e os agentes e a retrospectiva no fluxo. O diagrama `da-tarefa-ao-release` passa a apontar para eles. Os diagramas ficam só no repositório central; os livros ligam os seus a estes por link, sem copiá-los.
+
 ## [2.14.0] · Passos de workflow testáveis - 2026-12-20
 
 ### Adicionado

@@ -1,0 +1,24 @@
+# Hooks por momento
+
+- **Pergunta que responde:** que hook roda em que momento, e o que cada um bloqueia?
+- **Tipo:** processo
+- **Assunto:** fluxo de trabalho
+- **Descreve:** `codigos-fontes/plugins/base/hooks/`, `codigos-fontes/plugins/base/modelos/comum/.githooks/pre-push`
+- **Última conferência:** 2026-12-20
+
+```mermaid
+flowchart LR
+    sessao(["Início da sessão<br/>SessionStart"]) --> ativar["ativar-githooks.sh<br/>liga o .githooks com core.hooksPath,<br/>se existir e ainda não houver outro"]
+    comando(["Antes de cada comando Bash<br/>do agente, PreToolUse"]) --> coautor["bloquear-co-authored-by<br/>só em git commit: linha Co-Authored-By"]
+    comando --> rodape["bloquear-rodape-no-pr<br/>rodapé de atribuição em commit,<br/>PR, issue ou comentário"]
+    comando --> noverify["bloquear-no-verify<br/>commit ou push que pulam<br/>as verificações do git"]
+    comando --> token["bloquear-token-em-commit<br/>só em git commit: token do GitHub<br/>no comando ou nas mudanças"]
+    comando --> pushmain["bloquear-push-na-main<br/>push direto, forçado ou exclusão da main,<br/>inclusive pela API, e mudança do hooksPath"]
+    pushgit(["git push, dentro ou fora<br/>do Claude Code"]) --> prepush[".githooks/pre-push<br/>recusa push direto, forçado<br/>e exclusão da main"]
+    ativar -.->|"garante que vale em qualquer clone"| prepush
+
+    classDef agente fill:#eef
+    class coautor,rodape,noverify,token,pushmain agente
+```
+
+**Legenda:** as caixas azuis são os cinco hooks do plugin `base`, que rodam só quando é o agente quem executa o comando; o `pre-push` é um hook do git, versionado no repositório, que vale para qualquer pessoa ou ferramenta. Cada hook de comando olha o texto do comando que o agente vai rodar, e todos falham aberto quando falta o `jq`. A seta tracejada mostra por que o `SessionStart` existe: sem ele, o `core.hooksPath` não estaria ligado num clone novo. Ficou de fora o que os hooks dizem ao agente na mensagem de bloqueio, que aponta a skill certa (por exemplo, `git-criar-commit`).
