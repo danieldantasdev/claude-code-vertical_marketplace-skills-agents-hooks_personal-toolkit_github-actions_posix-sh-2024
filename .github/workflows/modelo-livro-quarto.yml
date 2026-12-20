@@ -13,6 +13,10 @@
 # versao-do-central (codigos-fontes/testes-de-livro/renderizar-conferindo.sh).
 # citacao-nao-resolvida-reprova: true faz o mesmo para citação não resolvida ("Citeproc: citation
 # CHAVE not found"); os dois podem estar ligados juntos.
+# capa-do-epub: caminho da imagem da capa, relativo à pasta do livro. Preenchido, o modelo gera um
+# segundo EPUB, com a capa dentro, e o copia com "-com-capa" no nome (o EPUB sem capa, o da KDP,
+# não muda); os dois passam pelo EPUBCheck e a release sobe os dois. Vazio (o padrão), nada muda.
+# O script vem deste repositório, na tag versao-do-central (codigos-fontes/testes-de-livro/gerar-epub-com-capa.sh).
 name: "modelo reutilizável: livro-quarto"
 
 on:
@@ -58,6 +62,10 @@ on:
         description: "Citação não resolvida no quarto render reprova o job (padrão: não confere)"
         type: boolean
         default: false
+      capa-do-epub:
+        description: "Imagem da capa, relativa à pasta do livro; preenchida, gera também um EPUB com capa (-com-capa no nome). Exige epub em formatos"
+        type: string
+        default: ""
       versao-do-central:
         description: "Tag deste repositório de onde vem o script das conferências do render"
         type: string
@@ -80,7 +88,7 @@ jobs:
           tinytex: true
 
       - name: Trazer o script de conferência do render
-        if: inputs.referencia-nao-resolvida-reprova || inputs.citacao-nao-resolvida-reprova
+        if: inputs.referencia-nao-resolvida-reprova || inputs.citacao-nao-resolvida-reprova || inputs.capa-do-epub != ''
         uses: actions/checkout@v7
         with:
           repository: danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024
@@ -97,7 +105,9 @@ jobs:
           SAIDA: ${{ runner.temp }}/livro
           REFERENCIA_REPROVA: ${{ inputs.referencia-nao-resolvida-reprova }}
           CITACAO_REPROVA: ${{ inputs.citacao-nao-resolvida-reprova }}
+          CAPA: ${{ inputs.capa-do-epub }}
           RENDERIZAR: ${{ github.workspace }}/.central/codigos-fontes/testes-de-livro/renderizar-conferindo.sh
+          GERAR_CAPA: ${{ github.workspace }}/.central/codigos-fontes/testes-de-livro/gerar-epub-com-capa.sh
         run: |
           mkdir -p "$SAIDA"
           set --
@@ -111,12 +121,20 @@ jobs:
             fi
             cp -R _book/. "$SAIDA/"
           done
+          if [ -n "$CAPA" ]; then
+            case " $FORMATOS " in
+              *" epub "*) ;;
+              *) echo "::error::capa-do-epub exige epub em formatos."; exit 1 ;;
+            esac
+            sh "$GERAR_CAPA" "$@" "$CAPA" "$SAIDA" || exit 1
+          fi
 
       - name: Conferir que cada formato gerou o seu arquivo
         shell: sh
         env:
           FORMATOS: ${{ inputs.formatos }}
           SAIDA: ${{ runner.temp }}/livro
+          CAPA: ${{ inputs.capa-do-epub }}
         run: |
           falta=0
           for formato in $FORMATOS; do
@@ -131,6 +149,15 @@ jobs:
               falta=1
             fi
           done
+          if [ -n "$CAPA" ]; then
+            com_capa=$(find "$SAIDA" -maxdepth 1 -name '*-com-capa.epub' -print | head -1)
+            if [ -n "$com_capa" ]; then
+              echo "ok: $(basename "$com_capa")"
+            else
+              echo "::error::capa-do-epub preenchida, mas nenhum EPUB com capa (*-com-capa.epub) foi gerado."
+              falta=1
+            fi
+          fi
           exit "$falta"
 
       # O EPUBCheck é o validador oficial do formato. O Java já vem no ubuntu-latest. O passo falha
@@ -157,8 +184,10 @@ jobs:
           case "$VERSAO" in
             "" | *[!0-9.]*) falhar "Versão do EPUBCheck inválida: $VERSAO." ;;
           esac
-          arquivo=$(find "$SAIDA" -maxdepth 1 -name '*.epub' -print | head -1)
-          [ -n "$arquivo" ] || falhar "Nenhum EPUB para validar em $SAIDA."
+          mkdir -p "$TEMPORARIO"
+          lista="$TEMPORARIO/epubs.txt"
+          find "$SAIDA" -maxdepth 1 -name '*.epub' -print | sort >"$lista"
+          [ -s "$lista" ] || falhar "Nenhum EPUB para validar em $SAIDA."
           pasta="$TEMPORARIO/epubcheck"
           pacote="epubcheck-$VERSAO.zip"
           mkdir -p "$pasta"
@@ -174,20 +203,25 @@ jobs:
           fi
           unzip -q "$pasta/$pacote" -d "$pasta" || falhar "Não foi possível abrir o pacote do EPUBCheck $VERSAO."
           relatorio="$pasta/relatorio.txt"
+          # Valida todos os EPUBs (o normal e, havendo, o com capa); vale o pior resultado.
           resultado=0
-          java -jar "$pasta/epubcheck-$VERSAO/epubcheck.jar" "$arquivo" >"$relatorio" 2>&1 || resultado=$?
-          cat "$relatorio"
-          {
-            echo "### EPUBCheck $VERSAO: $(basename "$arquivo")"
-            echo
-            echo '```'
+          while IFS= read -r arquivo; do
+            codigo=0
+            java -jar "$pasta/epubcheck-$VERSAO/epubcheck.jar" "$arquivo" >"$relatorio" 2>&1 || codigo=$?
             cat "$relatorio"
-            echo '```'
-          } >>"${GITHUB_STEP_SUMMARY:-/dev/null}"
+            {
+              echo "### EPUBCheck $VERSAO: $(basename "$arquivo")"
+              echo
+              echo '```'
+              cat "$relatorio"
+              echo '```'
+            } >>"${GITHUB_STEP_SUMMARY:-/dev/null}"
+            if [ "$codigo" -gt "$resultado" ]; then resultado=$codigo; fi
+          done <"$lista"
           case "$resultado" in
             0) ;;
-            1) falhar "O EPUBCheck apontou erros no EPUB; veja o relatório no resumo do job." ;;
-            *) falhar "O EPUBCheck não conseguiu validar o EPUB (código de saída $resultado); veja o relatório no resumo do job." ;;
+            1) falhar "O EPUBCheck apontou erros num EPUB; veja o relatório no resumo do job." ;;
+            *) falhar "O EPUBCheck não conseguiu validar um EPUB (código de saída $resultado); veja o relatório no resumo do job." ;;
           esac
 
       - uses: actions/upload-artifact@v7

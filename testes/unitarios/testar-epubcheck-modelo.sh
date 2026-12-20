@@ -30,6 +30,7 @@ F
 cat >"$tmp/bin/java" <<'F'
 #!/bin/sh
 echo "relatório simulado"
+echo "validou: $3" >>"${JAVA_LOG:-/dev/null}"
 exit "${JAVA_SAIDA:-0}"
 F
 chmod +x "$tmp/bin/curl" "$tmp/bin/unzip" "$tmp/bin/java"
@@ -46,6 +47,17 @@ tem() { case "$1" in *"$2"*) echo sim ;; *) echo não ;; esac; }
 
 r=$(roda false 9.9.9)
 confere "$(codigo "$r")" 0 "EPUB válido passa"
+
+# com um segundo EPUB (o com capa), os dois são validados
+: >"$tmp/livro/Livro com espaço-com-capa.epub"
+: >"$tmp/java.log"
+r=$(roda false 9.9.9 JAVA_LOG="$tmp/java.log")
+confere "$(codigo "$r")" 0 "dois EPUBs válidos passam"
+confere "$(grep -c '^validou: ' "$tmp/java.log")" 2 "o EPUBCheck valida os dois EPUBs"
+confere "$(grep -c 'com-capa.epub' "$tmp/java.log")" 1 "o EPUB com capa é um dos validados"
+r=$(roda true 9.9.9 JAVA_SAIDA=1)
+confere "$(codigo "$r")" 1 "erro de um EPUB reprova com epubcheck-reprova"
+rm -f "$tmp/livro/Livro com espaço-com-capa.epub"
 confere "$(tem "$r" '::warning::')" não "EPUB válido não emite aviso"
 
 r=$(roda false 9.9.9 JAVA_SAIDA=1)
