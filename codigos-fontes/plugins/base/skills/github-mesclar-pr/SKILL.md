@@ -24,7 +24,8 @@ dono_repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
    gh api "repos/$dono_repo/commits/$sha/check-runs" --jq '.check_runs[] | "\(.name) \(.status) \(.conclusion)"'
    ```
 3. Conversas de revisão resolvidas e descrição do PR atualizada com tudo o que entrou. PR com o rótulo `revisão: porta sem volta`: confirmar com o Daniel que ele leu a seção "Porta sem volta" antes de mesclar.
-4. **Checklists marcados, sempre**: na descrição da tarefa (`O que fazer`) e na do PR, todo item feito fica `- [x]`. Ler os itens e conferir cada um contra o que entrou no PR:
+4. **O que o PR fecha**: `gh pr view "$pr" --json closingIssuesReferences --jq '[.closingIssuesReferences[].number]'`. Com a tarefa ainda incompleta (itens do checklist sem fazer, PR que é só uma parte) e ela na lista, desligar a branch (skill `git-criar-branch`, "PR que só faz parte da tarefa") antes de mesclar; senão o merge fecha a tarefa.
+5. **Checklists marcados, sempre**: na descrição da tarefa (`O que fazer`) e na do PR, todo item feito fica `- [x]`. Ler os itens e conferir cada um contra o que entrou no PR:
    - item feito: marcar;
    - item feito de outro jeito: reescrever o texto para dizer o que foi feito e marcar;
    - item não feito: não marcar; avisar o usuário e, se ele concordar, tirar da tarefa e criar uma nova (skill `github-criar-tarefa`).
@@ -39,8 +40,8 @@ dono_repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
    rm -f "$corpo"
    ```
    Conferir que não sobrou nenhum `- [ ]`: `gh api "repos/$dono_repo/issues/$tarefa" --jq .body | grep -c '\[ \]'` deve dar 0. Nunca mesclar com item feito sem marcar.
-5. **Documentação em dia**: o PR atualiza o `CHANGELOG.md` (item em `## [Não lançado]`) ou tem o rótulo `sem changelog`, e os demais documentos afetados (README, CLAUDE.md, ROADMAP, registros de decisão e, havendo `documentacoes/diagramas/`, os diagramas que o diff toca) foram conferidos, como na skill `github-criar-pr`; o item "Diagramas conferidos" do PR está marcado. Faltando algo, completar na branch do PR (commit `docs`) e esperar o CI antes de mesclar. O workflow `changelog` também confere isso.
-6. **Fechar a versão no último PR da milestone**: o PR é o último quando a única tarefa aberta da milestone é a dele (`$tarefa`). Contar só tarefas, nunca o contador da milestone na API, que conta também os PRs abertos, inclusive o deste merge: a lista `issues?milestone=` da REST traz PRs junto, então o filtro `has("pull_request") | not` os tira. Se a tarefa não estiver na milestone do PR, a lista não bate e o PR não é o último. Sendo o último, a versão é fechada **na branch do PR, antes do merge**, porque a main não aceita commit direto:
+6. **Documentação em dia**: o PR atualiza o `CHANGELOG.md` (item em `## [Não lançado]`) ou tem o rótulo `sem changelog`, e os demais documentos afetados (README, CLAUDE.md, ROADMAP, registros de decisão e, havendo `documentacoes/diagramas/`, os diagramas que o diff toca) foram conferidos, como na skill `github-criar-pr`; o item "Diagramas conferidos" do PR está marcado. Faltando algo, completar na branch do PR (commit `docs`) e esperar o CI antes de mesclar. O workflow `changelog` também confere isso.
+7. **Fechar a versão no último PR da milestone**: o PR é o último quando a única tarefa aberta da milestone é a dele (`$tarefa`). Contar só tarefas, nunca o contador da milestone na API, que conta também os PRs abertos, inclusive o deste merge: a lista `issues?milestone=` da REST traz PRs junto, então o filtro `has("pull_request") | not` os tira. Se a tarefa não estiver na milestone do PR, a lista não bate e o PR não é o último. Sendo o último, a versão é fechada **na branch do PR, antes do merge**, porque a main não aceita commit direto:
    ```sh
    milestone=$(gh api "repos/$dono_repo/pulls/$pr" --jq .milestone.title)   # ex.: "v1.5.0 · Tema"
    numero=$(gh api "repos/$dono_repo/pulls/$pr" --jq .milestone.number)
@@ -88,7 +89,7 @@ Com o limite do GraphQL estourado, o `projeto-atualizar-tarefa` também falha (e
 
 ## Versão (tag e release)
 
-A publicação é automática (ADR010). Depois do merge na branch padrão, o workflow `publicar` do repositório (que chama o `modelo-publicar.yml` do repositório central) lê a última versão fechada no `CHANGELOG.md` e, se ela ainda não tem tag, cria a tag anotada `vX.Y.Z` com o título da milestone, o release com as notas da versão, fecha a milestone e, no repositório central, move a tag principal (`v1`, `v2`...). No livro, o mesmo workflow gera o EPUB e o PDF e anexa os dois ao release. Por isso o passo 6 de "Antes de mesclar" (fechar a versão na branch) é o que dispara a publicação.
+A publicação é automática (ADR010). Depois do merge na branch padrão, o workflow `publicar` do repositório (que chama o `modelo-publicar.yml` do repositório central) lê a última versão fechada no `CHANGELOG.md` e, se ela ainda não tem tag, cria a tag anotada `vX.Y.Z` com o título da milestone, o release com as notas da versão, fecha a milestone e, no repositório central, move a tag principal (`v1`, `v2`...). No livro, o mesmo workflow gera o EPUB e o PDF e anexa os dois ao release. Por isso o passo 7 de "Antes de mesclar" (fechar a versão na branch) é o que dispara a publicação.
 
 Depois do merge que fecha a versão, só conferir:
 

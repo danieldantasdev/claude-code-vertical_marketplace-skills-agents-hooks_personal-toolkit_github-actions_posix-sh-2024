@@ -4,6 +4,13 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.11.0] · Skills e CI mais robustos - 2026-12-19
+
+### Adicionado
+
+- A skill `git-criar-branch` ganha a seção "PR que só faz parte da tarefa": a branch ligada pelo `gh issue develop` fecha a tarefa no merge mesmo com `Refs #N` no corpo do PR (foi o que fechou e reabriu tarefas nos livros do .NET e do C#). A seção traz as saídas (criar a branch sem ligar, desligar com `deleteLinkedBranch`, dividir a tarefa) e a conferência de `closingIssuesReferences`.
+- As skills `github-criar-pr` e `github-mesclar-pr` mandam conferir `closingIssuesReferences` antes do merge, e a `github-criar-pr` separa `Closes #N` (PR que conclui a tarefa) de `Refs #N` (PR parcial).
+
 ### Corrigido
 
 - A skill `github-criar-pr` e o comando `tarefas-executar` pegam a URL do PR com `gh pr view` em vez de capturar a saída do `gh pr create`, que trazia o aviso "hint: ... gh event listen ..." no lugar da URL e fazia o `gh pr edit` e o `projeto-atualizar-tarefa` seguintes falharem.
