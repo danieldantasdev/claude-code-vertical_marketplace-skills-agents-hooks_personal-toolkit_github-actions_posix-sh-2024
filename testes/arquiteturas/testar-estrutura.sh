@@ -142,5 +142,11 @@ for nome in git-criar-branch github-criar-pr github-mesclar-pr; do
 done
 if grep -q 'deleteLinkedBranch' codigos-fontes/plugins/base/skills/git-criar-branch/SKILL.md; then ok "git-criar-branch diz como desligar a branch da tarefa"; else falha "git-criar-branch não diz como desligar a branch da tarefa (deleteLinkedBranch)"; fi
 
+# 17. A retrospectiva confirma a causa nos dados antes de propor tarefa; causa sem confirmação vira hipótese
+skill=codigos-fontes/plugins/base/skills/github-fazer-retrospectiva/SKILL.md
+if grep -qi 'confirmar a causa' "$skill"; then ok "github-fazer-retrospectiva manda confirmar a causa nos dados"; else falha "github-fazer-retrospectiva não manda confirmar a causa nos dados"; fi
+if grep -qi 'hipótese' "$skill"; then ok "github-fazer-retrospectiva trata causa não confirmada como hipótese"; else falha "github-fazer-retrospectiva não trata causa não confirmada como hipótese"; fi
+if grep -q 'closingIssuesReferences' "$skill"; then ok "github-fazer-retrospectiva traz o exemplo da branch ligada"; else falha "github-fazer-retrospectiva sem o exemplo da branch ligada (closingIssuesReferences)"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
