@@ -140,6 +140,37 @@ caso 2 bloquear-push-na-main.sh 'cd repo && git push origin main'
 caso 2 bloquear-push-na-main.sh 'git -C repo push origin HEAD:master'
 caso 2 bloquear-push-na-main.sh 'GIT_TRACE=1 git push origin main'
 caso 2 bloquear-push-na-main.sh 'echo ok; git push --delete origin main'
+# O core.hooksPath esvaziado continua bloqueado, e a leitura dentro de aspas passa
+caso 2 bloquear-push-na-main.sh 'git config core.hooksPath ""'
+caso 2 bloquear-push-na-main.sh 'sh -c "git config core.hooksPath /tmp"'
+caso 0 bloquear-push-na-main.sh 'sh -c "git config core.hooksPath"'
+caso 0 bloquear-push-na-main.sh 'git config core.hooksPath ; echo ok'
+caso 0 bloquear-push-na-main.sh 'git config core.hooksPath | cat'
+caso 0 bloquear-push-na-main.sh 'git config core.hooksPath && echo ok'
+caso 0 bloquear-push-na-main.sh 'git config core.hooksPath || true'
+caso 0 bloquear-push-na-main.sh "echo \"\$(git config core.hooksPath )\""
+caso 2 bloquear-push-na-main.sh 'git config core.hooksPath ; git config core.hooksPath ""'
+# O push à main em qualquer forma de comando
+caso 2 bloquear-push-na-main.sh 'env X=1 git push origin main'
+caso 2 bloquear-push-na-main.sh 'if true; then git push origin main; fi'
+caso 2 bloquear-push-na-main.sh 'sh -c "git push origin main"'
+caso 2 bloquear-push-na-main.sh "sh -c 'git push --force origin master'"
+caso 2 bloquear-push-na-main.sh "x=\$(git push origin main)"
+caso 2 bloquear-push-na-main.sh 'echo a | xargs git push origin main'
+caso 2 bloquear-push-na-main.sh 'nohup git push origin HEAD:main'
+caso 2 bloquear-push-na-main.sh '/usr/bin/git push origin main'
+caso 2 bloquear-push-na-main.sh 'for i in 1; do git push origin main; done'
+caso 2 bloquear-push-na-main.sh 'env X=1 gh api -X DELETE repos/d/r/git/refs/heads/main'
+caso 2 bloquear-push-na-main.sh "git commit -m x
+git push origin main"
+caso 0 bloquear-push-na-main.sh 'env X=1 git push origin feature/x/1'
+caso 0 bloquear-push-na-main.sh 'if true; then git push -u origin docs/x/2; fi'
+caso 0 bloquear-push-na-main.sh 'sh -c "git push origin bugfix/main-menu/3"'
+caso 0 bloquear-push-na-main.sh 'git log origin/main && git push origin v2.15.2'
+caso 0 bloquear-push-na-main.sh "cat > docs.md <<'FIM'
+git push origin main
+FIM
+git status"
 # Texto que só cita os termos não é bloqueado
 caso 0 bloquear-push-na-main.sh 'cat > pr.md <<FIM
 - depois do merge, um push na main deve rodar só o CI

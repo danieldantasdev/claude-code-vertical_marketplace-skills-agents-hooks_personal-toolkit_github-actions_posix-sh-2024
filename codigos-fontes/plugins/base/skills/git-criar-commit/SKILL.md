@@ -30,6 +30,7 @@ description: Monta e cria um commit no padrão semântico do Daniel, em portugu�
 - O número da issue não vai no commit; ele está no nome da branch e no PR.
 - Um commit, um tipo. Mudanças de tipos diferentes vão em commits separados.
 - Nunca usar `--no-verify`. Um hook do plugin bloqueia.
+- Mensagem que cita um comando por inteiro (como `git push origin main`) vai por heredoc (`git commit -F - <<'EOF'`), e não entre aspas em `-m`: o hook que protege a `main` lê o comando em qualquer posição e barraria o texto entre aspas.
 
 ## Exemplo
 
