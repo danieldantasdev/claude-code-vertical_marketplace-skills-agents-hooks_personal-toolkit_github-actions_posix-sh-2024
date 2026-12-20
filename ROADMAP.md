@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.14.0 · Passos de workflow testáveis trouxe a regra do `PADROES.md` para testar a lógica de passo de workflow, depois da v2.13.0 · EPUB com capa na release.
+- Nenhuma versão em andamento: a v2.15.0 · Diagramas do fluxo do zero trouxe os diagramas de ponta a ponta do fluxo, do repositório vazio ao release, depois da v2.14.0 · Passos de workflow testáveis.
 
 ## Próximo
 
