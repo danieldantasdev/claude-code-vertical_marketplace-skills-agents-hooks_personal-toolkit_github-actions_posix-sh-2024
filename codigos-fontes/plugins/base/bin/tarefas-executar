@@ -249,7 +249,8 @@ while [ "$volta" -le "$voltas" ]; do
   set -- --draft --base "$base" --head "$ramo" --title "$titulo" --body-file "$trabalho/pr.md" --assignee @me
   [ -z "$rotulos" ] || set -- "$@" --label "$rotulos"
   [ -z "$milestone" ] || set -- "$@" --milestone "$milestone"
-  url=$(gh pr create "$@") || erro "não consegui abrir o PR da branch $ramo"
+  gh pr create "$@" >/dev/null 2>&1 || erro "não consegui abrir o PR da branch $ramo"
+  url=$(gh pr view "$ramo" --json url --jq .url) || erro "não consegui ler a URL do PR da branch $ramo"
   printf 'PR em rascunho: %s\n' "$url"
   "$dir_bin/projeto-atualizar-tarefa" --issue "$url" --status "Em revisão" >/dev/null 2>&1 ||
     aviso "não consegui pôr o PR no Project"

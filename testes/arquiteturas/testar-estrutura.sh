@@ -130,5 +130,11 @@ done
 if grep -q "^  cancel-in-progress: \${{ github.event_name == 'pull_request' }}$" .github/workflows/ci.yml; then ok "ci.yml cancela execução antiga só em PR"; else falha "ci.yml sem concurrency que cancela só em pull_request"; fi
 if grep -q 'cancel-in-progress: false' .github/workflows/publicar.yml && ! grep -q 'cancel-in-progress' .github/workflows/modelo-publicar.yml; then ok "o publicar não cancela execução"; else falha "o publicar deve manter cancel-in-progress: false e o modelo-publicar não cancela"; fi
 
+# 15. A URL do PR vem do gh pr view, nunca da saída do gh pr create (o aviso "hint" do gh entra na captura)
+for arq in codigos-fontes/plugins/base/skills/github-criar-pr/SKILL.md codigos-fontes/plugins/base/bin/tarefas-executar; do
+  if grep -qF "\$(gh pr create" "$arq"; then falha "$(basename "$arq") captura a saída do gh pr create"; else ok "$(basename "$arq") não captura a saída do gh pr create"; fi
+  if grep -q 'gh pr view .*--json url' "$arq"; then ok "$(basename "$arq") pega a URL com gh pr view"; else falha "$(basename "$arq") não pega a URL do PR com gh pr view"; fi
+done
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
