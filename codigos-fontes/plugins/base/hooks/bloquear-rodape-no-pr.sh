@@ -7,8 +7,8 @@ ler_entrada
 
 eh_alvo=0
 eh_git_commit && eh_alvo=1
-comando_contem 'gh[[:space:]]+(pr|issue)[[:space:]]+(create|edit|comment|review)' && eh_alvo=1
-comando_contem 'gh[[:space:]]+api.*(pulls|issues)' && eh_alvo=1
+chamada_contem 'gh[[:space:]]+(pr|issue)[[:space:]]+(create|edit|comment|review)' && eh_alvo=1
+chamada_contem 'gh[[:space:]]+api.*(pulls|issues)' && eh_alvo=1
 [ "$eh_alvo" -eq 1 ] || exit 0
 
 padrao='generated with \[?claude|claude\.com/claude-code|🤖'
