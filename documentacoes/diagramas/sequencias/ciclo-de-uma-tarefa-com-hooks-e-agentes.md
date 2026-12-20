@@ -1,0 +1,45 @@
+# Ciclo de uma tarefa, com hooks e agentes
+
+- **Pergunta que responde:** quem fala com quem, e em que ordem, do pedido do Daniel ao merge de uma tarefa, e onde os hooks interrompem?
+- **Tipo:** sequência
+- **Assunto:** fluxo de trabalho
+- **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/hooks/hooks.json`, `codigos-fontes/plugins/base/agents/`
+- **Última conferência:** 2026-12-20
+
+```mermaid
+sequenceDiagram
+    actor D as Daniel
+    participant C as Claude Code
+    participant S as Skills
+    participant H as Hooks
+    participant A as Agentes
+    participant G as gh e GitHub
+
+    C->>H: início da sessão, SessionStart
+    H-->>C: ativa o .githooks, se ainda não estiver ligado
+    D->>C: pede a mudança
+    C->>S: alinhamento-entrevistar-mudanca e github-criar-spec
+    S-->>D: uma pergunta por vez, com a resposta recomendada
+    C->>S: github-criar-tarefa e git-criar-branch
+    S->>G: issue, campos, Project e gh issue develop
+    C->>S: git-criar-commit
+    S-->>D: mensagem para confirmar
+    C->>H: git commit, PreToolUse
+    H-->>C: bloqueia co-autoria, rodapé, verificações puladas e token
+    opt Daniel aceita a revisão
+        C->>A: revisor-de-codigo
+        A-->>C: achados, sem alterar arquivos
+    end
+    C->>S: github-criar-pr
+    S-->>D: título, descrição e milestone para confirmar
+    C->>H: git push e gh pr create, PreToolUse
+    H-->>C: bloqueia push na main e rodapé de atribuição
+    S->>G: PR com Closes, milestone e Status Em revisão
+    C->>S: github-planejar-qa
+    D->>C: pede o merge
+    C->>S: github-mesclar-pr
+    S->>G: CI, checklists, merge e limpeza da branch
+    G-->>D: tarefa e PR Concluído, versão publicada se for a última
+```
+
+**Legenda:** setas cheias são chamadas e tracejadas são respostas. O participante `Hooks` aparece onde ele pode interromper; na prática, o `PreToolUse` roda antes de **cada** comando `Bash` do agente, e o desenho marca só os momentos em que algum hook age (o detalhe, hook por hook, está em [hooks por momento](../processos/hooks-por-momento.md)). O bloco "opt" é a revisão, que a `github-criar-pr` oferece e o Daniel pode recusar. O Daniel confirma a mensagem de commit, o conteúdo do PR e o pedido de merge; nada disso acontece sozinho. Ficaram de fora o CI do GitHub e o `publicar`, que estão em [publicar e mover a tag v2](publicar-e-mover-a-tag-v2.md), e o loop autônomo, em [agentes e retrospectiva no fluxo](../processos/agentes-e-retrospectiva-no-fluxo.md).
