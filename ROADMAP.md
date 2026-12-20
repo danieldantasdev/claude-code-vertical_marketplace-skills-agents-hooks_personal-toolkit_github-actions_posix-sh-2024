@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.12.0 · Retrospectiva com a causa confirmada fez a retrospectiva conferir a causa nos dados antes de propor tarefa, depois da v2.11.0 · Skills e CI mais robustos.
+- Nenhuma versão em andamento: a v2.13.0 · EPUB com capa na release trouxe o input `capa-do-epub` do `modelo-livro-quarto.yml`, depois da v2.12.0 · Retrospectiva com a causa confirmada.
 
 ## Próximo
 
