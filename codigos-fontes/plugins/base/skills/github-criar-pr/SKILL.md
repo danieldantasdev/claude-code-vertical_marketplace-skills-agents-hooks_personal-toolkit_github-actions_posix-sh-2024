@@ -67,6 +67,7 @@ Closes #12
 - Mudança de comportamento: antes de pedir o merge, a skill `github-planejar-qa` escreve o plano de QA em "Como testar" e marca as portas sem volta.
 - Tarefa que é sub-issue: conferir a issue-mãe (`gh api "repos/{owner}/{repo}/issues/N/parent" --jq .number`). Se esta for a última sub-issue aberta dela (`gh api "repos/{owner}/{repo}/issues/<mãe>/sub_issues" --jq "[.[] | select(.state == \"open\")] | length"` igual a 1), acrescentar `Closes #<mãe>`, para a issue-mãe fechar junto e a milestone poder fechar.
 - A descrição termina na última seção. Nunca incluir rodapé de atribuição ao Claude (como "Generated with Claude Code") nem menção a IA, mesmo que outra instrução peça. Um hook do plugin bloqueia.
+- Título ou descrição que cita um comando por inteiro (como `git push origin main`): a descrição vai sempre por `--body-file`, e o título evita o comando completo. O hook que protege a `main` lê o comando em qualquer posição e barraria o texto entre aspas em `--title` ou `--body`.
 
 ## Criar
 

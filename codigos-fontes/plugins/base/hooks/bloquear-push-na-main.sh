@@ -2,16 +2,20 @@
 # Proteção da main pelo Claude: bloqueia push direto, push forçado e exclusão da main (ou master),
 # a exclusão pela API do GitHub e mudanças no core.hooksPath que desligariam o pre-push.
 # Vale também onde o GitHub não aplica a proteção da branch (repositório privado no plano Free).
-# Só olha as partes do comando que são chamadas reais de git ou gh, não o texto de mensagens,
-# corpos de PR ou heredocs.
+# Olha as chamadas de git e gh em qualquer posição do comando (depois de env, if, sh -c, $( ou
+# xargs, por exemplo), sem o corpo dos heredocs que só gravam texto. Um texto entre aspas que
+# traga "git push ... main" é lido como chamada; o texto que só cita o push, sem o comando, não.
 # shellcheck source=comum.sh
 . "$(dirname -- "$0")/comum.sh"
 ler_entrada
 mensagem="não envie, force nem apague a main. Crie uma branch de tarefa (skill git-criar-branch) e abra um PR (skill github-criar-pr)."
 
-# Uma parte por linha: separa em ; & | e quebras de linha e fica só com as que começam por
-# git ou gh (depois de espaços, parênteses, chaves, variáveis de ambiente, sudo, command ou exec).
-partes=$(printf '%s\n' "$COMANDO" | tr ';' '\n' | tr '&' '\n' | tr '|' '\n' |
+# Uma parte por linha: separa em ; & | e quebras de linha, abre uma parte nova em cada palavra
+# git ou gh solta e fica só com as que começam por git ou gh (depois de espaços, parênteses,
+# chaves, variáveis de ambiente, sudo, command ou exec).
+partes=$(printf '%s\n' "$COMANDO_SEM_HEREDOC" | tr ';' '\n' | tr '&' '\n' | tr '|' '\n' |
+  sed -E -e 's/(^|[^[:alnum:]_.-])(git|gh)([[:space:]])/\1\
+\2\3/g' |
   sed -E -e 's/^[[:space:](){}!]*//' -e ':a' -e 's/^[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+//' -e 'ta' \
     -e 's/^(sudo|command|exec|time)[[:space:]]+//' |
   grep -E '^(git|gh)([[:space:]]|$)' || true)
@@ -34,13 +38,13 @@ printf '%s\n' "$partes" | grep -Ei 'core\.hookspath' | while IFS= read -r parte;
   printf '%s\n' "$parte" | grep -Eiq '^git([[:space:]]+(-C[[:space:]]+[^[:space:]]+|-[^[:space:]]+))*[[:space:]]+config[[:space:]]' || continue
   if printf '%s\n' "$parte" | grep -Eiq -- '(--unset(-all)?|[[:space:]]unset)[[:space:]]'; then echo bloquear; continue; fi
   if printf '%s\n' "$parte" | grep -Eiq -- '[[:space:]](--get(-all|-regexp)?|-l|--list|get|list)([[:space:]]|$)'; then continue; fi
-  if printf '%s\n' "$parte" | grep -Eiq 'core\.hookspath[[:space:])]*$'; then continue; fi
+  if printf '%s\n' "$parte" | grep -Eiq 'core\.hookspath[[:space:])]*["'"'"']?[[:space:]]*$'; then continue; fi
   printf '%s\n' "$parte" | grep -Eiq 'core\.hookspath[[:space:]=]+\.githooks([[:space:])]|$)' || echo bloquear
 done | grep -q bloquear && bloquear "$aviso_hookspath"
 
 pushes=$(printf '%s\n' "$partes" | grep -Ei '^git([[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+|-[^[:space:]]+))*[[:space:]]+push([[:space:]]|$)' || true)
 [ -n "$pushes" ] || exit 0
-if printf '%s\n' "$pushes" | grep -Eiq '([[:space:]]|:|\+)(main|master)([[:space:])]|$)'; then
+if printf '%s\n' "$pushes" | grep -Eiq '([[:space:]]|:|\+)(main|master)([^[:alnum:]_./-]|$)'; then
   bloquear "$mensagem"
 fi
 branch=""
