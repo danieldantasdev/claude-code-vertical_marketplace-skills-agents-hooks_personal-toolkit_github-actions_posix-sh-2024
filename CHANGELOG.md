@@ -4,6 +4,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.15.1] · Hooks que olham só chamadas reais - 2026-12-20
+
+### Corrigido
+
+- Os hooks `bloquear-co-authored-by`, `bloquear-no-verify`, `bloquear-token-em-commit` e `bloquear-rodape-no-pr` deixam de barrar um comando só porque o corpo de um heredoc que grava um arquivo (um diagrama ou um documento, por exemplo) cita `git commit`, `git push`, `gh pr create` ou a opção que pula verificações. O heredoc lido por um shell (`sh`, `bash`, `eval`) e o que não fecha continuam sendo conferidos, e a mensagem de um commit real, mesmo num heredoc, continua sendo lida inteira. Um `echo` que só cita o comando ainda é barrado.
+
 ## [2.15.0] · Diagramas do fluxo do zero - 2026-12-20
 
 ### Adicionado
