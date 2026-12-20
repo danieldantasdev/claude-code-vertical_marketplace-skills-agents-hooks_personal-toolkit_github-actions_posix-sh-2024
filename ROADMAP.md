@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.10.0 · Citação não resolvida reprova trouxe o input `citacao-nao-resolvida-reprova` do `modelo-livro-quarto.yml`, depois da v2.9.0 · Referência não resolvida reprova.
+- Nenhuma versão em andamento: a v2.11.0 · Skills e CI mais robustos trouxe o cancelamento das execuções antigas de PR, a URL do PR pelo `gh pr view` e a conferência da branch ligada à tarefa, depois da v2.10.0 · Citação não resolvida reprova.
 
 ## Próximo
 
