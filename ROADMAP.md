@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.13.0 · EPUB com capa na release trouxe o input `capa-do-epub` do `modelo-livro-quarto.yml`, depois da v2.12.0 · Retrospectiva com a causa confirmada.
+- Nenhuma versão em andamento: a v2.14.0 · Passos de workflow testáveis trouxe a regra do `PADROES.md` para testar a lógica de passo de workflow, depois da v2.13.0 · EPUB com capa na release.
 
 ## Próximo
 

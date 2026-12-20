@@ -4,6 +4,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.14.0] · Passos de workflow testáveis - 2026-12-20
+
+### Adicionado
+
+- O `PADROES.md` ganha a regra de que a lógica de um passo de workflow (um `run:` com mais de uma condição) vai para um script testado pela interface ou tem um teste que extrai o passo do YAML e o executa. O novo `conferir-passos-de-workflow.sh` (regra 19 do teste de arquitetura, com teste próprio) avisa dos passos com mais de uma condição que nenhum `testar-*-modelo.sh` exercita; o aviso só vira erro quando esses passos ganharem teste. O termo "passo de workflow" entra no glossário.
+
 ## [2.13.0] · EPUB com capa na release - 2026-12-20
 
 ### Adicionado
