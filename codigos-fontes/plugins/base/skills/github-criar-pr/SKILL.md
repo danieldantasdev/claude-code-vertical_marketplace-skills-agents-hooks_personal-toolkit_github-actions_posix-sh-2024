@@ -72,14 +72,18 @@ Closes #12
 
 ```sh
 git push -u origin "$(git branch --show-current)"
-url=$(gh pr create --base "$base" --title "$titulo" --body-file "$arquivo_descricao" \
-  --assignee @me --milestone "$milestone")
+branch=$(git branch --show-current)
+gh pr create --base "$base" --title "$titulo" --body-file "$arquivo_descricao" \
+  --assignee @me --milestone "$milestone" >/dev/null
+url=$(gh pr view "$branch" --json url --jq .url)
 [ -n "$rotulos" ] && gh pr edit "$url" --add-label "$rotulos"
 projeto-atualizar-tarefa --issue "$url" --status "Em revisão"
 projeto-atualizar-tarefa --issue "$(gh issue view "$issue" --json url --jq .url)" --status "Em revisão"
 ```
 
 O PR entra no Project junto com a tarefa, e os dois ficam em "Em revisão".
+
+A URL vem do `gh pr view`, nunca da saída do `gh pr create`: o `gh` imprime avisos ("hint: ... gh event listen ...") junto da URL, e capturar a saída faz o `gh pr edit` e o `projeto-atualizar-tarefa` receberem o texto do aviso.
 
 ## Depois de criar
 

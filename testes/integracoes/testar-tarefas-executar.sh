@@ -42,7 +42,8 @@ case "$1 $2" in
   "issue edit") ;;
   "pr create")
     while [ $# -gt 0 ]; do [ "$1" = --body-file ] && cp "$2" "$FALSO_DIR/pr.md"; shift; done
-    echo "https://github.com/d/r/pull/99" ;;
+    echo "hint: se precisar esperar o PR, use gh event listen" ;;
+  "pr view") echo "https://github.com/d/r/pull/99" ;;
   *) exit 1 ;;
 esac
 GH
