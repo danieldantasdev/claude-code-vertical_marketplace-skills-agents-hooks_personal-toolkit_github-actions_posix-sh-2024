@@ -14,6 +14,7 @@ mensagem="não envie, force nem apague a main. Crie uma branch de tarefa (skill 
 # git ou gh solta e fica só com as que começam por git ou gh (depois de espaços, parênteses,
 # chaves, variáveis de ambiente, sudo, command ou exec).
 partes=$(printf '%s\n' "$COMANDO_SEM_HEREDOC" | tr ';' '\n' | tr '&' '\n' | tr '|' '\n' |
+  sed -E -e "s/[\"'](git|gh|push)[\"']/\\1/g" |
   sed -E -e 's/(^|[^[:alnum:]_.-])(git|gh)([[:space:]])/\1\
 \2\3/g' |
   sed -E -e 's/^[[:space:](){}!]*//' -e ':a' -e 's/^[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+//' -e 'ta' \
@@ -23,7 +24,9 @@ partes=$(printf '%s\n' "$COMANDO_SEM_HEREDOC" | tr ';' '\n' | tr '&' '\n' | tr '
 
 parte_contem() { printf '%s\n' "$partes" | grep -Eiq -- "$1"; }
 
-if parte_contem '^gh[[:space:]]+api.*(DELETE|--method[[:space:]]+delete).*refs/heads/(main|master)'; then
+apagar='((-X[[:space:]]*|--method[[:space:]=]+)delete([[:space:]]|$))'
+ramo='refs/heads/(main|master)/*([^[:alnum:]_./-]|$)'
+if parte_contem "^gh[[:space:]]+api.*(${apagar}.*${ramo}|${ramo}.*${apagar})"; then
   bloquear "$mensagem"
 fi
 # core.hooksPath: só bloqueia o que muda ou apaga o valor; ler é livre.
@@ -44,7 +47,11 @@ done | grep -q bloquear && bloquear "$aviso_hookspath"
 
 pushes=$(printf '%s\n' "$partes" | grep -Ei '^git([[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+|-[^[:space:]]+))*[[:space:]]+push([[:space:]]|$)' || true)
 [ -n "$pushes" ] || exit 0
-if printf '%s\n' "$pushes" | grep -Eiq '([[:space:]]|:|\+)(main|master)([^[:alnum:]_./-]|$)'; then
+# --mirror e --all enviam todos os ramos, a main entre eles
+if printf '%s\n' "$pushes" | grep -Eiq '[[:space:]]--(mirror|all)([[:space:]]|$)'; then
+  bloquear "$mensagem"
+fi
+if printf '%s\n' "$pushes" | grep -Eiq '([[:space:]]|:|\+|refs/heads/)["'"'"']?(main|master)([^[:alnum:]_./-]|$)'; then
   bloquear "$mensagem"
 fi
 branch=""
