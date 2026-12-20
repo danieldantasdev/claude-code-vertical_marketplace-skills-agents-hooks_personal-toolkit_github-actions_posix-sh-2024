@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.15.0 · Diagramas do fluxo do zero trouxe os diagramas de ponta a ponta do fluxo, do repositório vazio ao release, depois da v2.14.0 · Passos de workflow testáveis.
+- Nenhuma versão em andamento: a v2.15.1 · Hooks que olham só chamadas reais corrigiu os hooks que barravam texto que só citava `git`, depois da v2.15.0 · Diagramas do fluxo do zero.
 
 ## Próximo
 

@@ -44,6 +44,43 @@ caso 2 bloquear-rodape-no-pr.sh 'gh pr create --title t --body-file pr.md'
 printf '## O que mudou\n- item\n' >"$temp/pr-ok.md"
 caso 0 bloquear-rodape-no-pr.sh 'gh pr create --title t --body-file "pr-ok.md"'
 
+# Texto que só cita git ou gh não é chamada: não bloqueia
+nl='
+'
+caso 0 bloquear-no-verify.sh "cat > diagrama.md <<'E'${nl}fluxo: git commit --no-verify e git push --no-verify${nl}E"
+caso 0 bloquear-no-verify.sh "cat <<-'FIM'${nl}	git push --no-verify${nl}	FIM${nl}echo ok"
+caso 0 bloquear-no-verify.sh "cat > diagrama.md <<\"E\"${nl}git commit --no-verify${nl}E"
+caso 0 bloquear-no-verify.sh "cat > diagrama.md <<'E'${nl}git commit --no-verify${nl}E${nl}git status"
+# Chamada real continua bloqueada, em qualquer forma
+caso 2 bloquear-no-verify.sh 'echo ok && git commit --no-verify -m "x"'
+caso 2 bloquear-no-verify.sh 'git status; git push --no-verify origin x'
+caso 2 bloquear-no-verify.sh 'env VAR=1 git commit --no-verify -m x'
+caso 2 bloquear-no-verify.sh 'if true; then git commit --no-verify -m x; fi'
+caso 2 bloquear-no-verify.sh "x=\$(git commit --no-verify -m x)"
+caso 2 bloquear-no-verify.sh 'sh -c "git commit --no-verify -m x"'
+caso 2 bloquear-no-verify.sh 'git -C pasta commit --no-verify -m x'
+caso 2 bloquear-no-verify.sh 'git commit -m "a; b" --no-verify'
+caso 2 bloquear-no-verify.sh "git commit -m x \\${nl}  --no-verify"
+caso 2 bloquear-no-verify.sh "git commit -m \"\$(cat <<'EOF'${nl}mensagem${nl}EOF${nl})\" --no-verify"
+caso 2 bloquear-no-verify.sh "git commit -F - <<'EOF' --no-verify${nl}mensagem${nl}EOF"
+# Heredoc que não fecha, "<<" entre aspas e heredoc lido por um shell não escondem a chamada
+caso 2 bloquear-no-verify.sh "git commit -m \"docs <<EOF sintaxe\"${nl}git commit --no-verify -m x"
+caso 2 bloquear-no-verify.sh "cat <<EOF${nl}git commit --no-verify${nl}git status"
+caso 2 bloquear-no-verify.sh "bash <<'EOF'${nl}git commit --no-verify -m x${nl}EOF"
+caso 2 bloquear-no-verify.sh "echo \$((1<<n))${nl}git commit --no-verify -m x"
+caso 0 bloquear-co-authored-by.sh "cat > diagrama.md <<'E'${nl}git commit com Co-Authored-By: alguem${nl}E"
+caso 2 bloquear-co-authored-by.sh "git commit -m \"\$(cat <<'EOF'${nl}x${nl}${nl}Co-Authored-By: C <n@a.com>${nl}EOF${nl})\""
+caso 0 bloquear-token-em-commit.sh "cat > diagrama.md <<'E'${nl}git commit com $token_falso${nl}E"
+caso 2 bloquear-token-em-commit.sh "git commit -m \"x $token_falso\""
+caso 0 bloquear-rodape-no-pr.sh "cat > diagrama.md <<'E'${nl}gh pr create com 🤖 no texto${nl}E"
+caso 2 bloquear-rodape-no-pr.sh "echo ok && gh pr create --title t --body \"🤖 x\""
+caso 2 bloquear-rodape-no-pr.sh 'env GH_X=1 gh pr create --title t --body "🤖 x"'
+caso 2 bloquear-rodape-no-pr.sh 'gh api repos/o/r/pulls/1 -X PATCH -f body="🤖 x"'
+caso 2 bloquear-co-authored-by.sh 'env GIT_X=1 git commit -m "x
+
+Co-Authored-By: C <n@a.com>"'
+caso 2 bloquear-token-em-commit.sh "env X=1 git commit -m \"x $token_falso\""
+
 # Pular verificações
 caso 2 bloquear-no-verify.sh 'git commit --no-verify -m "x"'
 caso 2 bloquear-no-verify.sh 'git -c commit.gpgsign=false commit -m "x"'
