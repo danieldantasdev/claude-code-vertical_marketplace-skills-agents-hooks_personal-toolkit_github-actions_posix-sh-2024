@@ -4,6 +4,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.15.2] · Guarda da main sem brechas de forma - 2026-12-20
+
+### Corrigido
+
+- O hook `bloquear-push-na-main` passa a barrar o push à `main` (ou `master`), o push forçado, a exclusão da branch e a mudança do `core.hooksPath` também quando o comando vem depois de `env`, `if`, `for`, `nohup`, `xargs`, `sh -c`, `$(...)` ou de um caminho como `/usr/bin/git`. Antes, só a chamada no começo da linha era reconhecida. O corpo de um heredoc que só grava um arquivo continua sem ser lido, e um texto entre aspas que traga o comando completo, como `git push origin main`, passa a ser lido como chamada. Por isso as skills `git-criar-commit` e `github-criar-pr` mandam pôr esse texto num heredoc ou em `--body-file`.
+
 ## [2.15.1] · Hooks que olham só chamadas reais - 2026-12-20
 
 ### Corrigido

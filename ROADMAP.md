@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.15.1 · Hooks que olham só chamadas reais corrigiu os hooks que barravam texto que só citava `git`, depois da v2.15.0 · Diagramas do fluxo do zero.
+- Nenhuma versão em andamento: a v2.15.2 · Guarda da main sem brechas de forma fez o hook da `main` reconhecer o push em qualquer forma de comando, depois da v2.15.1 · Hooks que olham só chamadas reais.
 
 ## Próximo
 
