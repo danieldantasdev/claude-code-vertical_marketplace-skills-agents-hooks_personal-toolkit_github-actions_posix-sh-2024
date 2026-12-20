@@ -33,7 +33,9 @@ As regras que o código deste repositório segue. O agente lê este arquivo ante
 
 - Comportamento novo ou corrigido ganha um caso de teste na pasta certa: `unitarios/` (uma parte isolada, com entrada simulada), `integracoes/` (partes juntas) ou `arquiteturas/` (regras de organização).
 - O teste prova o comportamento pela interface (opções e saída do comando), não repete o código.
-- Lógica de passo de workflow (um `run:` com mais de uma condição, como `if`, `case` ou `&&`) não fica só no YAML, testada por `grep`: vai para um script em `codigos-fontes/` testado pela interface, ou tem um teste que extrai o passo do YAML e o executa com as ferramentas simuladas, como `testar-conferencia-formatos-modelo.sh` e `testar-epubcheck-modelo.sh`. A regra 19 de arquitetura avisa dos passos com mais de uma condição que nenhum teste exercita; hoje são "Gerar formatos" (`modelo-livro-quarto.yml`) e "Publicar a versão" (`modelo-publicar.yml`).
+- Lógica de passo de workflow (um `run:` com mais de uma condição: `if`, `elif`, `while`, `case`, `&&` ou `||`) não fica só no YAML, testada por `grep`: vai para um script em `codigos-fontes/` testado pela interface, ou tem um teste que extrai o passo do YAML e o executa com as ferramentas simuladas, como `testar-conferencia-formatos-modelo.sh` e `testar-epubcheck-modelo.sh`.
+- A regra 19 de arquitetura (`conferir-passos-de-workflow.sh`) avisa dos passos com mais de uma condição que nenhum `testar-*-modelo.sh` exercita; a lista do aviso é a lista de pendências.
+- Teste de arquitetura com `awk` ou `grep` que interpreta YAML ganha um script próprio com caso de teste de acerto e de defeito em `testes/unitarios/`, como `testar-conferir-passos-de-workflow.sh`.
 
 ## Diagramas
 
