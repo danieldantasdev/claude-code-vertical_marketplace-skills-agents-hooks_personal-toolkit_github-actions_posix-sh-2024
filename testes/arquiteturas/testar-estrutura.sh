@@ -136,5 +136,11 @@ for arq in codigos-fontes/plugins/base/skills/github-criar-pr/SKILL.md codigos-f
   if grep -q 'gh pr view .*--json url' "$arq"; then ok "$(basename "$arq") pega a URL com gh pr view"; else falha "$(basename "$arq") não pega a URL do PR com gh pr view"; fi
 done
 
+# 16. A branch ligada à tarefa fecha a tarefa no merge mesmo com Refs no corpo do PR: as skills mandam conferir closingIssuesReferences e a git-criar-branch diz como desligar a branch
+for nome in git-criar-branch github-criar-pr github-mesclar-pr; do
+  if grep -q 'closingIssuesReferences' "codigos-fontes/plugins/base/skills/$nome/SKILL.md"; then ok "$nome manda conferir closingIssuesReferences"; else falha "$nome não manda conferir closingIssuesReferences"; fi
+done
+if grep -q 'deleteLinkedBranch' codigos-fontes/plugins/base/skills/git-criar-branch/SKILL.md; then ok "git-criar-branch diz como desligar a branch da tarefa"; else falha "git-criar-branch não diz como desligar a branch da tarefa (deleteLinkedBranch)"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

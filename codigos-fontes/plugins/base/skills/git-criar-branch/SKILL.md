@@ -21,7 +21,7 @@ Duas exceções, feitas por outras ferramentas: `prototipo/{resumo}`, sem tarefa
 2. **`{tipo}`**: o prefixo do título da issue (`feature`, `bugfix`, `hotfix`, `docs`, `chore`, `refactor` ou `test`; tabela de tipos na skill `github-criar-tarefa`).
 3. **`{resumo}`**: de duas a cinco palavras em minúsculas, sem acento, separadas por hífen, tiradas do título da issue.
 4. **Branch-base**: a branch padrão do repositório (`gh repo view --json defaultBranchRef -q .defaultBranchRef.name`).
-5. **Sincronizar e criar** com `gh issue develop`, que liga a branch à issue no GitHub:
+5. **Sincronizar e criar** com `gh issue develop`, que liga a branch à issue no GitHub (para um PR que só faz parte da tarefa, ver "PR que só faz parte da tarefa" abaixo):
    ```sh
    git fetch origin
    gh issue develop "$issue" --name "$tipo/$resumo/$issue" --base "$base" --checkout
@@ -45,6 +45,29 @@ O `gh issue develop` e o `projeto-atualizar-tarefa` usam o GraphQL do GitHub; co
    ```
 2. Avisar o usuário de que a branch ainda não está ligada à tarefa e de que o Status "Em andamento" e a Data de início ficaram pendentes.
 3. Com o limite de volta, ligar a branch com `gh issue develop "$issue" --name "$tipo/$resumo/$issue"` (sem `--checkout`) e refazer o passo 6.
+
+## PR que só faz parte da tarefa
+
+A branch ligada pelo `gh issue develop` **fecha a tarefa quando o PR é mesclado**, mesmo que o corpo do PR diga só `Refs #N` ou `Relacionado a #N`: a tarefa aparece em `closingIssuesReferences` do PR pela ligação da branch. Foi o que fechou e reabriu a #28 do livro do .NET (PRs 82 e 86) e a #77 do livro do C# (PR 140). Quando o trabalho da tarefa vai em mais de um PR, só o último deve fechá-la:
+
+1. **Preferido: criar a branch do PR parcial sem ligar** (os mesmos comandos de "Com o limite da API estourado", passo 1). Sem ligação, o `Refs #N` do corpo basta e a tarefa não fecha.
+2. **Branch já ligada: desligar** com a mutação `deleteLinkedBranch`. A branch continua existindo; só a ligação some:
+   ```sh
+   dono=${repo%%/*}; nome=${repo#*/}   # repo = dono/repositorio
+   id=$(gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){issue(number:$n){linkedBranches(first:10){nodes{id ref{name}}}}}}' \
+     -f o="$dono" -f r="$nome" -F n="$issue" --jq ".data.repository.issue.linkedBranches.nodes[] | select(.ref.name == \"$branch\") | .id")
+   gh api graphql -f query='mutation($id:ID!){deleteLinkedBranch(input:{linkedBranchId:$id}){clientMutationId}}' -f id="$id"
+   ```
+   Testado: a contagem de `linkedBranches` da tarefa vai de 1 a 0 e a branch remota continua. Religar com `gh issue develop --name` numa branch que já existe falhou ("empty branch name"); como o PR que conclui a tarefa fecha pelo `Closes #N` do corpo, não precisa religar.
+3. **Tarefa grande demais para um PR só**: dividir em tarefas menores (skill `github-criar-spec`), cada uma com o seu PR.
+
+Depois de abrir o PR, conferir (ver "Criar" na skill `github-criar-pr`):
+
+```sh
+gh pr view "$branch" --json closingIssuesReferences --jq '[.closingIssuesReferences[].number]'
+```
+
+PR parcial: a lista não pode ter a tarefa. PR que conclui: a lista tem a tarefa.
 
 ## Regras
 
