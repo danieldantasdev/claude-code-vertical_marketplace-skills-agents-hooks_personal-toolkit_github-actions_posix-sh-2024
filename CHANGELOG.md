@@ -4,6 +4,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.18.0] · Plugin atualizado após o release - 2026-12-21
+
+### Adicionado
+
+- Comando `plugin-atualizar`: depois do release do repositório central, atualiza o plugin `base` na máquina (o marketplace, o escopo de usuário e cada projeto em que ele está instalado), pula a pasta que não existe mais (worktree apagado) e confere que cada escopo ficou na versão do `plugin.json`, acusando quando o release ainda não chegou. Fora do repositório central, ou sem o `claude` ou o `jq`, avisa e não faz nada. A skill `github-mesclar-pr` o roda depois de conferir o workflow `publicar` e o release; as sessões abertas só pegam a versão nova ao reiniciar.
+
 ## [2.17.0] · Regra 19 como erro - 2026-12-20
 
 ### Alterado
