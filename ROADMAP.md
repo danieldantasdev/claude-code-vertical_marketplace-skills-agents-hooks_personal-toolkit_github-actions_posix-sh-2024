@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.15.3 · Guarda da main: formas que faltam fechou as formas restantes de push à `main`, depois da v2.15.2 · Guarda da main sem brechas de forma.
+- Nenhuma versão em andamento: a v2.16.0 · Teste de hook por forma registrou no `PADROES.md` as formas que o teste de um hook cobre, depois da v2.15.3 · Guarda da main: formas que faltam.
 
 ## Próximo
 
