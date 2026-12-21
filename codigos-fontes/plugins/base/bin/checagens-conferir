@@ -1,0 +1,71 @@
+#!/bin/sh
+# Confere as checagens de um commit olhando só a execução mais recente de cada uma (por nome). O
+# workflow `changelog` cancela a execução anterior a cada rótulo posto no PR (cancel-in-progress e
+# gatilho `labeled`), então os check-runs do commit trazem `cancelled` antigos junto dos `success`
+# novos; só a mais recente conta. Execução mais recente `cancelled` ou falhando continua barrando.
+# Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
+# POSIX sh. Requer gh e jq; sem uma das duas não dá para conferir, e a saída é 2 (nunca 0: é a
+# conferência que antecede o merge).
+#
+# Uso: checagens-conferir (--pr NÚMERO | --sha SHA) [--repo DONO/REPO]
+#   --pr    número do PR; confere o último commit dele
+#   --sha   commit a conferir
+#   --repo  repositório (padrão: o do clone atual)
+# O nome da checagem pode ter espaços; status e conclusão são as duas últimas palavras da linha.
+# Saída: uma linha "nome status conclusão" por checagem, só a execução mais recente de cada.
+# Sai com 0 se todas terminaram em success, skipped ou neutral; 1 se alguma terminou de outro jeito;
+# 3 se nenhuma falhou mas alguma ainda está em andamento, ou se o commit ainda não tem nenhuma checagem
+# registrada (logo depois de um push; repetir depois); 2 em erro de uso ou de leitura.
+# Duas checagens com o mesmo nome (de integrações diferentes) contam como uma só: vale a mais recente.
+# Usa só a API REST: o GraphQL do GitHub tem limite de requisições que já travou o fluxo de merge.
+
+set -eu
+
+erro() { printf 'erro: %s\n' "$1" >&2; exit 2; }
+valor() { [ $# -ge 2 ] && [ -n "$2" ] || erro "a opção $1 precisa de um valor"; }
+
+pr="" sha="" repo=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --pr) valor "$@"; pr=$2; shift 2 ;;
+    --sha) valor "$@"; sha=$2; shift 2 ;;
+    --repo) valor "$@"; repo=$2; shift 2 ;;
+    *) erro "opção desconhecida: $1" ;;
+  esac
+done
+[ -n "$pr" ] || [ -n "$sha" ] || erro "informe --pr ou --sha"
+[ -z "$pr" ] || [ -z "$sha" ] || erro "informe só um entre --pr e --sha"
+
+for ferramenta in gh jq; do
+  command -v "$ferramenta" >/dev/null 2>&1 || erro "$ferramenta não encontrado; não dá para conferir as checagens"
+done
+
+if [ -z "$repo" ]; then
+  repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner) || erro "não consegui descobrir o repositório"
+fi
+if [ -n "$pr" ]; then
+  sha=$(gh api "repos/$repo/pulls/$pr" --jq .head.sha) || erro "não consegui ler o PR $pr"
+fi
+[ -n "$sha" ] || erro "o PR não trouxe o commit"
+
+# Dois passos, sem pipe: num pipe o código de saída seria o do jq, e um gh que falha viraria "sem checagens".
+bruto=$(gh api --paginate "repos/$repo/commits/$sha/check-runs?per_page=100") ||
+  erro "não consegui ler as checagens de $sha"
+execucoes=$(printf '%s\n' "$bruto" | jq -s '[.[].check_runs[]]') ||
+  erro "não consegui interpretar as checagens de $sha"
+
+# O id cresce a cada execução; a mais recente de cada nome é a de maior id.
+ultimas=$(printf '%s\n' "$execucoes" |
+  jq -r 'group_by(.name) | map(max_by(.id)) | .[] | "\(.name) \(.status) \(.conclusion // "-")"') ||
+  erro "não consegui interpretar as checagens de $sha"
+
+[ -z "$ultimas" ] || printf '%s\n' "$ultimas"
+# Sem nenhuma checagem ainda: não é verde. Logo depois de um push elas podem não ter sido registradas.
+[ -n "$ultimas" ] || { printf 'aviso: o commit %s ainda não tem checagens registradas\n' "$sha" >&2; exit 3; }
+
+falhando=$(printf '%s\n' "$ultimas" | awk 'NF && $(NF-1) == "completed" && $NF != "success" && $NF != "skipped" && $NF != "neutral" { n++ } END { print n + 0 }')
+andamento=$(printf '%s\n' "$ultimas" | awk 'NF && $(NF-1) != "completed" { n++ } END { print n + 0 }')
+
+[ "$falhando" -eq 0 ] || exit 1
+[ "$andamento" -eq 0 ] || exit 3
+exit 0
