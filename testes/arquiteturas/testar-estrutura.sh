@@ -190,5 +190,20 @@ case "$codigo" in
   *) falha "conferir-echo-de-argumentos.sh falhou (saída $codigo)" ;;
 esac
 
+# 21. O modelo comum nasce com a pasta de diagramas e a regra: README com o índice, seção "Diagramas" no PADROES.md, a pasta no README e o item no modelo de PR; o modelo do livro não repete a seção
+modelo=codigos-fontes/plugins/base/modelos
+if [ -f "$modelo/comum/documentacoes/diagramas/README.md" ] && grep -q '^## Diagramas$' "$modelo/comum/PADROES.md" &&
+  grep -q '^| \[documentacoes/diagramas\](documentacoes/diagramas/README.md) |' "$modelo/comum/README.md" && grep -q '^| Assunto | Tipo | Diagrama | Pergunta que responde | Última conferência |$' "$modelo/comum/documentacoes/diagramas/README.md" &&
+  grep -q '^- \[ \] Diagramas conferidos' "$modelo/comum/.github/pull_request_template.md"; then
+  ok "modelo comum traz a pasta de diagramas, a regra no PADROES.md, a linha no README e o item no PR"
+else
+  falha "modelo comum sem a pasta de diagramas, a seção \"Diagramas\" no PADROES.md, a linha no README ou o item \"Diagramas conferidos\" no PR"
+fi
+if grep -q '^## Diagramas$' "$modelo/livro/quarto/padroes.extra" || ! grep -q '^## Diagramas do livro$' "$modelo/livro/quarto/padroes.extra"; then
+  falha "livro/quarto/padroes.extra repete a seção \"Diagramas\" do modelo comum ou perdeu a seção \"Diagramas do livro\""
+else
+  ok "o modelo do livro não repete a seção \"Diagramas\" do modelo comum"
+fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

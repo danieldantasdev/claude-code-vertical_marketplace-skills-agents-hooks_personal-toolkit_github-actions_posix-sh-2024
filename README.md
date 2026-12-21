@@ -113,6 +113,7 @@ Um repositório criado pela skill `github-criar-repositorio` já nasce com esses
 | `PADROES.md` | A régua de qualidade e as regras do repositório, que o agente lê e o `revisor-de-codigo` confere |
 | `documentacoes/glossario.md` | Os termos do projeto, uma palavra por ideia |
 | `documentacoes/registros-de-decisao-de-arquitetura/` | Índice e modelo de registro de decisão de arquitetura |
+| `documentacoes/diagramas/` | Índice dos diagramas de arquitetura em Mermaid, por assunto, com a data da última conferência; a regra "Diagramas" já vem no `PADROES.md` |
 | `.github/ISSUE_TEMPLATE/` | Modelos Funcionalidade, Erro e Tarefa, já com o tipo de issue; issue em branco desligada |
 | `.github/pull_request_template.md` | As seções do PR (O que mudou, Tarefa, Como testar, Checklist, Observações) |
 | `.github/workflows/changelog.yml` | Recusa PR sem mudança no CHANGELOG, salvo com o rótulo `sem changelog`, e PR ou tarefa sem milestone; só chama o `modelo-changelog.yml` daqui |
