@@ -10,7 +10,7 @@ trap 'rm -rf "$tmp"' EXIT
 falhas=0
 
 verificar() { # descrição, status esperado, status obtido
-  if [ "$2" = "$3" ]; then echo "ok: $1"; else echo "FALHOU: $1 (esperado $2, obtido $3)"; falhas=$((falhas + 1)); fi
+  if [ "$2" = "$3" ]; then printf 'ok: %s\n' "$1"; else printf 'FALHOU: %s (esperado %s, obtido %s)\n' "$1" "$2" "$3"; falhas=$((falhas + 1)); fi
 }
 
 # Repositório de exemplo: dois diagramas, a página e um mermaid.min.js de mentira.
