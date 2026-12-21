@@ -22,6 +22,8 @@ Estas regras valem onde o repositório tem testes automatizados. Sem eles, a ré
 - O teste prova o comportamento pela interface (opções, entrada e saída), não repete o código.
 - Ferramenta externa simulada no teste (como o `gh`, uma API ou o relógio) tem um modo de falha, e há um caso em que ela falha: a falha de uma ferramenta nunca vira sucesso. A entrada ganha casos de valor vazio, de caminho com espaço e de valor que não é o esperado.
 - Antes do PR, muda-se o código numa cópia (tirar uma condição, trocar um erro por sucesso, trocar uma opção) e confere-se que o teste cai; o que não cai é caso que falta. O PR lista as mudanças tentadas e o que cada uma mostrou.
+- Teste que confere uma linha ou frase de um arquivo limita a busca à seção que a deve conter (por `sed -n` entre dois títulos), e não ao arquivo inteiro; na cópia mudada, a linha em outra seção ou a coluna vazia faz o teste cair.
+- Script que monta texto com `$(...)` confere os insumos antes de criar qualquer coisa, e a falha de leitura não vira texto vazio. O caso de falha de uma ferramenta simulada prova a causa (a ferramenta foi chamada e nada de sucesso foi impresso), e não só o código de saída.
 
 ## Scripts
 
@@ -38,6 +40,7 @@ Estas regras valem onde o repositório tem scripts de shell.
 - Tarefa e PR sempre têm milestone `vX.Y.Z · Tema`.
 - O mesmo PR atualiza o `CHANGELOG.md` (seção "Não lançado") e os documentos que a mudança afeta.
 - O motivo de uma correção vai no commit e no PR, não em comentário no código. Comentário explica o que o código não deixa claro.
+- Termo novo em texto, skill ou CHANGELOG entra no `documentacoes/glossario.md` no mesmo PR, e uma ideia nunca tem dois nomes.
 
 ## Diagramas
 
