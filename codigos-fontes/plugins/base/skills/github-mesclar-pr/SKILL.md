@@ -18,11 +18,14 @@ dono_repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
 1. Conferir o PR: `gh api "repos/$dono_repo/pulls/$pr" --jq '{state, draft, mergeable, base: .base.ref, head: .head.ref, sha: .head.sha, milestone: .milestone.title}'`.
    - `state` igual a `open`, `draft` falso, `mergeable` verdadeiro;
    - `base` é a branch padrão.
-2. CI verde: repetir a consulta abaixo a cada 30 segundos até nenhuma checagem estar `queued` nem `in_progress`. Com checagem falhando (conclusão diferente de `success`, `skipped` e `neutral`), parar e avisar.
+2. CI verde: repetir o comando abaixo a cada 30 segundos enquanto ele sair com 3; com 0 seguir; com 1 ou 2 parar. Ele olha só a execução **mais recente** de cada checagem, por nome: o workflow `changelog` cancela a execução anterior a cada rótulo posto no PR, então os `check-runs` do commit trazem `cancelled` antigos junto dos `success` novos, e esses não contam.
    ```sh
-   sha=$(gh api "repos/$dono_repo/pulls/$pr" --jq .head.sha)
-   gh api "repos/$dono_repo/commits/$sha/check-runs" --jq '.check_runs[] | "\(.name) \(.status) \(.conclusion)"'
+   checagens-conferir --pr "$pr"
    ```
+   - saída 0: todas as checagens mais recentes terminaram em `success`, `skipped` ou `neutral`; seguir;
+   - saída 3: alguma ainda está `queued` ou `in_progress` e nenhuma falhou, ou o commit ainda não tem checagem registrada (logo depois de um push); esperar e repetir. Sem nenhuma checagem depois de uns 2 minutos, o repositório pode não ter CI: perguntar ao usuário antes de seguir;
+   - saída 1: alguma terminou de outro jeito (`failure`, `cancelled`, `timed_out`...); parar e avisar, mostrando as linhas que o comando imprimiu. Se a mais recente de uma checagem está `cancelled` porque um rótulo recém-posto a substituiu e a nova execução ainda não apareceu, repetir o comando uma vez depois de uns 30 segundos antes de avisar;
+   - saída 2: o comando não conseguiu ler as checagens (sem `gh` ou `jq`, API fora do ar); não tratar como verde, avisar o usuário. Enquanto o comando não está no PATH: `sh codigos-fontes/plugins/base/bin/checagens-conferir --pr "$pr"` num clone do repositório central.
 3. Conversas de revisão resolvidas e descrição do PR atualizada com tudo o que entrou. PR com o rótulo `revisão: porta sem volta`: confirmar com o Daniel que ele leu a seção "Porta sem volta" antes de mesclar.
 4. **O que o PR fecha**: `gh pr view "$pr" --json closingIssuesReferences --jq '[.closingIssuesReferences[].number]'`. Com a tarefa ainda incompleta (itens do checklist sem fazer, PR que é só uma parte) e ela na lista, desligar a branch (skill `git-criar-branch`, "PR que só faz parte da tarefa") antes de mesclar; senão o merge fecha a tarefa.
 5. **Checklists marcados, sempre**: na descrição da tarefa (`O que fazer`) e na do PR, todo item feito fica `- [x]`. Ler os itens e conferir cada um contra o que entrou no PR:

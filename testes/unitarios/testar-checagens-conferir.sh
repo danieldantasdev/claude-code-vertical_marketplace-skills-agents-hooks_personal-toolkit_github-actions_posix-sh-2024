@@ -1,0 +1,186 @@
+#!/bin/sh
+# Testes do comando checagens-conferir, com gh e jq simulados no PATH.
+# Uso: sh testes/unitarios/testar-checagens-conferir.sh
+set -u
+
+raiz=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
+cmd="$raiz/codigos-fontes/plugins/base/bin/checagens-conferir"
+falso=$(mktemp -d)
+trap 'rm -rf "$falso"' EXIT
+falhas=0
+confere() {
+  if [ "$1" = "$2" ]; then printf 'ok    %s\n' "$3"; else printf 'FALHA %s (esperado %s, obtido %s)\n' "$3" "$2" "$1"; falhas=$((falhas + 1)); fi
+}
+
+# gh simulado: o arquivo $CASO.json de "$falso" é a resposta dos check-runs; $SHA_DO_PR é o commit do PR 5
+cat >"$falso/gh" <<'GH'
+#!/bin/sh
+printf '%s\n' "$*" >>"$(dirname "$0")/chamadas"
+[ -z "${GH_FALHA:-}" ] || { printf 'falha simulada\n' >&2; exit 1; }
+if [ "$1" = repo ]; then printf '%s\n' dono/repo; exit 0; fi
+if [ "$1" = api ] && [ "$2" = --paginate ]; then
+  cat "$(dirname "$0")/${CASO:-vazio}.json"; exit 0
+fi
+if [ "$1" = api ]; then
+  case "$2" in
+    repos/dono/repo/pulls/5) printf '%s\n' "${SHA_DO_PR-caso}"; exit 0 ;;
+    repos/dono/repo/pulls/6) exit 1 ;;
+  esac
+fi
+exit 1
+GH
+chmod +x "$falso/gh"
+
+# Casos de check-runs (uma página cada). O id cresce a cada execução.
+# antigo cancelado + novo verde: o PR 6 do widget
+cat >"$falso/cancelado-e-depois-verde.json" <<'J'
+{"check_runs":[
+ {"id":1,"name":"changelog / conferir","status":"completed","conclusion":"cancelled"},
+ {"id":2,"name":"changelog / milestone","status":"completed","conclusion":"cancelled"},
+ {"id":3,"name":"validar","status":"completed","conclusion":"success"},
+ {"id":4,"name":"changelog / conferir","status":"completed","conclusion":"success"},
+ {"id":5,"name":"changelog / milestone","status":"completed","conclusion":"success"}]}
+J
+# a execução mais recente falhou, a antiga tinha passado
+cat >"$falso/verde-e-depois-falha.json" <<'J'
+{"check_runs":[
+ {"id":9,"name":"validar","status":"completed","conclusion":"success"},
+ {"id":10,"name":"validar","status":"completed","conclusion":"failure"}]}
+J
+# a mais recente foi cancelada (substituída por uma que ainda não apareceu): continua barrando
+cat >"$falso/verde-e-depois-cancelado.json" <<'J'
+{"check_runs":[
+ {"id":1,"name":"validar","status":"completed","conclusion":"success"},
+ {"id":2,"name":"validar","status":"completed","conclusion":"cancelled"}]}
+J
+# a mais recente ainda roda, a antiga foi cancelada
+cat >"$falso/cancelado-e-depois-rodando.json" <<'J'
+{"check_runs":[
+ {"id":1,"name":"validar","status":"completed","conclusion":"cancelled"},
+ {"id":2,"name":"validar","status":"in_progress","conclusion":null},
+ {"id":3,"name":"outra","status":"completed","conclusion":"success"}]}
+J
+# falha e outra em andamento: a falha vale (não adianta esperar)
+cat >"$falso/falha-e-rodando.json" <<'J'
+{"check_runs":[
+ {"id":1,"name":"validar","status":"completed","conclusion":"failure"},
+ {"id":2,"name":"outra","status":"queued","conclusion":null}]}
+J
+# skipped e neutral passam
+cat >"$falso/skipped-e-neutral.json" <<'J'
+{"check_runs":[
+ {"id":1,"name":"a","status":"completed","conclusion":"skipped"},
+ {"id":2,"name":"b","status":"completed","conclusion":"neutral"}]}
+J
+# nome com espaços e id fora de ordem na lista
+cat >"$falso/fora-de-ordem.json" <<'J'
+{"check_runs":[
+ {"id":20,"name":"changelog / conferir","status":"completed","conclusion":"success"},
+ {"id":7,"name":"changelog / conferir","status":"completed","conclusion":"failure"}]}
+J
+# nome com espaços falhando e outro com espaços em andamento
+cat >"$falso/espacos-falhando.json" <<'J'
+{"check_runs":[
+ {"id":1,"name":"changelog / conferir","status":"completed","conclusion":"failure"},
+ {"id":2,"name":"changelog / milestone","status":"in_progress","conclusion":null}]}
+J
+cat >"$falso/espacos-rodando.json" <<'J'
+{"check_runs":[
+ {"id":1,"name":"changelog / conferir","status":"queued","conclusion":null},
+ {"id":2,"name":"validar","status":"completed","conclusion":"success"}]}
+J
+# nome que contém as palavras completed e success, falhando
+cat >"$falso/nome-com-palavras.json" <<'J'
+{"check_runs":[
+ {"id":1,"name":"build completed success","status":"completed","conclusion":"failure"}]}
+J
+# duas páginas (--paginate imprime um documento por página)
+cat >"$falso/duas-paginas.json" <<'J'
+{"check_runs":[{"id":1,"name":"a","status":"completed","conclusion":"cancelled"}]}
+{"check_runs":[{"id":2,"name":"a","status":"completed","conclusion":"success"}]}
+J
+printf '%s\n' '{"check_runs":[]}' >"$falso/sem-checagens.json"
+printf '%s\n' 'isto não é json' >"$falso/lixo.json"
+PATH="$falso:$PATH"
+export PATH
+
+roda() { CASO=$1; export CASO; saida=$(sh "$cmd" --sha abc --repo dono/repo 2>/dev/null); codigo=$?; }
+
+roda cancelado-e-depois-verde
+confere "$codigo" 0 "cancelled antigo seguido de success: não barra"
+confere "$(printf '%s\n' "$saida" | wc -l | tr -d ' ')" 3 "mostra só a execução mais recente de cada uma (3 nomes)"
+confere "$(printf '%s\n' "$saida" | grep -c 'changelog / conferir completed success')" 1 "o nome com espaços sai inteiro, com a execução nova"
+
+roda verde-e-depois-falha
+confere "$codigo" 1 "a execução mais recente falhando barra, mesmo com uma antiga verde"
+
+roda verde-e-depois-cancelado
+confere "$codigo" 1 "a execução mais recente cancelada barra"
+
+roda cancelado-e-depois-rodando
+confere "$codigo" 3 "a mais recente em andamento: sai com 3 (repetir depois)"
+
+roda falha-e-rodando
+confere "$codigo" 1 "falha com outra checagem em andamento: sai com 1, sem esperar"
+
+roda skipped-e-neutral
+confere "$codigo" 0 "skipped e neutral passam"
+
+roda fora-de-ordem
+confere "$codigo" 0 "vale o maior id, não a ordem da lista"
+
+roda espacos-falhando
+confere "$codigo" 1 "nome com espaços falhando barra"
+
+roda espacos-rodando
+confere "$codigo" 3 "nome com espaços em andamento: sai com 3"
+
+roda nome-com-palavras
+confere "$codigo" 1 "nome com as palavras completed e success, falhando: barra"
+
+roda duas-paginas
+confere "$codigo" 0 "junta as páginas antes de escolher a mais recente"
+
+roda sem-checagens
+confere "$codigo" 3 "commit sem checagens registradas: não é verde, sai com 3"
+confere "$saida" "" "commit sem checagens: nenhuma linha"
+confere "$(grep -c 'per_page=100' "$falso/chamadas")" "$(grep -c 'check-runs' "$falso/chamadas")" "pede as checagens com per_page=100"
+
+roda lixo
+confere "$codigo" 2 "resposta que não é JSON: sai com 2, nunca 0"
+
+GH_FALHA=1; export GH_FALHA
+roda cancelado-e-depois-verde
+confere "$codigo" 2 "gh que falha: sai com 2, nunca 0"
+unset GH_FALHA
+
+# --pr resolve o commit do PR
+CASO=cancelado-e-depois-verde SHA_DO_PR=abc sh "$cmd" --pr 5 --repo dono/repo >/dev/null 2>&1
+confere "$?" 0 "--pr usa o commit do PR"
+CASO=cancelado-e-depois-verde sh "$cmd" --pr 6 --repo dono/repo >/dev/null 2>&1
+confere "$?" 2 "PR que não dá para ler: sai com 2"
+CASO=cancelado-e-depois-verde SHA_DO_PR='' sh "$cmd" --pr 5 --repo dono/repo >/dev/null 2>&1
+confere "$?" 2 "PR sem commit (valor vazio): sai com 2"
+
+# --repo ausente: pergunta ao gh
+CASO=cancelado-e-depois-verde sh "$cmd" --sha abc >/dev/null 2>&1
+confere "$?" 0 "sem --repo, usa o repositório do clone"
+confere "$(grep -c 'repo view' "$falso/chamadas")" 1 "só pergunta o repositório quando falta --repo"
+
+# erros de uso
+sh "$cmd" >/dev/null 2>&1; confere "$?" 2 "sem --pr nem --sha: sai com 2"
+sh "$cmd" --pr 5 --sha abc >/dev/null 2>&1; confere "$?" 2 "--pr junto com --sha: sai com 2"
+sh "$cmd" --sha >/dev/null 2>&1; confere "$?" 2 "--sha sem valor: sai com 2"
+sh "$cmd" --sha "" >/dev/null 2>&1; confere "$?" 2 "--sha vazio: sai com 2"
+sh "$cmd" --coisa >/dev/null 2>&1; confere "$?" 2 "opção desconhecida: sai com 2"
+
+# sem jq: sai com 2 (é a conferência antes do merge, não pode virar 0)
+sem_jq=$(mktemp -d)
+for f in sh cat dirname printf awk; do p=$(command -v "$f") && ln -s "$p" "$sem_jq/$f"; done
+cp "$falso/gh" "$sem_jq/gh"; cp "$falso"/*.json "$sem_jq/"
+PATH="$sem_jq" CASO=cancelado-e-depois-verde /bin/sh "$cmd" --sha abc --repo dono/repo >/dev/null 2>&1
+confere "$?" 2 "sem jq: sai com 2"
+rm -rf "$sem_jq"
+
+if [ "$falhas" -ne 0 ]; then printf '%s caso(s) falharam\n' "$falhas"; exit 1; fi
+echo "Todos os casos passaram"

@@ -8,6 +8,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 - O modelo comum de repositório novo nasce com `documentacoes/diagramas/` (README com o índice por assunto), a seção "Diagramas" no `PADROES.md` e a pasta listada no README do modelo. O modelo do livro continua com as regras próprias, agora numa seção "Diagramas do livro", sem repetir a do modelo comum. A regra 21 do teste de arquitetura exige tudo isso nos modelos.
 
+### Corrigido
+
+- O passo "CI verde" do `github-mesclar-pr` não barra mais o merge por uma execução `cancelled` antiga. O novo comando `checagens-conferir` olha só a execução mais recente de cada checagem, por nome: o workflow `changelog` cancela a execução anterior a cada rótulo posto no PR, e os `check-runs` do commit traziam `cancelled` junto dos `success`. Execução mais recente falhando ou cancelada continua barrando.
+
 ## [2.19.0] · Regra 20 como erro - 2026-12-21
 
 ### Alterado
