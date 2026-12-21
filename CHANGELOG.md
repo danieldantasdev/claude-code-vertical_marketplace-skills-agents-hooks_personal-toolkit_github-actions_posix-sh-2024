@@ -7,6 +7,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 ### Adicionado
 
 - O modelo comum de repositório novo nasce com `documentacoes/diagramas/` (README com o índice por assunto), a seção "Diagramas" no `PADROES.md` e a pasta listada no README do modelo. O modelo do livro continua com as regras próprias, agora numa seção "Diagramas do livro", sem repetir a do modelo comum. A regra 21 do teste de arquitetura exige tudo isso nos modelos.
+- O `PADROES.md` do modelo comum de repositório novo traz as seções "Testes", "Scripts" e "Trabalho", com o que as retrospectivas do projeto ensinaram: ferramenta simulada com modo de falha, mudança numa cópia para ver o teste cair, teste do script também no dash, `printf` no lugar de `echo`, uma tarefa por PR e item não feito que vira outra tarefa. "Testes" e "Scripts" dizem que valem só onde o repositório tem testes automatizados ou scripts de shell; sem testes, o próprio `PADROES.md` diz como o conteúdo é conferido (a régua de qualidade ganha essa linha na tarefa #148). O teste de arquitetura do repositório central exige as seções (regra 22).
 
 ### Alterado
 
