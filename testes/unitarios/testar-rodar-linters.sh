@@ -17,7 +17,7 @@ confere() {
 for f in shellcheck actionlint; do
   cat >"$falso/$f" <<'FIM'
 #!/bin/sh
-echo "$*" >>"$(dirname "$0")/args-$(basename "$0")"
+printf '%s\n' "$*" >>"$(dirname "$0")/args-$(basename "$0")"
 exit "$(cat "$(dirname "$0")/saida" 2>/dev/null || echo 0)"
 FIM
   chmod +x "$falso/$f"

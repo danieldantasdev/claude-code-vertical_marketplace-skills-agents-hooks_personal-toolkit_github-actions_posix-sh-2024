@@ -20,7 +20,7 @@ mkdir -p "$tmp/bin"
 # quarto simulado: grava a chamada e cria o arquivo do formato em _book
 cat >"$tmp/bin/quarto" <<'F'
 #!/bin/sh
-echo "quarto $*" >>"$LOG"
+printf '%s\n' "quarto $*" >>"$LOG"
 formato=$3
 [ "${QUARTO_FALHA:-0}" = 1 ] && exit 1
 [ "$formato" = "${QUARTO_FALHA_EM:-}" ] && exit 1
@@ -31,7 +31,7 @@ F
 # renderizar-conferindo simulado: grava as opções e, se for o caso, falha
 cat >"$tmp/renderizar.sh" <<'F'
 #!/bin/sh
-echo "renderizar $*" >>"$LOG"
+printf '%s\n' "renderizar $*" >>"$LOG"
 # falha depois de criar o _book, para o cp seguinte não esconder o resultado do passo
 [ "${RENDERIZAR_FALHA:-0}" = 1 ] && { mkdir -p _book; : >_book/livro.parcial; exit 1; }
 while [ "$1" != quarto ]; do shift; done
@@ -39,7 +39,7 @@ exec "$@"
 F
 cat >"$tmp/capa.sh" <<'F'
 #!/bin/sh
-echo "capa $*" >>"$LOG"
+printf '%s\n' "capa $*" >>"$LOG"
 [ "${CAPA_FALHA:-0}" = 1 ] && exit 1
 exit 0
 F

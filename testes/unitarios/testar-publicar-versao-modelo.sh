@@ -19,12 +19,12 @@ awk '/- name: Publicar a versão/ { f = 1 } f && /run: \|/ { r = 1; next } r && 
 mkdir -p "$tmp/bin" "$tmp/obra/.repositorio-central/codigos-fontes/plugins/base/bin"
 cat >"$tmp/bin/git" <<'F'
 #!/bin/sh
-echo "git $*" >>"$GIT_LOG"
+printf '%s\n' "git $*" >>"$GIT_LOG"
 F
 chmod +x "$tmp/bin/git"
 cat >"$tmp/obra/.repositorio-central/codigos-fontes/plugins/base/bin/versao-publicar" <<'F'
 #!/bin/sh
-echo "argumentos: $*" >"$ARGS_LOG"
+printf '%s\n' "argumentos: $*" >"$ARGS_LOG"
 echo publicar >>"$GIT_LOG"
 exit "${PUBLICAR_SAIDA:-0}"
 F

@@ -16,7 +16,7 @@ confere() {
 # SEM_EPUB seja 1), escreve $SAIDA_OUT e sai com $STATUS_QUARTO
 cat >"$falso/quarto" <<'FIM'
 #!/bin/sh
-echo "$*" >>"$FALSO_LOG"
+printf '%s\n' "$*" >>"$FALSO_LOG"
 [ -z "${SAIDA_OUT:-}" ] || printf '%s\n' "$SAIDA_OUT"
 pasta=
 while [ $# -gt 0 ]; do

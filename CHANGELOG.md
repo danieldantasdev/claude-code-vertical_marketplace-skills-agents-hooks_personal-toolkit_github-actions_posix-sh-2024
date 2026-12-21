@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- A regra 20 do teste de arquitetura passa a reprovar, e não só avisar, quando um teste grava um argumento com `echo`: o `conferir-echo-de-argumentos.sh` sai com 1 e a regra falha. Os dez `echo` dos sete testes antigos que estavam na lista passaram a gravar com `printf '%s\n'`, e todos os testes de `testes/unitarios/` passam com o `sh` e com o dash. Teste novo com `echo` de argumento leva o `printf` no mesmo PR.
+
 ## [2.18.1] · Teste de script no dash - 2026-12-21
 
 ### Adicionado

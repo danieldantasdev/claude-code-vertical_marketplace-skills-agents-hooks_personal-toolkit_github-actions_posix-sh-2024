@@ -30,7 +30,7 @@ F
 cat >"$tmp/bin/java" <<'F'
 #!/bin/sh
 echo "relatório simulado"
-echo "validou: $3" >>"${JAVA_LOG:-/dev/null}"
+printf '%s\n' "validou: $3" >>"${JAVA_LOG:-/dev/null}"
 exit "${JAVA_SAIDA:-0}"
 F
 chmod +x "$tmp/bin/curl" "$tmp/bin/unzip" "$tmp/bin/java"
