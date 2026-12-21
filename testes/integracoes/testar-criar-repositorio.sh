@@ -122,5 +122,73 @@ confere "$(grep -c 'aplicar-protecao.sh' "$script")" 1 "ruleset aplicado só num
 confere "$(grep -A1 'if \[ "$visibilidade" = publico \]; then$' "$script" | grep -c aplicar-protecao)" 1 "ruleset só para repositório público"
 confere "$(grep -c 'vulnerability-alerts"' "$script")" 1 "repositório real nasce com o Dependency graph ligado"
 
+# Lista do que o projeto novo precisa mudar: a mesma na simulação, na tarefa inicial e no fim da criação
+listas="$(dirname "$script")/lista-do-que-mudar"
+fake="$saida/fake-gh"
+mkdir -p "$fake"
+cat >"$fake/gh" <<'FIM'
+#!/bin/sh
+# gh simulado: cria tudo com sucesso, guarda o corpo da tarefa inicial e, com GH_FALHA=tarefa, recusa criá-la
+case "$*" in
+  "auth status"*) exit 0 ;;
+  "api user"*) echo teste-dono; exit 0 ;;
+  "repo view"*) exit 1 ;;
+esac
+if [ "$1 $2" = "issue create" ]; then
+  [ "${GH_FALHA:-}" != tarefa ] || exit 1
+  while [ $# -gt 0 ]; do
+    [ "$1" != --body-file ] || cp "$2" "$FAKE_CORPO"
+    shift
+  done
+  echo https://github.com/teste-dono/teste/issues/1
+fi
+exit 0
+FIM
+chmod +x "$fake/gh"
+for tipo in comum backend/dotnet frontend/node livro/quarto; do
+  arquivo=$(printf %s "$tipo" | tr / -)
+  if [ "$tipo" = comum ]; then opcao_tipo=""; arquivo_tipo=/dev/null; else opcao_tipo="--tipo $tipo"; arquivo_tipo="$listas/$arquivo.txt"; fi
+  esperado=$(cat "$listas/comum.txt" "$arquivo_tipo" "$listas/final.txt" | wc -l | tr -d ' ')
+  corpo="$saida/corpo-$arquivo.md"
+  # shellcheck disable=SC2086 # opcao_tipo vazio some de propósito
+  FAKE_CORPO="$corpo" PATH="$fake:$PATH" sh "$script" --nome "teste_real_$arquivo" --descricao teste $opcao_tipo --projeto 1 \
+    --destino "$saida/real-$arquivo" --visibilidade privado >"$saida/real-$arquivo.out" 2>&1
+  confere $? 0 "$tipo: criação com gh simulado roda"
+  confere "$(grep -c '^- \[ \] ' "$corpo")" "$esperado" "$tipo: a tarefa inicial traz a lista do que mudar (comum, tipo e conferência final)"
+  confere "$(grep -c '^  - ' "$saida/real-$arquivo.out")" "$esperado" "$tipo: o fim da criação mostra a mesma lista"
+  confere "$(grep -cE 'v[0-9]+\.[0-9]+' "$corpo" || true)" 0 "$tipo: a tarefa inicial não escreve número de versão"
+  confere "$(grep -c 'Conferir que nenhum' "$corpo")" 1 "$tipo: a tarefa inicial pede a conferência de que nada ficou por preencher"
+  # shellcheck disable=SC2086
+  sh "$script" --nome "teste_lista_$arquivo" --descricao teste $opcao_tipo --destino "$saida/lista-$arquivo" --visibilidade privado --simular >"$saida/lista-$arquivo.out" 2>&1
+  confere "$(grep -c '^  - ' "$saida/lista-$arquivo.out")" "$esperado" "$tipo: a simulação mostra a lista do que mudar"
+done
+confere "$(grep -c '\.NET' "$saida/corpo-backend-dotnet.md")" 1 "backend/dotnet: a tarefa traz o item do projeto .NET"
+confere "$(grep -c 'projeto Node' "$saida/corpo-frontend-node.md")" 1 "frontend/node: a tarefa traz o item do projeto Node"
+confere "$(grep -c '_quarto\.yml' "$saida/corpo-livro-quarto.md")" 1 "livro/quarto: a tarefa traz o item do título do livro"
+confere "$(grep -cE '\.NET|projeto Node|_quarto\.yml' "$saida/corpo-comum.md" || true)" 0 "sem tipo: a tarefa não traz item de outro modelo"
+confere "$(grep -cE '\.NET|_quarto\.yml' "$saida/corpo-frontend-node.md" || true)" 0 "frontend/node: a tarefa não traz item de outro modelo"
+tail -1 "$saida/corpo-comum.md" | grep -q 'Conferir que nenhum' && ultimo=sim || ultimo=não
+confere "$ultimo" "não" "sem tipo: a conferência final não é a última linha do corpo (o corpo termina no critério de pronto)"
+confere "$(grep -n '^- \[ \] ' "$saida/corpo-comum.md" | tail -1 | grep -c 'Conferir que nenhum')" 1 "sem tipo: a conferência final é o último item da lista"
+# gh que recusa criar a tarefa inicial: a criação falha, depois de chamar o gh, sem dizer que terminou nem mostrar a lista
+FAKE_CORPO="$saida/corpo-falha.md" GH_FALHA=tarefa PATH="$fake:$PATH" sh "$script" --nome teste_falha --descricao teste --projeto 1 \
+  --destino "$saida/real falha" --visibilidade privado >"$saida/falha.out" 2>&1 && saida_falha=0 || saida_falha=$?
+confere "$saida_falha" 1 "gh que recusa criar a tarefa inicial: a criação falha (destino com espaço no caminho)"
+confere "$(grep -c 'Repositório criado' "$saida/falha.out" || true)" 0 "gh que recusa criar a tarefa inicial: não diz que terminou"
+confere "$(grep -c '^  - ' "$saida/falha.out" || true)" 0 "gh que recusa criar a tarefa inicial: não mostra a lista no fim"
+confere "$(grep -c 'Milestone:' "$saida/falha.out" || true)" 0 "gh que recusa criar a tarefa inicial: a falha vem da tarefa, depois da milestone"
+# lista ausente: recusa antes de criar qualquer coisa
+mv "$listas/livro-quarto.txt" "$saida/livro-quarto.txt.guardado"
+sh "$script" --nome teste_sem_lista --descricao teste --tipo livro/quarto --destino "$saida/sem-lista" --visibilidade privado --simular >"$saida/sem-lista.out" 2>&1 && saida_sem=0 || saida_sem=$?
+mv "$saida/livro-quarto.txt.guardado" "$listas/livro-quarto.txt"
+confere "$saida_sem" 1 "tipo sem lista do que mudar: recusa"
+confere "$(existe "$saida" sem-lista)" não "tipo sem lista do que mudar: nada é montado"
+for arquivo_lista in comum final; do
+  mv "$listas/$arquivo_lista.txt" "$saida/$arquivo_lista.txt.guardado"
+  sh "$script" --nome "teste_sem_$arquivo_lista" --descricao teste --destino "$saida/sem-$arquivo_lista" --visibilidade privado --simular >/dev/null 2>&1 && saida_sem=0 || saida_sem=$?
+  mv "$saida/$arquivo_lista.txt.guardado" "$listas/$arquivo_lista.txt"
+  confere "$saida_sem" 1 "sem $arquivo_lista.txt na lista do que mudar: recusa"
+done
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

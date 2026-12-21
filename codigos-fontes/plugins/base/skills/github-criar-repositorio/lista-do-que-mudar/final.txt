@@ -1,0 +1,1 @@
+Conferir que nenhum `(preencher` nem `(definir` sobrou: `grep -rnE "\(preencher|\(definir" . --exclude-dir=.git`

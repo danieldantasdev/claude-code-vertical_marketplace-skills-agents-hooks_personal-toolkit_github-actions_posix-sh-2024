@@ -1,0 +1,3 @@
+Trocar o título do livro em `codigos-fontes/_quarto.yml` (hoje é o nome do repositório) e escrever o prefácio em `codigos-fontes/index.qmd`
+Pôr a capa em `codigos-fontes/capa/`
+Reescrever o primeiro capítulo (`codigos-fontes/capitulos/01-introducao.qmd`) e as fontes em `codigos-fontes/referencias.bib`
