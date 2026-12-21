@@ -4,6 +4,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.16.1] · Testes dos passos de workflow - 2026-12-20
+
+### Alterado
+
+- Os três passos de workflow que o aviso da regra 19 listava ("Gerar formatos", "Publicar a versão" e "Procurar a solução ou o projeto") passam a ter teste de comportamento em `testes/unitarios/`, com as ferramentas simuladas; o aviso deixa de listar passos sem teste.
+
 ## [2.16.0] · Teste de hook por forma - 2026-12-20
 
 ### Alterado

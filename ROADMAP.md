@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.16.0 · Teste de hook por forma registrou no `PADROES.md` as formas que o teste de um hook cobre, depois da v2.15.3 · Guarda da main: formas que faltam.
+- Nenhuma versão em andamento: a v2.16.1 · Testes dos passos de workflow cobriu com teste os três passos que o aviso da regra 19 listava, depois da v2.16.0 · Teste de hook por forma.
 
 ## Próximo
 
