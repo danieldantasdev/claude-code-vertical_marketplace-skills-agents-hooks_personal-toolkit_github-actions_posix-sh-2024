@@ -4,6 +4,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.17.0] · Regra 19 como erro - 2026-12-20
+
+### Alterado
+
+- A regra 19 do teste de arquitetura passa a reprovar, e não só avisar, quando um passo de workflow com mais de uma condição não tem teste de modelo: o `conferir-passos-de-workflow.sh` sai com 1 e imprime `erro:` no lugar de `aviso:`. Passo novo com lógica leva o teste no mesmo PR. Os três passos que estavam sem teste já foram cobertos na versão 2.16.1.
+
 ## [2.16.2] · Regra do stub com falha - 2026-12-20
 
 ### Alterado
