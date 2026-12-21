@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.16.2 · Regra do stub com falha registrou no `PADROES.md` que o teste de passo e de hook prova também a falha, depois da v2.16.1 · Testes dos passos de workflow.
+- Nenhuma versão em andamento: a v2.17.0 · Regra 19 como erro fez o teste de arquitetura reprovar passo de workflow com lógica e sem teste, depois da v2.16.2 · Regra do stub com falha.
 
 ## Próximo
 
