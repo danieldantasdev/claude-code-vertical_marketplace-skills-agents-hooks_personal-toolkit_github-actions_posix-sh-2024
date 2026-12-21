@@ -5,6 +5,7 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Termo | O que é | Evitar |
 | --- | --- | --- |
 | Repositório central | Este repositório: fonte das regras, skills, agentes, hooks, modelos de repositório e workflows que os outros seguem. O "vertical" do nome do repositório é só parte do nome | repo vertical, repo de ferramentas |
+| Kit | O conjunto de regras, modelos de repositório, skills e workflows do repositório central que um repositório novo adota, e que o ADR001 do repositório novo registra | pacote, boilerplate |
 | Repositório filho | Repositório que instala o plugin `base` e segue o repositório central; tem o tópico `claude-code` | projeto filho |
 | Modelo de repositório | Conjunto de arquivos em `codigos-fontes/plugins/base/modelos/` de onde nasce um repositório novo: `comum/`, mais um tipo opcional: `backend/dotnet`, `frontend/node` ou `livro/quarto` | template, modelo (sozinho) |
 | Modelo de linguagem | O modelo do Claude que roda uma conversa ou um agente (Sonnet, Opus) | modelo (sozinho) |
