@@ -96,6 +96,10 @@ case "$tipo" in
   *) erro "tipo inválido: $tipo (use categoria/tecnologia, como backend/dotnet)" ;;
 esac
 
+lista_dir="$base_dir/lista-do-que-mudar"
+[ -s "$lista_dir/comum.txt" ] && [ -s "$lista_dir/final.txt" ] || erro "faltam comum.txt ou final.txt em $lista_dir"
+[ -z "$tipo" ] || [ -s "$lista_dir/$(printf '%s' "$tipo" | tr / -).txt" ] || erro "falta a lista do que mudar do tipo $tipo em $lista_dir"
+
 command -v git >/dev/null 2>&1 || erro "git não encontrado"
 if [ "$simular" -eq 0 ]; then
   command -v gh >/dev/null 2>&1 || erro "gh não encontrado"
@@ -118,6 +122,18 @@ if [ "$simular" -eq 0 ] && [ -z "$projeto" ]; then
     erro "não consegui criar o GitHub Project do repositório"
   printf "Project criado: https://github.com/users/%s/projects/%s\n" "$dono" "$projeto"
 fi
+
+# Lista do que o projeto novo precisa mudar: comum, depois o tipo, depois a conferência final.
+# Um item por linha, de lista-do-que-mudar/ (a mesma lista vai na tarefa inicial e no fim da saída)
+lista_do_que_mudar() {
+  cat "$lista_dir/comum.txt"
+  [ -z "$tipo" ] || cat "$lista_dir/$(printf '%s' "$tipo" | tr / -).txt"
+  cat "$lista_dir/final.txt"
+}
+mostrar_lista_do_que_mudar() {
+  printf '\nO que o projeto novo ainda precisa mudar (a mesma lista está na tarefa inicial):\n'
+  lista_do_que_mudar | sed 's/^/  - /'
+}
 
 # 1. Modelo comum + modelo do tipo, se houver
 cp -R "$modelos/comum/." "$destino/"
@@ -191,6 +207,7 @@ EOF
 if [ "$simular" -eq 1 ]; then
   printf '\nSimulação: nada foi criado no GitHub. Resultado em %s\n\n' "$(pwd)"
   git log --stat --format='%s%n%n%b' | sed -n '1,60p'
+  mostrar_lista_do_que_mudar
   exit 0
 fi
 
@@ -244,10 +261,7 @@ Deixar o repositório pronto para o trabalho do dia a dia.
 
 ## O que fazer
 
-- [ ] Preencher a seção "Comandos" do CLAUDE.md
-- [ ] Revisar o README com o objetivo do projeto
-- [ ] Conferir rótulos, milestone e campos do Project
-- [ ] Criar as próximas tarefas com a skill github-criar-tarefa
+$(lista_do_que_mudar | sed 's/^/- [ ] /')
 
 ## Critério de pronto
 
@@ -269,3 +283,4 @@ FIM
 fi
 
 printf '\nRepositório criado: https://github.com/%s/%s\n' "$dono" "$nome"
+mostrar_lista_do_que_mudar

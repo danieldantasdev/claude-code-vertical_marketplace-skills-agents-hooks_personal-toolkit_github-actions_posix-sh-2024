@@ -1,0 +1,1 @@
+Criar a solução e os projetos .NET em `codigos-fontes/` e conferir que o `ci.yml` passa a compilar e testar de verdade (sem projeto, ele passa vazio)

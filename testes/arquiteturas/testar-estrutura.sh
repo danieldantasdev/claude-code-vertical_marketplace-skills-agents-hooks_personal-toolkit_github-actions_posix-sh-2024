@@ -235,5 +235,37 @@ else
   falha "padroes.extra repete seção do modelo comum:$repetida"
 fi
 
+# 23. Todo modelo de tipo tem a sua lista do que o projeto novo precisa mudar (skill github-criar-repositorio), e as listas só têm itens
+listas=codigos-fontes/plugins/base/skills/github-criar-repositorio/lista-do-que-mudar
+semlista=""
+for pasta in "$modelo"/*/*/; do
+  [ -d "$pasta" ] || continue
+  categoria=$(basename "$(dirname "$pasta")"); tecnologia=$(basename "$pasta")
+  [ "$categoria" != comum ] || continue
+  [ -s "$listas/$categoria-$tecnologia.txt" ] || semlista="$semlista $categoria-$tecnologia"
+done
+[ -s "$listas/comum.txt" ] || semlista="$semlista comum"
+[ -s "$listas/final.txt" ] || semlista="$semlista final"
+if [ -z "$semlista" ]; then
+  ok "todo modelo tem a sua lista do que mudar, e há a lista comum e a conferência final"
+else
+  falha "lista do que mudar ausente ou vazia:$semlista"
+fi
+vazias=$(grep -c '^[[:space:]]*$' "$listas"/*.txt | grep -v ':0$' || true)
+semquebra=""
+for arquivo in "$listas"/*.txt; do
+  [ -n "$(tail -c1 "$arquivo")" ] && semquebra="$semquebra $arquivo"
+done
+if [ -z "$semquebra" ]; then
+  ok "as listas do que mudar terminam com quebra de linha"
+else
+  falha "lista do que mudar sem quebra de linha no fim:$semquebra"
+fi
+if [ -z "$vazias" ]; then
+  ok "as listas do que mudar não têm linha em branco"
+else
+  falha "linha em branco nas listas do que mudar: $vazias"
+fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
