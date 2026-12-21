@@ -189,10 +189,23 @@ if [ -n "$conteudo" ]; then
 fi
 
 # O README.md do conteúdo cai em codigos-fontes/ e a raiz fica com o do modelo: avisar e pôr o item na lista
+# Vale o README.md na raiz do conteúdo e, só num .zip, dentro da pasta única que o envolve (zip baixado do GitHub ou criado no macOS)
 readme_do_conteudo=0
-if [ -n "$conteudo" ] && [ -f "$destino/codigos-fontes/README.md" ]; then
-  readme_do_conteudo=1
-  printf 'aviso: o README.md do conteúdo ficou em codigos-fontes/README.md; a raiz tem o README.md do modelo\n' >&2
+if [ -n "$conteudo" ]; then
+  if [ -d "$conteudo" ]; then
+    entradas_do_conteudo=$(find "$conteudo" -mindepth 1 -maxdepth 1 -exec basename {} \; | grep -vxE '__MACOSX|\.DS_Store' || true)
+  else
+    entradas_do_conteudo=$(unzip -Z1 "$conteudo" | cut -d/ -f1 | sort -u | grep -vxE '__MACOSX|\.DS_Store' || true)
+  fi
+  if printf '%s\n' "$entradas_do_conteudo" | grep -qix 'README.md'; then
+    readme_do_conteudo=1
+  elif [ ! -d "$conteudo" ] && [ "$(printf '%s\n' "$entradas_do_conteudo" | grep -c .)" -eq 1 ] && \
+    [ -n "$(find "$destino/codigos-fontes/$entradas_do_conteudo" -maxdepth 1 -iname README.md -print -quit 2>/dev/null)" ]; then
+    readme_do_conteudo=1
+  fi
+fi
+if [ "$readme_do_conteudo" -eq 1 ]; then
+  printf 'aviso: o README.md do conteúdo ficou dentro de codigos-fontes/; a raiz tem o README.md do modelo de repositório\n' >&2
 fi
 
 # A pasta codigos-fontes/ só guarda o .gitkeep enquanto estiver vazia

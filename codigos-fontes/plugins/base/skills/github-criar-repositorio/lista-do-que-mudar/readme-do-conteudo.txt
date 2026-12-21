@@ -1,1 +1,1 @@
-Decidir qual `README.md` fica na raiz: o do conteúdo inicial caiu em `codigos-fontes/README.md` e a raiz tem o do modelo; reescrever o da raiz com o objetivo do projeto e apagar ou ajustar o de `codigos-fontes/`
+Decidir qual `README.md` fica na raiz: o do conteúdo inicial foi para dentro de `codigos-fontes/` e a raiz tem o do modelo de repositório; reescrever o da raiz com o objetivo do projeto e apagar ou ajustar o do conteúdo
