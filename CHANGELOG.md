@@ -4,6 +4,14 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Adicionado
+
+- Regra 20 do teste de arquitetura: avisa dos testes que gravam um argumento com `echo` (`conferir-echo-de-argumentos.sh`, com teste próprio), porque o `echo` do dash, o `sh` do CI do Linux, interpreta a barra invertida do texto e o teste passa no `sh` do macOS e reprova no CI. Por enquanto só avisa, e dez linhas de sete testes antigos aparecem na lista; a regra passa a reprovar quando estiverem limpas.
+
+### Alterado
+
+- O `PADROES.md` passa a pedir que o teste de script rode também com o dash antes do PR e que a ferramenta simulada grave o que recebeu com `printf '%s\n'`, nunca com `echo`, quando o texto traz caminho ou entrada livre.
+
 ## [2.18.0] · Plugin atualizado após o release - 2026-12-21
 
 ### Adicionado
