@@ -17,7 +17,7 @@ confere() {
 #   #4 fechada à mão e citada só por PR não mesclado, #5 não planejada, #6 é um PR (fora da conferência)
 cat >"$falso/gh" <<'GH'
 #!/bin/sh
-echo "$*" >>"$(dirname "$0")/chamadas"
+printf '%s\n' "$*" >>"$(dirname "$0")/chamadas"
 case "$1 $2" in
   "repo view") echo dono/repo ;;
   "api repos/dono/repo/milestones?state=all&per_page=100")

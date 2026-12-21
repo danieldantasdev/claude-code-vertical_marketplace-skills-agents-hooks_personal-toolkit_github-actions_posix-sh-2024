@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.18.1 · Teste de script no dash passou a mandar rodar o teste de script também com o dash e a avisar do echo com argumento nos testes, depois da v2.18.0 · Plugin atualizado após o release.
+- Nenhuma versão em andamento: a v2.19.0 · Regra 20 como erro fez o teste de arquitetura reprovar teste que grava argumento com echo, depois da v2.18.1 · Teste de script no dash.
 
 ## Próximo
 

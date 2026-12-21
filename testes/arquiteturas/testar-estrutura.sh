@@ -171,7 +171,7 @@ else
   falha "há passo de workflow com mais de uma condição sem teste de modelo (a lista está acima)"
 fi
 
-# 20. Teste de script roda também com o dash e grava a entrada simulada com printf: o PADROES.md traz a regra e o echo de argumento nos testes só avisa por enquanto (conferir-echo-de-argumentos.sh, com teste próprio); passa a reprovar quando os testes antigos estiverem limpos
+# 20. Teste de script roda também com o dash e grava a entrada simulada com printf: o PADROES.md traz a regra e nenhum teste grava argumento com echo (conferir-echo-de-argumentos.sh, com teste próprio)
 if grep -q 'dash testes/unitarios' PADROES.md && grep -q 'conferir-echo-de-argumentos.sh' PADROES.md && [ -f testes/unitarios/testar-conferir-echo-de-argumentos.sh ]; then
   ok "PADROES.md manda rodar o teste de script com o dash e gravar a entrada simulada com printf, e o conferidor tem teste"
 else
@@ -186,7 +186,7 @@ codigo=0
 sh codigos-fontes/workflows/conferir-echo-de-argumentos.sh "$@" || codigo=$?
 case "$codigo" in
   0) ok "nenhum teste grava argumento com echo" ;;
-  1) printf 'aviso: há teste que grava argumento com echo (a lista está acima); troque por printf\n' ;;
+  1) falha "há teste que grava argumento com echo (a lista está acima); troque por printf '%s\\n'" ;;
   *) falha "conferir-echo-de-argumentos.sh falhou (saída $codigo)" ;;
 esac
 

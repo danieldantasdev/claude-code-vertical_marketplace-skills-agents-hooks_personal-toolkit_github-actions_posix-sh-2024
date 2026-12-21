@@ -18,7 +18,7 @@ cat >"$falso/gh" <<'GH'
 case "$1 $2" in
   "api user") echo conta-logada ;;
   "repo list")
-    echo "$*" >"$(dirname "$0")/argumentos"
+    printf '%s\n' "$*" >"$(dirname "$0")/argumentos"
     printf '%s\n' '[{"name":"zeta","description":"Livro | Kindle\nem português","url":"https://github.com/d/zeta","visibility":"PRIVATE"},{"name":"alfa","description":null,"url":"https://github.com/d/alfa","visibility":"PUBLIC"}]' ;;
   *) exit 1 ;;
 esac
