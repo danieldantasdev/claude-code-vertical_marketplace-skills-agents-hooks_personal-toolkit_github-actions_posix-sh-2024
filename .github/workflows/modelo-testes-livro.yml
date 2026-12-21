@@ -3,6 +3,8 @@
 # testes/integracoes/ e testes/arquiteturas/; as regras de arquitetura vêm deste repositório
 # (codigos-fontes/testes-de-livro/). Pasta sem testes avisa e passa, para o CI de um livro novo
 # não nascer vermelho.
+# Com conferencias: true, um quarto job roda as conferências de texto (conferir/ deste repositório) na raiz do livro. Diferente
+# dos outros três, ele não avisa e passa: o livro sem os arquivos que as conferências leem reprova.
 # Uso no repositório do livro:
 #   jobs:
 #     testes:
@@ -27,6 +29,10 @@ on:
         default: ""
       regras-opcionais:
         description: "Liga as regras de arquitetura opcionais (marcas de processo nos textos)"
+        type: boolean
+        default: false
+      conferencias:
+        description: "Liga o job conferencias: as conferências de texto deste repositório (termos, aspas, versões, glossário, fontes, citações, siglas, apêndices e status) sobre o livro, com as listas dele em codigos-fontes/scripts/ (todas opcionais). Os caminhos do livro são fixos (codigos-fontes/referencias.bib, capitulos/, apendices/, index.qmd, documentacoes/glossario.md, README.md, CHANGELOG.md e ROADMAP.md): a entrada pasta não vale para elas"
         type: boolean
         default: false
       versao-do-central:
@@ -93,3 +99,20 @@ jobs:
           PASTA: ${{ inputs.pasta }}
           REGRAS_OPCIONAIS: ${{ inputs.regras-opcionais && '1' || '0' }}
         run: sh .central/codigos-fontes/testes-de-livro/executar-arquitetura.sh . "$PASTA"
+
+  conferencias:
+    if: inputs.conferencias
+    concurrency:
+      group: ${{ github.workflow }}-modelo-testes-livro-conferencias-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024
+          ref: ${{ inputs.versao-do-central }}
+          path: .central
+      - name: Conferências de texto
+        shell: sh
+        run: sh .central/codigos-fontes/testes-de-livro/executar-conferencias.sh .

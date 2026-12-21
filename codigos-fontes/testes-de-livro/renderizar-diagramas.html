@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Diagramas</title>
+<body style="font-family:sans-serif;margin:8px">
+<p id="resumo">Renderizando...</p>
+<script src="mermaid.min.js"></script>
+<script>
+// Renderiza o bloco Mermaid de cada diagrama listado em lista.txt e mostra o erro de sintaxe, se houver.
+mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
+(async () => {
+  const filtro = new URLSearchParams(location.search).get('f');
+  const lista = (await (await fetch('lista.txt')).text()).trim().split('\n').filter(f => !filtro || f.includes(filtro));
+  let erros = 0;
+  let contador = 0;
+  for (const f of lista) {
+    const texto = await (await fetch(f)).text();
+    const blocos = [...texto.matchAll(/```mermaid\r?\n([\s\S]*?)```/g)];
+    const secao = document.createElement('section');
+    secao.innerHTML = '<h3></h3>';
+    secao.firstChild.textContent = f;
+    document.body.appendChild(secao);
+    try {
+      if (!blocos.length) throw new Error('sem bloco mermaid');
+      for (const bloco of blocos) {
+        secao.insertAdjacentHTML('beforeend', (await mermaid.render('g' + (++contador), bloco[1])).svg);
+      }
+    } catch (e) {
+      erros++;
+      const pre = document.createElement('pre');
+      pre.style.color = 'red';
+      pre.textContent = String(e.message || e);
+      secao.appendChild(pre);
+    }
+  }
+  document.getElementById('resumo').textContent = lista.length + ' diagramas, ' + erros + ' com erro';
+  document.title = 'pronto: ' + erros + ' erros';
+})();
+</script>
