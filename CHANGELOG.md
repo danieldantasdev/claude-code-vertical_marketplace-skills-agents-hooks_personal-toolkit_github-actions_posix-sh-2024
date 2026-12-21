@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.18.1] · Teste de script no dash - 2026-12-21
+
 ### Adicionado
 
 - Regra 20 do teste de arquitetura: avisa dos testes que gravam um argumento com `echo` (`conferir-echo-de-argumentos.sh`, com teste próprio), porque o `echo` do dash, o `sh` do CI do Linux, interpreta a barra invertida do texto e o teste passa no `sh` do macOS e reprova no CI. Por enquanto só avisa, e dez linhas de sete testes antigos aparecem na lista; a regra passa a reprovar quando estiverem limpas.
