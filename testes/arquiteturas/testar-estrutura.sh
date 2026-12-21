@@ -128,6 +128,10 @@ adr008=documentacoes/registros-de-decisao-de-arquitetura/ADR008-workflows-chamam
 # shellcheck disable=SC2016
 if sed -n '/^## Atualização/,/^## /{/^## /!p;}' "$adr008" | grep -q '`v2`'; then ok "ADR008 diz na seção Atualização que a tag vigente é a v2"; else falha "ADR008 sem a seção Atualização que cita a tag v2"; fi
 
+# 12d. A skill github-mesclar-pr manda atualizar o plugin sem pedir confirmação, na seção "Versão (tag e release)"
+versao=$(sed -n '/^## Versão (tag e release)/,/^## Regras/p' codigos-fontes/plugins/base/skills/github-mesclar-pr/SKILL.md)
+if printf '%s\n' "$versao" | grep -q 'plugin-atualizar.*sem pedir confirmação nem esperar'; then ok "github-mesclar-pr manda atualizar o plugin sem pedir confirmação"; else falha "github-mesclar-pr não manda rodar o plugin-atualizar sem pedir confirmação, na seção Versão"; fi
+
 # 13. ShellCheck e actionlint limpos, como no CI (sem a ferramenta instalada, só avisa)
 for ferramenta in shellcheck actionlint; do
   if command -v "$ferramenta" >/dev/null 2>&1; then

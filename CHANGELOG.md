@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- No repositório central, a skill `github-mesclar-pr` manda atualizar o plugin na máquina logo depois do `publicar` verde, sem pedir confirmação, e dizer o que foi atualizado.
+
 ## [2.20.1] · Regras de teste, termos e ajustes de skills - 2026-12-21
 
 ### Alterado
