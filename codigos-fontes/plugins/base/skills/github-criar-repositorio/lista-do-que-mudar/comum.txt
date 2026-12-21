@@ -1,4 +1,4 @@
-Preencher a seção "Comandos" do `CLAUDE.md` (como compilar, testar e rodar); o número do Project já está lá
+Preencher a seção "Comandos" do `CLAUDE.md` (como compilar, testar e rodar; o tipo livro já traz os do Quarto); o número do Project já está lá
 Reescrever o `README.md` com o objetivo do projeto, para quem é e como começar
 Registrar no `documentacoes/glossario.md` os termos do projeto, cada um com o que evitar
 Preencher as seções "Regras" e "Portas sem volta" do `PADROES.md` e, sem testes automatizados, dizer ali como o conteúdo é conferido

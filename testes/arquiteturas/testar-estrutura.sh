@@ -298,5 +298,27 @@ for padroes in PADROES.md "$modelo/comum/PADROES.md"; do
   if grep -q 'pelo nome.*nunca pelo número' "$padroes"; then ok "$padroes traz a regra de citar o passo pelo nome"; else falha "$padroes sem a regra de citar o passo pelo nome"; fi
 done
 
+# 25. O CLAUDE.md do modelo livro/quarto é curto: o cabeçalho do modelo comum, a seção Comandos e uma linha por comando ou workflow (nenhuma linha passa de 400 bytes, que seria um parágrafo), e cada arquivo .yml ou .sh que ele cita entre crases existe no modelo ou no repositório central
+claude=$modelo/livro/quarto/CLAUDE.md
+longas=""
+if [ -f "$claude" ]; then
+  # LC_ALL=C: o awk conta bytes em qualquer sistema (com acento, 400 bytes são uns 360 caracteres)
+  longas=$(LC_ALL=C awk 'length($0) > 400 { printf " %d", NR }' "$claude")
+  faltou=""
+  grep -q '^# {{NOME}}$' "$claude" || faltou="$faltou (título {{NOME}})"
+  grep -q '^GitHub Project: {{PROJETO}}' "$claude" || faltou="$faltou (linha do Project)"
+  grep -q '^## Comandos' "$claude" || faltou="$faltou (seção Comandos)"
+  grep -q '^## Onde cada coisa roda' "$claude" || faltou="$faltou (seção Onde cada coisa roda)"
+  # cada .yml ou .sh citado entre crases existe (pelo nome do arquivo) no modelo do livro, nos workflows ou nos testes de livro do central
+  # shellcheck disable=SC2016 # a crase do padrão é literal
+  for citado in $(grep -o '`[^`]*\.\(yml\|sh\)`' "$claude" | tr -d '`' | sort -u); do
+    achado=$(find "$modelo/livro/quarto/.github" .github/workflows codigos-fontes/testes-de-livro -name "$(basename "$citado")" 2>/dev/null)
+    [ -n "$achado" ] || faltou="$faltou (arquivo citado que não existe: $citado)"
+  done
+  if [ -z "$faltou" ] && [ -z "$longas" ]; then ok "o CLAUDE.md do modelo livro/quarto é curto, com título, Project, Comandos e Onde cada coisa roda, e só cita arquivos que existem"; else falha "CLAUDE.md do modelo livro/quarto:${faltou}${longas:+ linhas com mais de 400 bytes:$longas}"; fi
+else
+  falha "o modelo livro/quarto não tem CLAUDE.md"
+fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

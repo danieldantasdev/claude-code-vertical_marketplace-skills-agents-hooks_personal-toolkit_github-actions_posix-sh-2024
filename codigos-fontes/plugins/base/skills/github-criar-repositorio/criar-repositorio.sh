@@ -136,6 +136,13 @@ mostrar_lista_do_que_mudar() {
   printf '\nO que o projeto novo ainda precisa mudar (a mesma lista está na tarefa inicial):\n'
   lista_do_que_mudar | sed 's/^/  - /'
 }
+# Só o livro: o EPUB e o PDF das releases ficam baixáveis por qualquer pessoa quando o repositório é público
+mostrar_aviso_de_visibilidade() {
+  case "$tipo" in
+    livro/*)
+      printf '\nVisibilidade do livro: se o repositório for público, o EPUB e o PDF das releases ficam baixáveis por qualquer pessoa. Antes de torná-lo público, ou de publicar na Amazon KDP, confira as regras atuais da KDP Select (exclusividade do conteúdo digital) e do DRM: este repositório não aplica DRM ao arquivo da release.\n' ;;
+  esac
+}
 
 # 1. Modelo comum + modelo do tipo, se houver
 cp -R "$modelos/comum/." "$destino/"
@@ -231,6 +238,7 @@ if [ "$simular" -eq 1 ]; then
   printf '\nSimulação: nada foi criado no GitHub. Resultado em %s\n\n' "$(pwd)"
   git log --stat --format='%s%n%n%b' | sed -n '1,60p'
   mostrar_lista_do_que_mudar
+  mostrar_aviso_de_visibilidade
   exit 0
 fi
 
@@ -307,3 +315,4 @@ fi
 
 printf '\nRepositório criado: https://github.com/%s/%s\n' "$dono" "$nome"
 mostrar_lista_do_que_mudar
+mostrar_aviso_de_visibilidade
