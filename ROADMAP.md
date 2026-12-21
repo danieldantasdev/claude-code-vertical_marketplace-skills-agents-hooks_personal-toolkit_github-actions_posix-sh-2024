@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.18.0 · Plugin atualizado após o release passou a atualizar o plugin na máquina depois de cada release do repositório central, depois da v2.17.0 · Regra 19 como erro.
+- Nenhuma versão em andamento: a v2.18.1 · Teste de script no dash passou a mandar rodar o teste de script também com o dash e a avisar do echo com argumento nos testes, depois da v2.18.0 · Plugin atualizado após o release.
 
 ## Próximo
 
