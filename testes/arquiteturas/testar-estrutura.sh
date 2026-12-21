@@ -246,6 +246,7 @@ for pasta in "$modelo"/*/*/; do
 done
 [ -s "$listas/comum.txt" ] || semlista="$semlista comum"
 [ -s "$listas/final.txt" ] || semlista="$semlista final"
+[ -s "$listas/readme-do-conteudo.txt" ] || semlista="$semlista readme-do-conteudo"
 if [ -z "$semlista" ]; then
   ok "todo modelo tem a sua lista do que mudar, e há a lista comum e a conferência final"
 else

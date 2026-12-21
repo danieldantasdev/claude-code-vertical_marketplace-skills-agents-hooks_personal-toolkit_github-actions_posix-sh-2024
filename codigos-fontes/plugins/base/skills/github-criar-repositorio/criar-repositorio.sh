@@ -97,7 +97,8 @@ case "$tipo" in
 esac
 
 lista_dir="$base_dir/lista-do-que-mudar"
-[ -s "$lista_dir/comum.txt" ] && [ -s "$lista_dir/final.txt" ] || erro "faltam comum.txt ou final.txt em $lista_dir"
+[ -s "$lista_dir/comum.txt" ] && [ -s "$lista_dir/final.txt" ] && [ -s "$lista_dir/readme-do-conteudo.txt" ] || \
+  erro "faltam comum.txt, final.txt ou readme-do-conteudo.txt em $lista_dir"
 [ -z "$tipo" ] || [ -s "$lista_dir/$(printf '%s' "$tipo" | tr / -).txt" ] || erro "falta a lista do que mudar do tipo $tipo em $lista_dir"
 
 command -v git >/dev/null 2>&1 || erro "git não encontrado"
@@ -126,6 +127,7 @@ fi
 # Lista do que o projeto novo precisa mudar: comum, depois o tipo, depois a conferência final.
 # Um item por linha, de lista-do-que-mudar/ (a mesma lista vai na tarefa inicial e no fim da saída)
 lista_do_que_mudar() {
+  [ "$readme_do_conteudo" -eq 0 ] || cat "$lista_dir/readme-do-conteudo.txt"
   cat "$lista_dir/comum.txt"
   [ -z "$tipo" ] || cat "$lista_dir/$(printf '%s' "$tipo" | tr / -).txt"
   cat "$lista_dir/final.txt"
@@ -184,6 +186,13 @@ if [ -n "$conteudo" ]; then
   fi
   find "$alvo" \( -name '__MACOSX' -o -name '.DS_Store' -o -name '.git' -o -name '.idea' -o -name '.vs' \) \
     -prune -exec rm -rf {} +
+fi
+
+# O README.md do conteúdo cai em codigos-fontes/ e a raiz fica com o do modelo: avisar e pôr o item na lista
+readme_do_conteudo=0
+if [ -n "$conteudo" ] && [ -f "$destino/codigos-fontes/README.md" ]; then
+  readme_do_conteudo=1
+  printf 'aviso: o README.md do conteúdo ficou em codigos-fontes/README.md; a raiz tem o README.md do modelo\n' >&2
 fi
 
 # A pasta codigos-fontes/ só guarda o .gitkeep enquanto estiver vazia

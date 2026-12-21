@@ -33,7 +33,7 @@ Limite do GitHub: 100 caracteres. Se passar, propor onde encurtar.
 | Tópicos | **sempre os 20** que o GitHub permite. O script já soma os do modelo (`topicos/comum.txt` + `topicos/<tipo>.txt`); completar com os do tema até dar 20: assunto, linguagens e versões, ferramentas, público, formato. Só minúsculas, números e hífen, até 50 caracteres, sem acento (ex.: `estruturas-de-dados`, `ciencia-da-computacao`) |
 | Visibilidade | **sempre perguntar** se o pedido não disser: `publico` ou `privado` (`--visibilidade`, obrigatório). Público: a `main` nasce protegida pelo ruleset do GitHub, com 0 aprovações, e o relato privado de vulnerabilidades ligado. Privado: no plano Free o GitHub não aceita ruleset, então vale só a guarda local por hooks |
 | Licença | só licenças que o GitHub reconhece (ADR005). Código público: `agpl-3.0` (texto oficial, sem modificações; quem distribuir ou oferecer como serviço um derivado tem que abrir o código). Privado e livro (`livro/quarto`), mesmo público: `reservados` (todos os direitos reservados). `mit` só se o usuário pedir |
-| Conteúdo inicial | pasta ou `.zip`, opcional |
+| Conteúdo inicial | pasta ou `.zip`, opcional. Tudo vai para `codigos-fontes/`, inclusive o `README.md` do conteúdo: a raiz continua com o `README.md` do modelo. Dizer isso ao usuário antes de rodar; o script avisa e põe na lista do que mudar o item de decidir qual README fica na raiz |
 | GitHub Project | padrão: um Project novo, só deste repositório, com o mesmo nome; usar um Project existente (`--projeto N`) só se o usuário pedir |
 | Milestone inicial e entrega | padrão: "v0.1.0 · Estrutura inicial", entrega daqui a 14 dias |
 
@@ -62,7 +62,7 @@ Antes de escolher a versão de uma ferramenta para o nome, conferir a estável o
    - branch apagada automaticamente depois do merge do PR.
    - GitHub Discussions desligado: a API do GitHub não cria nem renomeia categorias de discussão, e o padrão é não ter passo manual;
    - Dependency graph ligado, junto com os alertas do Dependabot: a API não tem chave só para o Dependency graph, e ligar os alertas (`PUT /repos/DONO/REPO/vulnerability-alerts`) liga os dois;
-5. Devolver o link do repositório, do Project, da milestone e da tarefa inicial, e mostrar a lista do que o projeto novo ainda precisa mudar, que o script imprime no fim (a mesma da tarefa inicial). A simulação do passo 1 já a mostra; as listas ficam em `lista-do-que-mudar/` (`comum.txt`, um arquivo por tipo e `final.txt`, um item por linha), e um modelo novo ganha a sua.
+5. Devolver o link do repositório, do Project, da milestone e da tarefa inicial, e mostrar a lista do que o projeto novo ainda precisa mudar, que o script imprime no fim (a mesma da tarefa inicial). A simulação do passo 1 já a mostra; as listas ficam em `lista-do-que-mudar/` (`comum.txt`, um arquivo por tipo, `readme-do-conteudo.txt`, que só entra quando o conteúdo traz um `README.md`, e `final.txt`, um item por linha), e um modelo novo ganha a sua.
 
 ## Regras
 
