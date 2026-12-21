@@ -183,7 +183,47 @@ sh "$script" --nome teste_sem_lista --descricao teste --tipo livro/quarto --dest
 mv "$saida/livro-quarto.txt.guardado" "$listas/livro-quarto.txt"
 confere "$saida_sem" 1 "tipo sem lista do que mudar: recusa"
 confere "$(existe "$saida" sem-lista)" não "tipo sem lista do que mudar: nada é montado"
-for arquivo_lista in comum final; do
+# README.md do --conteudo: cai em codigos-fontes/, e o aviso e o item da lista só aparecem quando há README na raiz do conteúdo
+mkdir -p "$saida/conteudo com espaço/com-readme" "$saida/conteudo com espaço/sem-readme/docs" "$saida/conteudo com espaço/so-em-subpasta/docs"
+printf '# do conteúdo\n' >"$saida/conteudo com espaço/com-readme/README.md"
+printf 'x\n' >"$saida/conteudo com espaço/sem-readme/arquivo.txt"
+printf '# subpasta\n' >"$saida/conteudo com espaço/so-em-subpasta/docs/README.md"
+mkdir -p "$saida/conteudo com espaço/readme-minusculo"; printf '# minúsculo\n' >"$saida/conteudo com espaço/readme-minusculo/readme.md"
+for caso in com-readme readme-minusculo sem-readme so-em-subpasta; do
+  FAKE_CORPO="$saida/corpo-$caso.md" PATH="$fake:$PATH" sh "$script" --nome "teste_conteudo_$caso" --descricao teste --projeto 1 \
+    --conteudo "$saida/conteudo com espaço/$caso" --destino "$saida/conteudo-$caso" --visibilidade privado >"$saida/conteudo-$caso.out" 2>&1
+  confere $? 0 "conteúdo $caso: criação roda"
+done
+confere "$(grep -c 'aviso: o README.md do conteúdo ficou dentro de codigos-fontes/' "$saida/conteudo-com-readme.out")" 1 "conteúdo com README.md: o script avisa onde ele caiu"
+confere "$(grep -c 'aviso: o README.md do conteúdo ficou dentro de codigos-fontes/' "$saida/conteudo-readme-minusculo.out")" 1 "conteúdo com readme.md em minúsculas: o script avisa"
+confere "$(head -1 "$saida/conteudo-com-readme/README.md")" "# teste_conteudo_com-readme" "conteúdo com README.md: a raiz fica com o README do modelo"
+confere "$(head -1 "$saida/conteudo-com-readme/codigos-fontes/README.md")" "# do conteúdo" "conteúdo com README.md: o do conteúdo fica em codigos-fontes/"
+confere "$(grep -c 'Decidir qual .README.md. fica na raiz' "$saida/corpo-com-readme.md")" 1 "conteúdo com README.md: a tarefa inicial traz o item"
+confere "$(grep -c '^  - Decidir qual .README.md. fica na raiz' "$saida/conteudo-com-readme.out")" 1 "conteúdo com README.md: o fim da criação mostra o item"
+confere "$(grep -m1 '^- \[ \] ' "$saida/corpo-com-readme.md" | grep -c 'Decidir qual')" 1 "conteúdo com README.md: o item vem primeiro, antes de reescrever o README"
+# .zip: README na raiz, dentro da pasta única que o envolve (GitHub, macOS) e sem README
+if command -v zip >/dev/null 2>&1; then
+  zips="$saida/conteudo com espaço/zips"
+  mkdir -p "$zips/a/proj" "$zips/b/proj" "$zips/c"
+  printf '# zip\n' >"$zips/a/proj/README.md"; printf 'x\n' >"$zips/b/proj/arquivo.txt"; printf '# zip\n' >"$zips/c/README.md"
+  (cd "$zips/a" && zip -q -r "$zips/com-pasta.zip" proj); (cd "$zips/b" && zip -q -r "$zips/sem-readme.zip" proj); (cd "$zips/c" && zip -q -r "$zips/na-raiz.zip" README.md)
+  for caso in com-pasta sem-readme na-raiz; do
+    FAKE_CORPO="$saida/corpo-zip-$caso.md" PATH="$fake:$PATH" sh "$script" --nome "teste_zip_$caso" --descricao teste --projeto 1 \
+      --conteudo "$zips/$caso.zip" --destino "$saida/zip-$caso" --visibilidade privado >"$saida/zip-$caso.out" 2>&1
+    confere $? 0 "conteúdo .zip $caso: criação roda"
+  done
+  for caso in com-pasta na-raiz; do
+    confere "$(grep -c 'aviso: o README.md do conteúdo ficou dentro de codigos-fontes/' "$saida/zip-$caso.out")$(grep -c 'Decidir qual .README.md. fica na raiz' "$saida/corpo-zip-$caso.md")" 11 "conteúdo .zip $caso: aviso e item na tarefa"
+  done
+  confere "$(grep -c 'Decidir qual\|aviso: o README.md' "$saida/corpo-zip-sem-readme.md" "$saida/zip-sem-readme.out" | grep -vc ':0$' || true)" 0 "conteúdo .zip sem README: sem aviso e sem item"
+else
+  echo "pulado: zip não encontrado, sem os casos de .zip"
+fi
+for caso in sem-readme so-em-subpasta; do
+  confere "$(grep -c 'Decidir qual\|aviso: o README.md' "$saida/corpo-$caso.md" "$saida/conteudo-$caso.out" | grep -vc ':0$' || true)" 0 "conteúdo $caso: sem aviso e sem item do README"
+done
+confere "$(grep -c 'Decidir qual' "$saida/corpo-comum.md" || true)" 0 "sem --conteudo: sem item do README"
+for arquivo_lista in comum final readme-do-conteudo; do
   mv "$listas/$arquivo_lista.txt" "$saida/$arquivo_lista.txt.guardado"
   sh "$script" --nome "teste_sem_$arquivo_lista" --descricao teste --destino "$saida/sem-$arquivo_lista" --visibilidade privado --simular >/dev/null 2>&1 && saida_sem=0 || saida_sem=$?
   mv "$saida/$arquivo_lista.txt.guardado" "$listas/$arquivo_lista.txt"

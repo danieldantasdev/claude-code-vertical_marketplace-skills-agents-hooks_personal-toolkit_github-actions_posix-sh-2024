@@ -97,7 +97,8 @@ case "$tipo" in
 esac
 
 lista_dir="$base_dir/lista-do-que-mudar"
-[ -s "$lista_dir/comum.txt" ] && [ -s "$lista_dir/final.txt" ] || erro "faltam comum.txt ou final.txt em $lista_dir"
+[ -s "$lista_dir/comum.txt" ] && [ -s "$lista_dir/final.txt" ] && [ -s "$lista_dir/readme-do-conteudo.txt" ] || \
+  erro "faltam comum.txt, final.txt ou readme-do-conteudo.txt em $lista_dir"
 [ -z "$tipo" ] || [ -s "$lista_dir/$(printf '%s' "$tipo" | tr / -).txt" ] || erro "falta a lista do que mudar do tipo $tipo em $lista_dir"
 
 command -v git >/dev/null 2>&1 || erro "git não encontrado"
@@ -126,6 +127,7 @@ fi
 # Lista do que o projeto novo precisa mudar: comum, depois o tipo, depois a conferência final.
 # Um item por linha, de lista-do-que-mudar/ (a mesma lista vai na tarefa inicial e no fim da saída)
 lista_do_que_mudar() {
+  [ "$readme_do_conteudo" -eq 0 ] || cat "$lista_dir/readme-do-conteudo.txt"
   cat "$lista_dir/comum.txt"
   [ -z "$tipo" ] || cat "$lista_dir/$(printf '%s' "$tipo" | tr / -).txt"
   cat "$lista_dir/final.txt"
@@ -184,6 +186,26 @@ if [ -n "$conteudo" ]; then
   fi
   find "$alvo" \( -name '__MACOSX' -o -name '.DS_Store' -o -name '.git' -o -name '.idea' -o -name '.vs' \) \
     -prune -exec rm -rf {} +
+fi
+
+# O README.md do conteúdo cai em codigos-fontes/ e a raiz fica com o do modelo: avisar e pôr o item na lista
+# Vale o README.md na raiz do conteúdo e, só num .zip, dentro da pasta única que o envolve (zip baixado do GitHub ou criado no macOS)
+readme_do_conteudo=0
+if [ -n "$conteudo" ]; then
+  if [ -d "$conteudo" ]; then
+    entradas_do_conteudo=$(find "$conteudo" -mindepth 1 -maxdepth 1 -exec basename {} \; | grep -vxE '__MACOSX|\.DS_Store' || true)
+  else
+    entradas_do_conteudo=$(unzip -Z1 "$conteudo" | cut -d/ -f1 | sort -u | grep -vxE '__MACOSX|\.DS_Store' || true)
+  fi
+  if printf '%s\n' "$entradas_do_conteudo" | grep -qix 'README.md'; then
+    readme_do_conteudo=1
+  elif [ ! -d "$conteudo" ] && [ "$(printf '%s\n' "$entradas_do_conteudo" | grep -c .)" -eq 1 ] && \
+    [ -n "$(find "$destino/codigos-fontes/$entradas_do_conteudo" -maxdepth 1 -iname README.md -print -quit 2>/dev/null)" ]; then
+    readme_do_conteudo=1
+  fi
+fi
+if [ "$readme_do_conteudo" -eq 1 ]; then
+  printf 'aviso: o README.md do conteúdo ficou dentro de codigos-fontes/; a raiz tem o README.md do modelo de repositório\n' >&2
 fi
 
 # A pasta codigos-fontes/ só guarda o .gitkeep enquanto estiver vazia
