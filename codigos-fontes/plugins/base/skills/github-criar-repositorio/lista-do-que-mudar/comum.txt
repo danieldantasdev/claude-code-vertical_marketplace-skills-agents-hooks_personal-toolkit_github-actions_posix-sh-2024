@@ -2,7 +2,7 @@ Preencher a seção "Comandos" do `CLAUDE.md` (como compilar, testar e rodar); o
 Reescrever o `README.md` com o objetivo do projeto, para quem é e como começar
 Registrar no `documentacoes/glossario.md` os termos do projeto, cada um com o que evitar
 Preencher as seções "Regras" e "Portas sem volta" do `PADROES.md` e, sem testes automatizados, dizer ali como o conteúdo é conferido
-Registrar em `documentacoes/registros-de-decisao-de-arquitetura/` uma decisão (ADR) para cada escolha do projeto, com a linha no índice
+Registrar em `documentacoes/registros-de-decisao-de-arquitetura/` uma decisão (ADR) para cada escolha do projeto, a partir do `ADR002`, com a linha no índice (o `ADR001` registra o kit e fica)
 Desenhar os diagramas de arquitetura do projeto (skill `documentacao-criar-diagramas`), com a "Última conferência" no índice de `documentacoes/diagramas/`
 Trocar os "(definir)" do `ROADMAP.md` pelo que vem agora, depois e fica fora do escopo, e conferir ali a linha da milestone inicial
 Dar à milestone inicial o tema do projeto e conferir a data de entrega

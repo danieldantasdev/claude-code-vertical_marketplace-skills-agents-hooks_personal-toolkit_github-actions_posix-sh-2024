@@ -166,6 +166,7 @@ find "$destino" -type f ! -path '*/.git/*' | while IFS= read -r arquivo; do
         -e "s|{{MARKETPLACE_REPO}}|$(escapar "$marketplace")|g" \
         -e "s|{{MARKETPLACE_NOME}}|$(escapar "$MARKETPLACE_NOME")|g" \
         -e "s|{{ANO}}|$(date +%Y)|g" \
+        -e "s|{{DATA}}|$hoje|g" \
         "$arquivo" >"$arquivo.tmp"
     mv "$arquivo.tmp" "$arquivo"
   fi

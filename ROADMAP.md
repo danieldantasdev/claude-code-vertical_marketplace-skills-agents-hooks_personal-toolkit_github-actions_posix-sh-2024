@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.19.0 · Regra 20 como erro fez o teste de arquitetura reprovar teste que grava argumento com echo, depois da v2.18.1 · Teste de script no dash.
+- Nenhuma versão em andamento: a v2.20.0 · Modelo com diagramas, lista do que mudar e ajustes do widget fez o repositório novo nascer com diagramas, regras de teste, a lista do que mudar e o ADR001 do kit, depois da v2.19.0 · Regra 20 como erro.
 
 ## Próximo
 
@@ -12,6 +12,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 - Os dois livros desenharem os próprios diagramas (milestones v1.2.0 · Diagramas, depois da v1.1.0 · Publicação).
 - Os dois livros adotarem o verificador de links (uma tarefa em cada, depois da v1.1.0 · Publicação).
 - Usar o kit no primeiro repositório de livro (modelo `livro/quarto`) e ajustar o que faltar.
+- As milestones v2.21.0 · Modelo do livro pronto de fábrica e v2.22.0 · CI do projeto novo, da spec #151.
 
 ## Depois
 

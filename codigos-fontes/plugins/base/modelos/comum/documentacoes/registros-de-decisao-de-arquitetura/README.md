@@ -4,7 +4,7 @@ Um ADR registra uma decisão que vale por muito tempo: por que foi tomada, que o
 
 ## Como criar
 
-1. Copie o [modelo](modelo.md) para `ADRnnn-titulo-curto.md`, com o próximo número livre (`ADR001`, `ADR002`...).
+1. Copie o [modelo](modelo.md) para `ADRnnn-titulo-curto.md`, com o próximo número livre (o primeiro do projeto é o `ADR002`, porque o `ADR001` registra o kit).
 2. Preencha e abra um PR com a tarefa ligada.
 3. Inclua a linha na tabela abaixo.
 
@@ -12,4 +12,4 @@ Um ADR registra uma decisão que vale por muito tempo: por que foi tomada, que o
 
 | Número | Título | Situação |
 | --- | --- | --- |
-| — | — | — |
+| [ADR001](ADR001-adota-o-kit-do-repositorio-central.md) | Adota o kit do repositório central | Aceito |

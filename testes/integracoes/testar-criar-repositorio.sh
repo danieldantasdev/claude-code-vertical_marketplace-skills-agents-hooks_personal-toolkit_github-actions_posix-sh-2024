@@ -122,6 +122,25 @@ confere "$(grep -c 'aplicar-protecao.sh' "$script")" 1 "ruleset aplicado só num
 confere "$(grep -A1 'if \[ "$visibilidade" = publico \]; then$' "$script" | grep -c aplicar-protecao)" 1 "ruleset só para repositório público"
 confere "$(grep -c 'vulnerability-alerts"' "$script")" 1 "repositório real nasce com o Dependency graph ligado"
 
+# ADR001 do kit: todo repositório nasce com ele, no índice, com a data de hoje e com links para ADRs que existem no central
+raiz_adrs="$raiz/documentacoes/registros-de-decisao-de-arquitetura"
+for tipo in comum backend/dotnet frontend/node livro/quarto; do
+  adr="$saida/$tipo/documentacoes/registros-de-decisao-de-arquitetura/ADR001-adota-o-kit-do-repositorio-central.md"
+  confere "$(existe "$saida/$tipo" documentacoes/registros-de-decisao-de-arquitetura/ADR001-adota-o-kit-do-repositorio-central.md)" sim "$tipo: ADR001 do kit"
+  confere "$(grep -c '^| \[ADR001\](ADR001-adota-o-kit-do-repositorio-central.md) | Adota o kit do repositório central | Aceito |$' "$saida/$tipo/documentacoes/registros-de-decisao-de-arquitetura/README.md")" 1 "$tipo: o índice dos ADRs lista o ADR001"
+  confere "$(grep -cE '^- \*\*Data:\*\* [0-9]{4}-[0-9]{2}-[0-9]{2}$' "$adr")" 1 "$tipo: ADR001 com a data de criação no formato AAAA-MM-DD"
+  links=$(grep -o 'https://github\.com/[^/]*/[^/]*/blob/main/documentacoes/registros-de-decisao-de-arquitetura/ADR[0-9]*-[a-z0-9-]*\.md' "$adr" | sed 's|.*/registros-de-decisao-de-arquitetura/||')
+  confere "$(printf '%s\n' "$links" | grep -c .)" 4 "$tipo: ADR001 cita quatro ADRs do central"
+  inexistentes=""
+  for arquivo_adr in $links; do [ -f "$raiz_adrs/$arquivo_adr" ] || inexistentes="$inexistentes $arquivo_adr"; done
+  confere "${inexistentes:-nenhum}" nenhum "$tipo: os links do ADR001 apontam para arquivos que existem no central"
+  confere "$(printf '%s\n' "$links" | sed 's/-.*//' | tr '\n' ' ')" "ADR005 ADR008 ADR010 ADR012 " "$tipo: ADR001 cita os ADRs 005, 008, 010 e 012"
+done
+confere "$(grep -c 'danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024/blob/main' "$saida/comum/documentacoes/registros-de-decisao-de-arquitetura/ADR001-adota-o-kit-do-repositorio-central.md")" 4 "ADR001 aponta para o repositório central padrão"
+sh "$script" --nome teste_marketplace --descricao teste --marketplace outro-dono/outro-central --destino "$saida/outro-central" --visibilidade privado --simular >/dev/null 2>&1
+confere "$(grep -c 'github.com/outro-dono/outro-central/blob/main' "$saida/outro-central/documentacoes/registros-de-decisao-de-arquitetura/ADR001-adota-o-kit-do-repositorio-central.md")" 4 "ADR001 segue o --marketplace"
+confere "$(grep -c '^| — | — | — |$' "$saida/comum/documentacoes/registros-de-decisao-de-arquitetura/README.md" || true)" 0 "o índice dos ADRs não guarda a linha vazia"
+
 # Lista do que o projeto novo precisa mudar: a mesma na simulação, na tarefa inicial e no fim da criação
 listas="$(dirname "$script")/lista-do-que-mudar"
 fake="$saida/fake-gh"

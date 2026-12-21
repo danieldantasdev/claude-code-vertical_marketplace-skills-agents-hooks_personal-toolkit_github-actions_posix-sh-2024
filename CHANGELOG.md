@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.20.0] · Modelo com diagramas, lista do que mudar e ajustes do widget - 2026-12-21
+
 ### Adicionado
 
 - O modelo comum de repositório novo nasce com `documentacoes/diagramas/` (README com o índice por assunto), a seção "Diagramas" no `PADROES.md` e a pasta listada no README do modelo. O modelo do livro continua com as regras próprias, agora numa seção "Diagramas do livro", sem repetir a do modelo comum. A regra 21 do teste de arquitetura exige tudo isso nos modelos.
@@ -11,6 +13,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 - A régua de qualidade do `PADROES.md` do modelo comum ganha uma linha para o repositório sem testes automatizados: em vez de "Produção: testado", o `PADROES.md` diz como o conteúdo é conferido, e o PR diz que a conferência foi feita. A regra 22 do teste de arquitetura exige a linha.
 - A tarefa inicial de um repositório novo e o fim da skill `github-criar-repositorio` trazem a lista do que o projeto novo precisa mudar, na ordem do que o agente lê primeiro: `CLAUDE.md`, README, glossário, `PADROES.md`, registros de decisão, diagramas, ROADMAP e milestone, mais os itens do tipo (projeto em `codigos-fontes/` no .NET e no Node; título, capa, prefácio e primeiro capítulo no livro) e a conferência de que nenhum `(preencher` nem `(definir` sobrou. A simulação mostra a mesma lista. As listas ficam em `lista-do-que-mudar/` da skill, e a regra 23 do teste de arquitetura exige uma por tipo.
 - A skill `github-criar-repositorio` avisa, antes de rodar, que o `README.md` do `--conteudo` vai para `codigos-fontes/` (também o que está dentro da pasta única de um `.zip`) e que a raiz fica com o `README.md` do modelo de repositório. O script repete o aviso e, nesse caso, põe na tarefa inicial e na lista do fim o item de decidir qual README fica na raiz.
+- O repositório novo nasce com o `ADR001`, "Adota o kit do repositório central", que registra de onde vêm a licença, os workflows, a publicação e os diagramas, com links para os ADRs 005, 008, 010 e 012 do repositório central. O índice dos ADRs o lista, e os ADRs do projeto começam no `ADR002`.
 
 ### Alterado
 
