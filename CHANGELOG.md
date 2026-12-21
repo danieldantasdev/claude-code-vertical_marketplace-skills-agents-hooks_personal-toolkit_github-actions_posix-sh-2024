@@ -4,6 +4,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.16.0] · Teste de hook por forma - 2026-12-20
+
+### Alterado
+
+- O `PADROES.md` passa a dizer que formas de comando o teste de um hook precisa cobrir (prefixos, o que vem depois do último argumento e heredoc) e que a expressão do hook casa por argumento ancorado, com caso de aceite para o mesmo texto em outro lugar.
+
 ## [2.15.3] · Guarda da main: formas que faltam - 2026-12-20
 
 ### Corrigido
