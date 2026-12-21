@@ -6,6 +6,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ### Alterado
 
+- O modelo do livro (`livro/quarto`) nasce com um `CLAUDE.md` curto, com uma linha por comando e por workflow que ele tem, e a skill `github-criar-repositorio` avisa, ao fim da criação de um livro, que o EPUB e o PDF das releases ficam baixáveis por qualquer pessoa num repositório público e manda conferir as regras atuais da KDP Select e do DRM. A regra 25 do teste de arquitetura confere o `CLAUDE.md` do livro: cabeçalho, seções e nenhuma linha de parágrafo.
 - A conferência dos `conferir-*.sh` dos livros mostrou que o repositório central não tem nenhum deles: ficam copiados nos dois livros, idênticos, e só os testes do `ajustar-epub`, do `conferir-apendices` e do `conferir-termos` e o `gerar-capa.sh` derivaram. As tarefas #184 (o central publica os scripts) e #185 (decidir o `gerar-capa.sh`) tratam disso.
 - O `PADROES.md` ganha a regra de citar um passo de skill ou de comando pelo nome, nunca pelo número, e a regra 24 do teste de arquitetura (`conferir-passo-por-nome.sh`) reprova "passo N da `skill`" em skills, README e documentação. O glossário ganha o termo "tag principal".
 - No repositório central, a skill `github-mesclar-pr` manda atualizar o plugin na máquina logo depois do `publicar` verde, sem pedir confirmação, e dizer o que foi atualizado.
