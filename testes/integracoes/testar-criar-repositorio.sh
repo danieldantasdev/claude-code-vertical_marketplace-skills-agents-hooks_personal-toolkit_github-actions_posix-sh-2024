@@ -175,11 +175,15 @@ for tipo in comum backend/dotnet frontend/node livro/quarto; do
   confere $? 0 "$tipo: criação com gh simulado roda"
   confere "$(grep -c '^- \[ \] ' "$corpo")" "$esperado" "$tipo: a tarefa inicial traz a lista do que mudar (comum, tipo e conferência final)"
   confere "$(grep -c '^  - ' "$saida/real-$arquivo.out")" "$esperado" "$tipo: o fim da criação mostra a mesma lista"
+  if [ "$arquivo" = livro-quarto ]; then aviso_esperado=1; else aviso_esperado=0; fi
+  confere "$(grep -c '^Visibilidade do livro: ' "$saida/real-$arquivo.out" || true)" "$aviso_esperado" "$tipo: o fim da criação mostra o aviso de visibilidade só no livro"
   confere "$(grep -cE 'v[0-9]+\.[0-9]+' "$corpo" || true)" 0 "$tipo: a tarefa inicial não escreve número de versão"
   confere "$(grep -c 'Conferir que nenhum' "$corpo")" 1 "$tipo: a tarefa inicial pede a conferência de que nada ficou por preencher"
   # shellcheck disable=SC2086
   sh "$script" --nome "teste_lista_$arquivo" --descricao teste $opcao_tipo --destino "$saida/lista-$arquivo" --visibilidade privado --simular >"$saida/lista-$arquivo.out" 2>&1
   confere "$(grep -c '^  - ' "$saida/lista-$arquivo.out")" "$esperado" "$tipo: a simulação mostra a lista do que mudar"
+  if [ "$arquivo" = livro-quarto ]; then aviso_esperado=1; else aviso_esperado=0; fi
+  confere "$(grep -c '^Visibilidade do livro: ' "$saida/lista-$arquivo.out" || true)" "$aviso_esperado" "$tipo: a simulação mostra o aviso de visibilidade só no livro"
 done
 confere "$(grep -c '\.NET' "$saida/corpo-backend-dotnet.md")" 1 "backend/dotnet: a tarefa traz o item do projeto .NET"
 confere "$(grep -c 'projeto Node' "$saida/corpo-frontend-node.md")" 1 "frontend/node: a tarefa traz o item do projeto Node"
@@ -196,6 +200,7 @@ confere "$saida_falha" 1 "gh que recusa criar a tarefa inicial: a criação falh
 confere "$(grep -c 'Repositório criado' "$saida/falha.out" || true)" 0 "gh que recusa criar a tarefa inicial: não diz que terminou"
 confere "$(grep -c '^  - ' "$saida/falha.out" || true)" 0 "gh que recusa criar a tarefa inicial: não mostra a lista no fim"
 confere "$(grep -c 'Milestone:' "$saida/falha.out" || true)" 0 "gh que recusa criar a tarefa inicial: a falha vem da tarefa, depois da milestone"
+confere "$(grep -c '^Visibilidade do livro: ' "$saida/falha.out" || true)" 0 "gh que recusa criar a tarefa inicial: não mostra o aviso de visibilidade no fim"
 # lista ausente: recusa antes de criar qualquer coisa
 mv "$listas/livro-quarto.txt" "$saida/livro-quarto.txt.guardado"
 sh "$script" --nome teste_sem_lista --descricao teste --tipo livro/quarto --destino "$saida/sem-lista" --visibilidade privado --simular >"$saida/sem-lista.out" 2>&1 && saida_sem=0 || saida_sem=$?
@@ -248,6 +253,12 @@ for arquivo_lista in comum final readme-do-conteudo; do
   mv "$saida/$arquivo_lista.txt.guardado" "$listas/$arquivo_lista.txt"
   confere "$saida_sem" 1 "sem $arquivo_lista.txt na lista do que mudar: recusa"
 done
+
+# o CLAUDE.md do livro sai com os marcadores preenchidos, o número do Project e uma seção Comandos pronta
+confere "$(grep -c '{{' "$saida/livro/quarto/CLAUDE.md" || true)" 0 "livro/quarto: o CLAUDE.md não deixa marcador {{...}}"
+confere "$(grep -c '^## Comandos' "$saida/livro/quarto/CLAUDE.md")" 1 "livro/quarto: o CLAUDE.md traz a seção Comandos"
+confere "$(grep -c 'quarto render --to epub' "$saida/livro/quarto/CLAUDE.md")" 1 "livro/quarto: o CLAUDE.md traz o comando de render do EPUB"
+confere "$(grep -c '(preencher' "$saida/livro/quarto/CLAUDE.md" || true)" 0 "livro/quarto: o CLAUDE.md não deixa nada por preencher"
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
