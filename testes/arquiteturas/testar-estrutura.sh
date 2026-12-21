@@ -159,13 +159,17 @@ if grep -q 'read -r arquivo' "$modelo" && ! grep -q "name '\*.epub' -print | hea
 if grep -q 'livro/\*.epub$' "$modelo"; then ok "modelo-livro-quarto: a release sobe todos os EPUBs"; else falha "modelo-livro-quarto: a release deve subir *.epub"; fi
 if grep -q 'gerar-epub-com-capa.sh' "$modelo" && [ -f codigos-fontes/testes-de-livro/gerar-epub-com-capa.sh ]; then ok "modelo-livro-quarto: usa o gerar-epub-com-capa.sh"; else falha "modelo-livro-quarto: não usa o gerar-epub-com-capa.sh"; fi
 
-# 19. Lógica de passo de workflow tem teste de comportamento: o PADROES.md traz a regra e os passos com mais de uma condição que nenhum teste de modelo exercita saem como aviso (conferir-passos-de-workflow.sh, com teste próprio)
+# 19. Lógica de passo de workflow tem teste de comportamento: o PADROES.md traz a regra e o passo com mais de uma condição que nenhum teste de modelo exercita reprova (conferir-passos-de-workflow.sh, com teste próprio)
 if grep -qi 'passo de workflow' PADROES.md && grep -q 'testar-conferencia-formatos-modelo.sh' PADROES.md; then
   ok "PADROES.md manda testar a lógica de passo de workflow, com o exemplo"
 else
   falha "PADROES.md não traz a regra do passo de workflow (com o exemplo testar-conferencia-formatos-modelo.sh)"
 fi
-sh codigos-fontes/workflows/conferir-passos-de-workflow.sh .github/workflows/modelo-*.yml
+if sh codigos-fontes/workflows/conferir-passos-de-workflow.sh .github/workflows/modelo-*.yml; then
+  ok "todo passo de workflow com mais de uma condição tem teste de modelo"
+else
+  falha "há passo de workflow com mais de uma condição sem teste de modelo (a lista está acima)"
+fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

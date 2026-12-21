@@ -1,10 +1,11 @@
 #!/bin/sh
-# Avisa dos passos de workflow (um "run:" no YAML) que têm mais de uma condição e que nenhum teste
+# Reprova os passos de workflow (um "run:" no YAML) que têm mais de uma condição e que nenhum teste
 # de modelo exercita. Conta cada if, elif, while, until, case, && e || do script do passo (linhas
 # de comentário ficam de fora); mais de uma delas faz o passo precisar de teste de comportamento
 # (PADROES.md, seção "Testes"). Um passo está coberto quando o nome dele aparece num arquivo
 # testar-*-modelo.sh da pasta de testes. A contagem é uma heurística: palavra dentro de texto de
-# mensagem também conta. Só avisa: o status é 0, e 2 para erro de uso.
+# mensagem também conta. Status: 0 com todos os passos cobertos, 1 com algum passo sem teste e 2 para
+# erro de uso.
 # POSIX sh.
 #
 # Uso: conferir-passos-de-workflow.sh [--testes PASTA] WORKFLOW.yml...
@@ -28,7 +29,8 @@ for arquivo in "$@"; do
 done
 
 lista=$(mktemp) || exit 2
-trap 'rm -f "$lista"' EXIT
+passos=$(mktemp) || exit 2
+trap 'rm -f "$lista" "$passos"' EXIT
 
 for arquivo in "$@"; do
   awk '
@@ -66,14 +68,15 @@ for arquivo in "$@"; do
       }
     }
     END { fecha() }
-  ' "$arquivo" | while IFS="$(printf '\t')" read -r passo condicoes; do
+  ' "$arquivo" >"$passos" || { echo "erro: não consegui ler os passos de $arquivo" >&2; exit 2; }
+  while IFS="$(printf '\t')" read -r passo condicoes; do
     if ! grep -qF -- "$passo" "$testes"/testar-*-modelo.sh 2>/dev/null; then
       printf '%s\t%s\t%s\n' "$arquivo" "$passo" "$condicoes" >>"$lista"
     fi
-  done
+  done <"$passos"
 done
 
 while IFS="$(printf '\t')" read -r arquivo passo condicoes; do
-  printf 'aviso: %s: o passo "%s" tem %s condições e nenhum teste de modelo o exercita\n' "$(basename "$arquivo")" "$passo" "$condicoes"
+  printf 'erro: %s: o passo "%s" tem %s condições e nenhum teste de modelo o exercita\n' "$(basename "$arquivo")" "$passo" "$condicoes"
 done <"$lista"
-exit 0
+[ ! -s "$lista" ]
