@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Adicionado
+
+- O modelo comum de repositório novo nasce com `documentacoes/diagramas/` (README com o índice por assunto), a seção "Diagramas" no `PADROES.md` e a pasta listada no README do modelo. O modelo do livro continua com as regras próprias, agora numa seção "Diagramas do livro", sem repetir a do modelo comum. A regra 21 do teste de arquitetura exige tudo isso nos modelos.
+
 ## [2.19.0] · Regra 20 como erro - 2026-12-21
 
 ### Alterado
