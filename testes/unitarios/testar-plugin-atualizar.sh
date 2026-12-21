@@ -17,7 +17,7 @@ confere() {
 mkdir "$tmp/bin"
 cat >"$tmp/bin/claude" <<'CLAUDE'
 #!/bin/sh
-echo "$(pwd)|$*" >>"$CHAMADAS"
+printf '%s|%s\n' "$(pwd)" "$*" >>"$CHAMADAS"
 if [ -n "${CLAUDE_FALHA_EM:-}" ]; then
   case "$(pwd)|$*" in *"$CLAUDE_FALHA_EM"*) exit 1 ;; esac
 fi
