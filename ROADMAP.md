@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.20.0 · Modelo com diagramas, lista do que mudar e ajustes do widget fez o repositório novo nascer com diagramas, regras de teste, a lista do que mudar e o ADR001 do kit, depois da v2.19.0 · Regra 20 como erro.
+- Nenhuma versão em andamento: a v2.20.1 · Regras de teste, termos e ajustes de skills pôs no `PADROES.md` as regras da retrospectiva da v2.20.0, a nota da `v2` no ADR008 e o passo "Testes em dia" na `github-criar-pr`, depois da v2.20.0 · Modelo com diagramas, lista do que mudar e ajustes do widget.
 
 ## Próximo
 

@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.20.1] · Regras de teste, termos e ajustes de skills - 2026-12-21
+
 ### Alterado
 
 - O `PADROES.md` ganha três regras da retrospectiva da v2.20.0: o teste de estrutura limita a busca à seção do arquivo e é provado com uma cópia mudada; o script que monta texto com `$(...)` confere os insumos, e o caso de falha da ferramenta simulada prova a causa; termo novo entra no glossário no mesmo PR, e "modelo" nunca vai sozinho. As duas primeiras e a do glossário também entram no `PADROES.md` dos repositórios novos.
