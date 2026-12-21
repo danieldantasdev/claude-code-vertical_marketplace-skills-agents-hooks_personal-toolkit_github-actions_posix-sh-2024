@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Corrigido
+
+- A skill `github-mesclar-pr` conta como item sem marcar só a linha de checklist de verdade, e não mais o texto `- [ ]` entre crases na descrição do PR ou da tarefa, que dava "sobrou 1" sem item por marcar.
+
 ## [2.20.0] · Modelo com diagramas, lista do que mudar e ajustes do widget - 2026-12-21
 
 ### Adicionado
