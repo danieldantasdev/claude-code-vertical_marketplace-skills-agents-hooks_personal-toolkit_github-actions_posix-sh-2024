@@ -41,6 +41,13 @@ As regras que o código deste repositório segue. O agente lê este arquivo ante
 - Antes do PR, muda-se o passo numa cópia (tirar uma aspa, trocar `|| exit 1` por `|| true`, trocar uma opção) e confere-se que o teste cai; o que não cai é caso que falta, como o `revisor-de-codigo` fez nos testes da v2.16.1 (PR 137). O PR lista as mudanças tentadas e o que cada uma mostrou.
 - Teste de script roda também com o dash, o `sh` do CI do Linux, antes do PR: `dash testes/unitarios/testar-x.sh`, e com o dash no lugar do `sh` no PATH para o script que o teste chama. O `echo` do dash interpreta a barra invertida do texto (`\t`, `\n`, `\\`), e o teste que só passou no `sh` do macOS reprovou no CI do PR 143 (caminho com tab, aspas e barra invertida). A ferramenta simulada grava o que recebeu com `printf '%s\n'`, nunca com `echo`, quando o texto traz caminho ou entrada livre. A regra 20 de arquitetura (`conferir-echo-de-argumentos.sh`) reprova o teste que grava argumento com `echo`.
 - Teste de arquitetura com `awk` ou `grep` que interpreta YAML ganha um script próprio com caso de teste de acerto e de defeito em `testes/unitarios/`, como `testar-conferir-passos-de-workflow.sh`.
+- Teste de estrutura que confere uma linha ou frase limita a busca à seção do arquivo que a deve conter (por `sed -n` entre dois títulos), e não ao arquivo inteiro. As mudanças tentadas (a regra da cópia mudada, acima) incluem a linha em outra tabela, a coluna vazia e a frase revertida; sem elas o teste passa com a linha no lugar errado, como nos PRs 163 e 168.
+- Script que monta texto com `$(...)` confere os insumos (arquivos lidos, ferramentas) antes de criar qualquer coisa, e a falha de leitura não vira texto vazio. O caso de falha de uma ferramenta simulada prova a causa (a ferramenta foi chamada e nada de sucesso foi impresso), e não só o código de saída.
+
+## Termos
+
+- Termo novo em texto de modelo de repositório, skill ou CHANGELOG entra no `documentacoes/glossario.md` no mesmo PR, e uma ideia nunca tem dois nomes.
+- "Modelo" nunca vai sozinho: diga "modelo de repositório" ou "modelo de linguagem". O glossário lista "modelo (sozinho)" como termo a evitar, e o `revisor-de-codigo` confere o diff contra ele.
 
 ## Diagramas
 
