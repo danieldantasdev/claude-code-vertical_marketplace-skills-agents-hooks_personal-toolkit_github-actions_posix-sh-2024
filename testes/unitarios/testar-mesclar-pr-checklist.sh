@@ -1,5 +1,5 @@
 #!/bin/sh
-# Testa os dois comandos de checklist do passo 5 da skill github-mesclar-pr (marcar os itens e conferir que
+# Testa os dois comandos de checklist do passo "Checklists marcados, sempre" da skill github-mesclar-pr (marcar os itens e conferir que
 # nenhum sobrou), lidos do próprio SKILL.md: a contagem só vale para item de checklist de verdade, e o
 # texto "- [ ]" escrito entre crases não conta.
 # Uso: sh testes/unitarios/testar-mesclar-pr-checklist.sh
@@ -16,10 +16,10 @@ confere() {
 contar=$(sed -n "s/.*| grep -c '\([^']*\)'.\{0,2\}deve dar 0.*/\1/p" "$skill" | head -1)
 marcares=$(sed -n "s/.*| sed '\(s\/[^']*\)' >\"\$corpo\".*/\1/p" "$skill")
 marcar=$(printf '%s\n' "$marcares" | head -1)
-confere "$(printf '%s\n' "$marcares" | grep -c .)" 2 "o passo 5 marca duas descrições (a da tarefa e a do PR)"
+confere "$(printf '%s\n' "$marcares" | grep -c .)" 2 "o passo de marcar os checklists marca duas descrições (a da tarefa e a do PR)"
 confere "$(printf '%s\n' "$marcares" | sort -u | grep -c .)" 1 "os dois comandos de marcar são iguais"
-confere "$([ -n "$contar" ] && echo achou || echo nao-achou)" achou "o padrão de contagem está no passo 5 da skill"
-confere "$([ -n "$marcar" ] && echo achou || echo nao-achou)" achou "o comando de marcar está no passo 5 da skill"
+confere "$([ -n "$contar" ] && echo achou || echo nao-achou)" achou "o padrão de contagem está no passo dos checklists da skill"
+confere "$([ -n "$marcar" ] && echo achou || echo nao-achou)" achou "o comando de marcar está no passo dos checklists da skill"
 [ -n "$contar" ] && [ -n "$marcar" ] || { echo "$falhas caso(s) falharam"; exit 1; }
 
 total() { printf '%s\n' "$1" | grep -c "$contar" || true; }

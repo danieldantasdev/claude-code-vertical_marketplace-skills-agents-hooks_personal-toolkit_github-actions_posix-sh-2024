@@ -41,6 +41,7 @@ Estas regras valem onde o repositório tem scripts de shell.
 - O mesmo PR atualiza o `CHANGELOG.md` (seção "Não lançado") e os documentos que a mudança afeta.
 - O motivo de uma correção vai no commit e no PR, não em comentário no código. Comentário explica o que o código não deixa claro.
 - Termo novo em texto, skill ou CHANGELOG entra no `documentacoes/glossario.md` no mesmo PR, e uma ideia nunca tem dois nomes.
+- Documento, diagrama ou skill que cita um passo de outra skill ou de um comando o chama pelo nome, nunca pelo número: a renumeração desatualiza a citação. Número só vale dentro do arquivo que numera os passos.
 
 ## Diagramas
 

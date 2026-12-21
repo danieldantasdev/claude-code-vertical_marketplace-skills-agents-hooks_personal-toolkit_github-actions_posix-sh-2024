@@ -6,6 +6,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ### Alterado
 
+- O `PADROES.md` ganha a regra de citar um passo de skill ou de comando pelo nome, nunca pelo número, e a regra 24 do teste de arquitetura (`conferir-passo-por-nome.sh`) reprova "passo N da `skill`" em skills, README e documentação. O glossário ganha o termo "tag principal".
 - No repositório central, a skill `github-mesclar-pr` manda atualizar o plugin na máquina logo depois do `publicar` verde, sem pedir confirmação, e dizer o que foi atualizado.
 
 ## [2.20.1] · Regras de teste, termos e ajustes de skills - 2026-12-21

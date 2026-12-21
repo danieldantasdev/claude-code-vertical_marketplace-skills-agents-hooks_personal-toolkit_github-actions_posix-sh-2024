@@ -122,11 +122,11 @@ printf '%s\n' "$antes" | grep -q '^6\. \*\*Testes em dia\*\*' || faltou="$faltou
 printf '%s\n' "$antes" | grep -qF 'PATH="$d:$PATH" dash "$t"' || faltou="$faltou (comando do dash)"
 if [ -z "$faltou" ]; then ok "github-criar-pr manda rodar as três pastas de teste antes do PR"; else falha "github-criar-pr não manda rodar antes do PR:$faltou"; fi
 
-# 12c. O ADR008 diz, numa seção Atualização, que a tag vigente é a v2 (a decisão original cita @v1)
+# 12c. O ADR008 diz, numa seção Atualização, que a tag principal é a v2 (a decisão original cita @v1)
 adr008=documentacoes/registros-de-decisao-de-arquitetura/ADR008-workflows-chamam-o-repositorio-central.md
 # só o corpo da seção Atualização, até o próximo título (as crases do padrão ficam literais)
 # shellcheck disable=SC2016
-if sed -n '/^## Atualização/,/^## /{/^## /!p;}' "$adr008" | grep -q '`v2`'; then ok "ADR008 diz na seção Atualização que a tag vigente é a v2"; else falha "ADR008 sem a seção Atualização que cita a tag v2"; fi
+if sed -n '/^## Atualização/,/^## /{/^## /!p;}' "$adr008" | grep -q '`v2`'; then ok "ADR008 diz na seção Atualização que a tag principal é a v2"; else falha "ADR008 sem a seção Atualização que cita a tag v2"; fi
 
 # 12d. A skill github-mesclar-pr manda atualizar o plugin sem pedir confirmação, na seção "Versão (tag e release)"
 versao=$(sed -n '/^## Versão (tag e release)/,/^## Regras/p' codigos-fontes/plugins/base/skills/github-mesclar-pr/SKILL.md)
@@ -288,6 +288,15 @@ if [ -z "$vazias" ]; then
 else
   falha "linha em branco nas listas do que mudar: $vazias"
 fi
+
+# 24. Documento, diagrama e skill citam um passo de outra skill ou de um comando pelo nome, nunca pelo número (conferir-passo-por-nome.sh, com teste próprio); o PADROES.md do central e o do modelo comum trazem a regra
+citacoes=$(find codigos-fontes/plugins/base/skills "$modelo" documentacoes testes \( -name '*.md' -o -name '*.sh' \) ! -name testar-conferir-passo-por-nome.sh -exec sh codigos-fontes/workflows/conferir-passo-por-nome.sh README.md PADROES.md ROADMAP.md {} + 2>&1) || :
+# o teste do conferidor fica de fora: os casos de defeito dele são citações por número de mentira
+# o status do find não vale (o do -exec ... + não repete o do script): a saída vazia é que diz que não há citação nem erro
+if [ -z "$citacoes" ]; then ok "nenhum documento cita passo de skill ou de comando pelo número"; else falha "citação de passo pelo número (cite pelo nome do passo): $citacoes"; fi
+for padroes in PADROES.md "$modelo/comum/PADROES.md"; do
+  if grep -q 'pelo nome.*nunca pelo número' "$padroes"; then ok "$padroes traz a regra de citar o passo pelo nome"; else falha "$padroes sem a regra de citar o passo pelo nome"; fi
+done
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
