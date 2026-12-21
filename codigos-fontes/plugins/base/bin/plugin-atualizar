@@ -1,0 +1,136 @@
+#!/bin/sh
+# Atualiza o plugin base na máquina depois do release: o marketplace, o escopo de usuário e cada
+# projeto em que o plugin está instalado (os do installed_plugins.json). Projeto cuja pasta não existe
+# mais (um worktree apagado) fica de fora, sem reinstalar nele. No fim, confere que cada escopo
+# atualizado ficou na versão do plugin.json deste repositório: se o release ainda não existia quando o
+# comando rodou, a versão não chega e o comando acusa.
+# Só age dentro do repositório que publica o plugin (o que tem codigos-fontes/plugins/<nome>/.claude-plugin/
+# plugin.json); em qualquer outro repositório, avisa e não faz nada.
+# Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
+# POSIX sh. Requer claude e jq; sem um dos dois, avisa e sai com 0 (falha aberto, como os hooks).
+#
+# Uso: plugin-atualizar [--plugin NOME@MARKETPLACE] [--raiz PASTA] [--instalados ARQUIVO]
+#   --plugin      plugin e marketplace (padrão: base@danieldantasdev)
+#   --raiz        pasta do repositório (padrão: a raiz do clone atual, pelo git)
+#   --instalados  installed_plugins.json (padrão: ${CLAUDE_CONFIG_DIR:-~/.claude}/plugins/installed_plugins.json)
+# Sai com 0 se tudo atualizou (ou não havia o que fazer), com 1 se alguma atualização falhou ou a versão
+# não chegou, e com 2 em erro de uso ou se não conseguiu ler o installed_plugins.json.
+# Depois de atualizar, as sessões abertas do Claude Code precisam reiniciar para pegar a versão nova.
+
+set -eu
+
+erro() { printf 'erro: %s\n' "$1" >&2; exit 2; }
+valor() { [ $# -ge 2 ] && [ -n "$2" ] || erro "a opção $1 precisa de um valor"; }
+
+plugin="base@danieldantasdev" raiz="" instalados=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --plugin) valor "$@"; plugin=$2; shift 2 ;;
+    --raiz) valor "$@"; raiz=$2; shift 2 ;;
+    --instalados) valor "$@"; instalados=$2; shift 2 ;;
+    *) erro "opção desconhecida: $1" ;;
+  esac
+done
+case "$plugin" in
+  ?*@?*) ;;
+  *) erro "--plugin precisa ter o formato nome@marketplace" ;;
+esac
+nome=${plugin%@*}
+marketplace=${plugin#*@}
+
+for ferramenta in claude jq; do
+  command -v "$ferramenta" >/dev/null 2>&1 || {
+    printf 'aviso: %s não encontrado; atualização do plugin pulada\n' "$ferramenta" >&2
+    exit 0
+  }
+done
+
+if [ -z "$raiz" ]; then
+  raiz=$(git rev-parse --show-toplevel 2>/dev/null) || raiz=""
+fi
+manifesto="$raiz/codigos-fontes/plugins/$nome/.claude-plugin/plugin.json"
+nome_no_manifesto=""
+if [ -n "$raiz" ] && [ -f "$manifesto" ]; then
+  nome_no_manifesto=$(jq -r '.name // empty' "$manifesto") || erro "não consegui ler $manifesto"
+fi
+if [ "$nome_no_manifesto" != "$nome" ]; then
+  printf 'aviso: %s não é o repositório do plugin %s; nada a atualizar\n' "${raiz:-esta pasta}" "$nome" >&2
+  exit 0
+fi
+esperada=$(jq -r '.version // empty' "$manifesto") || erro "não consegui ler a versão de $manifesto"
+[ -n "$esperada" ] || erro "$manifesto não tem versão"
+
+[ -n "$instalados" ] || instalados="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/installed_plugins.json"
+if [ ! -f "$instalados" ]; then
+  printf 'aviso: %s não existe; nada a atualizar\n' "$instalados" >&2
+  exit 0
+fi
+
+json=$(cat "$instalados") || erro "não consegui ler $instalados"
+# Um campo da instalação número $1 do plugin; lê em JSON, sem separador, para o caminho do projeto
+# poder ter espaço, tab, aspas e barra invertida.
+campo() {
+  printf '%s' "$json" | jq -r --arg p "$plugin" --argjson i "$1" ".plugins[\$p][\$i].$2 // empty"
+}
+total=$(printf '%s' "$json" | jq -r --arg p "$plugin" '(.plugins[$p] // []) | length') ||
+  erro "não consegui ler $instalados"
+if [ "$total" -eq 0 ]; then
+  printf 'aviso: o plugin %s não está instalado; nada a atualizar\n' "$plugin" >&2
+  exit 0
+fi
+
+falhas=0
+if claude plugin marketplace update "$marketplace"; then
+  i=0
+  while [ "$i" -lt "$total" ]; do
+    escopo=$(campo "$i" scope) || erro "não consegui ler $instalados"
+    pasta=$(campo "$i" projectPath) || erro "não consegui ler $instalados"
+    case "$escopo" in
+      user)
+        if claude plugin update "$plugin" --scope user; then
+          printf 'atualizado: escopo user\n'
+        else
+          printf 'erro: não consegui atualizar o escopo user\n' >&2
+          falhas=$((falhas + 1))
+        fi ;;
+      project | local)
+        if [ ! -d "$pasta" ]; then
+          printf 'pulado: %s não existe mais (escopo %s)\n' "$pasta" "$escopo"
+        elif (cd "$pasta" && claude plugin update "$plugin" --scope "$escopo"); then
+          printf 'atualizado: escopo %s em %s\n' "$escopo" "$pasta"
+        else
+          printf 'erro: não consegui atualizar o escopo %s em %s\n' "$escopo" "$pasta" >&2
+          falhas=$((falhas + 1))
+        fi ;;
+      *) printf 'pulado: escopo %s não é atualizado por este comando\n' "$escopo" ;;
+    esac
+    i=$((i + 1))
+  done
+
+  # Confere o que ficou instalado: o release pode não ter existido quando o comando rodou
+  json=$(cat "$instalados") || erro "não consegui reler $instalados"
+  i=0
+  while [ "$i" -lt "$total" ]; do
+    escopo=$(campo "$i" scope) || erro "não consegui reler $instalados"
+    pasta=$(campo "$i" projectPath) || erro "não consegui reler $instalados"
+    versao=$(campo "$i" version) || erro "não consegui reler $instalados"
+    i=$((i + 1))
+    case "$escopo" in
+      user) ;;
+      project | local) [ -d "$pasta" ] || continue ;;
+      *) continue ;;
+    esac
+    [ "$versao" = "$esperada" ] && continue
+    printf 'erro: o escopo %s ficou na versão %s, e o plugin.json tem %s\n' "$escopo" "$versao" "$esperada" >&2
+    falhas=$((falhas + 1))
+  done
+else
+  printf 'erro: não consegui atualizar o marketplace %s\n' "$marketplace" >&2
+  falhas=1
+fi
+
+if [ "$falhas" -ne 0 ]; then
+  printf 'erro: %s problema(s) ao atualizar o plugin %s; corrija e rode de novo\n' "$falhas" "$plugin" >&2
+  exit 1
+fi
+printf 'Reinicie as sessões abertas do Claude Code para aplicar a versão nova.\n'

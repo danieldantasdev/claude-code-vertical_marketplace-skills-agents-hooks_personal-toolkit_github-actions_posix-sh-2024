@@ -3,8 +3,8 @@
 - **Pergunta que responde:** que passos uma mudança percorre, da ideia ao release, e onde o Daniel decide?
 - **Tipo:** processo
 - **Assunto:** fluxo de trabalho
-- **Descreve:** `codigos-fontes/plugins/base/skills/`, `.github/workflows/publicar.yml`, `.github/workflows/modelo-publicar.yml`
-- **Última conferência:** 2026-12-20
+- **Descreve:** `codigos-fontes/plugins/base/skills/`, `.github/workflows/publicar.yml`, `.github/workflows/modelo-publicar.yml`, `codigos-fontes/plugins/base/bin/plugin-atualizar`
+- **Última conferência:** 2026-12-21
 
 Este desenho começa com o repositório pronto. O que vem antes está em [do repositório vazio à primeira tarefa](do-repositorio-vazio-a-primeira-tarefa.md); a conversa entre o Daniel, o Claude Code, as skills, os hooks e os agentes está em [ciclo de uma tarefa](../sequencias/ciclo-de-uma-tarefa-com-hooks-e-agentes.md), e o que cada hook bloqueia, em [hooks por momento](hooks-por-momento.md).
 
@@ -26,10 +26,13 @@ flowchart TD
     ultima -->|não| fim(["Tarefa concluída"])
     ultima -->|sim| versao["Versão fechada no CHANGELOG<br/>antes do merge"]
     versao --> publicar["Workflow publicar<br/>tag, release e milestone fechada"]
-    publicar --> fim
+    publicar --> central{"Repositório<br/>central?"}
+    central -->|não| fim
+    central -->|sim| atualizar["Plugin atualizado na máquina<br/>plugin-atualizar"]
+    atualizar --> fim
 
     classDef humano stroke-dasharray: 5 5
     class conferencia humano
 ```
 
-**Legenda:** losango é decisão e o hexágono tracejado é o ponto em que só o Daniel decide: nenhum merge acontece sem o pedido dele. O fechamento da versão entra na branch do último PR da milestone, antes do merge, porque a `main` não aceita commit direto. Os livros seguem o mesmo processo, com o EPUB e o PDF anexados ao release (diagrama próprio de cada livro).
+**Legenda:** losango é decisão e o hexágono tracejado é o ponto em que só o Daniel decide: nenhum merge acontece sem o pedido dele. O fechamento da versão entra na branch do último PR da milestone, antes do merge, porque a `main` não aceita commit direto. No repositório central, o `plugin-atualizar` roda depois do release, para a máquina do Daniel pegar a versão nova do plugin; as sessões abertas só a pegam ao reiniciar. Os livros seguem o mesmo processo, com o EPUB e o PDF anexados ao release (diagrama próprio de cada livro).

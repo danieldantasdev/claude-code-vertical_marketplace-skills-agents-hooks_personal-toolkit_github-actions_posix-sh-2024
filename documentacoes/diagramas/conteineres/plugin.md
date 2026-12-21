@@ -4,7 +4,7 @@
 - **Tipo:** contêineres
 - **Assunto:** plugin
 - **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/plugins/base/hooks/`, `codigos-fontes/plugins/base/bin/`, `codigos-fontes/plugins/base/loop/`
-- **Última conferência:** 2026-12-18
+- **Última conferência:** 2026-12-21
 
 ```mermaid
 ---
@@ -22,7 +22,7 @@ C4Container
         Container(hooks, "Hooks", "sh", "Bloqueiam co-autoria, rodapé de IA, no-verify, token e push na main; ativam os githooks")
         Container(skills, "Skills", "SKILL.md", "Instruções por tipo de trabalho: tarefa, branch, commit, PR, merge, spec, diagramas")
         Container(agentes, "Agentes", "agents/*.md", "implementador, revisor-de-codigo e revisor-de-texto, cada um com contexto próprio")
-        Container(comandos, "Comandos", "sh em bin/", "Campos de issue, Project, versão, changelog e o loop; falam com o GitHub pelo gh")
+        Container(comandos, "Comandos", "sh em bin/", "Campos de issue, Project, versão, changelog, atualização do plugin na máquina e o loop; falam com o GitHub pelo gh (o plugin-atualizar, com o claude)")
         Container(loop, "Loop autônomo", "Docker e sh", "Faz uma tarefa autônoma por volta, num container, e entrega um PR em rascunho")
     }
 

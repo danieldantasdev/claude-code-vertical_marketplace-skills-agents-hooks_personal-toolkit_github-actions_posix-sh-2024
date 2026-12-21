@@ -99,6 +99,7 @@ gh run watch "$(gh run list --workflow publicar --branch "$base" --limit 1 --jso
 gh release view "$versao" --json tagName,name,url
 ```
 
+- No repositório central (o que publica o plugin `base`), com o `publicar` concluído e o release existindo, atualizar o plugin na máquina com `plugin-atualizar` (ou `sh codigos-fontes/plugins/base/bin/plugin-atualizar`, enquanto o comando não está no PATH). Ele atualiza o marketplace, o escopo de usuário e os projetos que ainda existem (pasta apagada, como um worktree, é pulada sem reinstalar), confere que cada escopo ficou na versão do `plugin.json` e termina avisando que as sessões abertas precisam reiniciar. Com `ficou na versão X, e o plugin.json tem Y`, o release ainda não estava no GitHub: esperar o `publicar` e rodar de novo. Em qualquer outro repositório (os livros, por exemplo), o comando avisa e não faz nada.
 - Run com falha: ler o log (`gh run view --log-failed`), corrigir na causa e, se a tag não chegou a ser criada, rodar de novo o workflow (`gh run rerun`). Último recurso, com o Daniel avisado: rodar `versao-publicar --fechar-milestone` (e `--mover-principal` no repositório central) de dentro do clone atualizado; o comando não repete o que já foi feito.
 - Sem versão fechada no merge (tarefas ainda abertas na milestone), o workflow não faz nada: avisar quantas faltam.
 - Só a tag principal pode ser movida; tags `vX.Y.Z` nunca mudam depois de enviadas.
@@ -110,4 +111,4 @@ Depois de fechar a milestone, sugerir ao usuário a skill `github-fazer-retrospe
 - Nunca mesclar sem pedido explícito, com CI vermelho, em rascunho ou com checklist da tarefa ou do PR sem conferir, nem com o CHANGELOG sem a mudança (salvo rótulo `sem changelog`).
 - Nunca enviar direto para a main nem usar `--admin` para pular regras.
 - Versões seguem SemVer: `vMAIOR.MENOR.CORREÇÃO`. Mudança que quebra quem usa os workflows ou o plugin sobe a MAIOR.
-- Devolver ao usuário: link do PR mesclado, confirmação de que a branch foi apagada (remota e local) e, se houve, a tag e o link do release criados pelo workflow `publicar`.
+- Devolver ao usuário: link do PR mesclado, confirmação de que a branch foi apagada (remota e local) e, se houve, a tag e o link do release criados pelo workflow `publicar` e, no repositório central, o resultado do `plugin-atualizar`.
