@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.16.1 · Testes dos passos de workflow cobriu com teste os três passos que o aviso da regra 19 listava, depois da v2.16.0 · Teste de hook por forma.
+- Nenhuma versão em andamento: a v2.16.2 · Regra do stub com falha registrou no `PADROES.md` que o teste de passo e de hook prova também a falha, depois da v2.16.1 · Testes dos passos de workflow.
 
 ## Próximo
 
