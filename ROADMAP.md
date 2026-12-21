@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.17.0 · Regra 19 como erro fez o teste de arquitetura reprovar passo de workflow com lógica e sem teste, depois da v2.16.2 · Regra do stub com falha.
+- Nenhuma versão em andamento: a v2.18.0 · Plugin atualizado após o release passou a atualizar o plugin na máquina depois de cada release do repositório central, depois da v2.17.0 · Regra 19 como erro.
 
 ## Próximo
 
