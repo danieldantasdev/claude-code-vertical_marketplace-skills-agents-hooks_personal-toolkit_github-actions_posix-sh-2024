@@ -9,10 +9,18 @@
 # Sem --projeto, usa o Project ligado ao repositório da issue (cada repositório tem o seu).
 # Status: A fazer, Em andamento, Em revisão, Concluído.
 # Em issues, também define o status nativo da issue (Todo, In progress, In review).
+#
+# Usa o GraphQL e, quando ele recusa por limite de requisições (o limite do GraphQL é separado do
+# da REST e já travou o fluxo de merge), repete o trabalho pela API REST de Projects. Qualquer outro
+# erro do GraphQL continua sendo erro. Pela REST, sem --projeto, o Project é o do dono com o mesmo
+# nome do repositório, e o status nativo da issue, que só existe no GraphQL, fica de fora com um aviso.
+# Sai com 0 se deu certo e com 1 em qualquer erro.
 
 set -eu
 
 erro() { printf 'erro: %s\n' "$1" >&2; exit 1; }
+# Dentro de via_graphql, o stderr vai para um arquivo: o erro é escrito lá e a função devolve 1.
+falha() { printf 'erro: %s\n' "$1" >&2; return 1; }
 
 projeto="" issue="" status="" dono=""
 while [ $# -gt 0 ]; do
@@ -26,45 +34,125 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$issue" ] || erro "--issue é obrigatório (URL da issue ou do PR)"
 command -v jq >/dev/null 2>&1 || erro "jq não encontrado"
+command -v gh >/dev/null 2>&1 || erro "gh não encontrado"
 caminho=${issue#https://github.com/}
 dono_repo=${caminho%%/*}
 nome_repo=${caminho#*/}; nome_repo=${nome_repo%%/*}
 dono=${dono:-$dono_repo}
-if [ -z "$projeto" ]; then
-  projeto=$(gh api graphql -f query="{repository(owner:\"$dono_repo\",name:\"$nome_repo\"){projectsV2(first:1,orderBy:{field:NUMBER,direction:ASC}){nodes{number}}}}" \
-    --jq ".data.repository.projectsV2.nodes[0].number // empty")
-  [ -n "$projeto" ] || erro "o repositório $dono_repo/$nome_repo não está ligado a nenhum Project (crie com projeto-criar)"
-fi
 
-item_id=$(gh project item-add "$projeto" --owner "$dono" --url "$issue" --format json --jq .id)
-printf 'No Project %s: %s\n' "$projeto" "$issue"
-[ -n "$status" ] || exit 0
-
-projeto_id=$(gh project view "$projeto" --owner "$dono" --format json --jq .id)
-campos=$(gh project field-list "$projeto" --owner "$dono" --format json)
-campo=$(printf '%s' "$campos" | jq -r '.fields[] | select(.name == "Status") | .id')
-opcao=$(printf '%s' "$campos" | jq -r --arg o "$status" '.fields[] | select(.name == "Status") | .options[] | select(.name == $o) | .id')
-[ -n "$opcao" ] || erro "o Status não tem a opção $status"
-gh project item-edit --id "$item_id" --project-id "$projeto_id" --field-id "$campo" --single-select-option-id "$opcao" >/dev/null
-printf 'Status: %s\n' "$status"
-
-# Status da própria issue (lista fixa do GitHub, sem tradução): acompanha o Status do Project.
+# Status nativo da issue (lista fixa do GitHub, sem tradução): acompanha o Status do Project.
+nativo=""
 case "$issue" in
-  */issues/*) ;;
-  *) exit 0 ;;
+  */issues/*)
+    case "$status" in
+      "A fazer") nativo="Todo" ;;
+      "Em andamento") nativo="In progress" ;;
+      "Em revisão") nativo="In review" ;;
+    esac ;;
 esac
-case "$status" in
-  "A fazer") nativo="Todo" ;;
-  "Em andamento") nativo="In progress" ;;
-  "Em revisão") nativo="In review" ;;
-  *) exit 0 ;;
-esac
-numero=${issue##*/issues/}; numero=${numero%%[!0-9]*}
-issue_id=$(gh api graphql -f query="{repository(owner:\"$dono_repo\",name:\"$nome_repo\"){issue(number:$numero){id}}}" --jq .data.repository.issue.id)
-status_id=$(gh api graphql -f query='{viewer{planningStatuses(first:20){nodes{id name}}}}' \
-  --jq ".data.viewer.planningStatuses.nodes[] | select(.name == \"$nativo\") | .id")
-if [ -n "$status_id" ] && gh api graphql -f query="mutation{setIssueStatus(input:{issueId:\"$issue_id\",statusId:\"$status_id\"}){clientMutationId}}" >/dev/null 2>&1; then
-  printf 'Status da issue: %s\n' "$nativo"
-else
-  printf 'aviso: não consegui definir o status da issue (%s)\n' "$nativo" >&2
+
+via_graphql() {
+  proj=$projeto
+  if [ -z "$proj" ]; then
+    proj=$(gh api graphql -f query="{repository(owner:\"$dono_repo\",name:\"$nome_repo\"){projectsV2(first:1,orderBy:{field:NUMBER,direction:ASC}){nodes{number}}}}" \
+      --jq ".data.repository.projectsV2.nodes[0].number // empty") || return 1
+    [ -n "$proj" ] || { falha "o repositório $dono_repo/$nome_repo não está ligado a nenhum Project (crie com projeto-criar)"; return 1; }
+  fi
+
+  item_id=$(gh project item-add "$proj" --owner "$dono" --url "$issue" --format json --jq .id) || return 1
+  printf 'No Project %s: %s\n' "$proj" "$issue"
+  [ -n "$status" ] || return 0
+
+  projeto_id=$(gh project view "$proj" --owner "$dono" --format json --jq .id) || return 1
+  campos=$(gh project field-list "$proj" --owner "$dono" --format json) || return 1
+  campo=$(printf '%s' "$campos" | jq -r '.fields[] | select(.name == "Status") | .id') || return 1
+  opcao=$(printf '%s' "$campos" | jq -r --arg o "$status" '.fields[] | select(.name == "Status") | .options[] | select(.name == $o) | .id') || return 1
+  [ -n "$opcao" ] || { falha "o Status não tem a opção $status"; return 1; }
+  gh project item-edit --id "$item_id" --project-id "$projeto_id" --field-id "$campo" --single-select-option-id "$opcao" >/dev/null || return 1
+  printf 'Status: %s\n' "$status"
+
+  [ -n "$nativo" ] || return 0
+  numero=${issue##*/issues/}; numero=${numero%%[!0-9]*}
+  issue_id=$(gh api graphql -f query="{repository(owner:\"$dono_repo\",name:\"$nome_repo\"){issue(number:$numero){id}}}" --jq .data.repository.issue.id) || return 1
+  status_id=$(gh api graphql -f query='{viewer{planningStatuses(first:20){nodes{id name}}}}' \
+    --jq ".data.viewer.planningStatuses.nodes[] | select(.name == \"$nativo\") | .id") || return 1
+  if [ -n "$status_id" ] && gh api graphql -f query="mutation{setIssueStatus(input:{issueId:\"$issue_id\",statusId:\"$status_id\"}){clientMutationId}}" >/dev/null 2>&1; then
+    printf 'Status da issue: %s\n' "$nativo"
+  else
+    printf 'aviso: não consegui definir o status da issue (%s)\n' "$nativo" >&2
+  fi
+  return 0
+}
+
+# Cada leitura da API fica numa variável antes do jq: num pipe, o código de saída seria o do jq,
+# e um gh que falha viraria "lista vazia".
+via_rest() {
+  bruto=$(gh api "users/$dono") || erro "não consegui ler o dono $dono pela API REST"
+  tipo_dono=$(printf '%s' "$bruto" | jq -r '.type // empty') || erro "não consegui interpretar o dono $dono"
+  case "$tipo_dono" in
+    User) base="users/$dono" ;;
+    Organization) base="orgs/$dono" ;;
+    *) erro "tipo de dono desconhecido para $dono: ${tipo_dono:-vazio}" ;;
+  esac
+
+  proj=$projeto
+  if [ -z "$proj" ]; then
+    bruto=$(gh api --paginate "$base/projectsV2?per_page=100") || erro "não consegui listar os Projects de $dono pela API REST"
+    candidatos=$(printf '%s\n' "$bruto" | jq -s -r --arg t "$nome_repo" '[.[][] | select(.title == $t) | .number] | map(tostring) | join(" ")') ||
+      erro "não consegui interpretar a lista de Projects de $dono"
+    # shellcheck disable=SC2086 # a lista de números é separada por espaço de propósito
+    set -- $candidatos
+    [ $# -ge 1 ] || erro "não achei, pela API REST, um Project de $dono com o nome $nome_repo (use --projeto)"
+    [ $# -eq 1 ] || erro "há mais de um Project de $dono com o nome $nome_repo: $candidatos (use --projeto)"
+    proj=$1
+  fi
+  case "$proj" in ''|*[!0-9]*) erro "número de Project inválido: $proj" ;; esac
+
+  bruto=$(gh api --paginate "$base/projectsV2/$proj/items?per_page=100") || erro "não consegui listar os itens do Project $proj pela API REST"
+  item_id=$(printf '%s\n' "$bruto" | jq -s -r --arg u "$issue" '[.[][] | select(.content.html_url == $u) | .id][0] // empty') ||
+    erro "não consegui interpretar os itens do Project $proj"
+  if [ -z "$item_id" ]; then
+    numero=${issue##*/}; numero=${numero%%[!0-9]*}
+    case "$issue" in */pull/*) tipo_item=PullRequest ;; */issues/*) tipo_item=Issue ;; *) erro "não reconheci a URL: $issue" ;; esac
+    [ -n "$numero" ] || erro "não achei o número na URL: $issue"
+    corpo=$(jq -n --arg t "$tipo_item" --arg o "$dono_repo" --arg r "$nome_repo" --argjson n "$numero" '{type: $t, owner: $o, repo: $r, number: $n}') ||
+      erro "não consegui montar o pedido de inclusão"
+    bruto=$(printf '%s' "$corpo" | gh api -X POST "$base/projectsV2/$proj/items" --input -) || erro "não consegui pôr o item no Project $proj pela API REST"
+    item_id=$(printf '%s' "$bruto" | jq -r '.id // empty') || erro "não consegui ler o item criado"
+  fi
+  [ -n "$item_id" ] || erro "a API REST não devolveu o item do Project $proj"
+  printf 'No Project %s: %s\n' "$proj" "$issue"
+  [ -n "$status" ] || return 0
+
+  bruto=$(gh api --paginate "$base/projectsV2/$proj/fields?per_page=100") || erro "não consegui listar os campos do Project $proj pela API REST"
+  campo=$(printf '%s\n' "$bruto" | jq -s -r '[.[][] | select(.name == "Status") | .id][0] // empty') || erro "não consegui interpretar os campos do Project $proj"
+  [ -n "$campo" ] || erro "o Project $proj não tem o campo Status"
+  case "$campo" in *[!0-9]*) erro "o campo Status tem um id inesperado: $campo" ;; esac
+  opcao=$(printf '%s\n' "$bruto" | jq -s -r --arg o "$status" \
+    '[.[][] | select(.name == "Status") | .options[] | select((.name | if type == "object" then .raw else . end) == $o) | .id][0] // empty') ||
+    erro "não consegui interpretar as opções do Status"
+  [ -n "$opcao" ] || erro "o Status não tem a opção $status"
+  corpo=$(jq -n --argjson c "$campo" --arg v "$opcao" '{fields: [{id: $c, value: $v}]}') || erro "não consegui montar o pedido de Status"
+  printf '%s' "$corpo" | gh api -X PATCH "$base/projectsV2/$proj/items/$item_id" --input - >/dev/null ||
+    erro "não consegui definir o Status pela API REST"
+  printf 'Status: %s\n' "$status"
+  [ -z "$nativo" ] || printf 'aviso: o status da própria issue (%s) só existe no GraphQL e ficou pendente\n' "$nativo" >&2
+  return 0
+}
+
+pasta=$(mktemp -d) || erro "não consegui criar a pasta temporária"
+trap 'rm -rf "$pasta"' EXIT
+
+codigo=0
+via_graphql >"$pasta/saida" 2>"$pasta/erros" || codigo=$?
+if [ "$codigo" -eq 0 ]; then
+  cat "$pasta/saida"; cat "$pasta/erros" >&2
+  exit 0
 fi
+if grep -qi 'rate limit' "$pasta/erros"; then
+  printf 'aviso: o GraphQL recusou por limite de requisições (%s); usando a API REST de Projects\n' "$(head -n 1 "$pasta/erros")" >&2
+  via_rest
+  exit 0
+fi
+cat "$pasta/saida"; cat "$pasta/erros" >&2
+exit 1
