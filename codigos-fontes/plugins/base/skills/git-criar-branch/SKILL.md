@@ -35,7 +35,7 @@ Duas exceções, feitas por outras ferramentas: `prototipo/{resumo}`, sem tarefa
 
 ## Com o limite da API estourado
 
-O `gh issue develop` e o `projeto-atualizar-tarefa` usam o GraphQL do GitHub; com o limite de requisições estourado, os dois falham (confirmar com `gh api rate_limit --jq .resources.graphql`). Não insistir em laço:
+O `gh issue develop` e o `issue-definir-campos` usam o GraphQL do GitHub; com o limite de requisições estourado, os dois falham (confirmar com `gh api rate_limit --jq .resources.graphql`). O `projeto-atualizar-tarefa` não precisa de cuidado: ele cai na API REST de Projects sozinho. Não insistir em laço:
 
 1. Criar e enviar a branch sem o GraphQL:
    ```sh
@@ -43,8 +43,8 @@ O `gh issue develop` e o `projeto-atualizar-tarefa` usam o GraphQL do GitHub; co
    git switch -c "$tipo/$resumo/$issue" "origin/$base"
    git push -u origin "$tipo/$resumo/$issue"
    ```
-2. Avisar o usuário de que a branch ainda não está ligada à tarefa e de que o Status "Em andamento" e a Data de início ficaram pendentes.
-3. Com o limite de volta, ligar a branch com `gh issue develop "$issue" --name "$tipo/$resumo/$issue"` (sem `--checkout`) e refazer o passo 6.
+2. Pôr o Status "Em andamento" com o `projeto-atualizar-tarefa` (pela REST, se o GraphQL recusar) e avisar o usuário de que a branch ainda não está ligada à tarefa e de que a Data de início ficou pendente (o `issue-definir-campos` usa o GraphQL).
+3. Com o limite de volta, ligar a branch com `gh issue develop "$issue" --name "$tipo/$resumo/$issue"` (sem `--checkout`) e refazer a Data de início do passo 6.
 
 ## PR que só faz parte da tarefa
 
