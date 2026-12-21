@@ -34,6 +34,7 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Fila | As tarefas que o loop autônomo pode pegar numa volta: abertas, com `execução: autônoma`, sem bloqueio, sem decisão pendente e sem branch | backlog |
 | Volta | Uma execução do agente dentro do loop autônomo, numa tarefa da fila; termina num PR em rascunho, numa branch local (modo com humano), numa pergunta na tarefa ou descartada | iteração, rodada |
 | Milestone | Conjunto de tarefas que vira uma versão `vX.Y.Z · Tema`, com tag e release | sprint |
+| Tag principal | A tag móvel `v1`, `v2`... do repositório central, que aponta para a última versão compatível e que os workflows dos repositórios chamam (`@v2`) | tag vigente, tag major |
 | Diagrama de arquitetura | Desenho em Mermaid, em `documentacoes/diagramas/`, que documenta o projeto (processo, estrutura, trocas, estados, dados, linha do tempo); não é a figura do miolo de um livro (ADR012) | figura (essa é a do miolo), esquema, mapa |
 | Figura | Imagem do miolo de um livro (SVG e PNG, com legenda, fonte e `fig-alt`), no estilo do ADR002 do volume 2 | diagrama (esse é o de arquitetura) |
 | Diagrama de contexto | Diagrama de arquitetura que mostra o repositório e quem fica ao redor dele: pessoas e outros sistemas (C4 nível 1) | visão geral (como tipo) |
