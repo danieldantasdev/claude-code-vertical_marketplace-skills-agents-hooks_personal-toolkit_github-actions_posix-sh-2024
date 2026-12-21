@@ -320,5 +320,22 @@ else
   falha "o modelo livro/quarto não tem CLAUDE.md"
 fi
 
+# 26. Toda conferência de texto do livro (conferir/conferir-*.sh) e o ajustar-epub.sh e o renderizar-diagramas.sh têm teste unitário com o mesmo nome, e o workflow dos testes de livro liga o job conferencias à entrada de mesmo nome
+conferencias=codigos-fontes/testes-de-livro
+semteste=""
+for script in "$conferencias"/conferir/conferir-*.sh "$conferencias"/ajustar-epub.sh "$conferencias"/renderizar-diagramas.sh; do
+  [ -f "$script" ] || { semteste="$semteste (nenhum script em $script)"; continue; }
+  nome=$(basename "$script" .sh)
+  [ -f "testes/unitarios/testar-$nome.sh" ] || semteste="$semteste $nome"
+done
+wf=.github/workflows/modelo-testes-livro.yml
+entrada=$(sed -n '/^    inputs:/,/^permissions:/p' "$wf" | sed -n '/^      conferencias:/,/^      [a-z-]*:$/p')
+job=$(sed -n '/^  conferencias:/,$p' "$wf")
+ligado=1
+printf '%s\n' "$entrada" | grep -q '^        default: false$' || ligado=0
+printf '%s\n' "$job" | grep -q '^    if: inputs.conferencias$' || ligado=0
+printf '%s\n' "$job" | grep -q '^        run: sh .central/codigos-fontes/testes-de-livro/executar-conferencias.sh .$' || ligado=0
+if [ -z "$semteste" ] && [ -f "$conferencias/executar-conferencias.sh" ] && [ "$ligado" -eq 1 ]; then ok "as conferências do livro têm teste unitário, o executor existe e o workflow liga o job conferencias"; else falha "conferências do livro sem teste ou sem ligação:${semteste} (executor, entrada com default false, e job conferencias com if: inputs.conferencias que roda o executor, no modelo-testes-livro.yml)"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

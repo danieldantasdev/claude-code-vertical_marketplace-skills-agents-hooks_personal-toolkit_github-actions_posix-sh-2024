@@ -4,7 +4,7 @@
 - **Tipo:** contêineres
 - **Assunto:** testes
 - **Descreve:** `.github/workflows/modelo-testes-livro.yml`, `codigos-fontes/testes-de-livro/`
-- **Última conferência:** 2026-12-18
+- **Última conferência:** 2026-12-21
 
 ```mermaid
 ---
@@ -18,10 +18,11 @@ C4Container
     title Testes dos livros
 
     Container_Boundary(testes, "Testes dos livros") {
-        Container(modelo, "Modelo de testes", "modelo-testes-livro.yml", "Três jobs: unitários, integração e arquitetura; baixa o central na tag v2")
+        Container(modelo, "Modelo de testes", "modelo-testes-livro.yml", "Três jobs: unitários, integração e arquitetura, e um quarto, opcional, de conferências de texto; baixa o central na tag v2")
         Container(livro, "Livro", "livro.yml", "O CI do livro chama o modelo")
-        Container(executores, "Executores", "sh", "executar-unitarios, executar-integracoes, executar-arquitetura e executar-todos")
+        Container(executores, "Executores", "sh", "executar-unitarios, executar-integracoes, executar-arquitetura, executar-todos e executar-conferencias")
         Container(regras, "Regras de arquitetura", "sh", "regra-01 a regra-08: raiz, chaves, capítulos, exemplos, independência, figuras, marcas de processo e diagramas")
+        Container(conferencias, "Conferências de texto", "sh", "conferir/conferir-*.sh e executar-conferencias.sh: termos, aspas, versões, glossário, fontes, citações, siglas, apêndices e status; só com conferencias: true")
         Container(testeslivro, "Testes do livro", "xUnit e sh", "Os testar*.sh de testes/unitarios e os projetos de testes/integracoes do próprio livro")
     }
 
@@ -29,8 +30,9 @@ C4Container
     Rel_D(modelo, executores, "Roda")
     Rel_R(executores, regras, "Arquitetura roda todo regra-*.sh")
     Rel_D(executores, testeslivro, "Unitários e integração")
+    Rel_R(executores, conferencias, "Roda todo conferir-*.sh na raiz do livro")
 
     UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")
 ```
 
-**Legenda:** padrão do C4 nível 2. Toda seta é horizontal ou vertical, porque o Mermaid curva as diagonais. A regra 7 só roda com `REGRAS_OPCIONAIS=1`. Na máquina local, o `executar-todos.sh` faz o mesmo caminho do CI. Fica de fora a ordem das chamadas, que está em `sequencias/livro-chama-o-modelo-de-testes.md` (tarefa seguinte da spec).
+**Legenda:** padrão do C4 nível 2. Toda seta é horizontal ou vertical, porque o Mermaid curva as diagonais. A regra 7 só roda com `REGRAS_OPCIONAIS=1`. As conferências de texto não são um quarto tipo de teste: o `executar-conferencias.sh` só roda com `conferencias: true` e, diferente dos três tipos, não avisa e passa, porque o livro sem os arquivos que elas leem reprova. Na máquina local, o `executar-todos.sh` faz o mesmo caminho do CI. Fica de fora a ordem das chamadas, que está em `sequencias/livro-chama-o-modelo-de-testes.md` (tarefa seguinte da spec).

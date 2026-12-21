@@ -65,4 +65,42 @@ confere "$(PATH="$semdotnet" /bin/sh "$exec/executar-integracoes.sh" "$tmp/livro
 confere "$(menciona 'dotnet não foi encontrado')" 1 "a mensagem diz que falta o dotnet"
 rm -rf "$semdotnet"
 
+# executar-conferencias.sh: roda todos os conferir-*.sh na raiz do livro, sem argumento, e uma que falha reprova o todo
+novo_livro
+mkdir -p "$tmp/livro/documentacoes" "$tmp/livro/codigos-fontes/scripts"
+printf '| Termo | O que é | Evitar |\n| --- | --- | --- |\n| C# | A linguagem | C Sharp |\n' >"$tmp/livro/documentacoes/glossario.md"
+: >"$tmp/livro/codigos-fontes/scripts/capitulos-com-aviso.txt"; : >"$tmp/livro/codigos-fontes/scripts/termos-ignorados.txt"
+confere "$(roda executar-conferencias.sh)" 1 "livro sem README, CHANGELOG e apêndices: as conferências que dependem deles reprovam"
+confere "$(menciona '^== conferir-termos.sh$')" 1 "mostra cada conferência pelo nome"
+confere "$(menciona '^== conferir-versoes.sh$')" 1 "roda as conferências depois de uma que falhou"
+confere "$(menciona 'Conferências: [0-9]* reprovada')" 1 "diz quantas reprovaram"
+confere "$(sh "$exec/executar-conferencias.sh" "$tmp/nao-existe" >"$tmp/saida" 2>&1; echo $?)" 2 "raiz do livro que não existe: erro 2"
+copia="$tmp/central-vazio"; mkdir -p "$copia/codigos-fontes/testes-de-livro/conferir"; cp "$exec/executar-conferencias.sh" "$copia/codigos-fontes/testes-de-livro/"
+confere "$(sh "$copia/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$tmp/livro" >"$tmp/saida" 2>&1; echo $?)" 2 "central sem nenhum conferir-*.sh: erro 2 e não passa em silêncio"
+# conferências simuladas: uma que passa, uma que falha e outra que passa depois dela (a última roda mesmo assim)
+printf 'echo a\n' >"$copia/codigos-fontes/testes-de-livro/conferir/conferir-a.sh"
+confere "$(sh "$copia/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$tmp/livro" >"$tmp/saida" 2>&1; echo $?)" 0 "todas as conferências passam: status 0"
+confere "$(menciona 'todas passaram')" 1 "diz que todas passaram"
+printf 'echo b; exit 1\n' >"$copia/codigos-fontes/testes-de-livro/conferir/conferir-b.sh"
+printf 'echo c\n' >"$copia/codigos-fontes/testes-de-livro/conferir/conferir-c.sh"
+confere "$(sh "$copia/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$tmp/livro" >"$tmp/saida" 2>&1; echo $?)" 1 "uma conferência que falha reprova o todo"
+confere "$(menciona '^c$')" 1 "a conferência depois da que falhou ainda roda"
+printf 'pwd\n' >"$copia/codigos-fontes/testes-de-livro/conferir/conferir-d.sh"
+sh "$copia/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$tmp/livro" >"$tmp/saida" 2>&1 || true
+confere "$(menciona '/livro$')" 1 "cada conferência roda na raiz do livro, sem argumento"
+confere "$(menciona 'Conferências: 1 reprovada')" 1 "conta uma reprovada"
+rm -rf "$copia"
+# central num caminho com espaço: o laço não divide o nome (a conferência real, aspas, roda e passa num livro limpo)
+copia="$tmp/central com espaço"; mkdir -p "$copia/codigos-fontes/testes-de-livro/conferir"
+cp "$exec/executar-conferencias.sh" "$copia/codigos-fontes/testes-de-livro/"; cp "$exec/conferir/conferir-aspas.sh" "$copia/codigos-fontes/testes-de-livro/conferir/"
+novo_livro
+mkdir -p "$tmp/livro/codigos-fontes/scripts" "$tmp/livro/codigos-fontes/capitulos" "$tmp/livro/codigos-fontes/apendices"; : >"$tmp/livro/codigos-fontes/scripts/capitulos-com-aviso.txt"
+printf '# Capítulo\n\nTexto limpo, sem citação literal.\n' >"$tmp/livro/codigos-fontes/capitulos/01-a.qmd"
+confere "$(sh "$copia/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$tmp/livro" >"$tmp/saida" 2>&1; echo $?)" 0 "central em caminho com espaço e livro limpo: a conferência real passa"
+confere "$(menciona '^== conferir-aspas.sh$')" 1 "a conferência real rodou pelo nome"
+printf '# Capítulo\n\nO autor diz "uma citação literal com muitas palavras" [@a].\nE depois diz "outra citação literal com muitas palavras" [@a].\n' >"$tmp/livro/codigos-fontes/capitulos/01-a.qmd"
+confere "$(sh "$copia/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$tmp/livro" >"$tmp/saida" 2>&1; echo $?)" 1 "a conferência real acha o defeito do livro: duas citações literais no capítulo"
+confere "$(menciona 'Conferências: 1 reprovada')" 1 "o executor conta a reprovação da conferência real"
+rm -rf "$copia"
+
 exit "$falhas"
