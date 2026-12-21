@@ -6,16 +6,17 @@ As regras que este repositório segue. O agente lê este arquivo antes de mudar 
 
 | O que | Exigência |
 | --- | --- |
-| Código ou conteúdo que vai para a `main` | Produção: testado, revisado e coerente com o glossário |
+| Código ou conteúdo que vai para a `main`, com testes automatizados | Produção: testado, revisado e coerente com o glossário |
+| Código ou conteúdo que vai para a `main`, sem testes automatizados | Produção: revisado, coerente com o glossário e conferido do jeito dito na seção Regras (por exemplo, ler o texto contra o glossário ou abrir o aplicativo e percorrer o fluxo); na seção "Como testar" do PR, diz-se que a conferência foi feita |
 | Protótipo ou experimento | Fica fora da `main`, numa branch própria; a decisão que ele tomou vira tarefa ou ADR, e o resto é apagado |
 
 ## Regras
 
-(preencher: as regras de código ou de texto deste repositório, uma por linha, por exemplo "Todo exemplo de código roda como está escrito")
+(preencher: as regras de código ou de texto deste repositório e, sem testes automatizados, como o conteúdo é conferido, uma por linha, por exemplo "Todo exemplo de código roda como está escrito")
 
 ## Testes
 
-Estas regras valem onde o repositório tem testes automatizados. Sem eles, este arquivo diz como o conteúdo é conferido, e o `revisor-de-codigo` confere o diff contra o que está dito aqui.
+Estas regras valem onde o repositório tem testes automatizados. Sem eles, a régua de qualidade diz como o conteúdo é conferido, e o `revisor-de-codigo` confere o diff contra essa linha.
 
 - Comportamento novo ou corrigido ganha um caso de teste. O teste de um erro é escrito antes da correção e falha sem ela.
 - O teste prova o comportamento pela interface (opções, entrada e saída), não repete o código.

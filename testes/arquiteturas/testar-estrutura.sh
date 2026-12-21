@@ -205,14 +205,19 @@ else
   ok "o modelo do livro não repete a seção \"Diagramas\" do modelo comum"
 fi
 
-# 22. O PADROES.md do modelo comum traz as regras de teste e de trabalho do kit, sem afirmar que todo projeto tem testes; os modelos de tipo não repetem essas seções
+# 22. O PADROES.md do modelo comum traz as regras de teste e de trabalho do kit e a linha da régua para o repositório sem testes automatizados, sem afirmar que todo projeto tem testes; os modelos de tipo não repetem essas seções
 padroes="$modelo/comum/PADROES.md"
 faltou=""
 for secao in Testes Scripts Trabalho; do
   grep -q "^## ${secao}[[:space:]]*$" "$padroes" || faltou="$faltou $secao"
 done
 # a condição fica logo abaixo do cabeçalho da sua seção (a linha em branco e a frase)
+# As duas linhas da régua, buscadas só na seção "Régua de qualidade" (o ponto no lugar das crases do `main` evita o SC2016 do ShellCheck; não trocar por crases)
+regua=$(sed -n '/^## Régua de qualidade/,/^## Regras/p' "$padroes")
+printf '%s\n' "$regua" | grep -q '^| Código ou conteúdo que vai para a .main., com testes automatizados | .\{10,\} |$' || faltou="$faltou (linha da régua com testes automatizados)"
+printf '%s\n' "$regua" | grep -q '^| Código ou conteúdo que vai para a .main., sem testes automatizados | .\{10,\} |$' || faltou="$faltou (linha da régua sem testes automatizados)"
 grep -A2 '^## Testes[[:space:]]*$' "$padroes" | grep -q '^Estas regras valem onde o repositório tem testes automatizados\.' || faltou="$faltou (condição dos testes)"
+grep -A2 '^## Testes[[:space:]]*$' "$padroes" | grep -q 'a régua de qualidade diz como o conteúdo é conferido' || faltou="$faltou (Testes apontando para a régua)"
 grep -A2 '^## Scripts[[:space:]]*$' "$padroes" | grep -q '^Estas regras valem onde o repositório tem scripts de shell\.' || faltou="$faltou (condição dos scripts)"
 if [ -z "$faltou" ]; then
   ok "PADROES.md do modelo comum traz Testes, Scripts e Trabalho, cada um com a sua condição"
