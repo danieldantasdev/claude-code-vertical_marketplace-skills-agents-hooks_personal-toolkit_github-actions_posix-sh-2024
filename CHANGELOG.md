@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Adicionado
+
+- O repositório central publica as conferências de texto dos livros: os nove `conferir-*.sh` (termos, aspas, versões, glossário, fontes, citações, siglas, apêndices e status) em `codigos-fontes/testes-de-livro/conferir/`, o `ajustar-epub.sh`, o `renderizar-diagramas.sh` e o `executar-conferencias.sh`, que roda todas na raiz do livro. O `modelo-testes-livro.yml` ganha o job `conferencias`, ligado pela entrada `conferencias: true` (padrão `false`, para o livro que ainda não tem as listas não reprovar). Cada script tem o teste unitário, que reúne os casos dos dois livros da saga, e a regra 26 do teste de arquitetura confere que nenhum fica sem teste. Os livros ainda guardam as suas cópias: apagá-las e ligar o job é a adoção, uma tarefa em cada livro depois do release.
+
 ### Alterado
 
 - O modelo do livro (`livro/quarto`) nasce com um `CLAUDE.md` curto, com uma linha por comando e por workflow que ele tem, e a skill `github-criar-repositorio` avisa, ao fim da criação de um livro, que o EPUB e o PDF das releases ficam baixáveis por qualquer pessoa num repositório público e manda conferir as regras atuais da KDP Select e do DRM. A regra 25 do teste de arquitetura confere o `CLAUDE.md` do livro: cabeçalho, seções e nenhuma linha de parágrafo.
