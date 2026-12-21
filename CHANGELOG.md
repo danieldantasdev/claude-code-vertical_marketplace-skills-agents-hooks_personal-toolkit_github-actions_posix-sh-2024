@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- A skill `github-criar-pr` ganha o passo "Testes em dia" antes de abrir o PR: rodar o que o `validar` do CI roda (as três pastas de teste, `unitarios`, `integracoes` e `arquiteturas`, neste padrão de repositório) e os scripts também com o dash, com o comando na skill. Quando algo falha, a skill manda rodar o script de novo sem suprimir a saída. Antes, o PR podia abrir com teste de integração por rodar.
+
 ### Corrigido
 
 - A skill `github-mesclar-pr` conta como item sem marcar só a linha de checklist de verdade, e não mais o texto `- [ ]` entre crases na descrição do PR ou da tarefa, que dava "sobrou 1" sem item por marcar.

@@ -27,8 +27,18 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
    - diagramas: se o repositório tem `documentacoes/diagramas/`, ver quais arquivos o diff toca (skill `documentacao-criar-diagramas`, "Atualizar e conferir"); o que mudou é redesenhado, o que continua certo ganha só a "Última conferência" nova. A regra 8 de arquitetura confere o índice e a data, mas não se o desenho está certo.
 
    O que faltar entra na branch antes do PR. O workflow `changelog` dos repositórios bloqueia PR sem mudança no `CHANGELOG.md` (salvo com o rótulo `sem changelog`).
-6. **Revisão opcional**: oferecer rodar o agente `revisor-de-codigo` antes de abrir o PR.
-7. **Confirmar** título, descrição, rótulos e milestone com o usuário antes de `git push` e `gh pr create`.
+6. **Testes em dia**, antes de abrir o PR (e a cada novo commit nele): rodar o que o `validar` do CI roda, e não só a pasta do que a branch tocou. Quem roda só os unitários e a arquitetura descobre no CI o que `integracoes/` já acusaria. Neste padrão de repositório (testes em `testes/unitarios/`, `testes/integracoes/` e `testes/arquiteturas/`):
+   ```sh
+   falhou=""
+   for t in testes/unitarios/*.sh testes/integracoes/*.sh testes/arquiteturas/*.sh; do
+     [ -f "$t" ] || continue
+     sh "$t" >/dev/null 2>&1 || { echo "FALHOU $t"; falhou=1; }
+   done
+   [ -z "$falhou" ]
+   ```
+   Para cada "FALHOU", rodar o script de novo sem suprimir a saída e corrigir antes do PR. Script de shell roda também com o dash no lugar do `sh`: `d=$(mktemp -d); ln -s /bin/dash "$d/sh"; PATH="$d:$PATH" dash "$t"`. Repositório com outra estrutura de teste ou sem testes automatizados: rodar o que o CI roda, ou conferir o conteúdo do jeito que o `PADROES.md` diz.
+7. **Revisão opcional**: oferecer rodar o agente `revisor-de-codigo` antes de abrir o PR.
+8. **Confirmar** título, descrição, rótulos e milestone com o usuário antes de `git push` e `gh pr create`.
 
 ## Título
 

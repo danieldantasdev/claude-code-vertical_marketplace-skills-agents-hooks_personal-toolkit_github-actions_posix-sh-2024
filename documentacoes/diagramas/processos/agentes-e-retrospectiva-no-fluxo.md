@@ -4,7 +4,7 @@
 - **Tipo:** processo
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `codigos-fontes/plugins/base/agents/`, `codigos-fontes/plugins/base/bin/tarefas-executar`, `codigos-fontes/plugins/base/loop/`, `codigos-fontes/plugins/base/skills/github-criar-pr/SKILL.md`, `codigos-fontes/plugins/base/skills/github-fazer-retrospectiva/`
-- **Última conferência:** 2026-12-20
+- **Última conferência:** 2026-12-21
 
 ```mermaid
 flowchart TD
@@ -28,4 +28,4 @@ flowchart TD
     class sessao,revisao,merge humano
 ```
 
-**Legenda:** os nós tracejados são os pontos em que o Daniel decide ou está presente. O loop autônomo não usa os agentes do plugin: ele roda o Claude Code sem interface, com as `instrucoes.md` da volta, faz commit na branch do loop e termina num PR em rascunho, sem nunca enviar nada para a `main`. O `implementador` (contexto novo, só a tarefa) é o agente que o Daniel chama na sessão para uma tarefa já especificada. A revisão é oferecida antes de abrir o PR (passo 6 da `github-criar-pr`), e o PR em rascunho do loop segue direto para o pedido de merge, depois de conferido pelo Daniel. O `revisor-de-texto` revisa os arquivos `.qmd` dos livros. A retrospectiva é uma sugestão depois de fechar a milestone; cada correção que o Daniel aceita muda o sistema e vale para as tarefas seguintes. Ficaram de fora a entrevista e a spec, que estão em [da tarefa ao release](da-tarefa-ao-release.md).
+**Legenda:** os nós tracejados são os pontos em que o Daniel decide ou está presente. O loop autônomo não usa os agentes do plugin: ele roda o Claude Code sem interface, com as `instrucoes.md` da volta, faz commit na branch do loop e termina num PR em rascunho, sem nunca enviar nada para a `main`. O `implementador` (contexto novo, só a tarefa) é o agente que o Daniel chama na sessão para uma tarefa já especificada. A revisão é oferecida antes de abrir o PR (passo "Revisão opcional" da `github-criar-pr`), e o PR em rascunho do loop segue direto para o pedido de merge, depois de conferido pelo Daniel. O `revisor-de-texto` revisa os arquivos `.qmd` dos livros. A retrospectiva é uma sugestão depois de fechar a milestone; cada correção que o Daniel aceita muda o sistema e vale para as tarefas seguintes. Ficaram de fora a entrevista e a spec, que estão em [da tarefa ao release](da-tarefa-ao-release.md).

@@ -111,6 +111,17 @@ for nome in github-criar-pr github-criar-tarefa; do
   if grep -qi 'sem milestone' "codigos-fontes/plugins/base/skills/$nome/SKILL.md"; then ok "$nome não deixa tarefa ou PR sem milestone"; else falha "$nome não diz que tarefa e PR sempre têm milestone"; fi
 done
 
+# 12b. A skill github-criar-pr manda rodar as três pastas de teste antes do PR, na seção "Antes de criar"
+antes=$(sed -n '/^## Antes de criar/,/^## Título/p' codigos-fontes/plugins/base/skills/github-criar-pr/SKILL.md)
+faltou=""
+for pasta in unitarios integracoes arquiteturas; do
+  printf '%s\n' "$antes" | grep -q "testes/$pasta/\*\.sh" || faltou="$faltou $pasta"
+done
+printf '%s\n' "$antes" | grep -q '^6\. \*\*Testes em dia\*\*' || faltou="$faltou (passo 6 Testes em dia)"
+# shellcheck disable=SC2016 # o texto procurado é o comando da skill, com $d e $t literais
+printf '%s\n' "$antes" | grep -qF 'PATH="$d:$PATH" dash "$t"' || faltou="$faltou (comando do dash)"
+if [ -z "$faltou" ]; then ok "github-criar-pr manda rodar as três pastas de teste antes do PR"; else falha "github-criar-pr não manda rodar antes do PR:$faltou"; fi
+
 # 13. ShellCheck e actionlint limpos, como no CI (sem a ferramenta instalada, só avisa)
 for ferramenta in shellcheck actionlint; do
   if command -v "$ferramenta" >/dev/null 2>&1; then
