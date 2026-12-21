@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.20.0] · Modelo com diagramas, lista do que mudar e ajustes do widget - 2026-12-21
+
 ### Adicionado
 
 - O modelo comum de repositório novo nasce com `documentacoes/diagramas/` (README com o índice por assunto), a seção "Diagramas" no `PADROES.md` e a pasta listada no README do modelo. O modelo do livro continua com as regras próprias, agora numa seção "Diagramas do livro", sem repetir a do modelo comum. A regra 21 do teste de arquitetura exige tudo isso nos modelos.
