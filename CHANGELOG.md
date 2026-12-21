@@ -8,6 +8,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 - O modelo comum de repositório novo nasce com `documentacoes/diagramas/` (README com o índice por assunto), a seção "Diagramas" no `PADROES.md` e a pasta listada no README do modelo. O modelo do livro continua com as regras próprias, agora numa seção "Diagramas do livro", sem repetir a do modelo comum. A regra 21 do teste de arquitetura exige tudo isso nos modelos.
 
+### Alterado
+
+- O `projeto-atualizar-tarefa` passa a usar a API REST de Projects quando o GraphQL recusa por limite de requisições, e avisa que o fez. Qualquer outro erro do GraphQL continua sendo erro, e a REST também falhando sai com 1. Pela REST, sem `--projeto`, o Project é o do dono com o mesmo nome do repositório, e o status nativo da própria issue, que só existe no GraphQL, fica pendente com um aviso. As skills `github-mesclar-pr` e `git-criar-branch` deixam de mandar refazer o Status depois.
+
 ### Corrigido
 
 - O passo "CI verde" do `github-mesclar-pr` não barra mais o merge por uma execução `cancelled` antiga. O novo comando `checagens-conferir` olha só a execução mais recente de cada checagem, por nome: o workflow `changelog` cancela a execução anterior a cada rótulo posto no PR, e os `check-runs` do commit traziam `cancelled` junto dos `success`. Execução mais recente falhando ou cancelada continua barrando.

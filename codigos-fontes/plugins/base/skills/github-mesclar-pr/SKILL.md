@@ -88,7 +88,7 @@ projeto-atualizar-tarefa --issue "$url_da_tarefa" --status "Concluído"
 projeto-atualizar-tarefa --issue "$url_do_pr" --status "Concluído"
 ```
 
-Com o limite do GraphQL estourado, o `projeto-atualizar-tarefa` também falha (ele usa o GraphQL): o merge não espera por isso. Avisar o usuário e refazer o status quando o limite voltar (`gh api rate_limit --jq .resources.graphql` mostra o horário em `reset`, em segundos desde 1970).
+Com o limite do GraphQL estourado, o `projeto-atualizar-tarefa` repete o trabalho pela API REST de Projects sozinho e avisa que o fez; o merge não espera por isso. Pela REST, sem `--projeto`, ele acha o Project pelo nome do repositório (o padrão do `projeto-criar`); um Project com outro nome pede `--projeto N`. Só o status nativo da própria issue (Todo, In progress, In review), que existe apenas no GraphQL, fica pendente, e o comando avisa. Se a REST também falhar, o comando sai com erro: avisar o usuário e refazer o status quando o limite voltar (`gh api rate_limit --jq .resources.graphql` mostra o horário em `reset`, em segundos desde 1970).
 
 ## Versão (tag e release)
 
