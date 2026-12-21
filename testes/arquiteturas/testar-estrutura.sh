@@ -205,5 +205,30 @@ else
   ok "o modelo do livro não repete a seção \"Diagramas\" do modelo comum"
 fi
 
+# 22. O PADROES.md do modelo comum traz as regras de teste e de trabalho do kit, sem afirmar que todo projeto tem testes; os modelos de tipo não repetem essas seções
+padroes="$modelo/comum/PADROES.md"
+faltou=""
+for secao in Testes Scripts Trabalho; do
+  grep -q "^## ${secao}[[:space:]]*$" "$padroes" || faltou="$faltou $secao"
+done
+# a condição fica logo abaixo do cabeçalho da sua seção (a linha em branco e a frase)
+grep -A2 '^## Testes[[:space:]]*$' "$padroes" | grep -q '^Estas regras valem onde o repositório tem testes automatizados\.' || faltou="$faltou (condição dos testes)"
+grep -A2 '^## Scripts[[:space:]]*$' "$padroes" | grep -q '^Estas regras valem onde o repositório tem scripts de shell\.' || faltou="$faltou (condição dos scripts)"
+if [ -z "$faltou" ]; then
+  ok "PADROES.md do modelo comum traz Testes, Scripts e Trabalho, cada um com a sua condição"
+else
+  falha "PADROES.md do modelo comum sem:$faltou"
+fi
+repetida=""
+for extra in "$modelo"/*/*/padroes.extra; do
+  [ -f "$extra" ] || continue
+  grep -q -e '^## Testes[[:space:]]*$' -e '^## Scripts[[:space:]]*$' -e '^## Trabalho[[:space:]]*$' "$extra" && repetida="$repetida $extra"
+done
+if [ -z "$repetida" ]; then
+  ok "nenhum padroes.extra repete as seções Testes, Scripts ou Trabalho do modelo comum"
+else
+  falha "padroes.extra repete seção do modelo comum:$repetida"
+fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

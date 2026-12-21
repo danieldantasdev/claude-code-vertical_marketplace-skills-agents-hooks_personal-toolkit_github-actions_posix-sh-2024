@@ -11,7 +11,32 @@ As regras que este repositório segue. O agente lê este arquivo antes de mudar 
 
 ## Regras
 
-(preencher: as regras de código ou de texto deste repositório, uma por linha, por exemplo "Nenhum exemplo de código sem teste em `testes/`")
+(preencher: as regras de código ou de texto deste repositório, uma por linha, por exemplo "Todo exemplo de código roda como está escrito")
+
+## Testes
+
+Estas regras valem onde o repositório tem testes automatizados. Sem eles, este arquivo diz como o conteúdo é conferido, e o `revisor-de-codigo` confere o diff contra o que está dito aqui.
+
+- Comportamento novo ou corrigido ganha um caso de teste. O teste de um erro é escrito antes da correção e falha sem ela.
+- O teste prova o comportamento pela interface (opções, entrada e saída), não repete o código.
+- Ferramenta externa simulada no teste (como o `gh`, uma API ou o relógio) tem um modo de falha, e há um caso em que ela falha: a falha de uma ferramenta nunca vira sucesso. A entrada ganha casos de valor vazio, de caminho com espaço e de valor que não é o esperado.
+- Antes do PR, muda-se o código numa cópia (tirar uma condição, trocar um erro por sucesso, trocar uma opção) e confere-se que o teste cai; o que não cai é caso que falta. O PR lista as mudanças tentadas e o que cada uma mostrou.
+
+## Scripts
+
+Estas regras valem onde o repositório tem scripts de shell.
+
+- POSIX `sh`, começando por `#!/bin/sh`, sem recursos de bash. O `/bin/bash` do macOS é a versão 3.2.
+- JSON lido com `jq`. Script de hook sem a ferramenta de que precisa falha aberto: não bloqueia nada.
+- Se o script tem teste, ele roda também com o dash, o `sh` do CI do Linux, antes do PR (`dash testes/unitarios/testar-x.sh`). O `echo` do dash interpreta a barra invertida do texto, então o teste grava o que recebeu com `printf '%s\n'`, nunca com `echo`.
+- Nunca token, senha ou chave em arquivo, commit ou comando: usar o login do `gh`.
+
+## Trabalho
+
+- Uma tarefa, um PR. Item da tarefa que não foi feito sai da tarefa e vira outra tarefa; o PR que a conclui leva `Closes #N`.
+- Tarefa e PR sempre têm milestone `vX.Y.Z · Tema`.
+- O mesmo PR atualiza o `CHANGELOG.md` (seção "Não lançado") e os documentos que a mudança afeta.
+- O motivo de uma correção vai no commit e no PR, não em comentário no código. Comentário explica o que o código não deixa claro.
 
 ## Diagramas
 
