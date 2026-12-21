@@ -4,6 +4,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.16.2] · Regra do stub com falha - 2026-12-20
+
+### Alterado
+
+- O `PADROES.md` passa a pedir que o teste de um passo de workflow prove também a falha: a ferramenta simulada tem um modo de falha, nenhum comando seguinte esconde o resultado, e as entradas ganham caso com espaço, valor vazio e valor inesperado. Antes do PR, o passo é alterado numa cópia para conferir que o teste cai, e o PR lista o que foi tentado.
+
 ## [2.16.1] · Testes dos passos de workflow - 2026-12-20
 
 ### Alterado
