@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.35.0] · Diagnóstico de repositório antigo - 2026-12-22
+
 ### Adicionado
 - Agente `diagnosticador-de-repositorio`: compara um repositório antigo com o `PADROES.md`, o glossário, os ADRs e os diagramas, na área pedida ou no repositório inteiro, e propõe tarefas de refatoração sem alterar nada. A skill `github-adotar-repositorio` passa a oferecê-lo no fim.
 
