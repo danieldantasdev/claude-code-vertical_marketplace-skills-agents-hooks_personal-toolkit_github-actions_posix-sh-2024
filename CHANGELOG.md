@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.35.2] · Regras da retrospectiva da v2.35.1 - 2026-12-22
+
 ### Alterado
 - A skill `github-mesclar-pr` avisa, antes de mesclar um PR que muda comportamento, quando "Como testar" não diz o que o ensaio ou o teste manual mostrou. No repositório central, o `PADROES.md` exige o ensaio de ponta a ponta para skill que muda repositório.
 
