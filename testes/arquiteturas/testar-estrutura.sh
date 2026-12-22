@@ -466,5 +466,17 @@ printf '%s\n' "$entrada" | grep -q 'default: false' || faltou="$faltou (entrada 
 grep -qF "REGRA_CAPA: \${{ inputs.regra-capa && '1' || '0' }}" "$mt" || faltou="$faltou (o passo da arquitetura não passa REGRA_CAPA)"
 if [ -z "$faltou" ]; then ok "o modelo de testes de livro liga a regra 9 pela entrada regra-capa"; else falha "entrada regra-capa do modelo de testes de livro:$faltou"; fi
 
+# 36. As regras da retrospectiva da v2.26.0: o PADROES.md (Testes) e a github-criar-pr mandam provar o teste de correção contra o código antigo, e a github-criar-tarefa manda partir da última tag ao nomear a milestone
+faltou=""
+testes=$(sed -n '/^## Testes/,/^## Termos/p' PADROES.md)
+printf '%s\n' "$testes" | grep -qF 'e se prova contra o código antigo: falha antes da correção e passa depois' || faltou="$faltou (prova contra o código antigo no PADROES)"
+pr=codigos-fontes/plugins/base/skills/github-criar-pr/SKILL.md
+passo=$(sed -n '/^6\. \*\*Testes em dia\*\*/,/^7\. /p' "$pr")
+printf '%s\n' "$passo" | grep -qF 'se prova contra o código antigo: falha antes da correção e passa depois' || faltou="$faltou (prova contra o código antigo na github-criar-pr)"
+tarefa=codigos-fontes/plugins/base/skills/github-criar-tarefa/SKILL.md
+# shellcheck disable=SC2016 # o texto procurado traz crases da skill, que não são expansão
+grep -qF 'parte da última tag (`git tag --sort=-v:refname' "$tarefa" || faltou="$faltou (última tag na github-criar-tarefa)"
+if [ -z "$faltou" ]; then ok "PADROES, github-criar-pr e github-criar-tarefa trazem as regras da retrospectiva da v2.26.0"; else falha "regra da retrospectiva da v2.26.0 ausente:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

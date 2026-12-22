@@ -14,7 +14,7 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
    ```sh
    gh issue view "$issue" --json labels,milestone --jq '{rotulos: [.labels[].name] | join(","), milestone: .milestone.title}'
    ```
-   **Tarefa e PR sempre têm milestone.** Com a milestone vazia, parar: não abrir o PR sem milestone. Escolher a milestone aberta a que a tarefa pertence (`gh api repos/{dono}/{repo}/milestones --jq '.[].title'`) ou, se não houver uma adequada, propor ao usuário criar uma `vX.Y.Z · Tema` (bugfix sobe a CORREÇÃO, funcionalidade sobe a MENOR), como na skill `github-criar-tarefa`. Anexar a tarefa e, depois de criado, o PR (REST, sem GraphQL):
+   **Tarefa e PR sempre têm milestone.** Com a milestone vazia, parar: não abrir o PR sem milestone. Escolher a milestone aberta a que a tarefa pertence (`gh api repos/{dono}/{repo}/milestones --jq '.[].title'`) ou, se não houver uma adequada, propor ao usuário criar uma `vX.Y.Z · Tema` (bugfix sobe a CORREÇÃO, funcionalidade sobe a MENOR, sempre a partir da última tag), como na skill `github-criar-tarefa`. Anexar a tarefa e, depois de criado, o PR (REST, sem GraphQL):
    ```sh
    gh api -X PATCH "repos/{dono}/{repo}/issues/$issue" -F milestone="$numero_da_milestone"
    ```
@@ -38,6 +38,7 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
    done
    [ -z "$falhou" ]
    ```
+   Teste de correção ou de regra nova roda o comando como está documentado e se prova contra o código antigo: falha antes da correção e passa depois (`git show HEAD:arquivo` numa cópia); o PR diz o que cada caso mostrou.
    Com arquivo novo na branch, rodar `git add -A` antes: várias regras de arquitetura (como a regra 20, dos testes que gravam argumento com `echo`) listam os arquivos com `git ls-files`, e o arquivo ainda não rastreado passa na máquina e cai no CI (PR 188). Para cada "FALHOU", rodar o script de novo sem suprimir a saída e corrigir antes do PR. Script de shell roda também com o dash no lugar do `sh`: `d=$(mktemp -d); ln -s /bin/dash "$d/sh"; PATH="$d:$PATH" dash "$t"`. Repositório com outra estrutura de teste ou sem testes automatizados: rodar o que o CI roda, ou conferir o conteúdo do jeito que o `PADROES.md` diz.
 7. **Revisão opcional**: oferecer rodar o agente `revisor-de-codigo` antes de abrir o PR.
 8. **Confirmar** título, descrição, rótulos e milestone com o usuário antes de `git push` e `gh pr create`.
