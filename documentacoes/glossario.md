@@ -30,6 +30,7 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Passo de workflow | Um item de `steps:` de um workflow do GitHub Actions; com `run:`, roda um script no YAML | etapa, step |
 | Retrospectiva | Revisão do fim da milestone que transforma correções repetidas em regra, documento ou skill (skill `github-fazer-retrospectiva`) | retro |
 | Porta sem volta | Mudança que um revert não desfaz; os tipos estão na tabela da skill `github-planejar-qa` e o PR leva o rótulo `revisão: porta sem volta` | mudança irreversível |
+| Ensaio | Execução da mudança de ponta a ponta num repositório descartável, antes do merge, para ver o que ela faz de fato | simulação (é a opção `--simular`, que não grava nada) |
 | Plano de QA | Roteiro para usar a mudança de verdade antes do merge: preparação, cenários, casos de borda e critério de aceite (skill `github-planejar-qa`) | roteiro de testes |
 | Protótipo | Variante descartável, numa branch `prototipo/...` que nunca é mesclada, construída para tomar uma decisão (skill `alinhamento-criar-prototipo`) | POC, spike |
 | Passagem de contexto | Documento curto que deixa outra conversa continuar o trabalho, guardado num comentário da tarefa (skill `sessao-criar-passagem`) | handoff |

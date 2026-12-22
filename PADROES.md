@@ -50,6 +50,7 @@ As regras que o código deste repositório segue. O agente lê este arquivo ante
 - Teste de arquitetura com `awk` ou `grep` que interpreta YAML ganha um script próprio com caso de teste de acerto e de defeito em `testes/unitarios/`, como `testar-conferir-passos-de-workflow.sh`.
 - Teste de estrutura que confere uma linha ou frase limita a busca à seção do arquivo que a deve conter (por `sed -n` entre dois títulos), e não ao arquivo inteiro. As mudanças tentadas (a regra da cópia mudada, acima) incluem a linha em outra tabela, a coluna vazia e a frase revertida; sem elas o teste passa com a linha no lugar errado, como nos PRs 163 e 168.
 - Script que monta texto com `$(...)` confere os insumos (arquivos lidos, ferramentas) antes de criar qualquer coisa, e a falha de leitura não vira texto vazio. O caso de falha de uma ferramenta simulada prova a causa (a ferramenta foi chamada e nada de sucesso foi impresso), e não só o código de saída.
+- Skill que muda repositório (arquivos, histórico ou configurações do GitHub), quando é nova ou muda o que faz, é ensaiada de ponta a ponta num repositório descartável antes do merge, e o PR diz em "Como testar" o que o ensaio mostrou. Teste com ferramenta simulada não substitui o ensaio: a adoção passou nos testes (PR 224) e o ensaio achou cinco falhas depois do merge. Mudança só de texto, sem efeito no que a skill faz, dispensa o ensaio, com o motivo no PR.
 
 ## Termos
 
