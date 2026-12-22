@@ -432,5 +432,18 @@ printf '%s\n' "$textos" | grep -qF 'não promete "na tarefa seguinte" nem "em br
 sed -n '/^## \[Não lançado\]/,/^## \[[0-9]/p' CHANGELOG.md | grep -qi 'tarefa seguinte' && faltou="$faltou (CHANGELOG promete a tarefa seguinte)"
 if [ -z "$faltou" ]; then ok "a lista de workflows da skill, a github-criar-pr e o PADROES.md trazem as regras da retrospectiva da v2.22.0"; else falha "regras da retrospectiva da v2.22.0 ausentes:$faltou"; fi
 
+# 33. O gerar-capa.sh tem a fonte única no central (ADR013): script executável, teste próprio, regra 9 opcional que confere a cópia do livro, e o README e o modelo livro/quarto não o trazem como arquivo do modelo
+capa=codigos-fontes/testes-de-livro/gerar-capa.sh
+faltou=""
+[ -x "$capa" ] || faltou="$faltou (gerar-capa.sh ausente ou sem permissão de execução)"
+[ -f testes/unitarios/testar-gerar-capa.sh ] || faltou="$faltou (testar-gerar-capa.sh ausente)"
+grep -q 'pasta-da-capa' "$capa" 2>/dev/null || faltou="$faltou (gerar-capa.sh sem a pasta da capa como argumento)"
+regra9=codigos-fontes/testes-de-livro/regra-09-capa.sh
+{ [ -f "$regra9" ] && grep -q 'REGRA_CAPA' "$regra9" && grep -q 'cmp -s' "$regra9"; } || faltou="$faltou (regra-09-capa.sh ausente, sem o gatilho REGRA_CAPA ou sem cmp)"
+# shellcheck disable=SC2016 # o texto procurado traz crases do README, que não são expansão
+grep -qF '`gerar-capa.sh`' README.md || faltou="$faltou (README sem o gerar-capa.sh)"
+find "$modelo/livro/quarto" -name 'gerar-capa.sh' | grep -q . && faltou="$faltou (o modelo livro/quarto não traz o gerar-capa.sh)"
+if [ -z "$faltou" ]; then ok "o gerar-capa.sh tem a fonte única no central, com teste e a regra 9 de cópia"; else falha "gerar-capa.sh no central:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

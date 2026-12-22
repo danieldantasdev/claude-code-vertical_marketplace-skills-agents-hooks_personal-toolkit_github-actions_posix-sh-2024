@@ -21,7 +21,7 @@ quarto preview             # pré-visualiza com recarga automática
 ## Onde cada coisa roda
 
 - **Build em cada PR:** `.github/workflows/livro.yml`, job `construir` (chama o `modelo-livro-quarto.yml` do central; as opções estão no cabeçalho dele).
-- **Testes em cada PR:** `.github/workflows/livro.yml`, job `testes` (chama o `modelo-testes-livro.yml`; as regras 01 a 08 estão em `codigos-fontes/testes-de-livro/` do repositório central).
+- **Testes em cada PR:** `.github/workflows/livro.yml`, job `testes` (chama o `modelo-testes-livro.yml`; as regras 01 a 09 estão em `codigos-fontes/testes-de-livro/` do repositório central, junto do `gerar-capa.sh`, opcional: o modelo não o traz).
 - **Conferência dos termos em cada PR:** `.github/workflows/livro.yml`, entrada `conferencias: termos` do job `testes` (o `conferir-termos.sh` do central).
 - **Outras conferências de texto:** troque o valor por `todas` ou por nomes (`termos aspas siglas`); as nove leem `codigos-fontes/referencias.bib`, `apendices/` e `index.qmd`, `documentacoes/glossario.md` e `documentacoes/sumario.md`, e o livro precisa deles antes.
 - **Listas das conferências:** em `codigos-fontes/scripts/`, vazias (`capitulos-com-aviso.txt`, `termos-ignorados.txt`, `siglas-dispensadas.txt`, `glossario-so-do-projeto.txt`).
