@@ -144,40 +144,10 @@ mostrar_aviso_de_visibilidade() {
   esac
 }
 
-# 1. Modelo comum + modelo do tipo, se houver
-cp -R "$modelos/comum/." "$destino/"
-[ -z "$tipo" ] || cp -R "$modelos/$tipo/." "$destino/"
-rm -f "$destino/.gitkeep"
-cp "$base_dir/licencas/$licenca.txt" "$destino/LICENSE"
-if [ -f "$destino/gitignore.extra" ]; then
-  { printf '\n'; cat "$destino/gitignore.extra"; } >>"$destino/.gitignore"
-  rm "$destino/gitignore.extra"
-fi
-# O modelo do tipo pode acrescentar à seção de padrões e ao glossário do modelo comum
-for extra in padroes.extra:PADROES.md glossario.extra:documentacoes/glossario.md; do
-  origem=${extra%%:*}; alvo=${extra#*:}
-  if [ -f "$destino/$origem" ]; then
-    cat "$destino/$origem" >>"$destino/$alvo"
-    rm "$destino/$origem"
-  fi
-done
-
-# 2. Preenche os marcadores {{...}} nos arquivos de texto
-escapar() { printf '%s' "$1" | sed 's/[&|\\]/\\&/g'; }
-projeto_texto=${projeto:-"(número definido na criação real)"}
-find "$destino" -type f ! -path '*/.git/*' | while IFS= read -r arquivo; do
-  if grep -q '{{' "$arquivo" 2>/dev/null; then
-    sed -e "s|{{NOME}}|$(escapar "$nome")|g" \
-        -e "s|{{DESCRICAO}}|$(escapar "$descricao")|g" \
-        -e "s|{{PROJETO}}|$(escapar "$projeto_texto")|g" \
-        -e "s|{{MARKETPLACE_REPO}}|$(escapar "$marketplace")|g" \
-        -e "s|{{MARKETPLACE_NOME}}|$(escapar "$MARKETPLACE_NOME")|g" \
-        -e "s|{{ANO}}|$(date +%Y)|g" \
-        -e "s|{{DATA}}|$hoje|g" \
-        "$arquivo" >"$arquivo.tmp"
-    mv "$arquivo.tmp" "$arquivo"
-  fi
-done
+# 1 e 2. Modelo comum + modelo do tipo, com os marcadores preenchidos (o mesmo kit que a adoção usa)
+sh "$base_dir/montar-kit.sh" --destino "$destino" --tipo "$tipo" --licenca "$licenca" --nome "$nome" \
+  --descricao "$descricao" --projeto "${projeto:-"(número definido na criação real)"}" --marketplace "$marketplace" || \
+  erro "não consegui montar o kit em $destino"
 
 # 3. Conteúdo inicial
 if [ -n "$conteudo" ]; then
