@@ -494,5 +494,22 @@ printf '%s\n' "$passo" | grep -qF 'MMDC_PUPPETEER_CONFIG: ' || faltou="$faltou (
 printf '%s\n' "$passo" | grep -qF 'conferir-diagramas.sh --exigir' || faltou="$faltou (o ci.yml não chama o conferir-diagramas.sh com --exigir)"
 if [ -z "$faltou" ]; then ok "o ci.yml renderiza os diagramas com o mmdc (versão fixada, com --exigir)"; else falha "conferência dos diagramas no CI:$faltou"; fi
 
+# 38. O modelo de testes de livro renderiza os diagramas do livro pela entrada diagramas (booleana, desligada por padrão): job com if, mermaid-cli na mesma versão do ci.yml e --exigir
+mt=.github/workflows/modelo-testes-livro.yml
+faltou=""
+entrada=$(sed -n '/^    inputs:/,/^permissions:/p' "$mt" | sed -n '/^      diagramas:/,/^      [a-z-]*:$/p')
+printf '%s\n' "$entrada" | grep -q 'type: boolean' || faltou="$faltou (entrada diagramas ausente ou não booleana)"
+printf '%s\n' "$entrada" | grep -q 'default: false' || faltou="$faltou (entrada diagramas não desligada por padrão)"
+job=$(sed -n '/^  diagramas:/,/^  [a-z-]*:$/p' "$mt")
+printf '%s\n' "$job" | grep -qF 'if: inputs.diagramas' || faltou="$faltou (o job diagramas não depende da entrada)"
+printf '%s\n' "$job" | grep -qF '.central/codigos-fontes/workflows/conferir-diagramas.sh --exigir' || faltou="$faltou (o job não chama o conferir-diagramas.sh do central com --exigir)"
+printf '%s\n' "$job" | grep -qF 'MMDC_PUPPETEER_CONFIG: ' || faltou="$faltou (o job não passa a configuração do Puppeteer)"
+printf '%s\n' "$job" | grep -qF 'uses: actions/setup-node@' || faltou="$faltou (o job não instala o Node)"
+versao_modelo=$(printf '%s\n' "$job" | sed -n 's/.*mermaid-cli@\([0-9][0-9.]*\)$/\1/p')
+versao_chave=$(printf '%s\n' "$job" | sed -n 's/.*key: puppeteer-mermaid-cli-\([0-9][0-9.]*\)-.*/\1/p')
+versao_ci=$(sed -n 's/.*mermaid-cli@\([0-9][0-9.]*\)$/\1/p' .github/workflows/ci.yml)
+{ [ -n "$versao_modelo" ] && [ "$versao_modelo" = "$versao_chave" ] && [ "$versao_modelo" = "$versao_ci" ]; } || faltou="$faltou (a versão do mermaid-cli diverge: modelo de livro $versao_modelo, chave do cache $versao_chave, ci.yml $versao_ci)"
+if [ -z "$faltou" ]; then ok "o modelo de testes de livro renderiza os diagramas pela entrada diagramas, com o mermaid-cli na versão do ci.yml"; else falha "entrada diagramas do modelo de testes de livro:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
