@@ -1,7 +1,7 @@
 {
   "name": "base",
   "displayName": "Kit pessoal do danieldantasdev: tarefas, branches, commits, PRs e repositórios no GitHub",
-  "version": "2.24.0",
+  "version": "2.25.0",
   "description": "Fluxo de trabalho completo do danieldantasdev no GitHub, tudo em português do Brasil. Skills de fluxo: github-criar-tarefa (issue completa, com responsável, tipo de issue, campos, rótulos, milestone e Status no GitHub Project do repositório), git-criar-branch, git-criar-commit (sem Co-Authored-By), github-criar-pr (Closes #N, sem rodapé de atribuição), github-mesclar-pr (merge só com pedido explícito, tag e release ao fim da milestone) e github-criar-repositorio (modelos genérico, curso .NET e livro Quarto para Kindle, com padrões, glossário e Project próprio). Skills de alinhamento: alinhamento-entrevistar-mudanca (uma pergunta por vez antes de qualquer plano), documentacao-manter-glossario, github-criar-spec (issue-mãe, tarefas verticais, sub-issues e bloqueios), github-fazer-retrospectiva (cada correção vira regra), alinhamento-criar-prototipo, github-planejar-qa (portas sem volta e plano de QA), sessao-criar-passagem e codigo-diagnosticar-erro. Agentes revisor-de-codigo (contra os padrões, o glossário e a tarefa), implementador (uma tarefa, testes antes) e revisor-de-texto (capítulos de livro). Hooks em POSIX sh que bloqueiam Co-Authored-By, rodapé de IA, --no-verify, tokens em commits e push direto, forçado ou exclusão da main. Comandos projeto-criar, projeto-criar-visualizacoes, projeto-atualizar-tarefa, issue-definir-campos, changelog-versao, repositorios-listar e tarefas-executar (loop autônomo em container Docker, entrega por PR).",
   "author": {
     "name": "danieldantasdev",

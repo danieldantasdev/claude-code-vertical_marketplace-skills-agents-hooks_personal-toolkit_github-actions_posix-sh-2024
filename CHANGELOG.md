@@ -4,6 +4,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.25.0] · Busca do termo antigo nos textos - 2026-12-21
+
+### Alterado
+
+- A skill `github-criar-pr` e o `PADROES.md` mandam buscar o termo antigo (`grep -rn`) no README, nos diagramas, no ROADMAP e nas descrições de input dos workflows quando uma mudança troca um nome, um gatilho, o número de uma regra ou uma lista. A regra 34 de arquitetura confere as duas frases.
+
 ## [2.24.0] · Capa gerada no central - 2026-12-21
 
 ### Adicionado
