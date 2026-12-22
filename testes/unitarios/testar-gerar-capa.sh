@@ -92,7 +92,7 @@ roda; confere "$status:$(mensagem 'uso: sh gerar-capa.sh')" "1:1" "sem argumento
 roda "$capa" volume-t extra; confere "$status:$(mensagem 'uso: sh gerar-capa.sh')" "1:1" "três argumentos falham"
 roda "$tmp/nao-existe" volume-t; confere "$status:$(mensagem 'pasta da capa inexistente')" "1:1" "pasta da capa inexistente falha"
 roda "" volume-t; confere "$status:$(mensagem 'pasta da capa inexistente')" "1:1" "pasta da capa vazia falha"
-roda "$capa"; confere "$status:$(mensagem 'faltou o alvo')" "1:1" "só a pasta da capa, sem o alvo, diz que faltou o alvo"
+roda "$capa"; confere "$status:$(mensagem 'nome inválido')" "1:1" "só a pasta da capa, sem o alvo, é nome inválido"
 roda "$capa" ../x; confere "$status:$(mensagem 'nome inválido')" "1:1" "../x é nome inválido"
 roda "$capa" alternativas/../volume-t; confere "$status:$(mensagem 'nome inválido')" "1:1" "alternativas/../volume é nome inválido"
 roda "$capa" Volume-T; confere "$status:$(mensagem 'nome inválido')" "1:1" "maiúscula é nome inválido"
@@ -113,7 +113,17 @@ rm -f "$capa/volume-t/capa.jpg"
 cp "$script" "$capa/gerar-capa.sh"
 env FALSO_SVG="$tmp/quadrado.svg" PATH="$tmp/bin:$PATH" sh "$capa/gerar-capa.sh" volume-t >"$tmp/saida.txt" 2>&1; status=$?
 confere "$status:$([ -f "$capa/volume-t/capa.jpg" ] && echo sim || echo nao)" "0:sim" "a cópia no livro usa a pasta onde está"
-rm -f "$capa/gerar-capa.sh" "$capa/volume-t/capa.jpg"
+rm -f "$capa/volume-t/capa.jpg"
+
+# De dentro da pasta da capa, o comando documentado nos livros: o volume é um diretório ao lado do script,
+# e o argumento único continua sendo o alvo, nunca a pasta
+(cd "$capa" && env FALSO_SVG="$tmp/quadrado.svg" PATH="$tmp/bin:$PATH" sh gerar-capa.sh volume-t >"$tmp/saida.txt" 2>&1); status=$?
+confere "$status:$([ -f "$capa/volume-t/capa.jpg" ] && echo sim || echo nao)" "0:sim" "de dentro da pasta da capa, sh gerar-capa.sh volume-t gera a capa"
+rm -f "$capa/volume-t/capa.jpg"
+mkdir -p "$capa/alternativas/dentro"; printf '%s\n' '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 2560" width="1600" height="2560">' '<text>alt</text>' '</svg>' >"$capa/alternativas/dentro.svg"
+(cd "$capa" && env FALSO_SVG="$tmp/quadrado.svg" PATH="$tmp/bin:$PATH" sh gerar-capa.sh alternativas/dentro >"$tmp/saida.txt" 2>&1); status=$?
+confere "$status:$([ -f "$capa/alternativas/dentro.jpg" ] && echo sim || echo nao)" "0:sim" "de dentro da pasta da capa, sh gerar-capa.sh alternativas/NOME gera a prévia"
+rm -f "$capa/gerar-capa.sh" "$capa/alternativas/dentro.svg" "$capa/alternativas/dentro.jpg"; rmdir "$capa/alternativas/dentro"
 
 # Alternativa com um argumento só, pela cópia no livro
 mkdir -p "$capa/alternativas"; printf '%s\n' '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 2560" width="1600" height="2560">' '<text>alt</text>' '</svg>' >"$capa/alternativas/um.svg"
