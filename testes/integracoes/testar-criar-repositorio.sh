@@ -29,9 +29,11 @@ for tipo in comum backend/dotnet frontend/node livro/quarto; do
     testes/unitarios testes/integracoes testes/arquiteturas \
     LICENSE README.md CLAUDE.md CHANGELOG.md CONTRIBUTING.md CODE_OF_CONDUCT.md SECURITY.md SUPPORT.md \
     .gitignore .github/CODEOWNERS .github/FUNDING.yml .github/pull_request_template.md \
-    .github/workflows/changelog.yml .githooks/pre-push; do
+    .github/workflows/changelog.yml .github/workflows/estrutura.yml .githooks/pre-push; do
     confere "$(existe "$destino" "$item")" sim "$tipo: $item"
   done
+  confere "$(grep -c 'modelo-estrutura.yml@v2$' "$destino/.github/workflows/estrutura.yml")" 1 "$tipo: o estrutura.yml chama o modelo-estrutura.yml@v2"
+  confere "$(grep -c '{{' "$destino/.github/workflows/estrutura.yml" || true)" 0 "$tipo: o estrutura.yml não deixa marcador {{...}}"
 
   restantes=$(find "$destino" -mindepth 1 -maxdepth 1 -exec basename {} \; | grep -Ev '^(\.[^.].*|[A-Z_]+\.md|LICENSE|codigos-fontes|documentacoes|testes)$' || true)
   confere "${restantes:-nenhuma}" nenhuma "$tipo: raiz só com codigos-fontes, documentacoes, testes e arquivos de raiz"

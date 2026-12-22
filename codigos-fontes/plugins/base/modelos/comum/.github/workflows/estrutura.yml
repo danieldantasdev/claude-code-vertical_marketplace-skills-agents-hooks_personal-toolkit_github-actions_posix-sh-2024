@@ -1,0 +1,16 @@
+# Confere que o projeto mudou o que o modelo deixou para trás: marcador "(preencher" esquecido,
+# raiz fora do padrão e índice de diagramas sem data. Por padrão só avisa; com
+# "estrutura-obrigatoria: true" reprova. O conteúdo fica no repositório central e chega aqui pela
+# tag v2: uma correção feita lá vale para este repositório quando a tag é movida, sem editar este arquivo.
+name: estrutura
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  estrutura:
+    uses: {{MARKETPLACE_REPO}}/.github/workflows/modelo-estrutura.yml@v2

@@ -92,6 +92,22 @@ confere "$estado" 2 "raiz inexistente sai com 2"
 roda a b
 confere "$estado" 2 "argumento a mais sai com 2"
 
+# --aviso: o achado vira aviso e sai com 0; o erro continua saindo com 2
+novo; printf 'Com (preencher) aqui\n' >>"$tmp/p/README.md"; printf 'sobra\n' >"$tmp/p/rascunho.txt"; roda --aviso "$tmp/p"
+confere "$estado" 0 "com --aviso o achado sai com 0"
+confere "$(printf '%s\n' "$saida" | grep -c '^::warning::')" 2 "com --aviso os dois achados viram aviso"
+confere "$(printf '%s\n' "$saida" | grep -c '^::error::')" 0 "com --aviso nenhum achado sai como erro"
+novo; roda --aviso "$tmp/p"
+confere "$estado" 0 "com --aviso o projeto em ordem sai com 0"
+roda --aviso "$tmp/nao-existe"
+confere "$estado" 2 "com --aviso a raiz inexistente sai com 2"
+novo; roda_com FALHAR_GREP=1 --aviso "$tmp/p"
+confere "$estado" 2 "com --aviso o grep que falha sai com 2, não com 0"
+novo; printf 'Com (preencher) aqui\n' >>"$tmp/p/README.md"; roda_com FALHAR_LS=1 --aviso "$tmp/p"
+confere "$estado" 2 "com --aviso a ferramenta que falha vence o achado: sai com 2"
+roda --aviso a b
+confere "$estado" 2 "com --aviso e dois argumentos sai com 2"
+
 # ferramenta que falha: sai com 2, nunca 0, e por causa dela
 novo; roda_com FALHAR_GREP=1 "$tmp/p"
 confere "$estado" 2 "grep que falha sai com 2"
