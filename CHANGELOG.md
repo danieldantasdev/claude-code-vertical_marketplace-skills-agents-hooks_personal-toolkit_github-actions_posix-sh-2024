@@ -4,6 +4,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.31.0] · Regras da retrospectiva da v2.30.0 - 2026-12-22
+
+### Adicionado
+
+- O `PADROES.md` e a skill `github-criar-pr` pedem, na conferência ou no filtro novo, o caso parecido que não pode pegar.
+
 ## [2.30.0] · Referências sem palavra repetida - 2026-12-22
 
 ### Adicionado

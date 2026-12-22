@@ -511,5 +511,13 @@ versao_ci=$(sed -n 's/.*mermaid-cli@\([0-9][0-9.]*\)$/\1/p' .github/workflows/ci
 { [ -n "$versao_modelo" ] && [ "$versao_modelo" = "$versao_chave" ] && [ "$versao_modelo" = "$versao_ci" ]; } || faltou="$faltou (a versão do mermaid-cli diverge: modelo de livro $versao_modelo, chave do cache $versao_chave, ci.yml $versao_ci)"
 if [ -z "$faltou" ]; then ok "o modelo de testes de livro renderiza os diagramas pela entrada diagramas, com o mermaid-cli na versão do ci.yml"; else falha "entrada diagramas do modelo de testes de livro:$faltou"; fi
 
+# 39. A regra da retrospectiva da v2.30.0: o PADROES.md (Testes) e a github-criar-pr pedem, na conferência ou no filtro novo, o caso parecido que não pode pegar
+faltou=""
+testes=$(sed -n '/^## Testes/,/^## Termos/p' PADROES.md)
+printf '%s\n' "$testes" | grep -qF 'Conferência ou filtro novo leva, além do caso que pega, o caso parecido que não pode pegar' || faltou="$faltou (caso que não pode pegar no PADROES)"
+passo=$(sed -n '/^6\. \*\*Testes em dia\*\*/,/^7\. /p' codigos-fontes/plugins/base/skills/github-criar-pr/SKILL.md)
+printf '%s\n' "$passo" | grep -qF 'Conferência ou filtro novo leva também o caso parecido que não pode pegar' || faltou="$faltou (caso que não pode pegar na github-criar-pr)"
+if [ -z "$faltou" ]; then ok "PADROES e github-criar-pr pedem o caso que a conferência nova não pode pegar"; else falha "regra da retrospectiva da v2.30.0 ausente:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
