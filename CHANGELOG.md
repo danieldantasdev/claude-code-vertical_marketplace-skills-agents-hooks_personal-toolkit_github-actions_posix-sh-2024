@@ -4,6 +4,9 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+- A skill `github-mesclar-pr` avisa, antes de mesclar um PR que muda comportamento, quando "Como testar" não diz o que o ensaio ou o teste manual mostrou. No repositório central, o `PADROES.md` exige o ensaio de ponta a ponta para skill que muda repositório.
+
 ## [2.35.1] · Adoção sem proteção falsa - 2026-12-22
 
 ### Corrigido

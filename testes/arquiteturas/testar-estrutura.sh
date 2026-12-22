@@ -533,5 +533,14 @@ passo=$(sed -n '/^6\. \*\*Testes em dia\*\*/,/^7\. /p' codigos-fontes/plugins/ba
 printf '%s\n' "$passo" | grep -qF 'Conferência ou filtro novo leva também o caso parecido que não pode pegar' || faltou="$faltou (caso que não pode pegar na github-criar-pr)"
 if [ -z "$faltou" ]; then ok "PADROES e github-criar-pr pedem o caso que a conferência nova não pode pegar"; else falha "regra da retrospectiva da v2.30.0 ausente:$faltou"; fi
 
+# 40. A regra da retrospectiva da v2.35.1: o PADROES.md (Testes) exige o ensaio de ponta a ponta da skill que muda repositório, e a github-mesclar-pr (passo 3 de Antes de mesclar) confere o que o PR diz dele
+faltou=""
+testes=$(sed -n '/^## Testes/,/^## Termos/p' PADROES.md)
+printf '%s\n' "$testes" | grep -qF 'é ensaiada de ponta a ponta num repositório descartável antes do merge' || faltou="$faltou (ensaio no PADROES)"
+passo=$(sed -n '/^3\. Conversas de revisão/,/^4\. /p' codigos-fontes/plugins/base/skills/github-mesclar-pr/SKILL.md)
+printf '%s\n' "$passo" | grep -qF 'o que o ensaio ou o teste manual **mostrou**' || faltou="$faltou (conferência do ensaio na github-mesclar-pr)"
+printf '%s\n' "$passo" | grep -qF 'avisar o usuário antes de mesclar' || faltou="$faltou (aviso antes do merge na github-mesclar-pr)"
+if [ -z "$faltou" ]; then ok "PADROES e github-mesclar-pr exigem o ensaio antes do merge"; else falha "regra da retrospectiva da v2.35.1 ausente:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
