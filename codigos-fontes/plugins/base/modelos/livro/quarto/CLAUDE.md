@@ -30,4 +30,4 @@ quarto preview             # pré-visualiza com recarga automática
 - **EPUB com a capa dentro, só para ler:** entrada `capa-do-epub` do `modelo-livro-quarto.yml` (`gerar-epub-com-capa.sh` do central), comentada no `livro.yml` e no `publicar.yml` até haver capa. O EPUB que vai à KDP é o que não tem a capa.
 - **Ajuste do EPUB depois do render:** `codigos-fontes/templates/ajustar-epub.sh`, ligado por `post-render` no `_quarto.yml` (cópia do `ajustar-epub.sh` do central; a regra 28 confere que são iguais).
 - **Publicação na KDP:** `documentacoes/publicacao-kdp.md` guarda as decisões e a regra do que nunca se escreve num repositório público (nota do painel, ASIN, royalties).
-- **Diagramas:** `documentacoes/diagramas/` (índice no README da pasta; a regra 8 do central confere o índice e a data).
+- **Diagramas:** `documentacoes/diagramas/` (índice no README da pasta; a regra 8 do central confere o índice e a data). O modelo já traz quatro: da fonte ao livro, da tarefa ao release, publicar depois do merge e do EPUB ao painel.
