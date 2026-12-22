@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.22.0] · CI do projeto novo - 2026-12-21
+
 ### Adicionado
 
 - O projeto novo ganha o workflow `estrutura.yml`, que só chama o `modelo-estrutura.yml@v2` do repositório central e avisa, em todo PR, o marcador `(preencher` esquecido, a raiz fora do padrão e o índice de diagramas sem data. O achado só avisa por padrão; `estrutura-obrigatoria: true` faz o job falhar. O script `conferir-estrutura-do-projeto.sh` ganhou a opção `--aviso`.

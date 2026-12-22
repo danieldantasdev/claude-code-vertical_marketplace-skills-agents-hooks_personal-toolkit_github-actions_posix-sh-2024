@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.21.0 · Modelo do livro pronto de fábrica fez o modelo `livro/quarto` nascer com as conferências de texto, a capa do EPUB comentada, o `ajustar-epub`, o `publicacao-kdp.md` e quatro diagramas, e registrou no ADR013 que o `gerar-capa.sh` terá a fonte única no central, depois da v2.20.1 · Regras de teste, termos e ajustes de skills, que pôs no `PADROES.md` as regras da retrospectiva da v2.20.0, a nota da `v2` no ADR008 e o passo "Testes em dia" na `github-criar-pr`, depois da v2.20.0 · Modelo com diagramas, lista do que mudar e ajustes do widget.
+- Nenhuma versão em andamento: a v2.22.0 · CI do projeto novo pôs no projeto novo o workflow `estrutura`, que avisa o `(preencher` esquecido, a raiz fora do padrão e o índice de diagramas sem data, depois da v2.21.0 · Modelo do livro pronto de fábrica, que fez o modelo `livro/quarto` nascer com as conferências de texto, a capa do EPUB comentada, o `ajustar-epub`, o `publicacao-kdp.md` e quatro diagramas, e registrou no ADR013 que o `gerar-capa.sh` terá a fonte única no central, depois da v2.20.1 · Regras de teste, termos e ajustes de skills, que pôs no `PADROES.md` as regras da retrospectiva da v2.20.0, a nota da `v2` no ADR008 e o passo "Testes em dia" na `github-criar-pr`, depois da v2.20.0 · Modelo com diagramas, lista do que mudar e ajustes do widget.
 
 ## Próximo
 
@@ -12,7 +12,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 - Os dois livros desenharem os próprios diagramas (milestones v1.2.0 · Diagramas, depois da v1.1.0 · Publicação).
 - Os dois livros adotarem o verificador de links (uma tarefa em cada, depois da v1.1.0 · Publicação).
 - Usar o kit no primeiro repositório de livro (modelo `livro/quarto`) e ajustar o que faltar.
-- A milestone v2.22.0 · CI do projeto novo, da spec #151, e a implementação do `gerar-capa.sh` no central (ADR013).
+- A implementação do `gerar-capa.sh` no central, com a cópia conferida em cada livro (ADR013).
 
 ## Depois
 
