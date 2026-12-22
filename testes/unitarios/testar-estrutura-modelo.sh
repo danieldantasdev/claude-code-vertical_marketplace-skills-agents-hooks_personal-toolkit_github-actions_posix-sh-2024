@@ -66,6 +66,7 @@ mkdir -p "$projeto/codigos-fontes" "$projeto/documentacoes" "$projeto/testes"
 ln -s "$raiz" "$projeto/.central"
 printf '# Projeto\n' >"$projeto/CLAUDE.md"
 printf '# Padrões\n' >"$projeto/PADROES.md"
+printf '# Roteiro\n' >"$projeto/ROADMAP.md"
 printf '# Projeto\nCom (preencher) aqui\n' >"$projeto/README.md"
 r=$(roda false)
 confere "$(codigo "$r")" 0 "com o script de verdade, o achado só avisa por padrão"

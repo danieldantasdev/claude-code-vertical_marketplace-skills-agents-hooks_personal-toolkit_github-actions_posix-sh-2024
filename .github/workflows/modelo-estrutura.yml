@@ -1,6 +1,7 @@
 # Confere que o projeto criado pela skill github-criar-repositorio mudou o que devia: nenhum marcador
-# "(preencher" esquecido em CLAUDE.md, PADROES.md e README.md, a raiz só com codigos-fontes/,
-# documentacoes/, testes/, arquivos .md, licença e dotfiles, e o índice de diagramas com data.
+# "(preencher" esquecido em CLAUDE.md, PADROES.md e README.md, nenhum "(definir" no ROADMAP.md, a
+# raiz só com codigos-fontes/, documentacoes/, testes/, arquivos .md, licença e dotfiles, e o índice
+# de diagramas com data.
 # Por padrão o achado só avisa (o projeto novo nasce com esses marcadores); com
 # "estrutura-obrigatoria: true" ele reprova o job. A lógica fica no script
 # codigos-fontes/workflows/conferir-estrutura-do-projeto.sh deste repositório, na tag versao-do-central.

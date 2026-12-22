@@ -1,8 +1,9 @@
 #!/bin/sh
 # Confere que o projeto criado pela skill github-criar-repositorio mudou o que devia: nenhum
-# marcador "(preencher" esquecido em CLAUDE.md, PADROES.md e README.md; a raiz só com
-# codigos-fontes/, documentacoes/, testes/, arquivos .md, licença e dotfiles; e o índice de
-# diagramas sem linha sem data (a regra 8 de arquitetura confere o resto dos diagramas).
+# marcador "(preencher" esquecido em CLAUDE.md, PADROES.md e README.md, nenhum "(definir"
+# esquecido no ROADMAP.md (os quatro arquivos são obrigatórios), a raiz só com codigos-fontes/,
+# documentacoes/, testes/, arquivos .md, licença e dotfiles, e o índice de diagramas sem linha
+# sem data (a regra 8 de arquitetura confere o resto dos diagramas).
 # POSIX sh.
 #
 # Uso: conferir-estrutura-do-projeto.sh [--aviso] [raiz-do-projeto]   (padrão: a pasta atual)
@@ -30,14 +31,15 @@ raiz=${1-.}
 [ -n "$raiz" ] || erro "a raiz do projeto está vazia"
 raiz=$(CDPATH='' cd -- "$raiz" 2>/dev/null && pwd) || erro "raiz inválida: $1"
 
-# 1. marcador "(preencher" esquecido
-for arquivo in CLAUDE.md PADROES.md README.md; do
+# 1. marcador esquecido: "(preencher" em CLAUDE.md, PADROES.md e README.md; "(definir" no ROADMAP.md
+for par in CLAUDE.md:preencher PADROES.md:preencher README.md:preencher ROADMAP.md:definir; do
+  arquivo=${par%%:*} marcador=${par#*:}
   if [ ! -f "$raiz/$arquivo" ]; then achado "$arquivo: o arquivo não existe na raiz"; continue; fi
-  saida=$(grep -nF '(preencher' "$raiz/$arquivo" 2>&1); estado=$?
+  saida=$(grep -nF "($marcador" "$raiz/$arquivo" 2>&1); estado=$?
   case $estado in
     0)
       while IFS= read -r linha; do
-        achado "$arquivo:${linha%%:*}: marcador (preencher esquecido"
+        achado "$arquivo:${linha%%:*}: marcador ($marcador esquecido"
       done <<FIM
 $saida
 FIM
