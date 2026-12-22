@@ -5,8 +5,10 @@
 # diagramas sem linha sem data (a regra 8 de arquitetura confere o resto dos diagramas).
 # POSIX sh.
 #
-# Uso: conferir-estrutura-do-projeto.sh [raiz-do-projeto]   (padrão: a pasta atual)
-# Sai com 0 sem achado, com 1 com achado e com 2 em erro de uso ou ferramenta que falha.
+# Uso: conferir-estrutura-do-projeto.sh [--aviso] [raiz-do-projeto]   (padrão: a pasta atual)
+#   --aviso  os achados saem como aviso e o comando termina com 0 (padrão: erro, termina com 1)
+# Sai com 0 sem achado, com 1 com achado e com 2 em erro de uso ou ferramenta que falha (com --aviso,
+# o achado sai com 0, mas o erro de uso e a ferramenta que falha continuam saindo com 2).
 # A regra 8 vem do repositório central, ao lado deste script (../testes-de-livro/): o script roda a partir
 # de um checkout do central, e não de uma cópia no projeto. Num projeto com git, a regra só vê os
 # arquivos rastreados: rode depois do git add (o checkout do CI já é todo rastreado).
@@ -18,10 +20,12 @@ aqui=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd) || exit 2
 regra=${REGRA_DIAGRAMAS:-$aqui/../testes-de-livro/regra-08-diagramas.sh}
 
 erro() { printf 'erro: %s\n' "$1" >&2; exit 2; }
+nivel=error
+if [ "${1-}" = --aviso ]; then nivel=warning; shift; fi
 achou=0
-achado() { printf '::error::%s\n' "$1"; achou=1; }
+achado() { printf '::%s::%s\n' "$nivel" "$1"; achou=1; }
 
-[ $# -le 1 ] || erro "uso: conferir-estrutura-do-projeto.sh [raiz-do-projeto]"
+[ $# -le 1 ] || erro "uso: conferir-estrutura-do-projeto.sh [--aviso] [raiz-do-projeto]"
 raiz=${1-.}
 [ -n "$raiz" ] || erro "a raiz do projeto está vazia"
 raiz=$(CDPATH='' cd -- "$raiz" 2>/dev/null && pwd) || erro "raiz inválida: $1"
@@ -87,4 +91,5 @@ FIM
 fi
 
 [ "$achou" -eq 0 ] && exit 0
+[ "$nivel" = warning ] && exit 0
 exit 1

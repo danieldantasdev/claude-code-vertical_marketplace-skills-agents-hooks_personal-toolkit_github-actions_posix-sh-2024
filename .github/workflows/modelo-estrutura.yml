@@ -1,0 +1,48 @@
+# Confere que o projeto criado pela skill github-criar-repositorio mudou o que devia: nenhum marcador
+# "(preencher" esquecido em CLAUDE.md, PADROES.md e README.md, a raiz só com codigos-fontes/,
+# documentacoes/, testes/, arquivos .md, licença e dotfiles, e o índice de diagramas com data.
+# Por padrão o achado só avisa (o projeto novo nasce com esses marcadores); com
+# "estrutura-obrigatoria: true" ele reprova o job. A lógica fica no script
+# codigos-fontes/workflows/conferir-estrutura-do-projeto.sh deste repositório, na tag versao-do-central.
+# Workflow reutilizável: os repositórios criados pela skill github-criar-repositorio só chamam este
+# arquivo pela tag v2, sem copiar o conteúdo (ADR008).
+name: "modelo reutilizável: estrutura"
+
+on:
+  workflow_call:
+    inputs:
+      estrutura-obrigatoria:
+        description: "Achado na estrutura do projeto reprova o job; desligado, só avisa"
+        type: boolean
+        default: false
+      versao-do-central:
+        description: "Tag (ou commit) deste repositório de onde vem o script da conferência de estrutura"
+        type: string
+        default: v2
+
+permissions:
+  contents: read
+
+jobs:
+  estrutura:
+    concurrency:
+      group: ${{ github.workflow }}-modelo-estrutura-estrutura-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/checkout@v7
+        with:
+          repository: danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024
+          ref: ${{ inputs.versao-do-central }}
+          path: .central
+
+      - name: Estrutura do projeto novo
+        shell: sh
+        env:
+          OBRIGATORIA: ${{ inputs.estrutura-obrigatoria }}
+        run: |
+          set --
+          [ "$OBRIGATORIA" = true ] || set -- --aviso
+          sh .central/codigos-fontes/workflows/conferir-estrutura-do-projeto.sh "$@" .
