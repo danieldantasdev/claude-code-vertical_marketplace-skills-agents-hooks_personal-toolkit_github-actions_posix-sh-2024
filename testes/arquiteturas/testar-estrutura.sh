@@ -47,6 +47,20 @@ for arquivo in codigos-fontes/plugins/*/agents/*.md; do
 done
 ok "agentes com name e description"
 
+# 4c. Os agentes que só relatam só recebem as ferramentas de leitura e o Bash, numa linha tools: do
+#     cabeçalho (sem ela, receberiam todas)
+for nome in diagnosticador-de-repositorio revisor-de-codigo revisor-de-texto; do
+  arquivo="codigos-fontes/plugins/base/agents/$nome.md"
+  cabecalho=$(awk 'NR == 1 && $0 == "---" { dentro = 1; next } dentro && $0 == "---" { exit } dentro' "$arquivo")
+  ferramentas=$(printf '%s\n' "$cabecalho" | sed -n 's/^tools: *//p')
+  [ -n "$ferramentas" ] || falha "agente $nome: sem a linha tools no cabeçalho"
+  printf '%s\n' "$cabecalho" | awk '/^tools:/ { t = 1; next } t && /^[ \t]/ { exit 1 } { t = 0 }' || falha "agente $nome: a lista de tools continua na linha de baixo"
+  for ferramenta in $(printf '%s' "$ferramentas" | tr ',*' ' ?'); do
+    case "$ferramenta" in Read | Grep | Glob | Bash) ;; *) falha "agente $nome: só relata e não pode ter a ferramenta $ferramenta" ;; esac
+  done
+done
+ok "agentes que só relatam só leem e rodam comandos"
+
 # 5. Scripts em POSIX sh: começam por #!/bin/sh (ou, se só são incluídos com ".", dizem isso na
 #    primeira linha) e passam no sh -n
 for arquivo in $(git ls-files '*.sh' 'codigos-fontes/plugins/*/bin/*' '.githooks/*'); do
