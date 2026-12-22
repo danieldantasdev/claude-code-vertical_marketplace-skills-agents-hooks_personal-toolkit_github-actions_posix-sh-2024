@@ -24,7 +24,7 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
    - `ROADMAP.md`: item entregue sai de "Agora" ou "Próximo"; plano novo entra;
    - `CONTRIBUTING.md`, `SECURITY.md`, `SUPPORT.md`: se o fluxo, a política ou os canais mudaram;
    - decisão duradoura (arquitetura, ferramenta, formato): novo registro em `documentacoes/registros-de-decisao-de-arquitetura/` e linha no índice.
-   - modelos: se o diff toca `modelos/`, conferir `lista-do-que-mudar/*.txt` e o `CLAUDE.md` do modelo: o que o modelo passa a trazer pronto sai da lista e entra na seção do `CLAUDE.md` que o descreve;
+   - modelos: se o diff toca `modelos/`, conferir `lista-do-que-mudar/*.txt` e o `CLAUDE.md` do modelo: o que o modelo passa a trazer pronto sai da lista e entra na seção do `CLAUDE.md` que o descreve; com workflow novo no modelo comum, conferir também a lista do que o repositório criado recebe na skill `github-criar-repositorio` (`SKILL.md`) e a tabela de workflows do README;
    - diagramas: se o repositório tem `documentacoes/diagramas/`, ver quais arquivos o diff toca (skill `documentacao-criar-diagramas`, "Atualizar e conferir"); o que mudou é redesenhado, o que continua certo ganha só a "Última conferência" nova. A regra 8 de arquitetura confere o índice e a data, mas não se o desenho está certo.
 
    O que faltar entra na branch antes do PR. O workflow `changelog` dos repositórios bloqueia PR sem mudança no `CHANGELOG.md` (salvo com o rótulo `sem changelog`).
