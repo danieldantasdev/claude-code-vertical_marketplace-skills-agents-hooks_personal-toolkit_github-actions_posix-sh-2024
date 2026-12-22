@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.34.0] · Adoção de repositório existente - 2026-12-22
+
 ### Adicionado
 
 - Skill `github-adotar-repositorio`: leva um repositório existente ao padrão. Mostra antes o que falta e o que difere, pergunta arquivo por arquivo (manter, juntar ou substituir), aplica as configurações do GitHub só com confirmação e deixa o `publicar.yml` de fora quando o merge criaria um release de versão antiga.
