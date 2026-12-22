@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.35.1] · Adoção sem proteção falsa - 2026-12-22
+
 ### Corrigido
 - Adoção: com o código fora de `codigos-fontes/`, o `ci.yml` deixava o repositório verde sem testar nada. Agora a skill acha a pasta do projeto e aponta o CI para lá, e o plano bloqueia o `ci.yml` que miraria numa pasta vazia.
 - Adoção: o ADR001 não afirma mais uma licença nem o `publicar` que a adoção pode não ter aplicado.
