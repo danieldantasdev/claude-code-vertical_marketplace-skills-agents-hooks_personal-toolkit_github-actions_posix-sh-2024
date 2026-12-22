@@ -39,6 +39,7 @@ novo() {
   printf '# Projeto\n' >"$tmp/p/CLAUDE.md"
   printf '# Padrões\n' >"$tmp/p/PADROES.md"
   printf '# Projeto\n' >"$tmp/p/README.md"
+  printf '# Roteiro\n' >"$tmp/p/ROADMAP.md"
   printf 'MIT\n' >"$tmp/p/LICENSE"
   printf -- '- **Última conferência:** 2026-12-21\n' >"$tmp/p/documentacoes/diagramas/processos/fluxo.md"
   printf '| Assunto | Diagrama | Última conferência |\n| --- | --- | --- |\n| Fluxo | [fluxo](processos/fluxo.md) | 2026-12-21 |\n' >"$tmp/p/documentacoes/diagramas/README.md"
@@ -56,6 +57,23 @@ for arquivo in CLAUDE.md PADROES.md README.md; do
   confere "$estado" 1 "marcador esquecido no $arquivo sai com 1"
   contem "$saida" "$arquivo:3: marcador (preencher esquecido" "o achado do $arquivo cita o arquivo e a linha"
 done
+
+# (definir esquecido: só o ROADMAP.md é conferido, e cada marcador vale só no seu arquivo
+novo; printf '## Agora\n- (definir)\n- (definir o que não fazer)\n' >>"$tmp/p/ROADMAP.md"; roda "$tmp/p"
+confere "$estado" 1 "(definir esquecido no ROADMAP.md sai com 1"
+contem "$saida" "ROADMAP.md:3: marcador (definir esquecido" "o achado do (definir cita o arquivo e a linha"
+contem "$saida" "ROADMAP.md:4: marcador (definir esquecido" "o (definir com texto também é acusado"
+confere "$(printf '%s\n' "$saida" | grep -c '^::error::')" 2 "um achado por linha com (definir"
+novo; printf 'Com (preencher) aqui\n' >>"$tmp/p/ROADMAP.md"; printf 'Com (definir) aqui\n' >>"$tmp/p/README.md"; roda "$tmp/p"
+confere "$estado" 0 "(preencher no ROADMAP.md e (definir no README.md não são acusados"
+novo; rm "$tmp/p/ROADMAP.md"; roda "$tmp/p"
+confere "$estado" 1 "ROADMAP.md ausente sai com 1"
+contem "$saida" "ROADMAP.md: o arquivo não existe na raiz" "o achado do ROADMAP.md ausente"
+novo; printf -- '- (definir)\n' >>"$tmp/p/ROADMAP.md"; roda --aviso "$tmp/p"
+confere "$estado" 0 "com --aviso o (definir esquecido sai com 0"
+contem "$saida" "::warning::ROADMAP.md:2: marcador (definir esquecido" "com --aviso o (definir vira aviso"
+novo; printf -- '- (definir)\n' >>"$tmp/p/ROADMAP.md"; roda_com FALHAR_GREP=1 "$tmp/p"
+confere "$estado" 2 "o grep que falha no ROADMAP.md sai com 2"
 
 novo; printf 'sobra\n' >"$tmp/p/rascunho.txt"; roda "$tmp/p"
 confere "$estado" 1 "arquivo solto na raiz sai com 1"
