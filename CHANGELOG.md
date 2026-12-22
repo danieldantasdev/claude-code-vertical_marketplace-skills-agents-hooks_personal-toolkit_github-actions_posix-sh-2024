@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Adicionado
+
+- O script `conferir-estrutura-do-projeto.sh`, em `codigos-fontes/workflows/`, acusa o que o projeto novo deixou como estava: o marcador `(preencher` em `CLAUDE.md`, `PADROES.md` e `README.md`, a raiz com algo além de `codigos-fontes/`, `documentacoes/`, `testes/`, arquivos `.md`, licença e dotfiles, e a linha do índice de diagramas sem data (com a regra 8 para o resto). Sai com 0 sem achado, 1 com achado e 2 em erro; o workflow que o chama vem na tarefa seguinte.
+
 ### Alterado
 
 - As regras da retrospectiva da v2.21.0: a `github-criar-pr` manda rodar `git add -A` antes dos testes (arquivo novo ainda não rastreado passa na máquina e cai no CI) e conferir a lista do que mudar e o `CLAUDE.md` do modelo quando o diff toca `modelos/`, e o `PADROES.md` manda conferir na fonte o texto sobre regra de terceiro.
