@@ -6,7 +6,7 @@
 
 ## Contexto
 
-Este repositório nasceu da skill `github-criar-repositorio`, do plugin `base`, que traz regras, modelos e workflows que não foram decididos aqui. Sem este registro, quem lê o projeto não sabe de onde vêm essas decisões.
+Este repositório nasceu da skill `github-criar-repositorio`, do plugin `base`, que traz regras, modelos de repositório e workflows que não foram decididos aqui. Sem este registro, quem lê o projeto não sabe de onde vêm essas decisões.
 
 ## Opções consideradas
 

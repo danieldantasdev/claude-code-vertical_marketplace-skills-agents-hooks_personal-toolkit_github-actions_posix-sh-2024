@@ -21,7 +21,7 @@ rotulos=$(CDPATH='' cd -- "$(dirname -- "$0")/../github-criar-repositorio/rotulo
 
 dados=$(gh api "repos/$alvo") || erro "não consegui ler o repositório $alvo"
 atuais=$(gh api --paginate "repos/$alvo/labels?per_page=100" --jq '.[].name') || erro "não consegui ler os rótulos"
-padrao=$(cat "$rotulos/comum.tsv" "$rotulos/$tipo.tsv" | cut -f1 | grep . )
+padrao=$(cat "$rotulos/comum.tsv" "$rotulos/$tipo.tsv" | cut -f1 | grep . | awk '!visto[$0]++')
 printf '%s\n' "$padrao" | while IFS= read -r nome; do
   printf '%s\n' "$atuais" | grep -Fxq -- "$nome" || printf 'rotulo-falta\t%s\n' "$nome"
 done
