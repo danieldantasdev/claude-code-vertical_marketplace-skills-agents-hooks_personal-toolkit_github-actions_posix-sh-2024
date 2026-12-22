@@ -4,6 +4,11 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.34.1] · Teste do ajuste do EPUB independente da pasta - 2026-12-22
+
+### Corrigido
+- O teste do `ajustar-epub.sh` dá o mesmo resultado de qualquer pasta: antes, falhava quando chamado de um livro com partes.
+
 ## [2.34.0] · Adoção de repositório existente - 2026-12-22
 
 ### Adicionado
