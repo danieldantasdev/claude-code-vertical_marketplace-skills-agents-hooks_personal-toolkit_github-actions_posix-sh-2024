@@ -3,7 +3,7 @@
 - **Pergunta que responde:** por onde uma mudança entra, em repositório novo ou existente, e que caminho percorre até o release?
 - **Tipo:** processo
 - **Assunto:** fluxo de trabalho
-- **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/hooks/`, `.github/workflows/publicar.yml`
+- **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/plugins/base/hooks/`, `.github/workflows/publicar.yml`
 - **Última conferência:** 2026-12-22
 
 Este é o mapa. Cada parte tem o seu desenho de detalhe:
@@ -21,6 +21,9 @@ flowchart TD
     existente{{"Repositório existente"}} -->|Daniel abre a sessão| hooks[["Hooks do plugin passam a valer"]]
     existente -.->|Daniel pede| adotar["github-adotar-repositorio<br/>kit sem sobrescrever"]
     adotar --> tarefa
+    adotar -.->|skill oferece| diag["Agente diagnosticador-de-repositorio<br/>propõe tarefas"]
+    diag -.->|Daniel escolhe| tarefa
+    existente -.->|Daniel pede o diagnóstico| diag
     criar -->|a tarefa 1 já nasce pronta| tarefa["Tarefa no Project<br/>github-criar-tarefa"]
     hooks --> caminhos["Caminhos até a tarefa"]
     caminhos --> tarefa
