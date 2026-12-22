@@ -1,0 +1,27 @@
+# Caminhos até a tarefa
+
+- **Pergunta que responde:** como um pedido vago, grande ou um erro vira tarefa, e onde entram o protótipo, o glossário e o registro de decisão?
+- **Tipo:** processo
+- **Assunto:** fluxo de trabalho
+- **Descreve:** `codigos-fontes/plugins/base/skills/alinhamento-entrevistar-mudanca/`, `codigos-fontes/plugins/base/skills/alinhamento-criar-prototipo/`, `codigos-fontes/plugins/base/skills/github-criar-spec/`, `codigos-fontes/plugins/base/skills/codigo-diagnosticar-erro/`, `codigos-fontes/plugins/base/skills/documentacao-manter-glossario/`, `codigos-fontes/plugins/base/skills/github-criar-tarefa/`
+- **Última conferência:** 2026-12-22
+
+O primeiro desenho do [fluxo de ponta a ponta](fluxo-de-ponta-a-ponta.md) resume tudo isto numa caixa só.
+
+```mermaid
+flowchart TD
+    pedido{{"Pedido do Daniel"}} --> tipo{"Que pedido é?"}
+    tipo -->|erro| diag["codigo-diagnosticar-erro<br/>reproduz, testa, acha a causa"]
+    tipo -->|vago ou grande| entrevista["alinhamento-entrevistar-mudanca<br/>uma pergunta por vez"]
+    tipo -->|pequeno e claro| tarefa["github-criar-tarefa"]
+    diag -->|se não houver tarefa| tarefa
+    entrevista -.->|só vendo se decide| prototipo["alinhamento-criar-prototipo<br/>branch descartável"]
+    prototipo -.->|escolha registrada| spec["github-criar-spec<br/>issue-mãe e tarefas verticais"]
+    entrevista -->|cabe numa tarefa| tarefa
+    entrevista -->|maior| spec
+    entrevista -->|termo fixado| glossario["documentacao-manter-glossario"]
+    entrevista -.->|decisão difícil de reverter| adr["Propõe um ADR"]
+    spec --> tarefa
+```
+
+**Legenda:** Seta cheia: o texto da skill manda seguir. Seta pontilhada: a skill só sugere, ou é o Daniel que pede (o rótulo diz qual). Borda tracejada: o Daniel decide ou pede. Barras laterais: automático, sem ninguém chamar. O protótipo nunca é mesclado. A spec volta à entrevista quando falta uma decisão. No erro, a skill propõe uma regra no `PADROES.md` quando ela faltava.

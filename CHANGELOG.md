@@ -4,6 +4,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.33.0] · Fluxo de ponta a ponta nos diagramas - 2026-12-22
+
+### Adicionado
+
+- Diagramas do fluxo de ponta a ponta em `documentacoes/diagramas/processos/`: o mapa (repositório novo e existente), os caminhos até a tarefa (entrevista, protótipo, spec, diagnóstico de erro) e o apoio durante a tarefa (agentes, glossário, diagramas, passagem de contexto e hooks).
+
 ## [2.32.0] · Partes no índice do EPUB - 2026-12-22
 
 ### Adicionado

@@ -16,3 +16,6 @@ Os diagramas de arquitetura do repositório, em Mermaid, por tipo de pasta (ADR0
 | Fluxo de trabalho | Sequência | [ciclo-de-uma-tarefa-com-hooks-e-agentes](sequencias/ciclo-de-uma-tarefa-com-hooks-e-agentes.md) | Quem fala com quem, e em que ordem, do pedido do Daniel ao merge de uma tarefa, e onde os hooks interrompem? | 2026-12-20 |
 | Fluxo de trabalho | Estados | [status-da-tarefa](estados/status-da-tarefa.md) | Por que estados uma tarefa passa no Project, e qual skill move cada um? | 2026-12-21 |
 | Publicação | Dados | [tags-e-milestones](dados/tags-e-milestones.md) | Como a milestone, a seção do CHANGELOG, a tag e o release se relacionam? | 2026-12-18 |
+| Fluxo de trabalho | Processo | [fluxo-de-ponta-a-ponta](processos/fluxo-de-ponta-a-ponta.md) | Por onde uma mudança entra, em repositório novo ou existente, e que caminho percorre até o release? | 2026-12-22 |
+| Fluxo de trabalho | Processo | [caminhos-ate-a-tarefa](processos/caminhos-ate-a-tarefa.md) | Como um pedido vago, grande ou um erro vira tarefa, e onde entram o protótipo, o glossário e o registro de decisão? | 2026-12-22 |
+| Fluxo de trabalho | Processo | [apoio-durante-a-tarefa](processos/apoio-durante-a-tarefa.md) | Que peças entram no meio de uma tarefa, e quem as chama? | 2026-12-22 |
