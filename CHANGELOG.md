@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.21.0] · Modelo do livro pronto de fábrica - 2026-12-21
+
 ### Adicionado
 
 - O modelo do livro (`livro/quarto`) nasce com quatro diagramas em Mermaid, já no índice com a data: da fonte ao livro, da tarefa ao release (que aponta para o do repositório central), publicar depois do merge e do EPUB ao painel da KDP. A regra 29 do teste de arquitetura exige os arquivos, e a regra 8 passa num livro novo.
