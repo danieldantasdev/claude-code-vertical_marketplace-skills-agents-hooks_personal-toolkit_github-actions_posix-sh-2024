@@ -368,5 +368,19 @@ kdp=$livro/documentacoes/publicacao-kdp.md
 { [ -f "$kdp" ] && grep -q '^## O que não escrever aqui$' "$kdp" && grep -q 'ASIN' "$kdp" && grep -q '^## Metadados$' "$kdp" && grep -q '^## Decisões$' "$kdp"; } || faltou="$faltou documentacoes/publicacao-kdp.md(regra, Metadados e Decisões)"
 if [ -z "$faltou" ]; then ok "o modelo livro/quarto traz o ajustar-epub igual ao do central, a capa comentada nos workflows e o publicacao-kdp.md"; else falha "modelo livro/quarto sem:$faltou"; fi
 
+# 29. O modelo livro/quarto traz os quatro diagramas (da-fonte-ao-livro, da-tarefa-ao-release, publicar-depois-do-merge e do-epub-ao-painel-da-kdp), cada um no índice com a data, com bloco mermaid, legenda e a linha Última conferência, e sem citar ASIN nem valor de royalties
+dia=$modelo/livro/quarto/documentacoes/diagramas
+faltou=""
+for par in conteineres/da-fonte-ao-livro processos/da-tarefa-ao-release sequencias/publicar-depois-do-merge processos/do-epub-ao-painel-da-kdp; do
+  arq=$dia/$par.md
+  if [ ! -f "$arq" ]; then faltou="$faltou $par(ausente)"; continue; fi
+  grep -q '^```mermaid$' "$arq" || faltou="$faltou $par(sem bloco mermaid)"
+  grep -q '^\*\*Legenda:\*\*' "$arq" || faltou="$faltou $par(sem legenda)"
+  grep -qE '^- \*\*Última conferência:\*\* [0-9]{4}-[0-9]{2}-[0-9]{2}$' "$arq" || faltou="$faltou $par(sem data)"
+  grep -qF "]($par.md) |" "$dia/README.md" || faltou="$faltou $par(fora do índice)"
+done
+grep -qE '\bB0[A-Z0-9]{8}\b|(R|US)\$ *[0-9]|USD' "$dia"/*/*.md && faltou="$faltou (diagrama com ASIN ou valor)"
+if [ -z "$faltou" ]; then ok "o modelo livro/quarto traz os quatro diagramas, no índice, com data, legenda e sem dados do painel"; else falha "modelo livro/quarto, diagramas:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

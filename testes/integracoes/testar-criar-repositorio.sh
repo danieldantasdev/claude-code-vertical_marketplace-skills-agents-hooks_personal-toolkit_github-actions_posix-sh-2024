@@ -82,6 +82,12 @@ confere "$(grep -c 'pasta: codigos-fontes' "$saida/livro/quarto/.github/workflow
 confere "$(grep -c 'modelo-testes-livro.yml@v2' "$saida/livro/quarto/.github/workflows/livro.yml")" 1 "livro/quarto: livro.yml chama o modelo de testes"
 confere "$(grep -c '^      conferencias: termos$' "$saida/livro/quarto/.github/workflows/livro.yml")" 1 "livro/quarto: livro.yml liga a conferência dos termos"
 confere "$(existe "$saida/livro/quarto" documentacoes/publicacao-kdp.md)" sim "livro/quarto: traz o publicacao-kdp.md"
+for dg in conteineres/da-fonte-ao-livro processos/da-tarefa-ao-release sequencias/publicar-depois-do-merge processos/do-epub-ao-painel-da-kdp; do
+  confere "$(existe "$saida/livro/quarto" "documentacoes/diagramas/$dg.md")" sim "livro/quarto: traz o diagrama $dg"
+done
+confere "$(grep -c '{{[A-Z_]*}}' "$saida"/livro/quarto/documentacoes/diagramas/*/*.md "$saida/livro/quarto/documentacoes/diagramas/README.md" | grep -vc ':0$' || true)" 0 "livro/quarto: os diagramas não deixam marcador {{NOME}}"
+confere "$(grep -c 'blob/main/documentacoes/diagramas/processos/da-tarefa-ao-release.md' "$saida/livro/quarto/documentacoes/diagramas/processos/da-tarefa-ao-release.md")" 1 "livro/quarto: da-tarefa-ao-release aponta para o diagrama do central"
+confere "$(sh "$raiz/codigos-fontes/testes-de-livro/regra-08-diagramas.sh" "$saida/livro/quarto" >/dev/null 2>&1 && echo passa || echo falha)" passa "livro/quarto: a regra 8 dos diagramas passa no livro novo"
 confere "$(existe "$saida/livro/quarto" codigos-fontes/templates/ajustar-epub.sh)" sim "livro/quarto: traz o ajustar-epub.sh"
 confere "$(cmp -s "$saida/livro/quarto/codigos-fontes/templates/ajustar-epub.sh" "$raiz/codigos-fontes/testes-de-livro/ajustar-epub.sh" && echo igual || echo diferente)" igual "livro/quarto: o ajustar-epub.sh do livro é igual ao do central"
 confere "$(grep -c '^  post-render: templates/ajustar-epub.sh$' "$saida/livro/quarto/codigos-fontes/_quarto.yml")" 1 "livro/quarto: o _quarto.yml liga o ajustar-epub no post-render"
