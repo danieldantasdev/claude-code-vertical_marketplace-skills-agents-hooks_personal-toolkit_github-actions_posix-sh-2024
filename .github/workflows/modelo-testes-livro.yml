@@ -29,7 +29,11 @@ on:
         type: string
         default: ""
       regras-opcionais:
-        description: "Liga as regras de arquitetura opcionais (marcas de processo nos textos); a regra da cópia do gerar-capa tem gatilho próprio (REGRA_CAPA=1) e não é ligada por aqui"
+        description: "Liga as regras de arquitetura opcionais (marcas de processo nos textos); a regra da cópia do gerar-capa tem a entrada própria regra-capa"
+        type: boolean
+        default: false
+      regra-capa:
+        description: "Liga a regra de arquitetura da capa: a cópia do gerar-capa.sh do livro (codigos-fontes/capa/gerar-capa.sh) tem de ser igual à do repositório central (ADR013)"
         type: boolean
         default: false
       conferencias:
@@ -99,6 +103,7 @@ jobs:
         env:
           PASTA: ${{ inputs.pasta }}
           REGRAS_OPCIONAIS: ${{ inputs.regras-opcionais && '1' || '0' }}
+          REGRA_CAPA: ${{ inputs.regra-capa && '1' || '0' }}
         run: sh .central/codigos-fontes/testes-de-livro/executar-arquitetura.sh . "$PASTA"
 
   conferencias:

@@ -4,6 +4,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.26.0] · Regra da capa no CI dos livros - 2026-12-21
+
+### Adicionado
+
+- O `modelo-testes-livro.yml` ganha a entrada `regra-capa` (desligada por padrão): com `regra-capa: true`, a regra 9 confere que a cópia do `gerar-capa.sh` do livro é igual à do central (ADR013). A regra 35 de arquitetura confere a entrada.
+
 ## [2.25.1] · Capa de dentro da pasta - 2026-12-21
 
 ### Corrigido

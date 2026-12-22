@@ -456,5 +456,15 @@ textos=$(sed -n '/^## Nomes e textos/,/^## GitHub/p' PADROES.md)
 printf '%s\n' "$textos" | grep -qF 'busca o termo antigo (`grep -rn`) no README, nos diagramas, no ROADMAP e nas descrições de input dos workflows' || faltou="$faltou (busca do termo antigo no PADROES, em Nomes e textos)"
 if [ -z "$faltou" ]; then ok "a github-criar-pr e o PADROES.md mandam buscar o termo antigo nos textos"; else falha "regra da retrospectiva da v2.24.0 ausente:$faltou"; fi
 
+# 35. O modelo de testes de livro liga a regra 9 pela entrada regra-capa (booleana, desligada por padrão), que passa REGRA_CAPA ao passo da arquitetura
+mt=.github/workflows/modelo-testes-livro.yml
+faltou=""
+entrada=$(sed -n '/^      regra-capa:/,/^      [a-z-]*:$\|^[a-z]/p' "$mt")
+printf '%s\n' "$entrada" | grep -q 'type: boolean' || faltou="$faltou (entrada regra-capa ausente ou não booleana)"
+printf '%s\n' "$entrada" | grep -q 'default: false' || faltou="$faltou (entrada regra-capa não desligada por padrão)"
+# shellcheck disable=SC2016 # o texto procurado é uma expressão do workflow, não expansão do shell
+grep -qF "REGRA_CAPA: \${{ inputs.regra-capa && '1' || '0' }}" "$mt" || faltou="$faltou (o passo da arquitetura não passa REGRA_CAPA)"
+if [ -z "$faltou" ]; then ok "o modelo de testes de livro liga a regra 9 pela entrada regra-capa"; else falha "entrada regra-capa do modelo de testes de livro:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
