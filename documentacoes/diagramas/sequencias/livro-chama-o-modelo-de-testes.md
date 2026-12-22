@@ -26,7 +26,7 @@ sequenceDiagram
         M->>L: Baixa o livro
         M->>C: Baixa o central na versão pedida
         M->>E: executar-arquitetura.sh com as regras 1 a 8
-    and job conferencias, só com conferencias true
+    and job conferencias, só com conferencias preenchida
         M->>L: Baixa o livro
         M->>C: Baixa o central na versão pedida
         M->>E: executar-conferencias.sh, cada conferir-*.sh na raiz do livro
@@ -35,4 +35,4 @@ sequenceDiagram
     M-->>L: Resultado do job testes
 ```
 
-**Legenda:** os três jobs de teste rodam em paralelo, e o quarto, `conferencias`, entra só com `conferencias: true` (o livro que o liga e não tem os arquivos que as conferências leem reprova, sem avisar e passar); e cada um baixa o livro e o central de novo, porque um workflow reutilizável só enxerga o repositório que o chamou. Os executores vivem em `codigos-fontes/testes-de-livro/` do central; "versão pedida" é o `versao-do-central`, `v2` por padrão. A regra 7 só roda com as regras opcionais ligadas. Um livro sem testes próprios avisa e passa nos dois primeiros tipos.
+**Legenda:** os três jobs de teste rodam em paralelo, e o quarto, `conferencias`, entra só com a entrada `conferencias` preenchida (o livro que o liga e não tem os arquivos que as conferências leem reprova, sem avisar e passar); e cada um baixa o livro e o central de novo, porque um workflow reutilizável só enxerga o repositório que o chamou. Os executores vivem em `codigos-fontes/testes-de-livro/` do central; "versão pedida" é o `versao-do-central`, `v2` por padrão. A regra 7 só roda com as regras opcionais ligadas. Um livro sem testes próprios avisa e passa nos dois primeiros tipos.
