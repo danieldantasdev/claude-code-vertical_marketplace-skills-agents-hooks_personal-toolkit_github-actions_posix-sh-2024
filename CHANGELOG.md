@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- O script `conferir-estrutura-do-projeto.sh`, e com ele o workflow `estrutura` do projeto novo, acusa também o `(definir` esquecido no `ROADMAP.md`, que o modelo traz em três linhas. O `ROADMAP.md` passa a ser arquivo obrigatório na raiz, como o `CLAUDE.md`, o `PADROES.md` e o `README.md`.
+
 ## [2.23.0] · Regras da retrospectiva da v2.22.0 - 2026-12-21
 
 ### Alterado
