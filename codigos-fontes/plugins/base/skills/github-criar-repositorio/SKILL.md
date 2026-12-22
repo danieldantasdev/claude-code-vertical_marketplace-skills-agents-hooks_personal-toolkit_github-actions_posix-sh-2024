@@ -67,6 +67,6 @@ Antes de escolher a versão de uma ferramenta para o nome, conferir a estável o
 ## Regras
 
 - Nunca colocar token em arquivo ou em comando. O script usa o login do `gh`.
-- Num repositório que já existe, os rótulos padrão se aplicam com `sh "${CLAUDE_PLUGIN_ROOT}/skills/github-criar-repositorio/aplicar-rotulos.sh" dono/repositorio <conjunto>` (conjuntos em `rotulos/`).
+- Repositório que já existe é com a skill `github-adotar-repositorio`. Só para os rótulos que faltam: `sh "${CLAUDE_PLUGIN_ROOT}/skills/github-criar-repositorio/aplicar-rotulos.sh" --manter-extras dono/repositorio <conjunto>` (conjuntos em `rotulos/`).
 - O commit inicial segue o padrão de `git-criar-commit` e não leva `Co-Authored-By` nem rodapé.
 - Se o repositório já existir, parar e avisar; nunca sobrescrever.
