@@ -28,6 +28,7 @@ As regras que o código deste repositório segue. O agente lê este arquivo ante
 - Texto que descreve regra de terceiro (Amazon, KDP, GitHub) manda conferir a regra atual na fonte, com o link, e não a afirma como fato: a regra muda, e o texto vira informação errada (avisos e diagramas da v2.21.0).
 - Mudança que faz um modelo (`modelos/`) trazer algo pronto confere, no mesmo PR, `lista-do-que-mudar/*.txt` e o `CLAUDE.md` do modelo: o que já vem pronto sai da lista e entra no `CLAUDE.md`, senão quem usa o modelo refaz o que já existe (PRs 187 e 192).
 - Item de CHANGELOG, README ou comentário de código diz só o que a mudança faz hoje: não promete "na tarefa seguinte" nem "em breve", porque o PR seguinte pode ser o último e a frase fica falsa (PRs 195 e 196).
+- Mudança que troca um nome, um gatilho, o número de uma regra ou uma lista busca o termo antigo (`grep -rn`) no README, nos diagramas, no ROADMAP e nas descrições de input dos workflows, e atualiza o que ainda o cita: texto que diz o que valia antes engana quem lê (PRs 196 e 202).
 
 ## GitHub
 
