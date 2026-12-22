@@ -1,0 +1,117 @@
+#!/bin/sh
+# Testes do conferir-estrutura-do-projeto.sh, com grep, ls e awk simulados que falham sob comando.
+# Uso: sh testes/unitarios/testar-conferir-estrutura-do-projeto.sh
+set -u
+
+raiz=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
+cmd="$raiz/codigos-fontes/workflows/conferir-estrutura-do-projeto.sh"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT HUP INT TERM
+falhas=0
+confere() {
+  if [ "$1" = "$2" ]; then printf 'ok    %s\n' "$3"; else printf 'FALHA %s (esperado %s, obtido %s)\n' "$3" "$2" "$1"; falhas=$((falhas + 1)); fi
+}
+contem() {
+  case $1 in *"$2"*) printf 'ok    %s\n' "$3" ;; *) printf 'FALHA %s (não achei "%s" em "%s")\n' "$3" "$2" "$1"; falhas=$((falhas + 1)) ;; esac
+}
+
+# Ferramentas simuladas: repassam à ferramenta de verdade, e falham com 2 quando a variável pede.
+falso=$tmp/falso
+mkdir "$falso"
+for ferramenta in grep ls awk; do
+  real=$(command -v "$ferramenta")
+  maiuscula=$(printf '%s' "$ferramenta" | tr '[:lower:]' '[:upper:]')
+  {
+    printf '#!/bin/sh\n'
+    # shellcheck disable=SC2016 # o ${...} é texto do script simulado, não expansão deste
+    printf '[ -n "${FALHAR_%s:-}" ] && exit 2\n' "$maiuscula"
+    printf 'exec "%s" "$@"\n' "$real"
+  } >"$falso/$ferramenta"
+  chmod +x "$falso/$ferramenta"
+done
+PATH="$falso:$PATH"
+export PATH
+
+# Um projeto em ordem, com o índice de diagramas em dia.
+novo() {
+  rm -rf "$tmp/p"
+  mkdir -p "$tmp/p/codigos-fontes" "$tmp/p/documentacoes/diagramas/processos" "$tmp/p/testes" "$tmp/p/.github"
+  printf '# Projeto\n' >"$tmp/p/CLAUDE.md"
+  printf '# Padrões\n' >"$tmp/p/PADROES.md"
+  printf '# Projeto\n' >"$tmp/p/README.md"
+  printf 'MIT\n' >"$tmp/p/LICENSE"
+  printf -- '- **Última conferência:** 2026-12-21\n' >"$tmp/p/documentacoes/diagramas/processos/fluxo.md"
+  printf '| Assunto | Diagrama | Última conferência |\n| --- | --- | --- |\n| Fluxo | [fluxo](processos/fluxo.md) | 2026-12-21 |\n' >"$tmp/p/documentacoes/diagramas/README.md"
+}
+roda() { saida=$(sh "$cmd" "$@" 2>&1); estado=$?; }
+# roda_com VARIAVEL=valor [argumento...]: a variável vale só para essa chamada (no sh do macOS, a atribuição antes de função ficaria).
+roda_com() { ambiente=$1; shift; saida=$(env "$ambiente" sh "$cmd" "$@" 2>&1); estado=$?; }
+
+novo; roda "$tmp/p"
+confere "$estado" 0 "projeto em ordem sai com 0"
+confere "$saida" "" "projeto em ordem não imprime achado"
+
+for arquivo in CLAUDE.md PADROES.md README.md; do
+  novo; printf 'linha\nCom (preencher) aqui\n' >>"$tmp/p/$arquivo"; roda "$tmp/p"
+  confere "$estado" 1 "marcador esquecido no $arquivo sai com 1"
+  contem "$saida" "$arquivo:3: marcador (preencher esquecido" "o achado do $arquivo cita o arquivo e a linha"
+done
+
+novo; printf 'sobra\n' >"$tmp/p/rascunho.txt"; roda "$tmp/p"
+confere "$estado" 1 "arquivo solto na raiz sai com 1"
+contem "$saida" "raiz fora do padrão: rascunho.txt" "o achado da raiz cita o nome"
+novo; mkdir "$tmp/p/src"; roda "$tmp/p"
+confere "$estado" 1 "pasta fora do padrão na raiz sai com 1"
+novo; rm "$tmp/p/PADROES.md"; roda "$tmp/p"
+confere "$estado" 1 "arquivo obrigatório ausente sai com 1"
+contem "$saida" "PADROES.md: o arquivo não existe na raiz" "o achado do arquivo ausente"
+novo; mkdir "$tmp/p/x.md"; roda "$tmp/p"
+confere "$estado" 1 "pasta com nome .md na raiz sai com 1"
+novo; printf 'x\n' >"$tmp/p/LICENSE.md"; printf 'x\n' >"$tmp/p/.editorconfig"; printf 'x\n' >"$tmp/p/CHANGELOG.md"; roda "$tmp/p"
+confere "$estado" 0 "licença, dotfiles e .md na raiz passam"
+
+novo; printf '| Outro | [outro](processos/outro.md) | |\n' >>"$tmp/p/documentacoes/diagramas/README.md"; roda "$tmp/p"
+confere "$estado" 1 "linha do índice sem data sai com 1"
+contem "$saida" "README.md:4: linha do índice sem a data da última conferência" "o achado do índice cita a linha"
+novo; rm "$tmp/p/documentacoes/diagramas/processos/fluxo.md"; roda "$tmp/p"
+confere "$estado" 1 "índice que aponta para arquivo que não existe sai com 1 (regra 8)"
+contem "$saida" "diagramas: " "o achado da regra 8 vem com o prefixo diagramas"
+novo; rm -r "$tmp/p/documentacoes/diagramas"; roda "$tmp/p"
+confere "$estado" 0 "projeto sem pasta de diagramas passa"
+
+# caminho com espaço e valor vazio
+rm -rf "$tmp/com espaço"; mkdir "$tmp/com espaço"; novo; mv "$tmp/p" "$tmp/com espaço/projeto novo"
+roda "$tmp/com espaço/projeto novo"
+confere "$estado" 0 "caminho com espaço, em ordem, sai com 0"
+printf 'Com (preencher) aqui\n' >>"$tmp/com espaço/projeto novo/README.md"; roda "$tmp/com espaço/projeto novo"
+confere "$estado" 1 "caminho com espaço, com marcador, sai com 1"
+roda ""
+confere "$estado" 2 "raiz vazia sai com 2"
+roda "$tmp/nao-existe"
+confere "$estado" 2 "raiz inexistente sai com 2"
+roda a b
+confere "$estado" 2 "argumento a mais sai com 2"
+
+# ferramenta que falha: sai com 2, nunca 0, e por causa dela
+novo; roda_com FALHAR_GREP=1 "$tmp/p"
+confere "$estado" 2 "grep que falha sai com 2"
+contem "$saida" "o grep falhou" "a mensagem do grep que falha"
+novo; roda_com FALHAR_LS=1 "$tmp/p"
+confere "$estado" 2 "ls que falha sai com 2"
+contem "$saida" "não consegui listar" "a mensagem do ls que falha"
+novo; roda_com FALHAR_AWK=1 "$tmp/p"
+confere "$estado" 2 "awk que falha sai com 2"
+contem "$saida" "o awk falhou" "a mensagem do awk que falha"
+novo; printf '#!/bin/sh\nexit 2\n' >"$tmp/regra-falsa.sh"; roda_com REGRA_DIAGRAMAS="$tmp/regra-falsa.sh" "$tmp/p"
+confere "$estado" 2 "regra 8 que falha sai com 2"
+novo; printf 'Com (preencher) aqui\n' >>"$tmp/p/README.md"; roda_com FALHAR_LS=1 "$tmp/p"
+confere "$estado" 2 "ferramenta que falha vence o achado: sai com 2, não com 1"
+novo; roda_com REGRA_DIAGRAMAS="$tmp/nao-existe.sh" "$tmp/p"
+confere "$estado" 2 "regra 8 ausente sai com 2"
+novo; printf '#!/bin/sh\nexit 1\n' >"$tmp/regra-muda.sh"; roda_com REGRA_DIAGRAMAS="$tmp/regra-muda.sh" "$tmp/p"
+confere "$estado" 2 "regra 8 que sai com 1 sem dizer o motivo sai com 2, não com 0"
+contem "$saida" "sem dizer o motivo" "a mensagem da regra 8 muda"
+
+[ "$falhas" -eq 0 ] && exit 0
+printf '%s caso(s) falharam\n' "$falhas"
+exit 1
