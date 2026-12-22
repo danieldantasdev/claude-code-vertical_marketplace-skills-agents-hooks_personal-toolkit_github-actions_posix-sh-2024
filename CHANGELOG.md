@@ -6,7 +6,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ### Adicionado
 
-- O script `conferir-estrutura-do-projeto.sh`, em `codigos-fontes/workflows/`, acusa o que o projeto novo deixou como estava: o marcador `(preencher` em `CLAUDE.md`, `PADROES.md` e `README.md`, a raiz com algo além de `codigos-fontes/`, `documentacoes/`, `testes/`, arquivos `.md`, licença e dotfiles, e a linha do índice de diagramas sem data (com a regra 8 para o resto). Sai com 0 sem achado, 1 com achado e 2 em erro; o workflow que o chama vem na tarefa seguinte.
+- O projeto novo ganha o workflow `estrutura.yml`, que só chama o `modelo-estrutura.yml@v2` do repositório central e avisa, em todo PR, o marcador `(preencher` esquecido, a raiz fora do padrão e o índice de diagramas sem data. O achado só avisa por padrão; `estrutura-obrigatoria: true` faz o job falhar. O script `conferir-estrutura-do-projeto.sh` ganhou a opção `--aviso`.
+- O script `conferir-estrutura-do-projeto.sh`, em `codigos-fontes/workflows/`, acusa o que o projeto novo deixou como estava: o marcador `(preencher` em `CLAUDE.md`, `PADROES.md` e `README.md`, a raiz com algo além de `codigos-fontes/`, `documentacoes/`, `testes/`, arquivos `.md`, licença e dotfiles, e a linha do índice de diagramas sem data (com a regra 8 para o resto). Sai com 0 sem achado, 1 com achado e 2 em erro.
 
 ### Alterado
 
