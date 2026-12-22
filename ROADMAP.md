@@ -12,7 +12,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 - Os dois livros desenharem os próprios diagramas (milestones v1.2.0 · Diagramas, depois da v1.1.0 · Publicação).
 - Os dois livros adotarem o verificador de links (uma tarefa em cada, depois da v1.1.0 · Publicação).
 - Usar o kit no primeiro repositório de livro (modelo `livro/quarto`) e ajustar o que faltar.
-- A implementação do `gerar-capa.sh` no central, com a cópia conferida em cada livro (ADR013).
+- Os dois livros trocarem a cópia do `gerar-capa.sh` pela do central (ADR013) e ligarem a regra 9 (`REGRA_CAPA=1`).
 
 ## Depois
 

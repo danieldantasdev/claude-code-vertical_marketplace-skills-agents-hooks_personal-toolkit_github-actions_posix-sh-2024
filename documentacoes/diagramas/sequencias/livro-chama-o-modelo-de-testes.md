@@ -25,7 +25,7 @@ sequenceDiagram
     and job arquitetura
         M->>L: Baixa o livro
         M->>C: Baixa o central na versão pedida
-        M->>E: executar-arquitetura.sh com as regras 1 a 8
+        M->>E: executar-arquitetura.sh com as regras 1 a 9
     and job conferencias, só com conferencias preenchida
         M->>L: Baixa o livro
         M->>C: Baixa o central na versão pedida

@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Adicionado
+
+- O `gerar-capa.sh`, que gera a capa do livro (JPEG de 1600 x 2560 px), passa a ter a fonte única no repositório central, em `codigos-fontes/testes-de-livro/`, com teste próprio (com `qlmanage` e `sips` falsos). Ele recebe a pasta da capa como primeiro argumento (sem ele, usa a pasta onde está) e para com mensagem se faltar a fonte ou se o `base64` falhar. A regra 9 de arquitetura de livro confere que a cópia do livro é igual à do central; ela só roda com `REGRA_CAPA=1`, até os livros trocarem a cópia antiga. O modelo `livro/quarto` não traz o script.
+
 ### Alterado
 
 - O script `conferir-estrutura-do-projeto.sh`, e com ele o workflow `estrutura` do projeto novo, acusa também o `(definir` esquecido no `ROADMAP.md`, que o modelo traz em três linhas. O `ROADMAP.md` passa a ser arquivo obrigatório na raiz, como o `CLAUDE.md`, o `PADROES.md` e o `README.md`.
