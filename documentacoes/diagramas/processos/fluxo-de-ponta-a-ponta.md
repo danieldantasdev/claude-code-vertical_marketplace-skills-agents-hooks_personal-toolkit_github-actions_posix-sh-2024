@@ -9,6 +9,7 @@
 Este é o mapa. Cada parte tem o seu desenho de detalhe:
 
 - repositório novo: [do repositório vazio à primeira tarefa](do-repositorio-vazio-a-primeira-tarefa.md);
+- repositório existente: [adoção de um repositório existente](adocao-de-repositorio-existente.md);
 - o que acontece antes de existir a tarefa: [caminhos até a tarefa](caminhos-ate-a-tarefa.md);
 - da tarefa ao release, passo a passo: [da tarefa ao release](da-tarefa-ao-release.md) e [ciclo de uma tarefa](../sequencias/ciclo-de-uma-tarefa-com-hooks-e-agentes.md);
 - as peças que entram no meio do caminho: [apoio durante a tarefa](apoio-durante-a-tarefa.md);
@@ -18,6 +19,8 @@ Este é o mapa. Cada parte tem o seu desenho de detalhe:
 flowchart TD
     novo{{"Repositório novo"}} -->|Daniel pede| criar["github-criar-repositorio<br/>kit, Project, milestone e tarefa 1"]
     existente{{"Repositório existente"}} -->|Daniel abre a sessão| hooks[["Hooks do plugin passam a valer"]]
+    existente -.->|Daniel pede| adotar["github-adotar-repositorio<br/>kit sem sobrescrever"]
+    adotar --> tarefa
     criar -->|a tarefa 1 já nasce pronta| tarefa["Tarefa no Project<br/>github-criar-tarefa"]
     hooks --> caminhos["Caminhos até a tarefa"]
     caminhos --> tarefa
@@ -33,4 +36,4 @@ flowchart TD
     class novo,existente humano
 ```
 
-**Legenda:** Seta cheia: o texto da skill manda seguir. Seta pontilhada: a skill só sugere, ou é o Daniel que pede (o rótulo diz qual). Borda tracejada: o Daniel decide ou pede. Barras laterais: automático, sem ninguém chamar. O hexágono é o ponto de partida. Não há skill que adote um repositório existente no padrão: nele, a `github-criar-tarefa` cria o Project e os rótulos se faltarem, e o resto do kit (padrões, glossário, workflows, `.githooks` e proteção da `main`) não é aplicado. Sem o workflow `publicar`, o release não sai sozinho.
+**Legenda:** Seta cheia: o texto da skill manda seguir. Seta pontilhada: a skill só sugere, ou é o Daniel que pede (o rótulo diz qual). Borda tracejada: o Daniel decide ou pede. Barras laterais: automático, sem ninguém chamar. O hexágono é o ponto de partida. A adoção do padrão num repositório existente é pedida pelo Daniel; sem ela, a `github-criar-tarefa` cria o Project e os rótulos se faltarem, o resto do kit não é aplicado e, sem o workflow `publicar`, o release não sai sozinho.

@@ -35,7 +35,7 @@ Para atualizar: `git pull` no clone (regras globais; depois de uma mudança de p
 
 ## Usar num projeto
 
-Projetos criados pela skill `github-criar-repositorio` já vêm prontos. Num projeto existente, criar `.claude/settings.json`:
+Projetos criados pela skill `github-criar-repositorio` já vêm prontos. Num projeto existente, a skill `github-adotar-repositorio` leva o repositório ao padrão. Só para o plugin, criar `.claude/settings.json`:
 
 ```json
 {
@@ -69,6 +69,7 @@ Skills:
 | `github-criar-pr` | PR com `Closes #N`, sem rodapé de atribuição |
 | `github-mesclar-pr` | Merge só com pedido explícito; marca os checklists da tarefa e do PR; apaga a branch remota e local; Concluído no Project; ao fim da milestone, tag `vX.Y.Z`, release e, em repositório de workflows, a tag principal `vX` |
 | `github-criar-repositorio` | Repositório novo a partir do modelo `comum`, com um tipo opcional (`backend/dotnet`, `frontend/node`, `livro/quarto`), com commit único e Project próprio |
+| `github-adotar-repositorio` | Leva um repositório existente ao padrão: mostra o plano, cria o que falta, pergunta por arquivo que difere e não sobrescreve sozinha |
 | `alinhamento-entrevistar-mudanca` | Entrevista o Daniel antes de qualquer plano, uma pergunta por vez e com a resposta recomendada, até fechar as decisões |
 | `documentacao-manter-glossario` | Registra e confere os termos do `documentacoes/glossario.md`, testando o nome em frases reais |
 | `documentacao-criar-diagramas` | Cria, atualiza e confere os diagramas de arquitetura em Mermaid de `documentacoes/diagramas/`, com o índice e a data da última conferência |
