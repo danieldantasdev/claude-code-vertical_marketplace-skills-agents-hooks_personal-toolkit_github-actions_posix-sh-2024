@@ -4,6 +4,15 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Adicionado
+
+- Skill `github-adotar-repositorio`: leva um repositório existente ao padrão. Mostra antes o que falta e o que difere, pergunta arquivo por arquivo (manter, juntar ou substituir), aplica as configurações do GitHub só com confirmação e deixa o `publicar.yml` de fora quando o merge criaria um release de versão antiga.
+- `aplicar-rotulos.sh --manter-extras`: cria os rótulos padrão sem remover nenhum.
+
+### Alterado
+
+- A montagem dos arquivos do kit passa para o `montar-kit.sh`, usado pela criação e pela adoção; o repositório criado não muda.
+
 ## [2.33.0] · Fluxo de ponta a ponta nos diagramas - 2026-12-22
 
 ### Adicionado
