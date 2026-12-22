@@ -445,5 +445,16 @@ grep -qF '`gerar-capa.sh`' README.md || faltou="$faltou (README sem o gerar-capa
 find "$modelo/livro/quarto" -name 'gerar-capa.sh' | grep -q . && faltou="$faltou (o modelo livro/quarto não traz o gerar-capa.sh)"
 if [ -z "$faltou" ]; then ok "o gerar-capa.sh tem a fonte única no central, com teste e a regra 9 de cópia"; else falha "gerar-capa.sh no central:$faltou"; fi
 
+# 34. A regra da retrospectiva da v2.24.0: a github-criar-pr (passo Documentação em dia) e o PADROES.md (Nomes e textos) mandam buscar o termo antigo nos textos quando um nome, um gatilho, o número de uma regra ou uma lista muda
+pr=codigos-fontes/plugins/base/skills/github-criar-pr/SKILL.md
+faltou=""
+docs=$(sed -n '/^5\. \*\*Documentação em dia\*\*/,/^6\. /p' "$pr")
+# shellcheck disable=SC2016 # o texto procurado traz crases da skill, que não são expansão
+printf '%s\n' "$docs" | grep -qF 'buscar o termo antigo com `grep -rn` no README, nos diagramas, no ROADMAP e nas descrições de input dos workflows' || faltou="$faltou (busca do termo antigo na Documentação em dia)"
+textos=$(sed -n '/^## Nomes e textos/,/^## GitHub/p' PADROES.md)
+# shellcheck disable=SC2016 # o texto procurado traz crases do PADROES, que não são expansão
+printf '%s\n' "$textos" | grep -qF 'busca o termo antigo (`grep -rn`) no README, nos diagramas, no ROADMAP e nas descrições de input dos workflows' || faltou="$faltou (busca do termo antigo no PADROES, em Nomes e textos)"
+if [ -z "$faltou" ]; then ok "a github-criar-pr e o PADROES.md mandam buscar o termo antigo nos textos"; else falha "regra da retrospectiva da v2.24.0 ausente:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
