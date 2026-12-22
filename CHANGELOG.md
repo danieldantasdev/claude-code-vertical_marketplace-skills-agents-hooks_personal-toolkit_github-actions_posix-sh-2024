@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- A skill `github-criar-pr` manda conferir, quando entra workflow novo no modelo comum, a lista da skill `github-criar-repositorio` e a tabela de workflows do README, e o `PADROES.md` proíbe texto que promete trabalho futuro. Uma regra de arquitetura confere as duas coisas.
+
 ## [2.22.0] · CI do projeto novo - 2026-12-21
 
 ### Adicionado
