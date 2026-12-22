@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- O `PADROES.md` e a skill `github-criar-pr` mandam rodar o teste de correção como o comando está documentado e prová-lo contra o código antigo (falha antes, passa depois), e a skill `github-criar-tarefa` manda partir da última tag ao numerar a milestone nova. A regra 36 de arquitetura confere as frases.
+
 ## [2.26.0] · Regra da capa no CI dos livros - 2026-12-21
 
 ### Adicionado
