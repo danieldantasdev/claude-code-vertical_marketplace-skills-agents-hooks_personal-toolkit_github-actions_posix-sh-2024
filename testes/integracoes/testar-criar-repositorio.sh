@@ -81,6 +81,17 @@ confere "$(existe "$saida/livro/quarto" codigos-fontes/_quarto.yml)" sim "livro/
 confere "$(grep -c 'pasta: codigos-fontes' "$saida/livro/quarto/.github/workflows/livro.yml")" 2 "livro/quarto: os dois jobs do workflow apontam para codigos-fontes/"
 confere "$(grep -c 'modelo-testes-livro.yml@v2' "$saida/livro/quarto/.github/workflows/livro.yml")" 1 "livro/quarto: livro.yml chama o modelo de testes"
 confere "$(grep -c '^      conferencias: termos$' "$saida/livro/quarto/.github/workflows/livro.yml")" 1 "livro/quarto: livro.yml liga a conferência dos termos"
+confere "$(existe "$saida/livro/quarto" documentacoes/publicacao-kdp.md)" sim "livro/quarto: traz o publicacao-kdp.md"
+confere "$(existe "$saida/livro/quarto" codigos-fontes/templates/ajustar-epub.sh)" sim "livro/quarto: traz o ajustar-epub.sh"
+confere "$(cmp -s "$saida/livro/quarto/codigos-fontes/templates/ajustar-epub.sh" "$raiz/codigos-fontes/testes-de-livro/ajustar-epub.sh" && echo igual || echo diferente)" igual "livro/quarto: o ajustar-epub.sh do livro é igual ao do central"
+confere "$(grep -c '^  post-render: templates/ajustar-epub.sh$' "$saida/livro/quarto/codigos-fontes/_quarto.yml")" 1 "livro/quarto: o _quarto.yml liga o ajustar-epub no post-render"
+confere "$(grep -c '^      # capa-do-epub: capa/capa.jpg$' "$saida/livro/quarto/.github/workflows/livro.yml" "$saida/livro/quarto/.github/workflows/publicar.yml" | grep -c ':1$')" 2 "livro/quarto: livro.yml e publicar.yml trazem a capa-do-epub comentada"
+confere "$(grep -c '^      capa-do-epub:' "$saida/livro/quarto/.github/workflows/livro.yml" "$saida/livro/quarto/.github/workflows/publicar.yml" | grep -c ':0$')" 2 "livro/quarto: a capa-do-epub nasce desligada"
+confere "$(grep -c '^## O que não escrever aqui$' "$saida/livro/quarto/documentacoes/publicacao-kdp.md")" 1 "livro/quarto: o publicacao-kdp.md sai com a seção da regra"
+confere "$(grep -c 'o ASIN do livro' "$saida/livro/quarto/documentacoes/publicacao-kdp.md")" 1 "livro/quarto: o publicacao-kdp.md proíbe o ASIN em repositório público"
+confere "$(grep -c '(preencher)' "$saida/livro/quarto/documentacoes/publicacao-kdp.md" | tr -d ' ' | awk '$1 > 0 { print "tem" }')" tem "livro/quarto: o publicacao-kdp.md traz células por preencher, que a conferência final acusa"
+[ -x "$saida/livro/quarto/codigos-fontes/templates/ajustar-epub.sh" ] && modo=executavel || modo=sem-permissao
+confere "$modo" executavel "livro/quarto: o ajustar-epub.sh sai com permissão de execução"
 for lista in capitulos-com-aviso termos-ignorados siglas-dispensadas glossario-so-do-projeto; do
   confere "$(existe "$saida/livro/quarto" "codigos-fontes/scripts/$lista.txt")" sim "livro/quarto: traz a lista $lista.txt"
   confere "$(wc -c <"$saida/livro/quarto/codigos-fontes/scripts/$lista.txt" | tr -d ' ')" 0 "livro/quarto: a lista $lista.txt nasce vazia"
