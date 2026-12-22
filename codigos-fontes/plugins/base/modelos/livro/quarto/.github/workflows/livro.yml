@@ -17,7 +17,10 @@ jobs:
 
   # Sem testes no livro, o job avisa e passa; os testes ficam em testes/unitarios/, testes/integracoes/
   # e testes/arquiteturas/ (a arquitetura vem do repositório central).
+  # A conferência dos termos que o glossário manda evitar roda em todo PR; as outras ficam desligadas até o livro ter
+  # apêndices, referências e sumário (conferencias: todas liga as nove, ou liste os nomes: "termos aspas siglas").
   testes:
     uses: {{MARKETPLACE_REPO}}/.github/workflows/modelo-testes-livro.yml@v2
     with:
       pasta: codigos-fontes
+      conferencias: termos
