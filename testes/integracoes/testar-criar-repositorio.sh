@@ -80,6 +80,16 @@ confere "$(grep -c '^node_modules/$' "$saida/frontend/node/codigos-fontes/.gitig
 confere "$(existe "$saida/livro/quarto" codigos-fontes/_quarto.yml)" sim "livro/quarto: projeto Quarto em codigos-fontes/"
 confere "$(grep -c 'pasta: codigos-fontes' "$saida/livro/quarto/.github/workflows/livro.yml")" 2 "livro/quarto: os dois jobs do workflow apontam para codigos-fontes/"
 confere "$(grep -c 'modelo-testes-livro.yml@v2' "$saida/livro/quarto/.github/workflows/livro.yml")" 1 "livro/quarto: livro.yml chama o modelo de testes"
+confere "$(grep -c '^      conferencias: termos$' "$saida/livro/quarto/.github/workflows/livro.yml")" 1 "livro/quarto: livro.yml liga a conferência dos termos"
+for lista in capitulos-com-aviso termos-ignorados siglas-dispensadas glossario-so-do-projeto; do
+  confere "$(existe "$saida/livro/quarto" "codigos-fontes/scripts/$lista.txt")" sim "livro/quarto: traz a lista $lista.txt"
+  confere "$(wc -c <"$saida/livro/quarto/codigos-fontes/scripts/$lista.txt" | tr -d ' ')" 0 "livro/quarto: a lista $lista.txt nasce vazia"
+done
+confere "$(grep -c '^/\.quarto/$' "$saida/livro/quarto/codigos-fontes/.gitignore")" 1 "livro/quarto: o .gitignore de codigos-fontes/ já traz o que o Quarto recria"
+confere "$(grep -c 'quarto_ipynb' "$saida/livro/quarto/.gitignore")" 1 "livro/quarto: o .gitignore da raiz ignora o quarto_ipynb"
+# livro novo e vazio: a conferência que o livro.yml liga (termos) passa
+confere "$(sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$saida/livro/quarto" termos >"$saida/termos-livro-novo.out" 2>&1; echo $?)" 0 "livro/quarto: a conferência dos termos passa no livro novo"
+confere "$(grep -c '^== conferir-termos.sh$' "$saida/termos-livro-novo.out")" 1 "livro/quarto: a conferência dos termos rodou de fato"
 confere "$(existe "$saida/livro/quarto" codigos-fontes/.gitkeep)" não "livro/quarto: sem .gitkeep em codigos-fontes/ com conteúdo"
 confere "$(grep -c '^## Diagramas$' "$saida/livro/quarto/PADROES.md")" 1 "livro/quarto: PADROES.md traz uma só seção Diagramas"
 confere "$(grep -c '^## Diagramas do livro$' "$saida/livro/quarto/PADROES.md")" 1 "livro/quarto: PADROES.md traz a seção Diagramas do livro"

@@ -331,11 +331,28 @@ done
 wf=.github/workflows/modelo-testes-livro.yml
 entrada=$(sed -n '/^    inputs:/,/^permissions:/p' "$wf" | sed -n '/^      conferencias:/,/^      [a-z-]*:$/p')
 job=$(sed -n '/^  conferencias:/,$p' "$wf")
+cabecalho=$(printf '%s\n' "$job" | sed -n '1,/^    runs-on:/p')
 ligado=1
-printf '%s\n' "$entrada" | grep -q '^        default: false$' || ligado=0
-printf '%s\n' "$job" | grep -q '^    if: inputs.conferencias$' || ligado=0
-printf '%s\n' "$job" | grep -q '^        run: sh .central/codigos-fontes/testes-de-livro/executar-conferencias.sh .$' || ligado=0
-if [ -z "$semteste" ] && [ -f "$conferencias/executar-conferencias.sh" ] && [ "$ligado" -eq 1 ]; then ok "as conferências do livro têm teste unitário, o executor existe e o workflow liga o job conferencias"; else falha "conferências do livro sem teste ou sem ligação:${semteste} (executor, entrada com default false, e job conferencias com if: inputs.conferencias que roda o executor, no modelo-testes-livro.yml)"; fi
+printf '%s\n' "$entrada" | grep -q '^        default: ""$' || ligado=0
+printf '%s\n' "$cabecalho" | grep -q "^    if: inputs.conferencias != ''\$" || ligado=0
+# shellcheck disable=SC2016 # o $ do padrão é literal
+printf '%s\n' "$job" | grep -qF 'CONFERENCIAS: ${{ inputs.conferencias }}' || ligado=0
+# shellcheck disable=SC2016 # o $ do padrão é literal
+printf '%s\n' "$job" | grep -q '^          sh .central/codigos-fontes/testes-de-livro/executar-conferencias.sh . \$CONFERENCIAS$' || ligado=0
+printf '%s\n' "$job" | grep -q '^          # shellcheck disable=SC2086' || ligado=0
+if [ -z "$semteste" ] && [ -f "$conferencias/executar-conferencias.sh" ] && [ "$ligado" -eq 1 ]; then ok "as conferências do livro têm teste unitário, o executor existe e o workflow liga o job conferencias"; else falha "conferências do livro sem teste ou sem ligação:${semteste} (executor, entrada com default vazio, e job conferencias com o if no cabeçalho, o env CONFERENCIAS e o executor rodando com os nomes, no modelo-testes-livro.yml)"; fi
+
+# 27. O modelo livro/quarto nasce com as quatro listas das conferências (vazias), a pasta de apêndices, o .gitignore do Quarto em codigos-fontes/ e a conferência dos termos ligada no livro.yml
+livro=$modelo/livro/quarto
+faltou=""
+for lista in capitulos-com-aviso termos-ignorados siglas-dispensadas glossario-so-do-projeto; do
+  [ -f "$livro/codigos-fontes/scripts/$lista.txt" ] || faltou="$faltou $lista.txt"
+done
+[ -d "$livro/codigos-fontes/apendices" ] || faltou="$faltou apendices/"
+{ [ -f "$livro/codigos-fontes/.gitignore" ] && grep -q '^/\.quarto/$' "$livro/codigos-fontes/.gitignore" && grep -q '^\*\*/\*\.quarto_ipynb$' "$livro/codigos-fontes/.gitignore"; } || faltou="$faltou codigos-fontes/.gitignore(/.quarto/ e **/*.quarto_ipynb)"
+grep -q '^\*\*/\*\.quarto_ipynb$' "$livro/gitignore.extra" || faltou="$faltou gitignore.extra(**/*.quarto_ipynb)"
+sed -n '/^  testes:/,$p' "$livro/.github/workflows/livro.yml" | grep -q '^      conferencias: termos$' || faltou="$faltou livro.yml(conferencias: termos no job testes)"
+if [ -z "$faltou" ]; then ok "o modelo livro/quarto traz as listas das conferências, a pasta de apêndices, o .gitignore do Quarto e a conferência dos termos ligada"; else falha "modelo livro/quarto sem:$faltou"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
