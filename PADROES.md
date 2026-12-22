@@ -62,7 +62,7 @@ As regras que o código deste repositório segue. O agente lê este arquivo ante
 | O diagrama de arquitetura do projeto é Mermaid, em arquivo `.md` de `documentacoes/diagramas/<tipo>/`; as figuras do miolo dos livros seguem o ADR002 e ficam fora desta regra | `ls documentacoes/diagramas`: só as pastas de tipo (`contexto`, `conteineres`, `processos`, `sequencias`, `estados`, `dados`, `linhas-do-tempo`) e o `README.md` |
 | Cada arquivo traz o título, a pergunta que o diagrama responde, o bloco Mermaid, a legenda e a linha "Última conferência: AAAA-MM-DD"; os rótulos seguem o glossário e ficam em português | A regra 8 de arquitetura (`testes-de-livro/regra-08-diagramas.sh`) confere a linha da data e o índice; ler os rótulos contra o glossário |
 | Todo diagrama está no `README.md` de `documentacoes/diagramas/`, na tabela por assunto | A regra 8 de arquitetura |
-| Todo bloco Mermaid renderiza na CLI do Mermaid (`mmdc`) | O passo "Diagramas Mermaid renderizam (mmdc)" do `ci.yml`, que roda `codigos-fontes/workflows/conferir-diagramas.sh`; rodar à mão: `sh codigos-fontes/workflows/conferir-diagramas.sh --exigir .` |
+| Todo bloco Mermaid renderiza na CLI do Mermaid (`mmdc`) | O passo "Diagramas Mermaid renderizam (mmdc)" do `ci.yml`, que roda `codigos-fontes/workflows/conferir-diagramas.sh`, e o job `diagramas` do `modelo-testes-livro.yml` (entrada `diagramas: true`, nos livros); rodar à mão: `sh codigos-fontes/workflows/conferir-diagramas.sh --exigir .` |
 | Mudou a arquitetura ou o processo que um diagrama mostra: o mesmo PR atualiza o diagrama e a data | O item "Diagramas conferidos" do corpo do PR; o `revisor-de-codigo` lê o diff contra a lista de diagramas |
 
 ## Portas sem volta
