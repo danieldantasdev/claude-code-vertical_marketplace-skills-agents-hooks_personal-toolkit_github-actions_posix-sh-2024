@@ -211,7 +211,7 @@ for t in testes/unitarios/*.sh testes/integracoes/*.sh testes/arquiteturas/*.sh;
 claude plugin validate .
 ```
 
-- **Unitários** (`testes/unitarios/`): hooks, o `conferir-milestone-do-pr.sh`, o `conferir-estrutura-do-projeto.sh`, o passo do `modelo-estrutura.yml`, o `gerar-capa.sh` (com `qlmanage` e `sips` falsos), o `rodar-linters.sh` e os comandos `changelog-versao`, `checagens-conferir`, `milestone-conferir`, `plugin-atualizar`, `projeto-atualizar-tarefa` e `repositorios-listar`, com entradas simuladas (um `gh`, `claude`, `git` ou `jq` falso no PATH).
+- **Unitários** (`testes/unitarios/`): hooks, o `conferir-milestone-do-pr.sh`, o `conferir-estrutura-do-projeto.sh`, o `conferir-diagramas.sh` (com `mmdc` simulado), o passo do `modelo-estrutura.yml`, o `gerar-capa.sh` (com `qlmanage` e `sips` falsos), o `rodar-linters.sh` e os comandos `changelog-versao`, `checagens-conferir`, `milestone-conferir`, `plugin-atualizar`, `projeto-atualizar-tarefa` e `repositorios-listar`, com entradas simuladas (um `gh`, `claude`, `git` ou `jq` falso no PATH).
 - **Integração** (`testes/integracoes/`): cria um repositório simulado de cada modelo e confere pastas, arquivos de comunidade, marcadores e commit único; roda o `tarefas-executar` com git de verdade, um remoto local e `docker` e `gh` simulados.
 - **Arquitetura** (`testes/arquiteturas/`): raiz organizada, testes nas três pastas, marketplace apontando para o plugin com a mesma versão, cada skill com `SKILL.md`, cada agente com `name` e `description`, scripts em POSIX sh e hooks do `hooks.json` existentes.
 

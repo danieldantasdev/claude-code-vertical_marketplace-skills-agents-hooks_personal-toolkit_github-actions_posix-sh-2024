@@ -478,5 +478,21 @@ tarefa=codigos-fontes/plugins/base/skills/github-criar-tarefa/SKILL.md
 grep -qF 'parte da última tag (`git tag --sort=-v:refname' "$tarefa" || faltou="$faltou (última tag na github-criar-tarefa)"
 if [ -z "$faltou" ]; then ok "PADROES, github-criar-pr e github-criar-tarefa trazem as regras da retrospectiva da v2.26.0"; else falha "regra da retrospectiva da v2.26.0 ausente:$faltou"; fi
 
+# 37. O CI do repositório central renderiza os diagramas com o mmdc: script executável, teste próprio e passo do ci.yml que chama o script com --exigir e a versão do mermaid-cli fixada
+script_diagramas=codigos-fontes/workflows/conferir-diagramas.sh
+faltou=""
+[ -x "$script_diagramas" ] || faltou="$faltou (conferir-diagramas.sh ausente ou sem permissão de execução)"
+[ -f testes/unitarios/testar-conferir-diagramas.sh ] || faltou="$faltou (testar-conferir-diagramas.sh ausente)"
+grep -q 'MMDC_PUPPETEER_CONFIG' "$script_diagramas" 2>/dev/null || faltou="$faltou (conferir-diagramas.sh sem a configuração do Puppeteer)"
+passo=$(sed -n '/- name: Diagramas Mermaid renderizam (mmdc)/,/^$/p' .github/workflows/ci.yml)
+printf '%s\n' "$passo" | grep -q 'npm install --global @mermaid-js/mermaid-cli@[0-9][0-9.]*$' || faltou="$faltou (o ci.yml não fixa a versão do mermaid-cli)"
+versao_npm=$(printf '%s\n' "$passo" | sed -n 's/.*mermaid-cli@\([0-9][0-9.]*\)$/\1/p')
+versao_cache=$(sed -n 's/.*key: puppeteer-mermaid-cli-\([0-9][0-9.]*\)-.*/\1/p' .github/workflows/ci.yml)
+{ [ -n "$versao_npm" ] && [ "$versao_npm" = "$versao_cache" ]; } || faltou="$faltou (a versão do mermaid-cli no npm install ($versao_npm) e na chave do cache ($versao_cache) divergem)"
+grep -qF 'uses: actions/setup-node@' .github/workflows/ci.yml || faltou="$faltou (o ci.yml não instala o Node)"
+printf '%s\n' "$passo" | grep -qF 'MMDC_PUPPETEER_CONFIG: ' || faltou="$faltou (o passo não passa a configuração do Puppeteer)"
+printf '%s\n' "$passo" | grep -qF 'conferir-diagramas.sh --exigir' || faltou="$faltou (o ci.yml não chama o conferir-diagramas.sh com --exigir)"
+if [ -z "$faltou" ]; then ok "o ci.yml renderiza os diagramas com o mmdc (versão fixada, com --exigir)"; else falha "conferência dos diagramas no CI:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

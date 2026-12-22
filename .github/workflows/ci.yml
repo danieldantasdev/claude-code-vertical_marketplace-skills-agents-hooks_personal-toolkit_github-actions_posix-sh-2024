@@ -54,6 +54,24 @@ jobs:
         shell: sh
         run: sh codigos-fontes/testes-de-livro/regra-08-diagramas.sh .
 
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/puppeteer
+          key: puppeteer-mermaid-cli-12.2.0-${{ runner.os }}
+
+      - name: Diagramas Mermaid renderizam (mmdc)
+        shell: sh
+        env:
+          MMDC_PUPPETEER_CONFIG: ${{ runner.temp }}/puppeteer.json
+        run: |
+          npm install --global @mermaid-js/mermaid-cli@12.2.0
+          printf '%s\n' '{"args":["--no-sandbox"]}' >"$MMDC_PUPPETEER_CONFIG"
+          sh codigos-fontes/workflows/conferir-diagramas.sh --exigir .
+
       - name: Testes de arquitetura
         shell: sh
         run: sh testes/arquiteturas/testar-estrutura.sh

@@ -4,6 +4,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.28.0] · Diagramas conferidos no CI - 2026-12-22
+
+### Adicionado
+
+- O CI do repositório central renderiza os diagramas Mermaid com o `mmdc` (`@mermaid-js/mermaid-cli` 12.2.0) e reprova o PR que traz um diagrama que o Mermaid não aceita. O `codigos-fontes/workflows/conferir-diagramas.sh [--exigir] [raiz]` confere os diagramas do projeto e dos modelos de projeto, nomeia o arquivo e o erro, e separa diagrama reprovado (saída 1) de `mmdc` com defeito (saída 2). A regra 37 de arquitetura confere o script, o teste e o passo do CI.
+
 ## [2.27.0] · Regras da retrospectiva da v2.26.0 - 2026-12-21
 
 ### Alterado
