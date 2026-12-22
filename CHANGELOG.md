@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.27.0] · Regras da retrospectiva da v2.26.0 - 2026-12-21
+
 ### Alterado
 
 - O `PADROES.md` e a skill `github-criar-pr` mandam rodar o teste de correção como o comando está documentado e prová-lo contra o código antigo (falha antes, passa depois), e a skill `github-criar-tarefa` manda partir da última tag ao numerar a milestone nova. A regra 36 de arquitetura confere as frases.
