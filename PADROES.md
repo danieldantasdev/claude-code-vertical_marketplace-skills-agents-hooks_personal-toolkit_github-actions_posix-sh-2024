@@ -27,6 +27,7 @@ As regras que o código deste repositório segue. O agente lê este arquivo ante
 - Documento, diagrama ou skill que cita um passo de outra skill ou de um comando o chama pelo nome ("Testes em dia", "Revisão opcional"), nunca pelo número: a renumeração desatualiza a citação, como no diagrama do fluxo (PR 177). Número só vale dentro do arquivo que numera os passos. A regra 24 de arquitetura (`conferir-passo-por-nome.sh`) reprova a citação por número (no singular e no plural, com o nome da skill ou do comando entre crases ou depois da palavra "skill" ou "comando") nos `.md` e `.sh` de skills, modelos, documentação e testes, mais README, ROADMAP e este arquivo; fora dela ficam o CHANGELOG (histórico) e os `.yml`.
 - Texto que descreve regra de terceiro (Amazon, KDP, GitHub) manda conferir a regra atual na fonte, com o link, e não a afirma como fato: a regra muda, e o texto vira informação errada (avisos e diagramas da v2.21.0).
 - Mudança que faz um modelo (`modelos/`) trazer algo pronto confere, no mesmo PR, `lista-do-que-mudar/*.txt` e o `CLAUDE.md` do modelo: o que já vem pronto sai da lista e entra no `CLAUDE.md`, senão quem usa o modelo refaz o que já existe (PRs 187 e 192).
+- Item de CHANGELOG, README ou comentário de código diz só o que a mudança faz hoje: não promete "na tarefa seguinte" nem "em breve", porque o PR seguinte pode ser o último e a frase fica falsa (PRs 195 e 196).
 
 ## GitHub
 
