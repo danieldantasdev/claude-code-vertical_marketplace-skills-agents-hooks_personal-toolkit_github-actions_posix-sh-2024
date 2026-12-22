@@ -26,5 +26,5 @@ A manutenção tem três camadas: o item "Diagramas conferidos" na lista "Docume
 - Os diagramas têm diff e revisão como código, e renderizam onde o Daniel já trabalha.
 - O C4 sai mais simples do que no PlantUML; se ficar ruim, o diagrama é desenhado como `flowchart` com as convenções do C4.
 - ArchiMate, BPMN e os níveis 3 e 4 do C4 ficam fora; um tipo novo entra criando a pasta e atualizando a skill e este registro.
-- Nada garante que um bloco `mermaid` renderiza: o GitHub mostra o erro na página, mas o CI não o pega. Validar a sintaxe com a CLI do Mermaid fica como pergunta aberta da spec.
+- Nada garante que um bloco `mermaid` renderiza: o GitHub mostra o erro na página, mas o CI não o pega. Validar a sintaxe com a CLI do Mermaid ficou como pergunta aberta da spec; a tarefa #211 a respondeu: o CI do repositório central renderiza os diagramas com o `mmdc` (`conferir-diagramas.sh`).
 - O modelo de livro, as skills `github-criar-pr` e `github-mesclar-pr` e o `PADROES.md` dos livros passam a levar a regra e o item do PR (tarefas da spec #75).
