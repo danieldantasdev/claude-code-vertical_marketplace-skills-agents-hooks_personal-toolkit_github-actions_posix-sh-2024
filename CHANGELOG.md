@@ -4,6 +4,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.30.0] · Referências sem palavra repetida - 2026-12-22
+
+### Adicionado
+
+- O `conferir-citacoes.sh` acusa a palavra repetida antes de referência cruzada ("capítulo @sec-x" sai no livro como "capítulo Capítulo 6") e manda usar `[-@sec-x]`; o achado reprova, salvo nos capítulos com aviso, então um livro com `citacoes` ligada pode passar a falhar. O modelo de livro traz a regra, e capítulo não se cita com o número digitado.
+
 ## [2.29.0] · Diagramas conferidos nos livros - 2026-12-22
 
 ### Adicionado

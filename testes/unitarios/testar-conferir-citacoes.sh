@@ -175,4 +175,51 @@ contem "diz que não achou arquivo" "$saida" "nenhum arquivo .qmd encontrado"
 sh "$script" "$tmp/qmd-vazio" "$tmp/vazio.txt" "$tmp/ref.bib" >/dev/null 2>&1; status=$?
 verificar ".qmd vazio com .bib de verdade passa" 0 "$status"
 
+# Palavra repetida antes de referência cruzada.
+mkdir "$tmp/ref"
+repetida() { # descrição, status esperado, linha do capítulo
+  printf '%s\n' '# Capítulo' '' "$3" >"$tmp/ref/01.qmd"
+  saida=$(sh "$script" "$tmp/ref" "$tmp/vazio.txt" "$tmp/ref.bib"); status=$?
+  verificar "$1" "$2" "$status"
+}
+repetida "capítulo antes de @sec falha" 1 'Ver o capítulo @sec-um.'
+contem "diz como corrigir" "$saida" "palavra repetida antes de @sec-um, use [-@sec-um]"
+repetida "referência só com o número passa" 0 'Ver o capítulo [-@sec-um] e a tabela [-@tbl-um].'
+repetida "referência sem a palavra passa" 0 'A @tbl-um mostra o que @sec-um conta, no @sec-dois.'
+repetida "maiúscula no começo da frase falha" 1 'Capítulo @sec-um trata disso.'
+repetida "segunda referência da lista falha" 1 'Os capítulos [-@sec-um] e @sec-dois.'
+contem "acusa a segunda" "$saida" "antes de @sec-dois"
+repetida "terceira referência da lista falha" 1 'Os capítulos [-@sec-um], [-@sec-dois] a @sec-tres.'
+contem "acusa a terceira" "$saida" "antes de @sec-tres"
+repetida "referência entre colchetes sem hífen falha" 1 'Ver o capítulo [@sec-um].'
+repetida "tabela antes de @tbl falha" 1 'A tabela @tbl-um mostra.'
+repetida "figura, seção e apêndice também falham" 1 'A figura @fig-um, a seção @sec-um e o apêndice @sec-dois.'
+repetida "linha de tabela também é conferida" 1 '| ver capítulo @sec-um |'
+# Cada palavra, com plural e maiúscula, é conferida sozinha.
+for palavra in capítulo Capítulo capítulos Capítulos apêndice Apêndice apêndices seção Seção seções tabela Tabela tabelas figura Figura figuras; do
+  repetida "acusa $palavra" 1 "Ver $palavra @sec-um."
+done
+repetida "palavra no singular: a referência seguinte é outra frase" 0 'Como mostra o capítulo [-@sec-um], @tbl-um resume os dados.'
+repetida "singular com e antes de outra frase passa" 0 'Volte ao capítulo [-@sec-um] e @fig-um mostra o fluxo.'
+repetida "singular com a preposição passa" 0 'Aplique a tabela [-@tbl-um] a @sec-um.'
+repetida "singular com ou passa" 0 'Veja a figura [-@fig-um] ou @sec-um.'
+repetida "seções no plural continua lista" 1 'As seções [-@sec-um] e @sec-dois.'
+repetida "conector ou" 1 'Os capítulos [-@sec-um] ou @sec-dois.'
+repetida "til entre a palavra e a referência" 1 'Ver o capítulo~@sec-um.'
+repetida "mais de um espaço" 1 'Ver o capítulo   @sec-um.'
+repetida "referência de figura" 1 'Ver a figura @fig-um.'
+repetida "segunda ocorrência na mesma linha" 1 'O capítulo [-@sec-um] e, depois, o capítulo @sec-dois.'
+contem "acusa a segunda ocorrência" "$saida" "antes de @sec-dois"
+repetida "palavra que só termina igual não conta" 0 'A interseção @sec-um e a metatabela @tbl-um.'
+
+repetida "código em linha fica de fora" 0 'O texto `capítulo @sec-um` é um exemplo.'
+printf '%s\n' '# Capítulo' '' '```' 'capítulo @sec-um' '```' >"$tmp/ref/01.qmd"
+sh "$script" "$tmp/ref" "$tmp/vazio.txt" "$tmp/ref.bib" >/dev/null; status=$?
+verificar "bloco de código fica de fora" 0 "$status"
+printf '%s\n' '01.qmd' >"$tmp/aviso-ref.txt"
+printf '%s\n' '# Capítulo' '' 'Ver o capítulo @sec-um.' >"$tmp/ref/01.qmd"
+saida=$(sh "$script" "$tmp/ref" "$tmp/aviso-ref.txt" "$tmp/ref.bib"); status=$?
+verificar "capítulo com aviso não falha" 0 "$status"
+contem "mas avisa" "$saida" "[aviso]"
+
 [ "$falhas" -eq 0 ] && echo "todos os testes passaram" || { echo "$falhas falha(s)"; exit 1; }

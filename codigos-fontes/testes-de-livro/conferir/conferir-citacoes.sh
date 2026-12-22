@@ -1,11 +1,19 @@
 #!/bin/sh
-# Procura nos capítulos, nos apêndices e no prefácio as chaves de citação que a regra do PADROES.md não permite.
+# Procura nos capítulos, nos apêndices e no prefácio as chaves de citação e as referências cruzadas que o PADROES.md
+# não permite.
 # Uso: conferir-citacoes.sh [pasta] [capítulos-com-aviso] [referencias.bib] [máximo-de-chaves]
-# Dois achados:
+# Três achados:
 #  - parágrafo de prosa com mais chaves [@chave] que o máximo (padrão 3); conta cada chave, também as separadas por ";"
 #    dentro de um mesmo colchete;
 #  - chave citada que não é entrada do referencias.bib (vale em qualquer texto fora de bloco de código e de código em linha,
-#    inclusive em tabela, lista, exemplos, exercícios e gabarito).
+#    inclusive em tabela, lista, exemplos, exercícios e gabarito);
+#  - palavra repetida antes de referência cruzada: "capítulo @sec-x" sai no livro como "capítulo Capítulo 6"; depois de
+#    capítulo, apêndice, seção, tabela ou figura (e dos plurais) a referência leva "-" ("capítulo [-@sec-x]"), também as
+#    seguintes da mesma lista (", ", " e ", " a ", " ou "), quando a palavra está no plural. A palavra e a referência têm de estar na mesma linha.
+#    Não vê outro ligador na lista (" e o ", "; ", " até "), o grupo [-@a; @b], a palavra em negrito ou toda em
+#    maiúsculas, nem a palavra no fim de uma linha com a referência na seguinte. Só confere @sec-, @tbl- e @fig-,
+#    e não vê a palavra em itálico.
+#    Vale em tabela, lista e exercícios.
 # A contagem por parágrafo não vê tabela, lista, legenda de figura (a linha que começa por "![", cuja fonte lista as chaves de cada item, como o PADROES.md manda) nem as seções Exemplos, Exercícios e Gabarito (parágrafo = linhas seguidas
 # sem linha em branco, título, cerca de código ou linha de bloco ":::").
 # Sem a pasta como argumento, lê os capítulos, os apêndices e o prefácio (index.qmd).
@@ -59,8 +67,30 @@ for arquivo in "$@"; do
       if (contar && total > maximo) print nome ":" inicio ": parágrafo com " total " chaves, máximo " maximo " [" nivel "]"
       texto = ""
     }
+    function repetida(linha,   resto, item, plural) {
+      resto = linha
+      while (match(resto, "(^|[^A-Za-z])" palavra "[ ~]+" ref)) {
+        item = substr(resto, RSTART, RLENGTH); resto = substr(resto, RSTART + RLENGTH)
+        sem_hifen(item)
+        plural = (item ~ /s[ ~]+[[]?-?@/)
+        while (plural && match(resto, "^(, | e | a | ou )" ref)) {
+          item = substr(resto, 1, RLENGTH); resto = substr(resto, RLENGTH + 1)
+          sem_hifen(item)
+        }
+      }
+    }
+    function sem_hifen(item,   alvo) {
+      if (item ~ /\[-@[a-z]+-[A-Za-z0-9_-]+\]?$/) return
+      match(item, /@[a-z]+-[A-Za-z0-9_-]+/); alvo = substr(item, RSTART, RLENGTH)
+      print nome ":" FNR ": palavra repetida antes de " alvo ", use [-" alvo "] [" nivel "]"
+    }
+    BEGIN {
+      palavra = "((C|c)apítulos?|(A|a)pêndices?|(T|t)abelas?|(F|f)iguras?|(S|s)e(ção|ções))"
+      ref = "([[]-?)?@(sec|tbl|fig)-[A-Za-z0-9_-]+[]]?"
+    }
     /^```/ { fechar(); bloco = !bloco; next }
     bloco { next }
+    { semcodigo = $0; gsub(/`[^`]*`/, "", semcodigo); repetida(semcodigo) }
     /^## / { fechar(); secao = ($0 ~ /^## (Exemplos|Exerc|Gabarito)/); next }
     /^#/ || /^:::/ { fechar(); next }
     /^[ \t]*$/ { fechar(); next }

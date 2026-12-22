@@ -7,3 +7,10 @@ Valem as regras da seção "Diagramas" acima, com estas a mais para o livro.
 | --- | --- |
 | As figuras do miolo do livro ficam fora da regra dos diagramas de arquitetura | Elas ficam em `codigos-fontes/figuras/`, e `documentacoes/diagramas/` só traz diagrama de arquitetura |
 | A linha da data e o índice de diagramas são conferidos no CI do livro | A regra 8 de arquitetura do repositório central (`codigos-fontes/testes-de-livro/regra-08-diagramas.sh`) |
+
+## Referências cruzadas do livro
+
+| Regra | Como conferir |
+| --- | --- |
+| Capítulo se cita pela referência cruzada, com o hífen (`capítulo [-@sec-...]`), e nunca com o número digitado: o número muda quando a ordem muda | Releitura; o número digitado à mão nenhuma conferência pega |
+| Depois de capítulo, apêndice, seção, tabela ou figura, a referência leva o hífen: o Quarto já escreve a palavra, e sem o hífen o livro sai com "capítulo Capítulo 6" | `codigos-fontes/testes-de-livro/conferir/conferir-citacoes.sh` do repositório central, no job `conferencias`, quando a entrada inclui `citacoes` (o modelo liga só `termos`) |
