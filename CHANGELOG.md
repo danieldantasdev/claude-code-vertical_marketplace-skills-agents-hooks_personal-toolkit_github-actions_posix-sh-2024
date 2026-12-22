@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- As regras da retrospectiva da v2.21.0: a `github-criar-pr` manda rodar `git add -A` antes dos testes (arquivo novo ainda não rastreado passa na máquina e cai no CI) e conferir a lista do que mudar e o `CLAUDE.md` do modelo quando o diff toca `modelos/`, e o `PADROES.md` manda conferir na fonte o texto sobre regra de terceiro.
+
 ## [2.21.0] · Modelo do livro pronto de fábrica - 2026-12-21
 
 ### Adicionado

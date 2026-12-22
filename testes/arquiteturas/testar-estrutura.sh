@@ -382,5 +382,21 @@ done
 grep -qE '\bB0[A-Z0-9]{8}\b|(R|US)\$ *[0-9]|USD' "$dia"/*/*.md && faltou="$faltou (diagrama com ASIN ou valor)"
 if [ -z "$faltou" ]; then ok "o modelo livro/quarto traz os quatro diagramas, no índice, com data, legenda e sem dados do painel"; else falha "modelo livro/quarto, diagramas:$faltou"; fi
 
+# 30. As regras da retrospectiva da v2.21.0: a github-criar-pr manda rodar git add -A antes dos testes e conferir lista-do-que-mudar e o CLAUDE.md do modelo, e o PADROES.md traz as duas regras de texto, cada frase na seção certa
+pr=codigos-fontes/plugins/base/skills/github-criar-pr/SKILL.md
+faltou=""
+testes=$(sed -n '/^6\. \*\*Testes em dia\*\*/,/^7\. /p' "$pr")
+# shellcheck disable=SC2016 # o texto procurado traz crases da skill, que não são expansão
+printf '%s\n' "$testes" | grep -qF 'rodar `git add -A` antes' || faltou="$faltou (git add -A no passo Testes em dia)"
+docs=$(sed -n '/^5\. \*\*Documentação em dia\*\*/,/^6\. /p' "$pr")
+printf '%s\n' "$docs" | grep -qF 'lista-do-que-mudar/*.txt' || faltou="$faltou (lista do que mudar na Documentação em dia)"
+# shellcheck disable=SC2016 # o texto procurado traz crases da skill, que não são expansão
+printf '%s\n' "$docs" | grep -qF 'o `CLAUDE.md` do modelo' || faltou="$faltou (CLAUDE.md do modelo na Documentação em dia)"
+textos=$(sed -n '/^## Nomes e textos/,/^## GitHub/p' PADROES.md)
+printf '%s\n' "$textos" | grep -qF 'regra de terceiro (Amazon, KDP, GitHub) manda conferir a regra atual na fonte' || faltou="$faltou (regra de terceiro no PADROES, em Nomes e textos)"
+# shellcheck disable=SC2016 # o texto procurado traz crases da skill, que não são expansão
+printf '%s\n' "$textos" | grep -qF 'confere, no mesmo PR, `lista-do-que-mudar/*.txt` e o `CLAUDE.md` do modelo' || faltou="$faltou (modelo que traz algo pronto no PADROES, em Nomes e textos)"
+if [ -z "$faltou" ]; then ok "github-criar-pr e PADROES.md trazem as regras da retrospectiva da v2.21.0"; else falha "regras da retrospectiva da v2.21.0 ausentes:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
