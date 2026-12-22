@@ -8,6 +8,9 @@ raiz=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
 script="$raiz/codigos-fontes/testes-de-livro/ajustar-epub.sh"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+# Sem QUARTO_PROJECT_DIR o script lê o _quarto.yml da pasta atual, e o resultado dependeria de onde o teste é chamado
+mkdir -p "$tmp/sem-projeto"
+export QUARTO_PROJECT_DIR="$tmp/sem-projeto"
 falhas=0
 confere() {
   if [ "$1" = "$2" ]; then printf 'ok    %s\n' "$3"; else printf 'FALHA %s (esperado %s, obtido %s)\n' "$3" "$2" "$1"; falhas=$((falhas + 1)); fi
@@ -50,6 +53,16 @@ roda
 confere "$?" 0 "rodar de novo não falha"
 confere "$(unzip -p "$tmp/saida/livro.epub" EPUB/nav.xhtml | grep -c 'epub:type="bodymatter">Início da leitura')" 1 "rodar de novo não repete o marco"
 confere "$(unzip -p "$tmp/saida/livro.epub" EPUB/content.opf | grep -c '<reference type="text"')" 1 "rodar de novo não repete a referência text"
+
+# Chamado de dentro de um livro com partes, vale a pasta do projeto, e não a atual
+mkdir -p "$tmp/outro livro"
+printf 'book:\n  chapters:\n    - part: "I"\n      chapters: [a.qmd]\n' >"$tmp/outro livro/_quarto.yml"
+# Um quarto que falha: se o script ler o _quarto.yml desta pasta, o ajuste sai com erro
+mkdir -p "$tmp/quarto-que-falha"
+printf '#!/bin/sh\nexit 1\n' >"$tmp/quarto-que-falha/quarto"
+chmod +x "$tmp/quarto-que-falha/quarto"
+(cd "$tmp/outro livro" && PATH="$tmp/quarto-que-falha:$PATH" QUARTO_PROJECT_OUTPUT_DIR="$tmp/saida" sh "$script" >"$tmp/saida.txt" 2>&1)
+confere "$?" 0 "de dentro de outro livro com partes, ajusta o mesmo EPUB"
 
 # Caminho com espaço e acento
 mkdir -p "$tmp/pasta com espaço/ação"
