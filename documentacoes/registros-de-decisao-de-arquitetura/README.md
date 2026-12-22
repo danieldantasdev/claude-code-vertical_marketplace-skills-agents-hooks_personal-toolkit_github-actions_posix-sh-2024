@@ -24,3 +24,4 @@ Um ADR registra uma decisão que vale por muito tempo: por que foi tomada, que o
 | [ADR010](ADR010-publicacao-automatica.md) | Publicação automática depois do merge | Aceito |
 | [ADR011](ADR011-testes-dos-livros-no-repositorio-central.md) | Testes dos livros vêm do repositório central | Aceito |
 | [ADR012](ADR012-diagramas-de-arquitetura-em-mermaid.md) | Diagramas de arquitetura em Mermaid, por tipo, em `documentacoes/diagramas` | Aceito |
+| [ADR013](ADR013-gerar-capa-no-repositorio-central.md) | O `gerar-capa.sh` tem a fonte única no repositório central | Aceito |
