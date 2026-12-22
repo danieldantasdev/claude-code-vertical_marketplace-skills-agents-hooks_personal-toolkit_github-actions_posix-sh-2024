@@ -69,6 +69,21 @@ contem "$saida" "::error::documentacoes/diagramas/processos/ruim.md: o Mermaid n
 contem "$saida" "ok    documentacoes/diagramas/processos/fluxo.md" "diagrama reprovado: os outros continuam conferidos"
 
 novo
+mkdir -p "$tmp/p/.central/documentacoes/diagramas/processos"
+printf '# Central\n\n%smermaid\nflowchart TD\n  A --> ERRO\n%s\n' "$cerca" "$cerca" >"$tmp/p/.central/documentacoes/diagramas/processos/central.md"
+roda "$tmp/p"
+confere "$estado" 0 "o checkout do central (.central) dentro do livro fica de fora: sai 0"
+nao_contem "$saida" ".central" "o checkout do central dentro do livro não é conferido nem nomeado"
+
+novo
+mkdir -p "$tmp/.central/livro"
+cp -R "$tmp/p/." "$tmp/.central/livro/"
+roda "$tmp/.central/livro"
+confere "$estado" 0 "livro guardado numa pasta com /.central/ no caminho: sai 0"
+contem "$saida" "2 diagrama(s) renderizam" "livro numa pasta com /.central/ no caminho: os diagramas são conferidos"
+rm -rf "$tmp/.central"
+
+novo
 printf '# Dois\n\n%smermaid\nflowchart TD\n  A --> B\n%s\n\nTexto.\n\n%smermaid\nflowchart TD\n  A --> ERRO\n%s\n' "$cerca" "$cerca" "$cerca" "$cerca" >"$tmp/p/documentacoes/diagramas/processos/dois.md"
 roda "$tmp/p"
 confere "$estado" 1 "dois blocos no arquivo, o segundo reprovado: sai 1"
