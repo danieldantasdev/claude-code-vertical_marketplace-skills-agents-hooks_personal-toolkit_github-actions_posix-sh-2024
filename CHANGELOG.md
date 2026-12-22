@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.32.0] · Partes no índice do EPUB - 2026-12-22
+
 ### Adicionado
 
 - O índice do EPUB agrupa os capítulos por parte (`part:` do `_quarto.yml`), como o do PDF; cada parte abre no seu primeiro capítulo, e livro sem partes não muda. A ordem dos capítulos vem do `quarto inspect`, lido com o `jq`. Se o índice não bater com ela (um arquivo com dois títulos de primeiro nível, por exemplo), o `ajustar-epub.sh` falha com mensagem; parte com arquivo `.qmd` próprio não é suportada, e o índice fica sem as partes, com aviso.
