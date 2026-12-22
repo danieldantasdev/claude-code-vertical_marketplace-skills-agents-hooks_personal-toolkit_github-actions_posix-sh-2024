@@ -4,7 +4,7 @@
 - **Tipo:** contêineres
 - **Assunto:** geração do livro
 - **Descreve:** `codigos-fontes/_quarto.yml`, `codigos-fontes/index.qmd`, `codigos-fontes/capitulos/`, `codigos-fontes/apendices/`, `codigos-fontes/figuras/`, `codigos-fontes/codigo/`, `codigos-fontes/referencias.bib`, `codigos-fontes/templates/`, `codigos-fontes/capa/`
-- **Última conferência:** 2026-12-21
+- **Última conferência:** 2026-12-22
 
 ```mermaid
 flowchart TD
@@ -32,4 +32,4 @@ flowchart TD
     capa -.->|só no EPUB com capa| livro
 ```
 
-**Legenda:** cada caixa é uma pasta ou um arquivo de `codigos-fontes/`; a caixa solta é a saída. Seta cheia é o que entra no livro, e a tracejada é o que só se relaciona com ele: os exemplos de código são citados no texto, sem entrar no EPUB, e a capa só entra no EPUB com a capa dentro, que serve para leitura (a capa que vai à KDP é enviada à parte). O ajuste do EPUB roda depois do `quarto render` e só mexe em EPUB; no PDF não faz nada. As listas de `scripts/` alimentam as conferências de texto e ficam de fora deste desenho.
+**Legenda:** cada caixa é uma pasta ou um arquivo de `codigos-fontes/`; a caixa solta é a saída. Seta cheia é o que entra no livro, e a tracejada é o que só se relaciona com ele: os exemplos de código são citados no texto, sem entrar no EPUB, e a capa só entra no EPUB com a capa dentro, que serve para leitura (a capa que vai à KDP é enviada à parte). O ajuste do EPUB roda depois do `quarto render` e só mexe em EPUB (entre outras coisas, agrupa o índice pelas partes do `_quarto.yml`); no PDF não faz nada. As listas de `scripts/` alimentam as conferências de texto e ficam de fora deste desenho.

@@ -1,5 +1,6 @@
 #!/bin/sh
-# Testes do ajustar-epub.sh com um EPUB mínimo: o marco do começo da leitura entra e o alt sai da div da figura.
+# Testes do ajustar-epub.sh com um EPUB mínimo: o marco do começo da leitura entra, o alt sai da div da figura e o índice
+# ganha as partes do livro. O quarto é simulado (o "quarto inspect" responde o JSON do caso); o jq é o de verdade.
 # Uso: sh testes/unitarios/testar-ajustar-epub.sh
 set -u
 
@@ -69,6 +70,141 @@ mkdir -p "$tmp/semcap" && (cd "$tmp/pacote" && zip -q -X -0 "$tmp/semcap/livro.e
 QUARTO_PROJECT_OUTPUT_DIR="$tmp/semcap" sh "$script" >"$tmp/semcap.txt" 2>&1
 confere "$?" 1 "sem o capítulo de começo, falha"
 confere "$(grep -c 'nenhum capítulo com id="sec-introducao"' "$tmp/semcap.txt")" 1 "sem o capítulo de começo, diz o motivo"
+
+
+# Partes do livro no índice. monta_partes cria o EPUB (título, prefácio, três capítulos, um solto e um apêndice) e o
+# _quarto.yml do projeto; o primeiro argumento troca o endereço da subseção do capítulo 1.
+monta_partes() {
+  rm -rf "$tmp/partes"; mkdir -p "$tmp/partes/pacote/EPUB/text" "$tmp/partes/saida"
+  printf 'application/epub+zip' >"$tmp/partes/pacote/mimetype"
+  {
+    printf '<nav epub:type="toc" id="toc"><ol class="toc"><li id="toc-li-1"><a href="text/ch001.xhtml#p">Prefácio</a></li>'
+    printf '<li id="toc-li-2"><a href="text/ch002.xhtml#sec-introducao">Um</a><ol class="toc"><li id="toc-li-3"><a href="text/ch002.xhtml#%s">1.1</a></li></ol></li>' "${1:-s}"
+    printf '<li id="toc-li-4"><a href="text/ch003.xhtml#b">Dois</a></li><li id="toc-li-5"><a href="text/ch004.xhtml#c">Três</a></li>'
+    printf '<li id="toc-li-6"><a href="text/ch005.xhtml#d">Solto</a></li><li id="toc-li-7"><a href="text/ch006.xhtml#e">Apêndice</a></li></ol></nav>\n'
+    printf '<nav epub:type="landmarks" id="guide"><ol>\n<li><a href="#toc" epub:type="toc">Sumário</a></li>\n</ol></nav>\n'
+  } >"$tmp/partes/pacote/EPUB/nav.xhtml"
+  {
+    printf '<ncx><navMap>\n<navPoint id="navPoint-0"><content src="text/title_page.xhtml" /></navPoint>\n'
+    printf '<navPoint id="navPoint-1"><content src="text/ch001.xhtml#p" /></navPoint>\n'
+    printf '<navPoint id="navPoint-2"><content src="text/ch002.xhtml#sec-introducao" />\n<navPoint id="navPoint-3"><content src="text/ch002.xhtml#%s" /></navPoint>\n</navPoint>\n' "${1:-s}"
+    for n in 4:ch003.xhtml#b 5:ch004.xhtml#c 6:ch005.xhtml#d 7:ch006.xhtml#e; do
+      printf '<navPoint id="navPoint-%s"><content src="text/%s" /></navPoint>\n' "${n%%:*}" "${n#*:}"
+    done
+    printf '</navMap></ncx>\n'
+  } >"$tmp/partes/pacote/EPUB/toc.ncx"
+  printf '<package><guide>\n</guide></package>\n' >"$tmp/partes/pacote/EPUB/content.opf"
+  printf '<section id="sec-introducao"></section>\n' >"$tmp/partes/pacote/EPUB/text/ch002.xhtml"
+  (cd "$tmp/partes/pacote" && zip -q -X -0 "$tmp/partes/saida/l.epub" mimetype && zip -q -X -r -D "$tmp/partes/saida/l.epub" . -x mimetype)
+  printf 'book:\n  chapters:\n    - part: "x"\n' >"$tmp/partes/_quarto.yml"
+  cat >"$tmp/partes/inspect.json" <<'J'
+{"config":{"book":{"render":[
+ {"type":"chapter","file":"index.qmd","depth":0},
+ {"type":"part","text":"Parte I · Antes do C\\#","depth":0},
+ {"type":"chapter","file":"capitulos/01.qmd","depth":1},
+ {"type":"chapter","file":"capitulos/02.ipynb","depth":1},
+ {"type":"part","text":"Parte II <&> \"aspas\"","depth":0},
+ {"type":"chapter","file":"capitulos/03.qmd","depth":1},
+ {"type":"chapter","file":"capitulos/04.qmd","depth":0},
+ {"type":"appendix","text":"Appendices {.unnumbered}","depth":0},
+ {"type":"chapter","file":"apendices/a.qmd","depth":1}
+]}}}
+J
+}
+mkdir "$tmp/bin"
+cat >"$tmp/bin/quarto" <<'Q'
+#!/bin/sh
+[ -z "${FALHAR_QUARTO:-}" ] || exit 1
+[ "$1" = inspect ] || exit 1
+cat "$2/inspect.json"
+Q
+chmod +x "$tmp/bin/quarto"
+troca_json() { jq -c "$1" "$tmp/partes/inspect.json" >"$tmp/partes/novo.json" && mv "$tmp/partes/novo.json" "$tmp/partes/inspect.json"; }
+roda_partes() { PATH="$tmp/bin:$PATH" QUARTO_PROJECT_DIR="$tmp/partes" QUARTO_PROJECT_OUTPUT_DIR="$tmp/partes/saida" sh "$script" >"$tmp/saida.txt" 2>&1; }
+indice() { unzip -p "$tmp/partes/saida/l.epub" "EPUB/$1"; }
+juntas() { indice "$1" | tr -d '\n' | sed 's/  */ /g'; }
+tem() { case "$1" in *"$2"*) echo sim ;; *) echo nao ;; esac; }
+
+monta_partes
+roda_partes
+confere "$?" 0 "agrupa um livro com partes"
+nav=$(juntas nav.xhtml)
+confere "$(tem "$nav" '<li id="toc-li-parte-1"><a href="text/ch002.xhtml#sec-introducao">Parte I · Antes do C#</a><ol class="toc"><li id="toc-li-2">')" sim "nav: a parte aponta para o primeiro capítulo e sai sem a barra do YAML"
+confere "$(tem "$nav" '<a href="text/ch003.xhtml#b">Dois</a></li></ol></li><li id="toc-li-parte-2"><a href="text/ch004.xhtml#c">Parte II &lt;&amp;&gt; &quot;aspas&quot;</a><ol class="toc"><li id="toc-li-5">')" sim "nav: a parte 1 fecha depois do seu último capítulo, e a 2 escapa <, >, & e aspas"
+confere "$(tem "$nav" 'Três</a></li></ol></li><li id="toc-li-6">')" sim "nav: o capítulo solto fica fora das partes"
+confere "$(tem "$nav" 'Solto</a></li><li id="toc-li-7">')" sim "nav: o apêndice fica no primeiro nível"
+confere "$(indice nav.xhtml | grep -o 'toc-li-parte-' | wc -l | tr -d ' ')" 2 "nav: duas partes"
+ncx=$(juntas toc.ncx)
+confere "$(tem "$ncx" '<navPoint id="navPoint-parte-1"> <navLabel> <text>Parte I · Antes do C#</text> </navLabel> <content src="text/ch002.xhtml#sec-introducao" /> <navPoint id="navPoint-2">')" sim "ncx: a parte envolve os capítulos"
+confere "$(tem "$ncx" '<content src="text/ch003.xhtml#b" /></navPoint> </navPoint><navPoint id="navPoint-parte-2">')" sim "ncx: a parte 1 fecha antes da 2"
+confere "$(tem "$ncx" '<content src="text/ch004.xhtml#c" /></navPoint> </navPoint><navPoint id="navPoint-6">')" sim "ncx: o capítulo solto fica fora"
+confere "$(tem "$nav" 'href="text/ch002.xhtml" epub:type="bodymatter">Início da leitura')" sim "o começo da leitura continua no capítulo, e não na parte"
+
+antes=$(indice nav.xhtml; indice toc.ncx)
+roda_partes
+confere "$?" 0 "partes: rodar de novo não falha"
+confere "$(indice nav.xhtml; indice toc.ncx)" "$antes" "partes: rodar de novo não repete o agrupamento"
+
+monta_partes as-tres-parte-1
+roda_partes
+confere "$(indice nav.xhtml | grep -o 'id="toc-li-parte-' | wc -l | tr -d ' ')" 2 "título com \"parte-\" no endereço não conta como já agrupado (nav)"
+confere "$(indice toc.ncx | grep -o 'id="navPoint-parte-' | wc -l | tr -d ' ')" 2 "título com \"parte-\" no endereço não conta como já agrupado (ncx)"
+
+monta_partes
+printf 'book:\n  chapters:\n    - index.qmd\n' >"$tmp/partes/_quarto.yml"
+antes=$(indice toc.ncx)
+FALHAR_QUARTO=1; export FALHAR_QUARTO
+roda_partes
+confere "$?" 0 "livro sem partes: roda, sem chamar o quarto"
+unset FALHAR_QUARTO
+confere "$(indice toc.ncx)" "$antes" "livro sem partes: o toc.ncx não muda"
+confere "$(indice nav.xhtml | grep -c 'toc-li-parte')" 0 "livro sem partes: o nav.xhtml não ganha parte"
+
+# A parte do perfil (_quarto-x.yml) também conta, e a parte que vai até o fim dos capítulos não engole o apêndice.
+monta_partes
+mv "$tmp/partes/_quarto.yml" "$tmp/partes/_quarto-kdp.yml"
+printf 'book:\n' >"$tmp/partes/_quarto.yml"
+troca_json '.config.book.render |= map(if .file == "capitulos/04.qmd" then .depth = 1 else . end)'
+roda_partes
+confere "$?" 0 "partes declaradas só no perfil: roda"
+nav=$(juntas nav.xhtml)
+confere "$(tem "$nav" 'Solto</a></li></ol></li><li id="toc-li-7">')" sim "a última parte fecha antes dos apêndices"
+
+falha_sem_mudar() { # descrição, mensagem esperada
+  antes=$(cksum <"$tmp/partes/saida/l.epub")
+  roda_partes
+  confere "$?" 1 "$1: falha"
+  confere "$(grep -c "$2" "$tmp/saida.txt")" 1 "$1: diz o motivo"
+  confere "$(cksum <"$tmp/partes/saida/l.epub")" "$antes" "$1: o EPUB fica como estava"
+}
+refaz_epub() { (cd "$tmp/partes/pacote" && rm -f "$tmp/partes/saida/l.epub" && zip -q -X -0 "$tmp/partes/saida/l.epub" mimetype && zip -q -X -r -D "$tmp/partes/saida/l.epub" . -x mimetype); }
+
+monta_partes
+troca_json '.config.book.render += [{"type":"chapter","file":"b.qmd","depth":1}]'
+falha_sem_mudar "um capítulo a mais que o índice" 'nav.xhtml não bate com os capítulos'
+monta_partes
+printf '<ncx><navMap>\n<navPoint id="navPoint-1"><content src="text/ch001.xhtml#p" /></navPoint>\n</navMap></ncx>\n' >"$tmp/partes/pacote/EPUB/toc.ncx"
+refaz_epub
+falha_sem_mudar "só o toc.ncx não bate" 'toc.ncx não bate com os capítulos'
+monta_partes
+rm "$tmp/partes/pacote/EPUB/toc.ncx"
+refaz_epub
+falha_sem_mudar "EPUB sem toc.ncx" 'sem toc.ncx'
+monta_partes
+FALHAR_QUARTO=1; export FALHAR_QUARTO
+falha_sem_mudar "o quarto inspect falha" 'o quarto inspect falhou'
+unset FALHAR_QUARTO
+monta_partes
+printf 'não é json' >"$tmp/partes/inspect.json"
+falha_sem_mudar "saída do quarto que não é JSON" 'não é o JSON esperado'
+
+monta_partes
+troca_json '.config.book.render |= map(if .type == "part" then {type:"part",file:"p.qmd",depth:0} else . end)'
+antes=$(indice toc.ncx)
+roda_partes
+confere "$?" 0 "parte com arquivo próprio não derruba o livro"
+confere "$(grep -c 'parte com arquivo próprio (p.qmd) não é suportada' "$tmp/saida.txt")" 1 "parte com arquivo próprio: avisa"
+confere "$(indice toc.ncx)" "$antes" "parte com arquivo próprio: o índice não muda"
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
