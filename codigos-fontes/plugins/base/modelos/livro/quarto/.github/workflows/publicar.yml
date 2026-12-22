@@ -27,3 +27,7 @@ jobs:
       pasta: codigos-fontes
       publicar-release: true
       tag: ${{ needs.publicar.outputs.tag }}
+      # Capa do EPUB: descomente a linha abaixo quando a capa estiver em codigos-fontes/capa/ (o caminho é relativo à pasta do livro).
+      # Gera também um EPUB com a capa dentro, só para ler. O EPUB que vai à KDP é o outro, sem a capa: a capa vai à
+      # parte, no painel da KDP. Confira na KDP se ela ainda aceita o EPUB sem a capa dentro, com a capa enviada à parte.
+      # capa-do-epub: capa/capa.jpg

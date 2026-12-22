@@ -312,7 +312,7 @@ if [ -f "$claude" ]; then
   # cada .yml ou .sh citado entre crases existe (pelo nome do arquivo) no modelo do livro, nos workflows ou nos testes de livro do central
   # shellcheck disable=SC2016 # a crase do padrão é literal
   for citado in $(grep -o '`[^`]*\.\(yml\|sh\)`' "$claude" | tr -d '`' | sort -u); do
-    achado=$(find "$modelo/livro/quarto/.github" .github/workflows codigos-fontes/testes-de-livro -name "$(basename "$citado")" 2>/dev/null)
+    achado=$(find "$modelo/livro/quarto/.github" "$modelo/livro/quarto/codigos-fontes" .github/workflows codigos-fontes/testes-de-livro -name "$(basename "$citado")" 2>/dev/null)
     [ -n "$achado" ] || faltou="$faltou (arquivo citado que não existe: $citado)"
   done
   if [ -z "$faltou" ] && [ -z "$longas" ]; then ok "o CLAUDE.md do modelo livro/quarto é curto, com título, Project, Comandos e Onde cada coisa roda, e só cita arquivos que existem"; else falha "CLAUDE.md do modelo livro/quarto:${faltou}${longas:+ linhas com mais de 400 bytes:$longas}"; fi
@@ -353,6 +353,20 @@ done
 grep -q '^\*\*/\*\.quarto_ipynb$' "$livro/gitignore.extra" || faltou="$faltou gitignore.extra(**/*.quarto_ipynb)"
 sed -n '/^  testes:/,$p' "$livro/.github/workflows/livro.yml" | grep -q '^      conferencias: termos$' || faltou="$faltou livro.yml(conferencias: termos no job testes)"
 if [ -z "$faltou" ]; then ok "o modelo livro/quarto traz as listas das conferências, a pasta de apêndices, o .gitignore do Quarto e a conferência dos termos ligada"; else falha "modelo livro/quarto sem:$faltou"; fi
+
+# 28. O modelo livro/quarto traz o ajustar-epub.sh igual ao do central, ligado por post-render no _quarto.yml, a capa-do-epub comentada nos dois workflows e o publicacao-kdp.md com a regra do que não se escreve num repositório público
+livro=$modelo/livro/quarto
+faltou=""
+cmp -s "$livro/codigos-fontes/templates/ajustar-epub.sh" codigos-fontes/testes-de-livro/ajustar-epub.sh || faltou="$faltou templates/ajustar-epub.sh(diferente do central ou ausente)"
+[ -x "$livro/codigos-fontes/templates/ajustar-epub.sh" ] || faltou="$faltou templates/ajustar-epub.sh(sem permissão de execução)"
+grep -q '^  post-render: templates/ajustar-epub.sh$' "$livro/codigos-fontes/_quarto.yml" || faltou="$faltou _quarto.yml(post-render)"
+for fluxo in livro publicar; do
+  grep -q '^      # capa-do-epub: capa/capa.jpg$' "$livro/.github/workflows/$fluxo.yml" || faltou="$faltou $fluxo.yml(capa-do-epub comentada)"
+  grep -q '^      capa-do-epub:' "$livro/.github/workflows/$fluxo.yml" && faltou="$faltou $fluxo.yml(capa-do-epub ligada sem capa)"
+done
+kdp=$livro/documentacoes/publicacao-kdp.md
+{ [ -f "$kdp" ] && grep -q '^## O que não escrever aqui$' "$kdp" && grep -q 'ASIN' "$kdp" && grep -q '^## Metadados$' "$kdp" && grep -q '^## Decisões$' "$kdp"; } || faltou="$faltou documentacoes/publicacao-kdp.md(regra, Metadados e Decisões)"
+if [ -z "$faltou" ]; then ok "o modelo livro/quarto traz o ajustar-epub igual ao do central, a capa comentada nos workflows e o publicacao-kdp.md"; else falha "modelo livro/quarto sem:$faltou"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
