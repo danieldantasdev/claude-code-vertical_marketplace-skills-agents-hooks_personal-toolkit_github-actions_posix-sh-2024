@@ -142,7 +142,7 @@ for ferramenta in shellcheck actionlint; do
 done
 
 # 14. Execução antiga de PR é cancelada: todo job dos modelos que rodam em PR e o ci.yml têm concurrency com cancelamento só em pull_request; o publicar nunca cancela
-for modelo in changelog ci-dotnet ci-node livro-quarto testes-livro verificar-links; do
+for modelo in changelog ci-dotnet ci-node estrutura livro-quarto testes-livro verificar-links; do
   arq=".github/workflows/modelo-$modelo.yml"
   jobs=$(awk '/^jobs:/ { dentro = 1; next } dentro && /^  [a-z][a-z0-9-]*:$/ { n++ } END { print n + 0 }' "$arq")
   com=$(grep -c "^      cancel-in-progress: \${{ github.event_name == 'pull_request' }}$" "$arq" || true)
@@ -397,6 +397,22 @@ printf '%s\n' "$textos" | grep -qF 'regra de terceiro (Amazon, KDP, GitHub) mand
 # shellcheck disable=SC2016 # o texto procurado traz crases da skill, que não são expansão
 printf '%s\n' "$textos" | grep -qF 'confere, no mesmo PR, `lista-do-que-mudar/*.txt` e o `CLAUDE.md` do modelo' || faltou="$faltou (modelo que traz algo pronto no PADROES, em Nomes e textos)"
 if [ -z "$faltou" ]; then ok "github-criar-pr e PADROES.md trazem as regras da retrospectiva da v2.21.0"; else falha "regras da retrospectiva da v2.21.0 ausentes:$faltou"; fi
+
+# 31. O modelo comum traz o estrutura.yml, que só chama o modelo-estrutura.yml@v2; o modelo reutilizável tem as duas entradas com padrão (aviso e v2), traz o script do central e o script existe com teste
+comum=$modelo/comum/.github/workflows/estrutura.yml
+reutilizavel=.github/workflows/modelo-estrutura.yml
+faltou=""
+[ -f "$comum" ] || faltou="$faltou (estrutura.yml ausente no modelo comum)"
+grep -q '^    uses: {{MARKETPLACE_REPO}}/.github/workflows/modelo-estrutura.yml@v2$' "$comum" 2>/dev/null || faltou="$faltou (estrutura.yml não chama modelo-estrutura.yml@v2)"
+grep -q '^  pull_request:$' "$comum" 2>/dev/null || faltou="$faltou (estrutura.yml sem pull_request)"
+[ -f "$reutilizavel" ] || faltou="$faltou (modelo-estrutura.yml ausente)"
+for entrada in estrutura-obrigatoria versao-do-central; do
+  sed -n '/^    inputs:/,/^permissions:/p' "$reutilizavel" | sed -n "/^      $entrada:/,/^      [a-z]/p" | grep -q '^        default: ' || faltou="$faltou (entrada $entrada sem padrão)"
+done
+sed -n '/^      estrutura-obrigatoria:/,/^      versao-do-central:/p' "$reutilizavel" | grep -q '^        default: false$' || faltou="$faltou (estrutura-obrigatoria deve ter padrão false)"
+grep -q 'conferir-estrutura-do-projeto.sh' "$reutilizavel" 2>/dev/null || faltou="$faltou (modelo-estrutura.yml sem o script)"
+[ -f codigos-fontes/workflows/conferir-estrutura-do-projeto.sh ] && [ -f testes/unitarios/testar-conferir-estrutura-do-projeto.sh ] && [ -f testes/unitarios/testar-estrutura-modelo.sh ] || faltou="$faltou (script ou testes ausentes)"
+if [ -z "$faltou" ]; then ok "o modelo comum chama o modelo-estrutura.yml@v2, que traz o script do central, com padrão de aviso e testes"; else falha "estrutura do projeto novo:$faltou"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
