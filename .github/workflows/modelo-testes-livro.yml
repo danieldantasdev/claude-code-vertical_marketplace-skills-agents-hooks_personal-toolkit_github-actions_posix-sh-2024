@@ -1,11 +1,14 @@
 # Workflow reutilizável: roda os testes de um livro, em três jobs (unitários, de integração e de
-# arquitetura). Os testes de cada livro ficam no repositório dele, em testes/unitarios/,
+# arquitetura) e dois opcionais (conferências de texto e diagramas). Os testes de cada livro ficam no repositório dele, em testes/unitarios/,
 # testes/integracoes/ e testes/arquiteturas/; as regras de arquitetura vêm deste repositório
 # (codigos-fontes/testes-de-livro/). Pasta sem testes avisa e passa, para o CI de um livro novo
 # não nascer vermelho.
-# Com conferencias preenchida ("todas" ou os nomes, como "termos aspas"), um quarto job roda as conferências de texto
-# (conferir/ deste repositório) na raiz do livro. Diferente dos outros três, ele não avisa e passa: o livro sem os arquivos
+# Com conferencias preenchida ("todas" ou os nomes, como "termos aspas"), um job opcional roda as conferências de texto
+# (conferir/ deste repositório) na raiz do livro. Diferente dos três primeiros, ele não avisa e passa: o livro sem os arquivos
 # que as conferências leem reprova.
+# Com diagramas: true, outro job opcional renderiza os diagramas Mermaid do livro com o mmdc (conferir-diagramas.sh deste
+# repositório). A entrada exige a versão do central que ignora o .central do checkout (v2.29.0 ou mais nova): a v2 anterior
+# renderizaria também os diagramas do central.
 # Uso no repositório do livro:
 #   jobs:
 #     testes:
@@ -34,6 +37,10 @@ on:
         default: false
       regra-capa:
         description: "Liga a regra de arquitetura da capa: a cópia do gerar-capa.sh do livro (codigos-fontes/capa/gerar-capa.sh) tem de ser igual à do repositório central (ADR013)"
+        type: boolean
+        default: false
+      diagramas:
+        description: "Liga o job diagramas: renderiza com o mmdc (CLI do Mermaid) todo bloco mermaid de documentacoes/diagramas/<tipo>/*.md do livro e reprova o que o Mermaid não aceita; a pasta documentacoes/diagramas/ vem do livro, e sem ela o job avisa que não achou diagrama; exige a versao-do-central v2.29.0 ou mais nova"
         type: boolean
         default: false
       conferencias:
@@ -126,3 +133,32 @@ jobs:
         run: |
           # shellcheck disable=SC2086 # os nomes das conferências são palavras separadas por espaço, de propósito
           sh .central/codigos-fontes/testes-de-livro/executar-conferencias.sh . $CONFERENCIAS
+
+  diagramas:
+    if: inputs.diagramas
+    concurrency:
+      group: ${{ github.workflow }}-modelo-testes-livro-diagramas-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024
+          ref: ${{ inputs.versao-do-central }}
+          path: .central
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/puppeteer
+          key: puppeteer-mermaid-cli-12.2.0-${{ runner.os }}
+      - name: Diagramas Mermaid renderizam (mmdc)
+        shell: sh
+        env:
+          MMDC_PUPPETEER_CONFIG: ${{ runner.temp }}/puppeteer.json
+        run: |
+          npm install --global @mermaid-js/mermaid-cli@12.2.0
+          printf '%s\n' '{"args":["--no-sandbox"]}' >"$MMDC_PUPPETEER_CONFIG"
+          sh .central/codigos-fontes/workflows/conferir-diagramas.sh --exigir .

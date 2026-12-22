@@ -1,8 +1,9 @@
 #!/bin/sh
 # Confere que os diagramas Mermaid do projeto renderizam: extrai cada bloco mermaid de cada arquivo
 # documentacoes/diagramas/<tipo>/*.md (o README.md do índice fica de fora, e os diagramas dos modelos de
-# projeto entram) e roda a CLI do Mermaid (mmdc) sobre ele. A regra 8 de arquitetura confere o índice e a data;
-# este script confere a sintaxe, que só o Mermaid sabe dizer.
+# projeto entram) e roda a CLI do Mermaid (mmdc) sobre ele. A pasta .central, o checkout deste repositório
+# dentro de um livro no CI (na raiz), fica de fora. A regra 8 de arquitetura confere o índice e a data; este script
+# confere a sintaxe, que só o Mermaid sabe dizer.
 # POSIX sh.
 #
 # Uso: conferir-diagramas.sh [--exigir] [raiz-do-projeto]   (padrão: a pasta atual)
@@ -46,11 +47,14 @@ renderiza() {
 achou=0
 achado() { printf '::error::%s\n' "$1"; achou=1; }
 
-find "$raiz" -path '*/documentacoes/diagramas/*/*.md' ! -path '*/.git/*' ! -path '*/node_modules/*' | LC_ALL=C sort >"$tmp/lista.txt" \
-  || erro "o find falhou"
+# o find roda dentro da raiz, e os filtros valem para o caminho relativo: um livro guardado numa pasta com
+# /.central/ no caminho não some da lista
+(cd "$raiz" && find . -path '*/documentacoes/diagramas/*/*.md' ! -path '*/.git/*' ! -path '*/node_modules/*' ! -path './.central/*') \
+  | LC_ALL=C sort >"$tmp/lista.txt" || erro "o find falhou"
 total=0
-while IFS= read -r arquivo; do
-  nome=${arquivo#"$raiz"/}
+while IFS= read -r relativo; do
+  nome=${relativo#./}
+  arquivo=$raiz/$nome
   rm -f "$tmp"/bloco-*.mmd
   # cada bloco mermaid do arquivo vai para $tmp/bloco-N.mmd, em ordem
   awk -v dir="$tmp" '/^```mermaid[[:space:]]*$/ && !dentro { dentro = 1; n++; arq = dir "/bloco-" n ".mmd"; printf "" > arq; next }

@@ -4,6 +4,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.29.0] · Diagramas conferidos nos livros - 2026-12-22
+
+### Adicionado
+
+- O `modelo-testes-livro.yml` ganha a entrada `diagramas` (desligada por padrão): com `diagramas: true`, um job renderiza com o `mmdc` os diagramas Mermaid do livro e reprova o que o Mermaid não aceita. O `conferir-diagramas.sh` deixa de fora a pasta `.central`, o checkout do central dentro do livro; a entrada exige a versão do central que traz essa exclusão (v2.29.0 ou mais nova), e o livro só a liga depois de a `v2` chegar lá. A regra 38 de arquitetura confere a entrada, o `if` e a versão do `mermaid-cli`, que tem de ser a do `ci.yml`.
+
 ## [2.28.0] · Diagramas conferidos no CI - 2026-12-22
 
 ### Adicionado
