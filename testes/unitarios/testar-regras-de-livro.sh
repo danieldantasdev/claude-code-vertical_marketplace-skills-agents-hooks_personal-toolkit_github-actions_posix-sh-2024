@@ -63,7 +63,7 @@ roda() {
 }
 menciona() { grep -c -- "$1" "$tmp/saida" || true; }
 
-for regra in regra-01-raiz regra-02-chaves regra-03-capitulos regra-04-exemplos-e-testes regra-05-independencia regra-06-figuras regra-07-marcas-de-processo regra-08-diagramas; do
+for regra in regra-01-raiz regra-02-chaves regra-03-capitulos regra-04-exemplos-e-testes regra-05-independencia regra-06-figuras regra-07-marcas-de-processo regra-08-diagramas regra-09-capa; do
   caso; confere "$(roda "$regra.sh")" 0 "$regra: livro de mentira passa"
 done
 
@@ -144,5 +144,27 @@ caso; rm "$tmp/caso/documentacoes/diagramas/README.md"
 confere "$(roda regra-08-diagramas.sh)" 1 "regra 8: pasta de diagramas sem índice reprova"
 caso; rm -rf "$tmp/caso/documentacoes/diagramas"
 confere "$(roda regra-08-diagramas.sh)" 0 "regra 8: sem a pasta de diagramas passa"
+
+# 9. capa (opcional): a cópia do gerar-capa.sh é igual à do central
+roda_ligada() { # roda a regra 9 ligada no caso atual e devolve o status
+  (cd "$tmp/caso" && rm -rf .git && git init -q && git add -A)
+  REGRA_CAPA=1 sh "$regras/regra-09-capa.sh" "$tmp/caso" ${1:+"$1"} >"$tmp/saida" 2>&1
+  echo $?
+}
+caso; mkdir -p "$tmp/caso/codigos-fontes/capa"; printf '#!/bin/sh\n# antigo\n' >"$tmp/caso/codigos-fontes/capa/gerar-capa.sh"
+confere "$(roda regra-09-capa.sh)" 0 "regra 9: desligada por padrão, não reprova"
+confere "$(roda_ligada)" 1 "regra 9: ligada, a cópia diferente reprova"
+confere "$(menciona 'difere do gerar-capa.sh do central')" 1 "regra 9: a mensagem diz o que fazer"
+caso; mkdir -p "$tmp/caso/codigos-fontes/capa"; cp "$regras/gerar-capa.sh" "$tmp/caso/codigos-fontes/capa/gerar-capa.sh"
+confere "$(roda_ligada)" 0 "regra 9: ligada, a cópia igual passa"
+confere "$(menciona 'é igual ao do central')" 1 "regra 9: a mensagem confirma a igualdade"
+caso
+confere "$(roda_ligada)" 0 "regra 9: ligada, sem cópia no livro passa"
+caso; mkdir -p "$tmp/caso/codigos-fontes/capa"; printf '#!/bin/sh\n# antigo\n' >"$tmp/caso/codigos-fontes/capa/gerar-capa.sh"
+(cd "$tmp/caso" && rm -rf .git && git init -q && git add -A)
+REGRAS_OPCIONAIS=1 sh "$regras/regra-09-capa.sh" "$tmp/caso" >"$tmp/saida" 2>&1
+confere "$?" 0 "regra 9: ligar só o REGRAS_OPCIONAIS não a liga"
+caso; mkdir -p "$tmp/caso/outra/capa"; printf '#!/bin/sh\n# antigo\n' >"$tmp/caso/outra/capa/gerar-capa.sh"
+confere "$(roda_ligada outra)" 1 "regra 9: com a pasta do Quarto diferente, a cópia diferente reprova"
 
 exit "$falhas"
