@@ -6,12 +6,14 @@
 #
 # Uso: montar-kit.sh --destino PASTA --licenca reservados|agpl-3.0|mit --nome NOME --descricao TEXTO
 #        [--tipo backend/dotnet|frontend/node|livro/quarto] [--projeto NUMERO] [--marketplace REPO]
+#        [--pasta-ci PASTA]  pasta do projeto no ci.yml (padrão: codigos-fontes)
+#        [--adocao sim]      repositório que já existe: o ADR001 não afirma o que a adoção pode não aplicar
 
 set -eu
 
 erro() { printf 'erro: %s\n' "$1" >&2; exit 1; }
 
-destino="" tipo="" licenca="" nome="" descricao="" projeto="(preencher: número do Project)"
+destino="" pasta_ci="" adocao="" tipo="" licenca="" nome="" descricao="" projeto="(preencher: número do Project)"
 marketplace="danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024"
 MARKETPLACE_NOME="danieldantasdev"
 while [ $# -gt 0 ]; do
@@ -24,6 +26,8 @@ while [ $# -gt 0 ]; do
     --descricao) descricao=$2 ;;
     --projeto) projeto=$2 ;;
     --marketplace) marketplace=$2 ;;
+    --pasta-ci) pasta_ci=$2 ;;
+    --adocao) adocao=$2 ;;
     *) erro "opção desconhecida: $1" ;;
   esac
   shift 2
@@ -57,6 +61,20 @@ for extra in padroes.extra:PADROES.md glossario.extra:documentacoes/glossario.md
     rm "$destino/$origem"
   fi
 done
+
+adr=documentacoes/registros-de-decisao-de-arquitetura/ADR001-adota-o-kit-do-repositorio-central.md
+[ "$adocao" != sim ] || cp "$base_dir/../github-adotar-repositorio/adr001.md" "$destino/$adr"
+ci="$destino/.github/workflows/ci.yml"
+pasta_ci=${pasta_ci#./}
+[ "$pasta_ci" = / ] || pasta_ci=${pasta_ci%/}
+# Aspas e barra invertida mudariam de sentido dentro da string do YAML
+case "$pasta_ci" in *'"'* | *\\* | *'
+'*) erro "pasta do CI com aspas, barra invertida ou quebra de linha: $pasta_ci" ;; esac
+if [ -n "$pasta_ci" ] && [ "$pasta_ci" != codigos-fontes ] && [ -f "$ci" ]; then
+  alvo_ci=$(printf '%s' "$pasta_ci" | sed 's/[&#\\]/\\&/g')
+  sed -E -e "s#^( *(pasta|caminho): )codigos-fontes *\$#\\1\"$alvo_ci\"#" -e "s#codigos-fontes/#$alvo_ci/#g" "$ci" >"$ci.tmp"
+  mv "$ci.tmp" "$ci"
+fi
 
 # 2. Preenche os marcadores {{...}} nos arquivos de texto
 escapar() { printf '%s' "$1" | sed 's/[&|\\]/\\&/g'; }

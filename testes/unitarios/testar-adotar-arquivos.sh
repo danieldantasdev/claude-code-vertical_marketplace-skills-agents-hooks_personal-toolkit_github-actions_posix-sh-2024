@@ -129,6 +129,89 @@ r=$(novo livro-no-lugar); mkdir -p "$r/codigos-fontes"; printf 'meu\n' >"$r/codi
 roda plano "$r" "$livro" >"$tmp/p8"
 confere "$(estado "$tmp/p8" codigos-fontes/_quarto.yml) $(estado "$tmp/p8" .github/workflows/livro.yml)" "difere criar" "livro em codigos-fontes/: os dois entram"
 
+# pasta do projeto, e o ci.yml que passaria sem testar nada
+node="$tmp/kit-node"
+sh "$montar" --destino "$node" --tipo frontend/node --licenca reservados --nome app --descricao "um app" >/dev/null
+r=$(novo raiz); : >"$r/package.json"
+confere "$(roda pasta "$r" frontend/node)" . "projeto na raiz"
+roda plano "$r" "$node" >"$tmp/c1"
+confere "$(estado "$tmp/c1" .github/workflows/ci.yml)" bloqueado "código na raiz: o ci de codigos-fontes/ fica bloqueado"
+confere "$(sai criar "$r" "$node" .github/workflows/ci.yml)" 1 "o ci bloqueado não é copiado"
+certo="$tmp/kit-raiz"
+sh "$montar" --destino "$certo" --tipo frontend/node --licenca reservados --nome app --descricao "um app" --pasta-ci . >/dev/null
+confere "$(grep -c '^ *pasta: "\."$' "$certo/.github/workflows/ci.yml")" 1 "--pasta-ci aponta o ci para a raiz"
+roda plano "$r" "$certo" >"$tmp/c2"
+confere "$(estado "$tmp/c2" .github/workflows/ci.yml)" criar "com a pasta certa, o ci entra"
+r=$(novo no-lugar); mkdir -p "$r/codigos-fontes"; : >"$r/codigos-fontes/package.json"; : >"$r/package.json"
+confere "$(roda pasta "$r" frontend/node | tr '\n' ' ')" ". codigos-fontes " "raiz e codigos-fontes/ com projeto: a skill pergunta"
+roda plano "$r" "$node" >"$tmp/c3"
+confere "$(estado "$tmp/c3" .github/workflows/ci.yml)" criar "projeto em codigos-fontes/: o ci padrão entra"
+r=$(novo sub); mkdir -p "$r/minha app"; : >"$r/minha app/package.json"
+confere "$(roda pasta "$r" frontend/node)" "minha app" "uma pasta só, com espaço"
+sh "$montar" --destino "$tmp/kit-sub" --tipo frontend/node --licenca reservados --nome app --descricao "um app" --pasta-ci "minha app" >/dev/null
+roda plano "$r" "$tmp/kit-sub" >"$tmp/c4"
+confere "$(estado "$tmp/c4" .github/workflows/ci.yml)" criar "ci apontando para pasta com espaço"
+mkdir -p "$r/outra"; : >"$r/outra/package.json"
+confere "$(roda pasta "$r" frontend/node | wc -l | tr -d ' ')" 2 "duas pastas: a skill pergunta"
+r=$(novo sem-projeto)
+confere "$(roda pasta "$r" frontend/node)" "" "sem projeto, sem pasta"
+roda plano "$r" "$node" >"$tmp/c5"
+confere "$(estado "$tmp/c5" .github/workflows/ci.yml)" criar "sem projeto, o ci padrão entra"
+r=$(novo solucao); mkdir -p "$r/src/Loja"; : >"$r/Loja.sln"; : >"$r/src/Loja/Loja.csproj"
+confere "$(roda pasta "$r" backend/dotnet)" . "dotnet: a solução vale antes dos projetos"
+sh "$montar" --destino "$tmp/kit-net" --tipo backend/dotnet --licenca reservados --nome app --descricao "um app" >/dev/null
+roda plano "$r" "$tmp/kit-net" >"$tmp/c6"
+confere "$(estado "$tmp/c6" .github/workflows/ci.yml)" bloqueado "dotnet: solução na raiz bloqueia o ci de codigos-fontes/"
+
+# o que não pode pegar: ferramenta à parte, arquivo ignorado e raiz chamada bin
+r=$(novo ferramenta); mkdir -p "$r/codigos-fontes" "$r/tools/gen"; : >"$r/codigos-fontes/App.csproj"; : >"$r/tools/gen/Gen.sln"
+confere "$(roda pasta "$r" backend/dotnet | tr '\n' ' ')" "codigos-fontes tools/gen " "solução de ferramenta não esconde o projeto"
+r=$(novo ignorados); git -C "$r" init -q; printf 'dist/\n.next/\n' >"$r/.gitignore"; mkdir -p "$r/dist" "$r/web/.next"
+: >"$r/dist/package.json"; : >"$r/web/package.json"; : >"$r/web/.next/package.json"
+confere "$(roda pasta "$r" frontend/node)" web "package.json ignorado pelo git não conta"
+r=$(novo bin); : >"$r/package.json"
+confere "$(roda pasta "$r" frontend/node)" . "raiz chamada bin não é podada"
+
+# pasta do CI: normalizada, e recusada quando mudaria o YAML
+for escrita in "./app" "app/"; do
+  sh "$montar" --destino "$tmp/kit-norm" --tipo frontend/node --licenca mit --nome a --descricao b --pasta-ci "$escrita" >/dev/null
+  confere "$(grep -c '^ *pasta: "app"$' "$tmp/kit-norm/.github/workflows/ci.yml")" 1 "--pasta-ci $escrita vira app"
+done
+for ruim in 'a"b' 'a\b'; do
+  confere "$(sh "$montar" --destino "$tmp/kit-ruim" --tipo frontend/node --licenca mit --nome a --descricao b --pasta-ci "$ruim" >/dev/null 2>&1 && echo 0 || echo 1)" 1 "--pasta-ci $ruim é recusado"
+done
+
+# repositório criado pelo kit: a adoção não quer trocar o ADR001
+r=$(novo criado); roda plano "$r" "$kit" >"$tmp/k0"
+# shellcheck disable=SC2046 # um argumento por caminho, e nenhum do kit tem espaço
+roda criar "$r" "$kit" $(cut -f2 "$tmp/k0") >/dev/null
+sh "$montar" --destino "$tmp/kit-depois" --licenca agpl-3.0 --nome loja --descricao "uma loja" --adocao sim >/dev/null
+roda plano "$r" "$tmp/kit-depois" >"$tmp/k1"
+confere "$(grep -vc '^igual	' "$tmp/k1" || true)" 0 "repositório criado pelo kit: tudo igual, inclusive o ADR001"
+
+# o ADR001 da adoção não afirma o que pode não ter sido aplicado; o da criação não muda
+sh "$montar" --destino "$tmp/kit-adocao" --licenca reservados --nome app --descricao "um app" --adocao sim >/dev/null
+adr=documentacoes/registros-de-decisao-de-arquitetura/ADR001-adota-o-kit-do-repositorio-central.md
+confere "$(grep -c 'Licença: a do arquivo de licença deste repositório' "$tmp/kit-adocao/$adr")" 1 "adoção: a licença é a do repositório"
+confere "$(grep -c 'sem esse arquivo, a publicação é manual' "$tmp/kit-adocao/$adr")" 1 "adoção: o publicar é condicional"
+confere "$(grep -c 'nasceu da skill' "$tmp/kit-adocao/$adr")" 0 "adoção: o repositório não nasceu do kit"
+confere "$(grep -c 'nasceu da skill' "$kit/$adr")" 1 "criação: o ADR001 continua o mesmo"
+confere "$(grep -c '{{' "$tmp/kit-adocao/$adr" || true)" 0 "adoção: sem marcador sobrando"
+
+confere "$(tabela() { grep -o '^| \[ADR[0-9]*\]([^)]*)' "$1"; }; tabela "$tmp/kit-adocao/$adr")" "$(grep -o '^| \[ADR[0-9]*\]([^)]*)' "$kit/$adr")" "os dois ADR001 citam os mesmos registros"
+
+# a maior versão já usada
+r=$(novo versoes); git -C "$r" init -q; git -C "$r" commit -q --allow-empty -m x
+confere "$(roda versao "$r")" "" "sem tag nem CHANGELOG"
+printf '## [1.2.0] - 2024-03-10\n' >"$r/CHANGELOG.md"
+confere "$(roda versao "$r")" v1.2.0 "CHANGELOG sem tag"
+printf '## [1.0.0] - 2023-01-01\n\n## [1.3.0] - 2024-03-10\n' >"$r/CHANGELOG.md"
+confere "$(roda versao "$r")" v1.3.0 "CHANGELOG em ordem crescente: vale a maior"
+git -C "$r" tag 1.4.0
+confere "$(roda versao "$r")" v1.4.0 "tag sem v"
+git -C "$r" tag v0.9.0; git -C "$r" tag v1.10.0
+confere "$(roda versao "$r")" v1.10.0 "a tag maior vale, em ordem numérica"
+
 # livro: o conteúdo de exemplo fica de fora; o que configura o livro entra
 r=$(novo livro-antigo); mkdir -p "$r/codigos-fontes"; printf 'meu\n' >"$r/codigos-fontes/_quarto.yml"
 roda plano "$r" "$livro" >"$tmp/p5"

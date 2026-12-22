@@ -11,7 +11,7 @@ O caminho do repositório novo está em [do repositório vazio à primeira taref
 ```mermaid
 flowchart TD
     pedido{{"Daniel pede a adoção"}} --> tipo{{"Daniel confirma o tipo"}}
-    tipo --> plano[["Plano, só leitura:<br/>arquivos, GitHub e risco de release"]]
+    tipo --> plano[["Plano, só leitura:<br/>pasta do projeto, arquivos,<br/>GitHub e risco de release"]]
     plano --> confirma{{"Daniel confirma o plano"}}
     confirma --> difere{{"Arquivo que difere:<br/>manter, juntar ou substituir"}}
     difere --> tarefa["Tarefa, milestone e branch"]

@@ -62,6 +62,11 @@ done
 confere "$(PATH="$tmp/bin:$PATH" APAGAR=null sh "$script" dono/repo >/dev/null 2>&1 && echo 0 || echo 1)" 1 "sem permissão para ler as configurações: erro"
 confere "$(sai dono/repo tipo/nenhum)" 1 "tipo desconhecido: erro"
 
+printf 'bug\n' >"$ROTULOS_ATUAIS"
+roda dono/repo frontend/node >"$tmp/saida"
+confere "$(item rotulo-falta | LC_ALL=C sort | uniq -d | wc -l | tr -d ' ')" 0 "rótulo que está no comum e no tipo sai uma vez"
+confere "$(item rotulo-falta | grep -c . )" "$(cat "$rotulos/comum.tsv" "$rotulos/frontend/node.tsv" | cut -f1 | grep . | LC_ALL=C sort -u | wc -l | tr -d ' ')" "nenhum rótulo some ao tirar os repetidos"
+
 aplicar="$skills/github-criar-repositorio/aplicar-rotulos.sh"
 printf 'meu rótulo\n' >"$ROTULOS_ATUAIS"
 : >"$CHAMADAS"; PATH="$tmp/bin:$PATH" sh "$aplicar" --manter-extras dono/repo sem-tipo >/dev/null 2>&1

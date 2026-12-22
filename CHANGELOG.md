@@ -4,6 +4,11 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Corrigido
+- Adoção: com o código fora de `codigos-fontes/`, o `ci.yml` deixava o repositório verde sem testar nada. Agora a skill acha a pasta do projeto e aponta o CI para lá, e o plano bloqueia o `ci.yml` que miraria numa pasta vazia.
+- Adoção: o ADR001 não afirma mais uma licença nem o `publicar` que a adoção pode não ter aplicado.
+- Adoção: a skill manda ler o comando de teste antes de rodá-lo, considera o `CHANGELOG.md` na versão da milestone e revê o `publicar.yml` quando o CHANGELOG é trocado; a lista de rótulos que faltam não repete nomes.
+
 ## [2.35.0] · Diagnóstico de repositório antigo - 2026-12-22
 
 ### Adicionado

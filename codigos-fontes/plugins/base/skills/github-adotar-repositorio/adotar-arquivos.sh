@@ -5,10 +5,17 @@
 #
 # Uso: adotar-arquivos.sh tipo REPO
 #        imprime os tipos com indício no repositório, um por linha (nada, se não houver)
+#      adotar-arquivos.sh pasta REPO TIPO
+#        as pastas com projeto, para o ci.yml (--pasta-ci do montar-kit.sh): uma linha é a pasta; mais de uma,
+#        é preciso perguntar; nada, se não houver projeto. Arquivo ignorado pelo git não conta
+#      adotar-arquivos.sh versao REPO
+#        a maior versão já usada, entre as tags e o CHANGELOG.md (vX.Y.Z); nada, se não houver
 #      adotar-arquivos.sh plano REPO KIT
 #        uma linha por arquivo do kit: estado, caminho no kit e caminho no repositório, com TAB.
 #        Estados: criar, igual, difere (diferença só de data ou ano conta como igual) e bloqueado (pasta ou link
-#        no lugar, arquivo ignorado pelo git, outro ADR001 ou, no livro, o projeto Quarto fora de codigos-fontes/)
+#        no lugar, arquivo ignorado pelo git, outro ADR001, no livro o projeto Quarto fora de codigos-fontes/, ou
+#        um ci.yml que aponta para uma pasta sem o projeto e passaria sem testar nada). O ADR001 que já tem o
+#        nome do kit conta como igual: é um registro do repositório, e não se troca
 #      adotar-arquivos.sh criar REPO KIT CAMINHO...        copia os que estão em "criar" (o caminho como o plano mostra)
 #      adotar-arquivos.sh substituir REPO KIT CAMINHO...   troca os que estão em "difere"
 #      adotar-arquivos.sh publicar REPO
@@ -17,7 +24,7 @@
 set -eu
 
 erro() { printf 'erro: %s\n' "$1" >&2; exit 1; }
-[ $# -ge 2 ] || erro "uso: adotar-arquivos.sh tipo|plano|criar|substituir|publicar REPO [KIT] [CAMINHO...]"
+[ $# -ge 2 ] || erro "uso: adotar-arquivos.sh tipo|pasta|versao|plano|criar|substituir|publicar REPO [KIT] [CAMINHO...]"
 acao=$1 repo=$2
 shift 2
 [ -d "$repo" ] || erro "pasta do repositório não encontrada: $repo"
@@ -25,7 +32,7 @@ repo=$(CDPATH='' cd -P -- "$repo" && pwd -P)
 tab=$(printf '\t')
 
 procura() {
-  find "$repo" \( -name .git -o -name node_modules -o -name bin -o -name obj \) -prune -o -type f "$@" -print
+  find "$repo" -mindepth 1 \( -name .git -o -name node_modules -o -name bin -o -name obj \) -prune -o -type f "$@" -print
 }
 
 tipos() {
@@ -34,6 +41,63 @@ tipos() {
   procura -name '_quarto*.yml' | while IFS= read -r arquivo; do
     if grep -Eq '^book:|^[[:space:]]+type:[[:space:]]*book' "$arquivo"; then echo livro/quarto; break; fi
   done
+}
+
+# Pastas, relativas à raiz, dos arquivos da entrada que o git não ignora
+pastas_de() {
+  while IFS= read -r arquivo; do
+    [ -n "$arquivo" ] || continue
+    relativo_ao_repo=${arquivo#"$repo"/}
+    if ignorado "$relativo_ao_repo"; then continue; fi
+    case "$relativo_ao_repo" in
+      */*) printf '%s\n' "${relativo_ao_repo%/*}" ;;
+      *) echo . ;;
+    esac
+  done | LC_ALL=C sort -u
+}
+
+# Pastas com um projeto do tipo (node ou dotnet). No .NET, o que está dentro da pasta de uma solução é
+# compilado por ela e não conta à parte
+pastas_do_projeto() {
+  if [ "$1" = node ]; then
+    procura -name package.json | pastas_de
+    return 0
+  fi
+  solucoes=$(procura \( -name '*.sln' -o -name '*.slnx' \) | pastas_de)
+  { printf '%s\n' "$solucoes"; procura -name '*.csproj' | pastas_de; } | grep . | LC_ALL=C sort -u |
+    while IFS= read -r candidata; do
+      coberta=$(printf '%s\n' "$solucoes" | while IFS= read -r solucao; do
+        [ -n "$solucao" ] && [ "$solucao" != "$candidata" ] || continue
+        case "$candidata/" in ("$solucao"/*) echo sim ;; esac
+        [ "$solucao" != . ] || echo sim
+      done)
+      [ -n "$coberta" ] || printf '%s\n' "$candidata"
+    done
+}
+
+pasta() {
+  case "$1" in
+    frontend/node) pastas_do_projeto node ;;
+    backend/dotnet) pastas_do_projeto dotnet ;;
+  esac
+}
+
+# O ci.yml do kit passa sem fazer nada quando a sua pasta não tem projeto: num repositório que tem o
+# projeto em outro lugar, o verde seria falso
+ci_sem_projeto() {
+  linha_ci=$(sed -n -E 's/^ *(pasta|caminho): *"?([^"]*)"? *$/\1 \2/p' "$kit/$1" | head -1)
+  [ -n "$linha_ci" ] || return 1
+  chave=${linha_ci%% *} alvo_ci=${linha_ci#* }
+  linguagem=node
+  [ "$chave" = pasta ] || linguagem=dotnet
+  [ -n "$(pastas_do_projeto "$linguagem")" ] || return 1
+  # Vale o que o workflow procura: o projeto direto na pasta apontada (ou o próprio arquivo, no .NET)
+  if [ "$linguagem" = node ]; then
+    [ ! -f "$repo/$alvo_ci/package.json" ]
+  else
+    [ ! -f "$repo/$alvo_ci" ] &&
+      [ -z "$(find "$repo/$alvo_ci" -maxdepth 1 \( -name '*.sln' -o -name '*.slnx' -o -name '*.csproj' \) 2>/dev/null)" ]
+  fi
 }
 
 # O conteúdo de exemplo do livro não vai para um repositório que já existe
@@ -123,12 +187,15 @@ classificar() {
     */.gitkeep)
       if [ -d "$repo/${relativo%/.gitkeep}" ]; then return 0; fi ;;
     */ADR001-*)
+      if [ -f "$repo/$relativo" ] && [ ! -L "$repo/$relativo" ]; then printf 'igual\t%s\t%s\n' "$relativo" "$relativo"; return 0; fi
       for adr in "$repo/${relativo%/*}"/ADR001*; do
         if [ -e "$adr" ] && [ "${adr##*/}" != "${relativo##*/}" ]; then
           printf 'bloqueado\t%s\t%s\n' "$relativo" "${relativo%/*}/${adr##*/}"
           return 0
         fi
       done ;;
+    .github/workflows/ci.yml)
+      if ci_sem_projeto "$relativo"; then printf 'bloqueado\t%s\t%s\n' "$relativo" "$relativo"; return 0; fi ;;
   esac
   # Livro cujo projeto Quarto não está em codigos-fontes/: os workflows e o _quarto.yml do kit mirariam no nada
   if [ -f "$kit/codigos-fontes/_quarto.yml" ] && [ ! -f "$repo/codigos-fontes/_quarto.yml" ]; then
@@ -160,8 +227,34 @@ listar_kit() {
   done
 }
 
+versoes_do_changelog() {
+  [ ! -f "$repo/CHANGELOG.md" ] || sed -n -E 's/^## \[v?([0-9]+\.[0-9]+\.[0-9]+)\].*/\1/p' "$repo/CHANGELOG.md"
+}
+
+# A do topo, que é a que o publicar.yml lê
+ultima_do_changelog() {
+  [ ! -f "$repo/CHANGELOG.md" ] || awk '/^## \[[0-9]+\.[0-9]+\.[0-9]+\]/ { sub(/^## \[/, ""); sub(/\].*/, ""); print; exit }' "$repo/CHANGELOG.md"
+}
+
+# Tags do remoto (as que o GitHub tem) ou, sem remoto, as locais
+ler_tags() {
+  command -v git >/dev/null 2>&1 || erro "git não encontrado"
+  remoto=$(git -C "$repo" remote 2>/dev/null | awk '$0 == "origin" { o = 1 } NR == 1 { p = $0 } END { print o ? "origin" : p }')
+  if [ -n "$remoto" ]; then
+    git -C "$repo" ls-remote --tags "$remoto" || erro "não consegui ler as tags do $remoto"
+  else
+    git -C "$repo" show-ref --tags 2>/dev/null || true
+  fi
+}
+
 case "$acao" in
   tipo) tipos ;;
+  pasta) pasta "${1-}" ;;
+  versao)
+    tags=$(ler_tags)
+    maior=$({ printf '%s\n' "$tags" | sed -n -E 's#.*refs/tags/v?([0-9]+\.[0-9]+\.[0-9]+)$#\1#p'; versoes_do_changelog; } |
+      grep . | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
+    [ -z "$maior" ] || echo "v$maior" ;;
   plano)
     abrir_kit "${1-}"
     listar_kit | while IFS= read -r relativo; do classificar "$relativo"; done ;;
@@ -188,17 +281,9 @@ case "$acao" in
       printf '%s: %s\n' "$acao" "$destino"
     done ;;
   publicar)
-    changelog="$repo/CHANGELOG.md"
-    versao=""
-    [ ! -f "$changelog" ] || versao=$(awk '/^## \[[0-9]+\.[0-9]+\.[0-9]+\]/ { sub(/^## \[/, ""); sub(/\].*/, ""); print; exit }' "$changelog")
+    versao=$(ultima_do_changelog)
     if [ -z "$versao" ]; then echo "sem risco"; exit 0; fi
-    command -v git >/dev/null 2>&1 || erro "git não encontrado"
-    remoto=$(git -C "$repo" remote 2>/dev/null | awk '$0 == "origin" { o = 1 } NR == 1 { p = $0 } END { print o ? "origin" : p }')
-    if [ -n "$remoto" ]; then
-      tags=$(git -C "$repo" ls-remote --tags "$remoto") || erro "não consegui ler as tags do $remoto"
-    else
-      tags=$(git -C "$repo" show-ref --tags 2>/dev/null || true)
-    fi
+    tags=$(ler_tags)
     if printf '%s\n' "$tags" | grep -Eq "refs/tags/v$(printf '%s' "$versao" | sed 's/\./\\./g')(\^\{\})?\$"; then
       echo "sem risco"
     else
