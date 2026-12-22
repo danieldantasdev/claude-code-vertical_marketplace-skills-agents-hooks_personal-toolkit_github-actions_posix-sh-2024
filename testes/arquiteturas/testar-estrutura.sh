@@ -414,5 +414,23 @@ grep -q 'conferir-estrutura-do-projeto.sh' "$reutilizavel" 2>/dev/null || faltou
 [ -f codigos-fontes/workflows/conferir-estrutura-do-projeto.sh ] && [ -f testes/unitarios/testar-conferir-estrutura-do-projeto.sh ] && [ -f testes/unitarios/testar-estrutura-modelo.sh ] || faltou="$faltou (script ou testes ausentes)"
 if [ -z "$faltou" ]; then ok "o modelo comum chama o modelo-estrutura.yml@v2, que traz o script do central, com padrão de aviso e testes"; else falha "estrutura do projeto novo:$faltou"; fi
 
+# 32. As regras da retrospectiva da v2.22.0: a lista da skill github-criar-repositorio cita todo workflow do modelo comum, a github-criar-pr manda conferi-la e o PADROES.md proíbe promessa de tarefa futura (a seção Não lançado do CHANGELOG não traz "tarefa seguinte")
+criar=codigos-fontes/plugins/base/skills/github-criar-repositorio/SKILL.md
+faltou=""
+lista=$(grep -F 'arquivos de comunidade, em português' "$criar" || true)
+for arq in "$modelo"/comum/.github/workflows/*.yml; do
+  nome=$(basename "$arq" .yml)
+  # shellcheck disable=SC2016 # o texto procurado traz crases da skill, que não são expansão
+  printf '%s\n' "$lista" | grep -qF "workflow \`$nome\`" || faltou="$faltou (workflow $nome fora da lista da skill github-criar-repositorio)"
+  grep -qF "| \`.github/workflows/$nome.yml\` |" README.md || faltou="$faltou (workflow $nome fora da tabela do README)"
+done
+docs=$(sed -n '/^5\. \*\*Documentação em dia\*\*/,/^6\. /p' "$pr")
+# shellcheck disable=SC2016 # o texto procurado traz crases da skill, que não são expansão
+printf '%s\n' "$docs" | grep -qF 'a lista do que o repositório criado recebe na skill `github-criar-repositorio`' || faltou="$faltou (lista da github-criar-repositorio na Documentação em dia)"
+printf '%s\n' "$docs" | grep -qF 'tabela de workflows do README' || faltou="$faltou (tabela de workflows do README na Documentação em dia)"
+printf '%s\n' "$textos" | grep -qF 'não promete "na tarefa seguinte" nem "em breve"' || faltou="$faltou (promessa de tarefa futura no PADROES, em Nomes e textos)"
+sed -n '/^## \[Não lançado\]/,/^## \[[0-9]/p' CHANGELOG.md | grep -qi 'tarefa seguinte' && faltou="$faltou (CHANGELOG promete a tarefa seguinte)"
+if [ -z "$faltou" ]; then ok "a lista de workflows da skill, a github-criar-pr e o PADROES.md trazem as regras da retrospectiva da v2.22.0"; else falha "regras da retrospectiva da v2.22.0 ausentes:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
