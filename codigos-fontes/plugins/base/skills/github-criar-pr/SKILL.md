@@ -24,6 +24,7 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
    - `ROADMAP.md`: item entregue sai de "Agora" ou "Próximo"; plano novo entra;
    - `CONTRIBUTING.md`, `SECURITY.md`, `SUPPORT.md`: se o fluxo, a política ou os canais mudaram;
    - decisão duradoura (arquitetura, ferramenta, formato): novo registro em `documentacoes/registros-de-decisao-de-arquitetura/` e linha no índice.
+   - modelos: se o diff toca `modelos/`, conferir `lista-do-que-mudar/*.txt` e o `CLAUDE.md` do modelo: o que o modelo passa a trazer pronto sai da lista e entra na seção do `CLAUDE.md` que o descreve;
    - diagramas: se o repositório tem `documentacoes/diagramas/`, ver quais arquivos o diff toca (skill `documentacao-criar-diagramas`, "Atualizar e conferir"); o que mudou é redesenhado, o que continua certo ganha só a "Última conferência" nova. A regra 8 de arquitetura confere o índice e a data, mas não se o desenho está certo.
 
    O que faltar entra na branch antes do PR. O workflow `changelog` dos repositórios bloqueia PR sem mudança no `CHANGELOG.md` (salvo com o rótulo `sem changelog`).
@@ -36,7 +37,7 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
    done
    [ -z "$falhou" ]
    ```
-   Para cada "FALHOU", rodar o script de novo sem suprimir a saída e corrigir antes do PR. Script de shell roda também com o dash no lugar do `sh`: `d=$(mktemp -d); ln -s /bin/dash "$d/sh"; PATH="$d:$PATH" dash "$t"`. Repositório com outra estrutura de teste ou sem testes automatizados: rodar o que o CI roda, ou conferir o conteúdo do jeito que o `PADROES.md` diz.
+   Com arquivo novo na branch, rodar `git add -A` antes: várias regras de arquitetura (como a regra 20, dos testes que gravam argumento com `echo`) listam os arquivos com `git ls-files`, e o arquivo ainda não rastreado passa na máquina e cai no CI (PR 188). Para cada "FALHOU", rodar o script de novo sem suprimir a saída e corrigir antes do PR. Script de shell roda também com o dash no lugar do `sh`: `d=$(mktemp -d); ln -s /bin/dash "$d/sh"; PATH="$d:$PATH" dash "$t"`. Repositório com outra estrutura de teste ou sem testes automatizados: rodar o que o CI roda, ou conferir o conteúdo do jeito que o `PADROES.md` diz.
 7. **Revisão opcional**: oferecer rodar o agente `revisor-de-codigo` antes de abrir o PR.
 8. **Confirmar** título, descrição, rótulos e milestone com o usuário antes de `git push` e `gh pr create`.
 
