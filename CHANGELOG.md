@@ -4,6 +4,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.25.1] · Capa de dentro da pasta - 2026-12-21
+
+### Corrigido
+
+- O `gerar-capa.sh` do central volta a rodar de dentro da pasta da capa: `sh gerar-capa.sh volume-2` falhava com "faltou o alvo" porque o volume é um diretório ao lado do script. Com um argumento só, ele é sempre o alvo; a pasta da capa só vale com dois argumentos.
+
 ## [2.25.0] · Busca do termo antigo nos textos - 2026-12-21
 
 ### Alterado

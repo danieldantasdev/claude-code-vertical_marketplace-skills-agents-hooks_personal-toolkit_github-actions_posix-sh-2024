@@ -5,7 +5,8 @@
 # Uso: sh gerar-capa.sh [pasta-da-capa] volume-2
 #      sh gerar-capa.sh [pasta-da-capa] alternativas/b-desenho-tecnico
 # A pasta da capa (modelo.svg, fontes/, volume-N/ e alternativas/) é o primeiro argumento; sem ele, é a
-# pasta onde está o script (a cópia que cada livro guarda em codigos-fontes/capa/). A fonte única deste
+# pasta onde está o script (a cópia que cada livro guarda em codigos-fontes/capa/); com um argumento só,
+# ele é sempre o alvo, mesmo que exista um diretório com esse nome. A fonte única deste
 # script é o repositório central (ADR013): o livro guarda uma cópia igual, e a regra 9 de arquitetura
 # de livro (regra-09-capa.sh) confere a igualdade.
 # Exige macOS (qlmanage e sips); as fontes (e a gravura da alternativa que a usa) são embutidas no
@@ -23,7 +24,6 @@ if [ $# -eq 2 ]; then
   dir=$(CDPATH='' cd -- "$1" && pwd)
   alvo=$2
 else
-  [ ! -d "$1" ] || { echo "faltou o alvo (volume-N ou alternativas/NOME) depois da pasta da capa: $1" >&2; exit 1; }
   dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
   alvo=$1
 fi
