@@ -18,6 +18,7 @@ flowchart LR
     tarefa -.->|skill sugere antes do PR| revisor
     tarefa -.->|Daniel pede, em livro| texto["Agente revisor-de-texto"]
     tarefa -->|muda comportamento| qa["github-planejar-qa<br/>antes do merge"]
+    antes["Antes de existir a tarefa"] -.->|Daniel pede, em repositório antigo| diag["Agente diagnosticador-de-repositorio"]
     comando["Todo comando de terminal"] --> hooks[["Hooks: barram coautoria, rodapé,<br/>no-verify, token e push na main"]]
 ```
 

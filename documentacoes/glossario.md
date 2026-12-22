@@ -5,6 +5,7 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Termo | O que é | Evitar |
 | --- | --- | --- |
 | Adoção | Levar um repositório que já existe ao padrão, sem sobrescrever o que ele tem (skill `github-adotar-repositorio`) | migração |
+| Diagnóstico | Comparação de um repositório que já existe com o que está escrito nele, que termina num relatório com tarefas propostas, sem alterar arquivos; o de um erro só é o diagnóstico de erro | auditoria |
 | Repositório central | Este repositório: fonte das regras, skills, agentes, hooks, modelos de repositório e workflows que os outros seguem. O "vertical" do nome do repositório é só parte do nome | repo vertical, repo de ferramentas |
 | Kit | O conjunto de regras, modelos de repositório, skills e workflows do repositório central que um repositório novo ou adotado recebe, e que o ADR001 do repositório novo registra | pacote, boilerplate |
 | Repositório filho | Repositório que instala o plugin `base` e segue o repositório central; tem o tópico `claude-code` | projeto filho |
