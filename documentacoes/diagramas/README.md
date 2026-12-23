@@ -7,7 +7,7 @@ Os diagramas de arquitetura do repositório, em Mermaid, por tipo de pasta (ADR0
 | Visão geral | Contexto | [visao-geral](contexto/visao-geral.md) | Quem está ao redor do repositório central? | 2026-12-23 |
 | Plugin | Contêineres | [plugin](conteineres/plugin.md) | Que peças formam o plugin `base` e como o Claude Code as usa? | 2026-12-22 |
 | Testes | Contêineres | [testes-de-livro](conteineres/testes-de-livro.md) | Como o CI de um livro roda os três tipos de teste que vivem no repositório central? | 2026-12-22 |
-| Fluxo de trabalho | Processo | [da-tarefa-ao-release](processos/da-tarefa-ao-release.md) | Que passos uma mudança percorre, da ideia ao release, e onde o Daniel decide? | 2026-12-22 |
+| Fluxo de trabalho | Processo | [da-tarefa-ao-release](processos/da-tarefa-ao-release.md) | Que passos uma mudança percorre, da ideia ao release, e onde o Daniel decide? | 2026-12-23 |
 | Testes | Sequência | [livro-chama-o-modelo-de-testes](sequencias/livro-chama-o-modelo-de-testes.md) | Em que ordem o CI de um livro baixa o central e roda os três tipos de teste? | 2026-12-22 |
 | Publicação | Sequência | [publicar-e-mover-a-tag-v2](sequencias/publicar-e-mover-a-tag-v2.md) | O que acontece depois do merge que fecha uma versão do central? | 2026-12-18 |
 | Fluxo de trabalho | Processo | [do-repositorio-vazio-a-primeira-tarefa](processos/do-repositorio-vazio-a-primeira-tarefa.md) | O que nasce no GitHub, e em que ordem, quando o Daniel pede um repositório novo, até a primeira tarefa estar pronta? | 2026-12-22 |

@@ -4,7 +4,7 @@
 - **Tipo:** processo
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `codigos-fontes/plugins/base/skills/`, `.github/workflows/publicar.yml`, `.github/workflows/modelo-publicar.yml`, `codigos-fontes/plugins/base/bin/plugin-atualizar`
-- **Última conferência:** 2026-12-22
+- **Última conferência:** 2026-12-23
 
 Este desenho começa com o repositório pronto. O que vem antes está em [do repositório vazio à primeira tarefa](do-repositorio-vazio-a-primeira-tarefa.md); a conversa entre o Daniel, o Claude Code, as skills, os hooks e os agentes está em [ciclo de uma tarefa](../sequencias/ciclo-de-uma-tarefa-com-hooks-e-agentes.md), e o que cada hook bloqueia, em [hooks por momento](hooks-por-momento.md).
 
