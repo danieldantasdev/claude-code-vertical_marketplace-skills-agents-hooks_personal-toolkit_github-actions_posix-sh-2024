@@ -4,6 +4,9 @@
 # mais (um worktree apagado) fica de fora, sem reinstalar nele. No fim, confere que cada escopo
 # atualizado ficou na versão do plugin.json deste repositório: se o release ainda não existia quando o
 # comando rodou, a versão não chega e o comando acusa.
+# Pasta renomeada, com um atalho no nome antigo: o claude segue o atalho e procura a instalação pela
+# pasta verdadeira, então atualizar pelo atalho pode não mudar nada. O comando atualiza a pasta
+# verdadeira (instalando nela, se ainda não houver registro) e avisa; o registro do atalho fica como está.
 # Só age dentro do repositório que publica o plugin (o que tem codigos-fontes/plugins/<nome>/.claude-plugin/
 # plugin.json); em qualquer outro repositório, avisa e não faz nada.
 # Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
@@ -79,6 +82,12 @@ if [ "$total" -eq 0 ]; then
   exit 0
 fi
 
+# Quantas instalações e qual versão há para a pasta $1 no escopo $2, no arquivo como está agora
+na_pasta() {
+  jq -r --arg p "$plugin" --arg d "$1" --arg s "$2" \
+    "[(.plugins[\$p] // [])[] | select(.scope == \$s and .projectPath == \$d)] | $3" "$instalados"
+}
+
 falhas=0
 if claude plugin marketplace update "$marketplace"; then
   i=0
@@ -96,6 +105,23 @@ if claude plugin marketplace update "$marketplace"; then
       project | local)
         if [ ! -d "$pasta" ]; then
           printf 'pulado: %s não existe mais (escopo %s)\n' "$pasta" "$escopo"
+        elif [ -L "${pasta%/}" ]; then
+          real=$(CDPATH='' cd -- "$pasta" && pwd -P) || erro "não consegui seguir o atalho $pasta"
+          registros=$(na_pasta "$real" "$escopo" length) || erro "não consegui ler $instalados"
+          if [ "$registros" -gt 0 ]; then
+            printf 'aviso: %s é um atalho para %s, que tem registro próprio; o registro do atalho não é atualizado nem removido\n' "$pasta" "$real"
+          elif (cd "$real" && claude plugin install "$plugin" --scope "$escopo"); then
+            versao=$(na_pasta "$real" "$escopo" 'first | .version // empty') || erro "não consegui reler $instalados"
+            if [ "$versao" = "$esperada" ]; then
+              printf 'atualizado: escopo %s em %s (pasta verdadeira do atalho %s, que mantém o registro antigo)\n' "$escopo" "$real" "$pasta"
+            else
+              printf 'erro: o escopo %s em %s ficou na versão %s, e o plugin.json tem %s\n' "$escopo" "$real" "$versao" "$esperada" >&2
+              falhas=$((falhas + 1))
+            fi
+          else
+            printf 'erro: não consegui instalar o escopo %s em %s\n' "$escopo" "$real" >&2
+            falhas=$((falhas + 1))
+          fi
         elif (cd "$pasta" && claude plugin update "$plugin" --scope "$escopo"); then
           printf 'atualizado: escopo %s em %s\n' "$escopo" "$pasta"
         else
@@ -117,7 +143,8 @@ if claude plugin marketplace update "$marketplace"; then
     i=$((i + 1))
     case "$escopo" in
       user) ;;
-      project | local) [ -d "$pasta" ] || continue ;;
+      # O registro de um atalho não é conferido: quem vale é o da pasta verdadeira, conferido acima
+      project | local) { [ -d "$pasta" ] && [ ! -L "${pasta%/}" ]; } || continue ;;
       *) continue ;;
     esac
     [ "$versao" = "$esperada" ] && continue

@@ -21,6 +21,15 @@ printf '%s|%s\n' "$(pwd)" "$*" >>"$CHAMADAS"
 if [ -n "${CLAUDE_FALHA_EM:-}" ]; then
   case "$(pwd)|$*" in *"$CLAUDE_FALHA_EM"*) exit 1 ;; esac
 fi
+# Como o claude de verdade, o install grava o registro da pasta atual (quando INSTALA_EM diz o arquivo)
+if [ -n "${INSTALA_EM:-}" ]; then
+  case "$*" in
+    "plugin install "*)
+      novo=$(jq --arg p "$3" --arg d "$(pwd -P)" --arg s "$5" --arg v "${VERSAO_INSTALADA:-2.18.0}" \
+        '.plugins[$p] += [{scope: $s, projectPath: $d, version: $v}]' "$INSTALA_EM") &&
+        printf '%s\n' "$novo" >"$INSTALA_EM" ;;
+  esac
+fi
 exit 0
 CLAUDE
 chmod +x "$tmp/bin/claude"
@@ -194,6 +203,40 @@ saida=$(PATH="$tmp/git-falso:$PATH" sh "$cmd" --instalados "$instalados" 2>&1)
 confere "$?" 0 "git que falha: sai com 0"
 confere "$(wc -c <"$CHAMADAS" | tr -d ' ')" 0 "git que falha: não chama o claude"
 confere "$(printf '%s\n' "$saida" | head -1)" "aviso: esta pasta não é o repositório do plugin base; nada a atualizar" "git que falha: avisa em português"
+
+# Pasta renomeada, com um atalho no nome antigo (o claude segue o atalho até a pasta verdadeira)
+base_real=$(CDPATH='' cd -- "$tmp" && pwd -P)
+mkdir "$base_real/novo um" "$base_real/novo dois"
+ln -s "novo um" "$base_real/antigo um"
+ln -s "novo dois" "$base_real/antigo dois"
+atalhos="$tmp/atalhos.json"
+grava_atalhos() {
+  jq -n --arg a "$base_real/antigo um" --arg b "$base_real/antigo dois" --arg n "$base_real/novo um" \
+    '{version:2,plugins:{"base@danieldantasdev":[
+      {scope:"project",projectPath:$a,version:"2.17.0"},
+      {scope:"project",projectPath:$n,version:"2.18.0"},
+      {scope:"project",projectPath:$b,version:"2.17.0"}]}}' >"$atalhos"
+}
+grava_atalhos
+: >"$CHAMADAS"
+saida=$(INSTALA_EM="$atalhos" sh "$cmd" --raiz "$central" --instalados "$atalhos" 2>&1)
+confere "$?" 0 "atalho: sai com 0 com o registro antigo para trás"
+confere "$(grep -c 'antigo' "$CHAMADAS")" 0 "atalho: não roda o claude pelo atalho"
+confere "$(grep -c "^$base_real/novo um|plugin update base@danieldantasdev --scope project$" "$CHAMADAS")" 1 "atalho com registro na pasta verdadeira: atualiza só o dela"
+confere "$(grep -c "^$base_real/novo um|plugin install" "$CHAMADAS")" 0 "atalho com registro na pasta verdadeira: não reinstala"
+confere "$(grep -c "^$base_real/novo dois|plugin install base@danieldantasdev --scope project$" "$CHAMADAS")" 1 "atalho sem registro na pasta verdadeira: instala nela"
+confere "$(printf '%s\n' "$saida" | grep -c 'antigo um é um atalho para .*novo um, que tem registro próprio')" 1 "atalho: diz qual registro ficou para trás"
+confere "$(printf '%s\n' "$saida" | grep -c 'pasta verdadeira do atalho .*antigo dois')" 1 "atalho instalado: diz de que atalho veio"
+
+grava_atalhos
+saida=$(VERSAO_INSTALADA=2.17.0 INSTALA_EM="$atalhos" sh "$cmd" --raiz "$central" --instalados "$atalhos" 2>&1)
+confere "$?" 1 "atalho: versão que não chegou na pasta verdadeira sai com 1"
+confere "$(printf '%s\n' "$saida" | grep -c 'novo dois ficou na versão 2.17.0, e o plugin.json tem 2.18.0')" 1 "atalho: diz a pasta que ficou velha"
+
+grava_atalhos
+saida=$(CLAUDE_FALHA_EM="plugin install" sh "$cmd" --raiz "$central" --instalados "$atalhos" 2>&1)
+confere "$?" 1 "atalho: instalação que falha sai com 1"
+confere "$(printf '%s\n' "$saida" | grep -c '^erro: não consegui instalar o escopo project em .*novo dois')" 1 "atalho: diz onde não instalou"
 
 # Uso
 sh "$cmd" --outra >/dev/null 2>&1

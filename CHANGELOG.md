@@ -4,6 +4,9 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Corrigido
+- O `plugin-atualizar` lida com projeto cuja pasta foi renomeada, com um atalho no nome antigo: atualiza a instalação da pasta verdadeira (instalando nela, se não houver), diz qual registro ficou para trás e não termina mais com erro por causa dele.
+
 ## [2.35.3] · Sagas dos livros - 2026-12-23
 
 ### Alterado
