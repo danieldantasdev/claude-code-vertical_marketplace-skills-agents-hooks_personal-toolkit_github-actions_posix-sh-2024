@@ -4,7 +4,7 @@
 - **Tipo:** contexto
 - **Assunto:** visão geral
 - **Descreve:** `README.md`, `.claude-plugin/`, `codigos-fontes/plugins/base/`, `.github/workflows/`
-- **Última conferência:** 2026-12-22
+- **Última conferência:** 2026-12-23
 
 ```mermaid
 ---
@@ -21,7 +21,7 @@ C4Context
         Person(daniel, "Daniel", "Autor e mantenedor")
         System(claude, "Claude Code", "Instala o plugin base, lê as skills e roda os hooks")
         System(central, "Repositório central", "Plugin base, workflows modelo e testes de livro")
-        System(filhos, "Repositórios filhos", "Livros da saga e outros projetos; rodam o CI no GitHub")
+        System(filhos, "Repositórios filhos", "Livros e outros projetos; rodam o CI no GitHub")
         System_Ext(github, "GitHub", "Guarda os repositórios, o CI, as tarefas e os releases")
     }
 

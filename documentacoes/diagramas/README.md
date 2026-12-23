@@ -4,7 +4,7 @@ Os diagramas de arquitetura do repositório, em Mermaid, por tipo de pasta (ADR0
 
 | Assunto | Tipo | Diagrama | Pergunta que responde | Última conferência |
 | --- | --- | --- | --- | --- |
-| Visão geral | Contexto | [visao-geral](contexto/visao-geral.md) | Quem está ao redor do repositório central? | 2026-12-22 |
+| Visão geral | Contexto | [visao-geral](contexto/visao-geral.md) | Quem está ao redor do repositório central? | 2026-12-23 |
 | Plugin | Contêineres | [plugin](conteineres/plugin.md) | Que peças formam o plugin `base` e como o Claude Code as usa? | 2026-12-22 |
 | Testes | Contêineres | [testes-de-livro](conteineres/testes-de-livro.md) | Como o CI de um livro roda os três tipos de teste que vivem no repositório central? | 2026-12-22 |
 | Fluxo de trabalho | Processo | [da-tarefa-ao-release](processos/da-tarefa-ao-release.md) | Que passos uma mudança percorre, da ideia ao release, e onde o Daniel decide? | 2026-12-22 |

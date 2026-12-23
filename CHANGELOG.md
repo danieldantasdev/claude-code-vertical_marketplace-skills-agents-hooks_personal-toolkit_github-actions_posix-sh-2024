@@ -4,6 +4,9 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+- Os documentos do repositório e a skill `documentacao-criar-diagramas` não tratam mais os livros do C# e do .NET como volumes de uma saga só; o `ROADMAP.md` deixa de listar como próximos os passos que os dois livros já deram.
+
 ## [2.35.2] · Regras da retrospectiva da v2.35.1 - 2026-12-22
 
 ### Alterado
