@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.35.3] · Sagas dos livros - 2026-12-23
+
 ### Alterado
 - Os documentos do repositório e a skill `documentacao-criar-diagramas` não tratam mais os livros do C# e do .NET como volumes de uma saga só; o `ROADMAP.md` deixa de listar como próximos os passos que os dois livros já deram.
 
