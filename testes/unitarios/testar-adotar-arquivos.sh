@@ -218,6 +218,12 @@ roda plano "$r" "$livro" >"$tmp/p5"
 confere "$(grep -c '	codigos-fontes/\(index\|referencias\|capitulos\)' "$tmp/p5" || true)" 0 "livro: sem capítulos de exemplo"
 confere "$(grep -c 'documentacoes/especificacoes/' "$tmp/p5" || true)" 0 "livro: a especificação em branco não vai para um livro que já existe"
 confere "$(estado "$tmp/p5" codigos-fontes/templates/ajustar-epub.sh)" criar "livro: o ajustar-epub.sh entra"
+for plano in sumario plano-das-figuras plano-de-lancamento; do
+  confere "$(estado "$tmp/p5" "documentacoes/$plano.md")" criar "livro: o $plano.md entra em livro que já existe"
+done
+r=$(novo livro-com-sumario); mkdir -p "$r/codigos-fontes" "$r/documentacoes"; printf 'meu\n' >"$r/codigos-fontes/_quarto.yml"; printf 'meu\n' >"$r/documentacoes/sumario.md"
+roda plano "$r" "$livro" >"$tmp/p9"
+confere "$(estado "$tmp/p9" documentacoes/sumario.md)" difere "livro: o sumário que já existe não é sobrescrito sem escolha"
 confere "$(quantos "$tmp/p5" bloqueado)" 0 "livro: nada bloqueado"
 
 # publicar: o merge criaria a tag da última versão do CHANGELOG?

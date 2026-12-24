@@ -102,6 +102,18 @@ done
 confere "$(grep -c '(preencher)' "$saida/livro/quarto/$espec" | awk '{ print ($1 > 0) }')$(grep '^É a spec do livro' "$saida/livro/quarto/$espec" | grep -c '(preencher')" 10 "livro/quarto: preenchida, a especificação não deixa marcador na instrução"
 confere "$(grep -c '^\[documentacoes/especificacoes/especificacao-do-livro.md\]' "$saida/livro/quarto/CLAUDE.md")" 1 "livro/quarto: o CLAUDE.md aponta para a especificação"
 confere "$(grep -c '^Preencher a especificação' "$raiz/codigos-fontes/plugins/base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt")" 1 "livro/quarto: a lista do que mudar pede para preencher a especificação"
+planos="sumario plano-das-figuras plano-de-lancamento"
+for plano in $planos; do
+  arquivo=$saida/livro/quarto/documentacoes/$plano.md
+  confere "$(existe "$saida/livro/quarto" "documentacoes/$plano.md")" sim "livro/quarto: traz o $plano.md"
+  confere "$(grep -c '(preencher' "$arquivo" | awk '{ print ($1 > 0) }')" 1 "livro/quarto: o $plano.md sai com campos por preencher"
+  confere "$(grep -c 'C#\|\.NET\|Hejlsberg\|#[0-9]' "$arquivo" || true)" 0 "livro/quarto: o $plano.md não traz dado de outro livro"
+  confere "$(grep -c "^| \[documentacoes/$plano.md\]" "$saida/livro/quarto/CLAUDE.md")" 1 "livro/quarto: o CLAUDE.md aponta para o $plano.md"
+  confere "$(grep -c "documentacoes/$plano.md" "$raiz/codigos-fontes/plugins/base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt" | awk '{ print ($1 > 0) }')" 1 "livro/quarto: a lista do que mudar cita o $plano.md"
+done
+confere "$(grep -c '^## Milestones$' "$saida/livro/quarto/documentacoes/sumario.md")" 1 "livro/quarto: o sumário tem a seção que a conferência status lê"
+confere "$(grep -c '(plano-das-figuras.md)\|(../plano-das-figuras.md)' "$saida/livro/quarto/$espec")" 1 "livro/quarto: a especificação aponta para o plano das figuras"
+confere "$(grep -c 'sem o ASIN' "$saida/livro/quarto/documentacoes/plano-de-lancamento.md")" 1 "livro/quarto: o plano de lançamento não manda anotar o ASIN"
 # os tipos de figura da especificação são os da linha "Figura de matemática" do PADROES.md
 for tipo in 'figura geométrica' 'reta numérica' 'gráfico de função' 'árvore' 'grafo' 'algoritmo passo a passo'; do
   confere "$(grep '^| Figura de matemática |' "$saida/livro/quarto/PADROES.md" | grep -ciw "$tipo" | awk '{ print ($1 > 0) }')$(grep -c "$tipo" "$saida/livro/quarto/$espec")" 11 "livro/quarto: o tipo de figura $tipo está no PADROES.md e na especificação"

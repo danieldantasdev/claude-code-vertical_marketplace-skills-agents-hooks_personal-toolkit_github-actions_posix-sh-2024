@@ -9,7 +9,7 @@ As seções "Código do livro" a "Termos e língua" e "Referências cruzadas do 
 | --- | --- |
 | `termos`, `aspas`, `siglas`, `versoes` e `fontes` | Ligadas desde o começo |
 | `citacoes` | Ligar no PR que traz a primeira entrada do `codigos-fontes/referencias.bib` |
-| `status` | Ligar no PR que cria o `documentacoes/sumario.md`, com uma tabela na seção "Milestones" (a primeira coluna traz `vX.Y.Z · Tema`), e a tabela de versões do `README.md` (colunas Versão, Tema e Situação); a versão "em andamento" é a que está em "Agora" no `ROADMAP.md` |
+| `status` | Ligar no PR que preenche a tabela "Milestones" do `documentacoes/sumario.md` (a primeira coluna traz `vX.Y.Z · Tema`) e cria a tabela de versões do `README.md` (colunas Versão, Tema e Situação); a versão "em andamento" é a que está em "Agora" no `ROADMAP.md` |
 | `glossario` | Ligar no PR que cria o glossário para o leitor, `codigos-fontes/apendices/c-glossario.qmd`, com um verbete em negrito por termo e a linha "- São N termos" no resumo |
 | `apendices` | Não ligar ainda: ela só entende o número de capítulo digitado, e a regra do livro pede a referência cruzada. Depois de o repositório central corrigi-la, ligar com a linha do tempo (`a-linha-do-tempo.qmd`) e a lista de fontes (`d-fontes.qmd`) prontas |
 
