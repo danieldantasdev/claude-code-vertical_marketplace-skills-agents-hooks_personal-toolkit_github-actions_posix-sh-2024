@@ -736,10 +736,10 @@ if [ -z "$faltou" ]; then ok "a lista das sagas é coerente e a sessao-organizar
 livro=$modelo/livro/quarto
 extra=$livro/padroes.extra
 faltou=""
-for secao in 'Regras do texto do livro' 'Conferências de texto' 'Código do livro' 'Fontes e afirmações' 'Figuras' 'Estilo das figuras' 'Estrutura do capítulo' 'Termos e língua' 'Diagramas do livro' 'Referências cruzadas do livro'; do
+for secao in 'Regras do texto do livro' 'Conferências de texto' 'Código do livro' 'Fontes e afirmações' 'Figuras' 'Estilo das figuras' 'Estrutura do capítulo' 'Matemática' 'Termos e língua' 'Diagramas do livro' 'Referências cruzadas do livro'; do
   [ "$(grep -cx "## $secao" "$extra")" -eq 1 ] || faltou="$faltou (seção \"$secao\")"
 done
-for secao in 'Código do livro' 'Fontes e afirmações' 'Figuras' 'Estilo das figuras' 'Estrutura do capítulo' 'Termos e língua' 'Referências cruzadas do livro'; do
+for secao in 'Código do livro' 'Fontes e afirmações' 'Figuras' 'Estilo das figuras' 'Estrutura do capítulo' 'Matemática' 'Termos e língua' 'Referências cruzadas do livro'; do
   linhas=$(awk -v s="## $secao" '$0 == s { dentro = 1; next } /^## / { dentro = 0 } dentro && /^\| / && !/^\| (Regra|O que) \|/ && !/^\| ---/ { n++ } END { print n + 0 }' "$extra")
   [ "$linhas" -ge 3 ] || faltou="$faltou (\"$secao\" com $linhas regra(s))"
 done
@@ -755,7 +755,7 @@ for conferencia in codigos-fontes/testes-de-livro/conferir/conferir-*.sh; do
     *) case "$situacao" in 'Ligar no PR que '* | 'Não ligar ainda: '*) ;; *) faltou="$faltou ($nome desligada e sem dizer quando ligar)" ;; esac ;;
   esac
 done
-alheio=$(grep -rniE -e 'C#' -e 'csharp' -e '\.net([^a-z]|$)' -e 'dotnet' -e 'langversion' -e 'xunit' -e 'ADR00[1-4] d' "$extra" "$livro/glossario.extra" "$livro/CLAUDE.md" "$livro/codigos-fontes" "$livro/documentacoes" "$livro/.github" | cut -c1-120 || true)
+alheio=$(grep -rniIE -e 'C#' -e 'csharp' -e '\.net([^a-z]|$)' -e 'dotnet' -e 'langversion' -e 'xunit' -e 'ADR00[1-4] d' "$extra" "$livro/glossario.extra" "$livro/CLAUDE.md" "$livro/codigos-fontes" "$livro/documentacoes" "$livro/.github" | cut -c1-120 || true)
 [ -z "$alheio" ] || faltou="$faltou (cita um livro só: $alheio)"
 grep -q '^figure.quarto-float-fig { text-align: center; margin-left: 0; margin-right: 0; }$' "$livro/codigos-fontes/templates/epub.css" && grep -q '^figure img { width: 100% !important;' "$livro/codigos-fontes/templates/epub.css" || faltou="$faltou (epub.css sem a figura centralizada e na largura da tela)"
 grep -q '^## Gabarito dos exercícios' "$livro/codigos-fontes/capitulos/01-introducao.qmd" || faltou="$faltou (gabarito no capítulo de exemplo)"
@@ -765,6 +765,12 @@ grep -q '^Ligar no `livro.yml` as conferências' codigos-fontes/plugins/base/ski
 construir=$(sed -n '/^  construir:/,/^  testes:/p' "$livro/.github/workflows/livro.yml")
 for entrada in referencia citacao; do
   printf '%s\n' "$construir" | grep -q "^      $entrada-nao-resolvida-reprova: true\$" || faltou="$faltou ($entrada-nao-resolvida-reprova no job construir)"
+done
+printf '%s\n' "$construir" | grep -q '^      formula-quebrada-reprova: true$' || faltou="$faltou (formula-quebrada-reprova no job construir)"
+grep -q '^    html-math-method: mathml$' "$livro/codigos-fontes/_quarto.yml" || faltou="$faltou (html-math-method no _quarto.yml)"
+grep -q '^  environment-proof-title: "Demonstração"$' "$livro/codigos-fontes/_quarto.yml" || faltou="$faltou (título da demonstração no _quarto.yml)"
+for forma in '::: {#def-' '::: {#thm-' '::: {.proof}' '{#eq-' '{#fig-' 'Em outras palavras:'; do
+  grep -qF "$forma" "$livro/codigos-fontes/capitulos/01-introducao.qmd" || faltou="$faltou (capítulo de exemplo sem $forma)"
 done
 if [ -z "$faltou" ]; then ok "o modelo livro/quarto traz as regras gerais dos livros já feitos, sem citar nenhum deles"; else falha "regras do modelo livro/quarto:$faltou"; fi
 

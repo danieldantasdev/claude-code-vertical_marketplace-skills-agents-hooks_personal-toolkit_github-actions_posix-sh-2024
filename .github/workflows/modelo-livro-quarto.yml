@@ -13,6 +13,8 @@
 # versao-do-central (codigos-fontes/testes-de-livro/renderizar-conferindo.sh).
 # citacao-nao-resolvida-reprova: true faz o mesmo para citação não resolvida ("Citeproc: citation
 # CHAVE not found"); os dois podem estar ligados juntos.
+# formula-quebrada-reprova: true faz o job falhar quando o EPUB pronto traz fórmula que o Quarto não
+# converteu ou elemento MathML fora da lista aceita pela KDP (codigos-fontes/testes-de-livro/conferir-formulas-do-epub.sh).
 # capa-do-epub: caminho da imagem da capa, relativo à pasta do livro. Preenchido, o modelo gera um
 # segundo EPUB, com a capa dentro, e o copia com "-com-capa" no nome (o EPUB sem capa, o da KDP,
 # não muda); os dois passam pelo EPUBCheck e a release sobe os dois. Vazio (o padrão), nada muda.
@@ -62,6 +64,10 @@ on:
         description: "Citação não resolvida no quarto render reprova o job (padrão: não confere)"
         type: boolean
         default: false
+      formula-quebrada-reprova:
+        description: "Fórmula não convertida ou com elemento fora da lista da KDP, no EPUB, reprova o job (padrão: não confere)"
+        type: boolean
+        default: false
       capa-do-epub:
         description: "Imagem da capa, relativa à pasta do livro; preenchida, gera também um EPUB com capa (-com-capa no nome). Exige epub em formatos"
         type: string
@@ -88,7 +94,7 @@ jobs:
           tinytex: true
 
       - name: Trazer o script de conferência do render
-        if: inputs.referencia-nao-resolvida-reprova || inputs.citacao-nao-resolvida-reprova || inputs.capa-do-epub != ''
+        if: inputs.referencia-nao-resolvida-reprova || inputs.citacao-nao-resolvida-reprova || inputs.formula-quebrada-reprova || inputs.capa-do-epub != ''
         uses: actions/checkout@v7
         with:
           repository: danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024
@@ -232,6 +238,18 @@ jobs:
           name: livro
           path: ${{ runner.temp }}/livro/
           if-no-files-found: error
+
+      # Só o EPUB sem capa: o outro tem o mesmo texto. Vem depois do artefato, para o EPUB
+      # reprovado poder ser baixado e aberto.
+      - name: Conferir as fórmulas do EPUB
+        if: inputs.formula-quebrada-reprova && contains(inputs.formatos, 'epub')
+        shell: sh
+        env:
+          SAIDA: ${{ runner.temp }}/livro
+          CONFERIR: ${{ github.workspace }}/.central/codigos-fontes/testes-de-livro/conferir-formulas-do-epub.sh
+        run: |
+          arquivo=$(find "$SAIDA" -maxdepth 1 -name '*.epub' ! -name '*-com-capa.epub' -print | head -1)
+          sh "$CONFERIR" "$arquivo"
 
       - name: Publicar release
         if: inputs.publicar-release

@@ -4,6 +4,8 @@ project:
   post-render: templates/ajustar-epub.sh
 
 lang: pt-BR
+language:
+  environment-proof-title: "Demonstração"
 
 book:
   title: "{{NOME}}"
@@ -19,6 +21,7 @@ format:
   epub:
     css: templates/epub.css
     toc: true
+    html-math-method: mathml
   pdf:
     documentclass: scrbook
     papersize: a5

@@ -4,7 +4,7 @@
 - **Tipo:** contêineres
 - **Assunto:** geração do livro
 - **Descreve:** `codigos-fontes/_quarto.yml`, `codigos-fontes/index.qmd`, `codigos-fontes/capitulos/`, `codigos-fontes/apendices/`, `codigos-fontes/figuras/`, `codigos-fontes/codigo/`, `codigos-fontes/referencias.bib`, `codigos-fontes/templates/`, `codigos-fontes/capa/`
-- **Última conferência:** 2026-12-22
+- **Última conferência:** 2026-12-24
 
 ```mermaid
 flowchart TD

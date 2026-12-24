@@ -13,6 +13,9 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 - Skill `sessao-organizar-saga`: a sessão da saga mostra o próximo volume, cria o repositório com a confirmação do usuário e abre a sessão do volume já dentro dele, com as fronteiras e o texto de abertura. No máximo 2 volumes abertos ao mesmo tempo.
 - Pasta `documentacoes/sagas/`: a lista dos volumes das três sagas, o que fica em cada um e os termos comuns, que cada sessão de volume lê antes de planejar. O `conferir-sagas.sh` reprova o PR com número pulado, contagem errada, fronteira que aponta para outro volume ou volumes abertos acima do limite.
 - O livro novo nasce com as regras gerais que os livros já feitos aprenderam: o `PADROES.md` do modelo `livro/quarto` ganha as seções de conferências, código, fontes e afirmações, figuras (com o estilo delas), estrutura do capítulo e termos e língua, e o capítulo de exemplo ganha a seção do gabarito.
+- O livro novo nasce pronto para matemática: a fórmula sai como texto no EPUB, acompanhando a letra e o modo escuro do Kindle, e o `PADROES.md` ganha a seção "Matemática". Cada conceito traz problema, imagem, exemplo com números, parte formal e "Em outras palavras", para ser entendido também por quem pula a parte formal (ADR016). O capítulo de exemplo mostra a forma, com figura, definição, teorema e demonstração.
+- Figuras de matemática no estilo do livro novo: geometria, reta numérica, gráfico de função, árvore, grafo e algoritmo passo a passo. A regra "só gráfico de barras" passa a valer só para dados.
+- O `modelo-livro-quarto.yml` ganha o input `formula-quebrada-reprova` (padrão `false`, então nada muda para quem chama pela tag `v2`): reprova o PR quando o EPUB traz fórmula que o Quarto não converteu, cifrão separado da fórmula por espaço ou elemento fora da lista da Amazon.
 - Regra de arquitetura que reprova o PR com skill ou agente que ninguém chama (`conferir-chamadas.sh`).
 
 ### Alterado

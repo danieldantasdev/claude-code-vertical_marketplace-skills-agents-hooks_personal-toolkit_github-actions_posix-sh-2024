@@ -22,9 +22,10 @@ quarto preview             # pré-visualiza com recarga automática
 
 - **Build em cada PR:** `.github/workflows/livro.yml`, job `construir` (chama o `modelo-livro-quarto.yml` do central; as opções estão no cabeçalho dele).
 - **Testes em cada PR:** `.github/workflows/livro.yml`, job `testes` (chama o `modelo-testes-livro.yml`; as regras 01 a 09 estão em `codigos-fontes/testes-de-livro/` do repositório central, junto do `gerar-capa.sh`, opcional: o modelo não o traz).
+- **Fórmulas:** saem como texto (MathML) no EPUB e pelo LaTeX no PDF; as regras estão na seção "Matemática" do [PADROES.md](PADROES.md). O CI reprova a fórmula quebrada; na máquina: `sh <clone-do-central>/codigos-fontes/testes-de-livro/conferir-formulas-do-epub.sh codigos-fontes/_book/<livro>.epub`.
 - **Conferências de texto em cada PR:** `.github/workflows/livro.yml`, entrada `conferencias` do job `testes` (os `conferir-*.sh` do central). Nascem ligadas `termos`, `aspas`, `siglas`, `versoes` e `fontes`; quando ligar cada uma das outras quatro está na seção "Conferências de texto" do [PADROES.md](PADROES.md).
 - **Conferências de texto na máquina:** `sh <clone-do-central>/codigos-fontes/testes-de-livro/executar-conferencias.sh . termos aspas siglas versoes fontes`, na raiz do livro.
-- **Listas das conferências:** em `codigos-fontes/scripts/`: `capitulos-com-aviso.txt`, `termos-ignorados.txt` e `siglas-dispensadas.txt` nascem vazias, e `glossario-so-do-projeto.txt` já traz os termos de diagrama e de figura, que ficam fora do glossário para o leitor.
+- **Listas das conferências:** em `codigos-fontes/scripts/`: `capitulos-com-aviso.txt`, `termos-ignorados.txt` e `siglas-dispensadas.txt` nascem vazias, e `glossario-so-do-projeto.txt` já traz os termos de diagrama, de figura e o "Duas leituras", que ficam fora do glossário para o leitor.
 - **Publicação depois do merge:** `.github/workflows/publicar.yml` (tag, release e os dois arquivos, EPUB e PDF).
 - **Links do `referencias.bib`:** `.github/workflows/verificar-links.yml`, toda segunda-feira (`verificar-links.sh` do central).
 - **EPUB com a capa dentro, só para ler:** entrada `capa-do-epub` do `modelo-livro-quarto.yml` (`gerar-epub-com-capa.sh` do central), comentada no `livro.yml` e no `publicar.yml` até haver capa. O EPUB que vai à KDP é o que não tem a capa.

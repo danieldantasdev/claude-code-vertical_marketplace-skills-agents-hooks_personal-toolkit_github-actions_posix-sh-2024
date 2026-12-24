@@ -8,3 +8,4 @@
 | Diagrama de dados | Diagrama de arquitetura que mostra como os dados andam ou se relacionam | modelo de dados |
 | Linha do tempo | Diagrama de arquitetura que mostra o que vem quando: milestones, versões e roadmap | cronograma |
 | Última conferência | Linha de cada arquivo de diagrama, com a data (AAAA-MM-DD) em que alguém releu o desenho contra o código | data de atualização |
+| Duas leituras | Forma de escrever a matemática do livro em que o trecho se entende com a parte formal (definição, teorema, demonstração) e também sem ela, pela imagem, pelos números e pelo "Em outras palavras" | versão simplificada, resumo para leigos |
