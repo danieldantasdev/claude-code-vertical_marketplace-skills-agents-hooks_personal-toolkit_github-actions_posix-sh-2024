@@ -4,7 +4,7 @@
 - **Tipo:** sequência
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/hooks/hooks.json`, `codigos-fontes/plugins/base/agents/`
-- **Última conferência:** 2026-12-22
+- **Última conferência:** 2026-12-23
 
 ```mermaid
 sequenceDiagram
@@ -26,7 +26,7 @@ sequenceDiagram
     S-->>D: mensagem para confirmar
     C->>H: git commit, PreToolUse
     H-->>C: bloqueia co-autoria, rodapé, verificações puladas e token
-    opt Daniel aceita a revisão
+    opt Daniel aceita a revisão (obrigatória prevista, #248)
         C->>A: revisor-de-codigo
         A-->>C: achados, sem alterar arquivos
     end

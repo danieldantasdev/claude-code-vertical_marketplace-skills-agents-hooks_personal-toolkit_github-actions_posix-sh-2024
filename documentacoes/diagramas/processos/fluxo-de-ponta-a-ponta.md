@@ -9,7 +9,7 @@
 Este é o mapa. Cada parte tem o seu desenho de detalhe:
 
 - repositório novo: [do repositório vazio à primeira tarefa](do-repositorio-vazio-a-primeira-tarefa.md);
-- livro novo de uma saga: [do tema ao livro](do-tema-ao-livro.md);
+- livro novo de uma saga: [do tema às tarefas do livro](do-tema-as-tarefas-do-livro.md) e [do capítulo ao livro publicado](do-capitulo-ao-livro.md);
 - repositório existente: [adoção de um repositório existente](adocao-de-repositorio-existente.md);
 - o que acontece antes de existir a tarefa: [caminhos até a tarefa](caminhos-ate-a-tarefa.md);
 - da tarefa ao release, passo a passo: [da tarefa ao release](da-tarefa-ao-release.md) e [ciclo de uma tarefa](../sequencias/ciclo-de-uma-tarefa-com-hooks-e-agentes.md);

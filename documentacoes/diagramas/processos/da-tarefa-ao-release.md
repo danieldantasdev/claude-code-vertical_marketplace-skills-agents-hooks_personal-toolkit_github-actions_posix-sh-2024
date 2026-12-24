@@ -6,7 +6,7 @@
 - **Descreve:** `codigos-fontes/plugins/base/skills/`, `.github/workflows/publicar.yml`, `.github/workflows/modelo-publicar.yml`, `codigos-fontes/plugins/base/bin/plugin-atualizar`
 - **Última conferência:** 2026-12-23
 
-Este desenho começa com o repositório pronto. O planejamento de um livro inteiro, antes das tarefas de capítulo, está em [do tema ao livro](do-tema-ao-livro.md). O que vem antes está em [do repositório vazio à primeira tarefa](do-repositorio-vazio-a-primeira-tarefa.md); a conversa entre o Daniel, o Claude Code, as skills, os hooks e os agentes está em [ciclo de uma tarefa](../sequencias/ciclo-de-uma-tarefa-com-hooks-e-agentes.md), e o que cada hook bloqueia, em [hooks por momento](hooks-por-momento.md).
+Este desenho começa com o repositório pronto. O planejamento de um livro inteiro, antes das tarefas de capítulo, está em [do tema às tarefas do livro](do-tema-as-tarefas-do-livro.md). O que vem antes está em [do repositório vazio à primeira tarefa](do-repositorio-vazio-a-primeira-tarefa.md); a conversa entre o Daniel, o Claude Code, as skills, os hooks e os agentes está em [ciclo de uma tarefa](../sequencias/ciclo-de-uma-tarefa-com-hooks-e-agentes.md), e o que cada hook bloqueia, em [hooks por momento](hooks-por-momento.md).
 
 ```mermaid
 flowchart TD

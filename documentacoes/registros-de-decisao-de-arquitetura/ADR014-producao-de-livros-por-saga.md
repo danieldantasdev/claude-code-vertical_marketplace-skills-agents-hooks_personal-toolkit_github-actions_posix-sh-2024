@@ -17,13 +17,16 @@ Os dois primeiros livros nasceram de decisões guardadas em conversas. Para prod
 
 ## Decisão
 
-Opção 3. O caminho do livro é: spec aprovada pelo Daniel, fontes levantadas antes da escrita, uma tarefa por capítulo, verificação de fatos em contexto novo e versão final aprovada pelo Daniel. O `pesquisador-de-fontes` e o `verificador-de-fatos` são agentes separados, para que quem levanta a fonte não confira o próprio trabalho. As peças novas ficam no plugin `base`; a spec de cada livro fica no repositório dele.
+Opção 3. O caminho do livro é: spec aprovada pelo Daniel, fontes levantadas antes da escrita, uma tarefa por capítulo, verificação de fatos em contexto novo e versão final aprovada pelo Daniel. O `pesquisador-de-fontes` e o `verificador-de-fatos` são agentes separados, para que quem levanta a fonte não confira o próprio trabalho. As peças novas ficam no plugin `base`; a spec de cada livro é um arquivo no repositório dele, para o qual a issue-mãe aponta.
+
+Isso troca, para os livros, a regra da `github-criar-spec` de que a spec concluída não vira documento no repositório. A tarefa #245 faz a troca para todos os repositórios, com o registro de decisão dela.
 
 ## Consequências
 
 - Uma sessão nova retoma o livro pela spec e pelas tarefas, sem depender da memória de uma conversa.
 - O Daniel aprova em dois pontos fixos, a spec e a versão final, além de pedir cada merge.
-- As tarefas de capítulo levam `execução: com humano`: o `implementador` e o loop autônomo não escrevem capítulos.
+- As tarefas de capítulo levam `execução: com humano`, o que as tira do loop autônomo. Que o `implementador` não escreva capítulos é regra de uso, porque o rótulo não o impede.
+- Em PR que muda texto do livro (`.qmd`: capítulo, apêndice, introdução), salvo mudança mínima, o `verificador-de-fatos` e o `revisor-de-texto` são obrigatórios antes de abrir o PR, seguidos do `revisor-de-codigo`, que a tarefa #248 torna obrigatório em toda mudança que não seja mínima.
 - O verificador reduz o erro de fato, mas não alcança fonte impressa ou paga; essas ficam marcadas e com o Daniel.
 - Abrir sessões depende do aplicativo do Claude; fora dele, a skill entrega o texto para colar numa sessão nova.
 - Fica em aberto, para a tarefa #239, onde a lista das sagas é versionada, porque este repositório é público (ADR003).

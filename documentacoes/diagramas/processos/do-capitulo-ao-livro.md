@@ -1,0 +1,33 @@
+# Do capítulo ao livro publicado
+
+- **Pergunta que responde:** que passos levam a tarefa de um capítulo até o livro publicado, e onde o Daniel decide?
+- **Tipo:** processo
+- **Assunto:** produção de livros
+- **Descreve:** `codigos-fontes/plugins/base/skills/github-criar-pr/`, `codigos-fontes/plugins/base/skills/github-mesclar-pr/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/testes-de-livro/`
+- **Última conferência:** 2026-12-23
+
+É a segunda metade do caminho; a primeira está em [do tema às tarefas do livro](do-tema-as-tarefas-do-livro.md). Tudo acontece na sessão do volume. O ciclo de cada tarefa (branch, commit, PR e merge) está em [da tarefa ao release](da-tarefa-ao-release.md) e aqui aparece resumido.
+
+```mermaid
+flowchart TD
+    tarefa(["Tarefa do capítulo"]) --> texto["Escrita do capítulo<br/>na sessão do volume"]
+    texto --> forma["Testes de livro na máquina<br/>executar-todos.sh"]
+    forma --> fatos["Fatos contra as fontes<br/>verificador-de-fatos (previsto, #242)"]
+    fatos --> clareza["Texto, padrões e tarefa<br/>revisor-de-texto (obrigatório previsto, #243)<br/>revisor-de-codigo (obrigatório previsto, #248)"]
+    clareza --> pendente{"Algo a corrigir?"}
+    pendente -->|sim| texto
+    pendente -->|não| pr["Pull request e CI do livro<br/>github-criar-pr"]
+    pr --> merge{{"Daniel pede o merge"}}
+    merge --> ultimo{"Falta capítulo?"}
+    ultimo -->|sim| tarefa
+    ultimo -->|não| final{{"Daniel lê a versão final<br/>última tarefa da milestone"}}
+    final -->|pede correção| texto
+    final -->|aprova e pede o merge| publica["Release com EPUB e PDF"]
+    publica --> kdp{{"Daniel envia à KDP"}}
+    kdp --> retro["Retrospectiva<br/>e andamento à sessão da saga"]
+
+    classDef humano stroke-dasharray: 5 5
+    class merge,final,kdp humano
+```
+
+**Legenda:** hexágono tracejado é o ponto em que só o Daniel decide; losango é decisão da sessão. "Previsto", com o número da tarefa, marca o que ainda não existe; a tarefa que o faz tira a marca. As revisões valem para todo PR que muda texto do livro (`.qmd`), não só o de capítulo; mudança mínima, como corrigir uma palavra, as dispensa. O verificador trabalha em contexto novo e não é quem levantou as fontes; o que ele não consegue abrir sai no relatório como "não conferido" e fica com o Daniel. A leitura final é uma tarefa própria, a última da milestone: a versão é fechada na branch dela e o merge dispara o release, de modo que o livro não sai antes de o Daniel lê-lo. A retrospectiva cria cada correção no repositório certo, o do livro ou o central.

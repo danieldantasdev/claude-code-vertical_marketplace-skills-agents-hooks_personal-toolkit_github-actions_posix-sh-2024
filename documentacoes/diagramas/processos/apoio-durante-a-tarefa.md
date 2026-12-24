@@ -15,12 +15,13 @@ flowchart LR
     tarefa -.->|conversa longa| passagem["sessao-criar-passagem<br/>comentário na tarefa"]
     tarefa -->|antes do PR| diagramas["documentacao-criar-diagramas"]
     tarefa -.->|termo novo| glossario["documentacao-manter-glossario"]
-    tarefa -.->|skill sugere antes do PR| revisor
+    tarefa -.->|"skill sugere antes do PR<br/>(obrigatório previsto, #248)"| revisor
     tarefa -.->|Daniel pede, em livro| texto["Agente revisor-de-texto"]
-    tarefa -->|capítulo escrito| fatos["Agente verificador-de-fatos<br/>(previsto, #242)"]
+    tarefa -->|"texto do livro mudou (previsto, #243)"| fatos["Agente verificador-de-fatos<br/>(previsto, #242)"]
+    fatos -->|"previsto, #243"| texto
     tarefa -->|muda comportamento| qa["github-planejar-qa<br/>antes do merge"]
     antes["Antes de existir a tarefa"] -.->|Daniel pede, em repositório antigo| diag["Agente diagnosticador-de-repositorio"]
     comando["Todo comando de terminal"] --> hooks[["Hooks: barram coautoria, rodapé,<br/>no-verify, token e push na main"]]
 ```
 
-**Legenda:** Seta cheia: o texto da skill manda seguir. Seta pontilhada: a skill só sugere, ou é o Daniel que pede (o rótulo diz qual). Borda tracejada: o Daniel decide ou pede. Barras laterais: automático, sem ninguém chamar. "Previsto", com o número da tarefa, marca o agente que ainda não existe. Os agentes trabalham em contexto novo e devolvem um relatório: não conversam entre si nem fazem commit. A skill `documentacao-criar-diagramas` só se aplica a repositório com `documentacoes/diagramas/`. O `revisor-de-texto` não é citado por nenhuma skill.
+**Legenda:** Seta cheia: o texto da skill manda seguir. Seta pontilhada: a skill só sugere, ou é o Daniel que pede (o rótulo diz qual). Borda tracejada: o Daniel decide ou pede. Barras laterais: automático, sem ninguém chamar. "Previsto", com o número da tarefa, marca o agente ou a ligação que ainda não existe. Os agentes trabalham em contexto novo e devolvem um relatório: não conversam entre si nem fazem commit. A skill `documentacao-criar-diagramas` só se aplica a repositório com `documentacoes/diagramas/`. Hoje o `revisor-de-texto` não é citado por nenhuma skill; a tarefa #243 o torna obrigatório em PR que muda texto do livro (`.qmd`), depois do verificador, e a #248 faz o mesmo com o `revisor-de-codigo` em toda mudança que não seja mínima.

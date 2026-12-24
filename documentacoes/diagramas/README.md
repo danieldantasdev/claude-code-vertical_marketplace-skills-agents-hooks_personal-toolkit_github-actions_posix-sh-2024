@@ -13,7 +13,7 @@ Os diagramas de arquitetura do repositório, em Mermaid, por tipo de pasta (ADR0
 | Fluxo de trabalho | Processo | [do-repositorio-vazio-a-primeira-tarefa](processos/do-repositorio-vazio-a-primeira-tarefa.md) | O que nasce no GitHub, e em que ordem, quando o Daniel pede um repositório novo, até a primeira tarefa estar pronta? | 2026-12-22 |
 | Fluxo de trabalho | Processo | [hooks-por-momento](processos/hooks-por-momento.md) | Que hook roda em que momento, e o que cada um bloqueia? | 2026-12-20 |
 | Fluxo de trabalho | Processo | [agentes-e-retrospectiva-no-fluxo](processos/agentes-e-retrospectiva-no-fluxo.md) | Em que ponto do fluxo cada agente entra, e onde a retrospectiva muda o sistema? | 2026-12-23 |
-| Fluxo de trabalho | Sequência | [ciclo-de-uma-tarefa-com-hooks-e-agentes](sequencias/ciclo-de-uma-tarefa-com-hooks-e-agentes.md) | Quem fala com quem, e em que ordem, do pedido do Daniel ao merge de uma tarefa, e onde os hooks interrompem? | 2026-12-22 |
+| Fluxo de trabalho | Sequência | [ciclo-de-uma-tarefa-com-hooks-e-agentes](sequencias/ciclo-de-uma-tarefa-com-hooks-e-agentes.md) | Quem fala com quem, e em que ordem, do pedido do Daniel ao merge de uma tarefa, e onde os hooks interrompem? | 2026-12-23 |
 | Fluxo de trabalho | Estados | [status-da-tarefa](estados/status-da-tarefa.md) | Por que estados uma tarefa passa no Project, e qual skill move cada um? | 2026-12-22 |
 | Publicação | Dados | [tags-e-milestones](dados/tags-e-milestones.md) | Como a milestone, a seção do CHANGELOG, a tag e o release se relacionam? | 2026-12-18 |
 | Fluxo de trabalho | Processo | [fluxo-de-ponta-a-ponta](processos/fluxo-de-ponta-a-ponta.md) | Por onde uma mudança entra, em repositório novo ou existente, e que caminho percorre até o release? | 2026-12-23 |
@@ -21,4 +21,5 @@ Os diagramas de arquitetura do repositório, em Mermaid, por tipo de pasta (ADR0
 | Fluxo de trabalho | Processo | [apoio-durante-a-tarefa](processos/apoio-durante-a-tarefa.md) | Que peças entram no meio de uma tarefa, e quem as chama? | 2026-12-23 |
 | Fluxo de trabalho | Processo | [Adoção](processos/adocao-de-repositorio-existente.md) | Como um repositório que já existe recebe o padrão sem perder o que tem? | 2026-12-22 |
 | Produção de livros | Contêineres | [producao-de-livros](conteineres/producao-de-livros.md) | Que peças produzem um livro, e em que lugar cada uma vive? | 2026-12-23 |
-| Produção de livros | Processo | [do-tema-ao-livro](processos/do-tema-ao-livro.md) | Que passos levam o tema de um volume até o livro publicado, e onde o Daniel decide? | 2026-12-23 |
+| Produção de livros | Processo | [do-tema-as-tarefas-do-livro](processos/do-tema-as-tarefas-do-livro.md) | Que passos levam o tema de um volume até as tarefas dos capítulos, e onde o Daniel decide? | 2026-12-23 |
+| Produção de livros | Processo | [do-capitulo-ao-livro](processos/do-capitulo-ao-livro.md) | Que passos levam a tarefa de um capítulo até o livro publicado, e onde o Daniel decide? | 2026-12-23 |

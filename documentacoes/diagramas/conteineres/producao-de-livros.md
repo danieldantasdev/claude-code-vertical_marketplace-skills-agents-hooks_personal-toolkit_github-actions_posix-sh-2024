@@ -6,7 +6,7 @@
 - **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/plugins/base/modelos/livro/quarto/`, `codigos-fontes/testes-de-livro/`
 - **Última conferência:** 2026-12-23
 
-A ordem dos passos está em [do tema ao livro](../processos/do-tema-ao-livro.md); a decisão, no [ADR014](../../registros-de-decisao-de-arquitetura/ADR014-producao-de-livros-por-saga.md).
+A ordem dos passos está em [do tema às tarefas do livro](../processos/do-tema-as-tarefas-do-livro.md) e [do capítulo ao livro publicado](../processos/do-capitulo-ao-livro.md); a decisão, no [ADR014](../../registros-de-decisao-de-arquitetura/ADR014-producao-de-livros-por-saga.md).
 
 ```mermaid
 flowchart TB
@@ -14,10 +14,10 @@ flowchart TB
 
     subgraph central["Repositório central: regras e ferramentas"]
         direction LR
-        skills["Skills<br/>sessao-organizar-saga (prevista, #239)<br/>livro-planejar-volume (prevista, #244)<br/>github-criar-spec e as demais"]
+        skills["Skills<br/>sessao-organizar-saga (prevista, #239)<br/>livro-planejar-volume (prevista, #244)<br/>github-criar-spec (ajuste previsto, #243)<br/>e as demais"]
         agentes["Agentes<br/>pesquisador-de-fontes (previsto, #241)<br/>verificador-de-fatos (previsto, #242)<br/>revisor-de-texto"]
-        modelo["Modelo livro/quarto<br/>com a spec do livro (prevista, #240)"]
-        testes["Testes de livro<br/>forma, citações, siglas e capa"]
+        modelo["Modelo de repositório livro/quarto<br/>com o modelo de especificação (previsto, #240)"]
+        testes["Testes de livro<br/>estrutura, termos e citações"]
     end
 
     subgraph sessoes["Sessões do Claude Code"]
@@ -46,4 +46,4 @@ flowchart TB
     capitulos --> release
 ```
 
-**Legenda:** cada moldura é um lugar: o repositório central guarda o que vale para todos os livros, a sessão é uma conversa do Claude Code e o repositório do volume guarda um livro só. Seta cheia é ação; a pontilhada é a volta de informação para a sessão da saga. "Prevista" ou "previsto", com o número da tarefa, marca a peça que ainda não existe; a tarefa que a cria tira a marca. Os agentes não ficam abertos: a sessão do volume os chama, eles devolvem um relatório e terminam. O que falha num livro vira tarefa no repositório central, e a correção chega aos outros pela atualização do plugin.
+**Legenda:** cada moldura é um lugar: o repositório central guarda o que vale para todos os livros, a sessão é uma conversa do Claude Code e o repositório do volume guarda um livro só. Seta cheia é ação; a pontilhada é a volta de informação para a sessão da saga. "Prevista" ou "previsto", com o número da tarefa, marca a peça que ainda não existe; a tarefa que a cria tira a marca. Os agentes não ficam abertos: a sessão do volume os chama, eles devolvem um relatório e terminam. Os testes de livro também conferem siglas, capa e outros pontos, que cada livro liga no `livro.yml`. O que falha num livro por causa de uma ferramenta vira tarefa no repositório central: a correção de skill e de agente chega aos outros livros pela atualização do plugin; a de teste e de workflow, pela tag principal; e a do modelo de repositório vale só para os livros criados depois.
