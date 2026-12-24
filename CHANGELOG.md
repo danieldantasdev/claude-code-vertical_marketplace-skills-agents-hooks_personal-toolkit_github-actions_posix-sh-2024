@@ -5,6 +5,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 ## [Não lançado]
 
 ### Adicionado
+- O livro novo traz o sumário das milestones, o plano das figuras e o plano de lançamento, em `documentacoes/`, com os campos por preencher. O livro que já existe os recebe ao adotar o padrão, sem sobrescrever o que tiver.
 - Arquitetura da produção de livros por saga (ADR014): os diagramas `producao-de-livros`, `do-tema-as-tarefas-do-livro` e `do-capitulo-ao-livro`, e nove termos novos no glossário. Os diagramas mostram também as peças previstas para a matemática, para a revisão do livro inteiro e para levar ao modelo as regras dos livros já feitos. Os diagramas do fluxo de trabalho mostram por onde um livro novo entra.
 - Diagrama `quem-chama-cada-skill-e-agente`: que skill ou regra chama cada skill e cada agente do plugin, e quais ainda ninguém chama.
 - Pasta `documentacoes/especificacoes/`, com a spec da produção de livros em escala como primeiro arquivo.

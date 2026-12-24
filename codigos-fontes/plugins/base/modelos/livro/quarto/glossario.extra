@@ -9,3 +9,6 @@
 | Linha do tempo | Diagrama de arquitetura que mostra o que vem quando: milestones, versões e roadmap | cronograma |
 | Última conferência | Linha de cada arquivo de diagrama, com a data (AAAA-MM-DD) em que alguém releu o desenho contra o código | data de atualização |
 | Duas leituras | Forma de escrever a matemática do livro em que o trecho se entende com a parte formal (definição, teorema, demonstração) e também sem ela, pela imagem, pelos números e pelo "Em outras palavras" | versão simplificada, resumo para leigos |
+| Sumário | O `documentacoes/sumario.md`: as milestones do livro, o que cada uma entrega e até quando | calendário do livro |
+| Plano das figuras | O `documentacoes/plano-das-figuras.md`: cada figura, decidida antes do desenho | roteiro de imagens |
+| Plano de lançamento | O `documentacoes/plano-de-lancamento.md`: o que fazer antes, no dia e depois da publicação | plano de marketing |

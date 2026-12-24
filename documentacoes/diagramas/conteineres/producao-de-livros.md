@@ -16,7 +16,7 @@ flowchart TB
         direction LR
         skills["Skills<br/>sessao-organizar-saga<br/>livro-planejar-volume (prevista, #244)<br/>livro-escrever-matematica<br/>github-criar-spec (ajuste previsto, #243)<br/>e as demais"]
         agentes["Agentes<br/>pesquisador-de-fontes<br/>verificador-de-fatos<br/>verificador-de-matematica<br/>revisor-de-texto<br/>revisor-do-livro-inteiro (previsto, #254)"]
-        modelo["Modelo de repositório livro/quarto<br/>com as regras gerais de texto, de figuras<br/>e de matemática, o formato da fórmula<br/>e o modelo de especificação"]
+        modelo["Modelo de repositório livro/quarto<br/>com as regras gerais de texto, de figuras<br/>e de matemática, o formato da fórmula<br/>o modelo de especificação<br/>e os planos de figuras e de lançamento"]
         lista["Lista das sagas<br/>volumes, fronteiras e termos<br/>documentacoes/sagas/"]
         testes["Testes de livro<br/>estrutura, termos e citações<br/>e fórmulas do EPUB"]
     end

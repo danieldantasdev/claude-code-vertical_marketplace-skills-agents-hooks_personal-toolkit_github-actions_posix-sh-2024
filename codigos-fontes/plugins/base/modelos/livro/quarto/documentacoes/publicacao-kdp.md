@@ -37,6 +37,9 @@ O EPUB de `quarto render --to epub`, em `codigos-fontes/_book/`, sem a capa dent
 | Autor | (preencher) |
 | Idioma | (preencher) |
 | Edição | (preencher) |
+| Descrição | (preencher) |
+| Palavras-chave | (preencher) |
+| Categorias | (preencher) |
 | Capa | `codigos-fontes/capa/` |
 | Arquivo | EPUB de `quarto render --to epub`, sem a capa dentro |
 

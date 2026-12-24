@@ -12,6 +12,14 @@ As regras de texto ficam no [PADROES.md](PADROES.md) e os termos do projeto no [
 
 [documentacoes/especificacoes/especificacao-do-livro.md](documentacoes/especificacoes/especificacao-do-livro.md) diz o que o livro é: público, o que o leitor aprende, capítulos, fontes e nível de matemática. O autor a aprova antes do primeiro capítulo, e toda conversa nova a lê antes de escrever. O livro que já existia quando adotou o padrão não a recebe.
 
+## Planejamento
+
+| Arquivo | O que decide |
+| --- | --- |
+| [documentacoes/sumario.md](documentacoes/sumario.md) | As milestones, o que cada uma entrega e até quando; os capítulos ficam na especificação, quando há |
+| [documentacoes/plano-das-figuras.md](documentacoes/plano-das-figuras.md) | As figuras de cada capítulo, antes do desenho |
+| [documentacoes/plano-de-lancamento.md](documentacoes/plano-de-lancamento.md) | O que fazer antes, no dia e depois da publicação |
+
 ## Comandos
 
 Dentro de `codigos-fontes/`, com o Quarto instalado (e, para o PDF, uma instalação de LaTeX, como `quarto install tinytex`):

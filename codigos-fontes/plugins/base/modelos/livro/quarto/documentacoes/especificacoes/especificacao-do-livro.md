@@ -44,7 +44,7 @@ Um bloco por capítulo, na ordem de leitura. Nas fontes, dar a chave do `referen
 
 - **Objetivo:** (preencher)
 - **Fontes:** (preencher)
-- **Exemplo ou figura:** (preencher)
+- **Exemplo ou figura:** (preencher o que o capítulo pede; cada figura é detalhada no [plano das figuras](../plano-das-figuras.md) antes do desenho)
 - **Matemática:** (preencher "não tem" ou a tabela abaixo)
 
 | Conceito | Imagem (tipo) | O que o leitor precisa saber antes |
