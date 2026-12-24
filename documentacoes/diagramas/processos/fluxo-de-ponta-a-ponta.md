@@ -14,7 +14,8 @@ Este é o mapa. Cada parte tem o seu desenho de detalhe:
 - o que acontece antes de existir a tarefa: [caminhos até a tarefa](caminhos-ate-a-tarefa.md);
 - da tarefa ao release, passo a passo: [da tarefa ao release](da-tarefa-ao-release.md) e [ciclo de uma tarefa](../sequencias/ciclo-de-uma-tarefa-com-hooks-e-agentes.md);
 - as peças que entram no meio do caminho: [apoio durante a tarefa](apoio-durante-a-tarefa.md);
-- agentes, loop e retrospectiva: [agentes e retrospectiva no fluxo](agentes-e-retrospectiva-no-fluxo.md).
+- agentes, loop e retrospectiva: [agentes e retrospectiva no fluxo](agentes-e-retrospectiva-no-fluxo.md);
+- que skill chama cada skill e cada agente: [quem chama cada skill e cada agente](quem-chama-cada-skill-e-agente.md).
 
 ```mermaid
 flowchart TD

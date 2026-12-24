@@ -6,15 +6,15 @@
 - **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/plugins/base/hooks/`
 - **Última conferência:** 2026-12-23
 
-Estas peças não são um passo fixo do caminho: entram quando a situação pede. O caminho em si está em [da tarefa ao release](da-tarefa-ao-release.md).
+Estas peças não são um passo fixo do caminho: entram quando a situação pede. O caminho em si está em [da tarefa ao release](da-tarefa-ao-release.md), e a lista de todas as skills e agentes, com quem chama cada um, em [quem chama cada skill e cada agente](quem-chama-cada-skill-e-agente.md).
 
 ```mermaid
 flowchart LR
-    tarefa["Tarefa em andamento"] -.->|Daniel pede| impl["Agente implementador"]
+    tarefa["Tarefa em andamento"] -.->|"Daniel pede (oferta prevista, #249)"| impl["Agente implementador"]
     impl -.->|indica o que revisar| revisor["Agente revisor-de-codigo"]
-    tarefa -.->|conversa longa| passagem["sessao-criar-passagem<br/>comentário na tarefa"]
+    tarefa -.->|"Daniel pede (oferta prevista, #249)"| passagem["sessao-criar-passagem<br/>comentário na tarefa"]
     tarefa -->|antes do PR| diagramas["documentacao-criar-diagramas"]
-    tarefa -.->|termo novo| glossario["documentacao-manter-glossario"]
+    tarefa -.->|"termo novo (no PR, prevista, #249)"| glossario["documentacao-manter-glossario"]
     tarefa -.->|"skill sugere antes do PR<br/>(obrigatório previsto, #248)"| revisor
     tarefa -.->|Daniel pede, em livro| texto["Agente revisor-de-texto"]
     tarefa -->|"texto do livro mudou (previsto, #243)"| fatos["Agente verificador-de-fatos<br/>(previsto, #242)"]

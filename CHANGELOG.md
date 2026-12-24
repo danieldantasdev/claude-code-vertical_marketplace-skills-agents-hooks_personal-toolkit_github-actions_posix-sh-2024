@@ -6,6 +6,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ### Adicionado
 - Arquitetura da produção de livros por saga (ADR014): os diagramas `producao-de-livros`, `do-tema-as-tarefas-do-livro` e `do-capitulo-ao-livro`, e sete termos novos no glossário. Os diagramas do fluxo de trabalho mostram por onde um livro novo entra.
+- Diagrama `quem-chama-cada-skill-e-agente`: que skill ou regra chama cada skill e cada agente do plugin, e quais ainda ninguém chama.
 
 ## [2.35.4] · Plugin em pasta renomeada - 2026-12-23
 

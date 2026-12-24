@@ -18,6 +18,7 @@ Os diagramas de arquitetura do repositório, em Mermaid, por tipo de pasta (ADR0
 | Publicação | Dados | [tags-e-milestones](dados/tags-e-milestones.md) | Como a milestone, a seção do CHANGELOG, a tag e o release se relacionam? | 2026-12-18 |
 | Fluxo de trabalho | Processo | [fluxo-de-ponta-a-ponta](processos/fluxo-de-ponta-a-ponta.md) | Por onde uma mudança entra, em repositório novo ou existente, e que caminho percorre até o release? | 2026-12-23 |
 | Fluxo de trabalho | Processo | [caminhos-ate-a-tarefa](processos/caminhos-ate-a-tarefa.md) | Como um pedido vago, grande ou um erro vira tarefa, e onde entram o protótipo, o glossário e o registro de decisão? | 2026-12-23 |
+| Fluxo de trabalho | Processo | [quem-chama-cada-skill-e-agente](processos/quem-chama-cada-skill-e-agente.md) | Que skill ou regra chama cada skill e cada agente do plugin, e qual deles ninguém chama? | 2026-12-23 |
 | Fluxo de trabalho | Processo | [apoio-durante-a-tarefa](processos/apoio-durante-a-tarefa.md) | Que peças entram no meio de uma tarefa, e quem as chama? | 2026-12-23 |
 | Fluxo de trabalho | Processo | [Adoção](processos/adocao-de-repositorio-existente.md) | Como um repositório que já existe recebe o padrão sem perder o que tem? | 2026-12-22 |
 | Produção de livros | Contêineres | [producao-de-livros](conteineres/producao-de-livros.md) | Que peças produzem um livro, e em que lugar cada uma vive? | 2026-12-23 |
