@@ -33,6 +33,7 @@ As regras que o código deste repositório segue. O agente lê este arquivo ante
 ## GitHub
 
 - Tarefa e PR sempre têm milestone `vX.Y.Z · Tema`. O CI confere (`modelo-changelog.yml`, job `milestone`): neste repositório a falta é erro; nos repositórios gerados, aviso, até a regra apertar.
+- Mudança grande tem a spec num arquivo de `documentacoes/especificacoes/` (skill `github-criar-spec`), para o qual a issue-mãe aponta. Mudou o comportamento que uma spec descreve: o mesmo PR atualiza a spec. A regra 41 de arquitetura (`conferir-specs.sh`) confere o cabeçalho e as seções e, na spec `em vigor`, se cada caminho de "Descreve" existe; se o texto ainda é verdade, só a leitura diz.
 
 ## Testes
 

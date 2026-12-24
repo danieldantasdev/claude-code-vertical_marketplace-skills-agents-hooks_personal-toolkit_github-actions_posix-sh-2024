@@ -21,6 +21,7 @@ flowchart TD
     spec -->|falta decisão| entrevista
     spec -->|"termo novo (previsto, #249)"| glossario
     tarefa -.->|Daniel pede| branch["git-criar-branch"]
+    spec -->|"branch, commit e PR do arquivo da spec"| branch
     tarefa -->|"bugfix ou hotfix (previsto, #249)"| erro["codigo-diagnosticar-erro"]
     branch -->|"bugfix ou hotfix (previsto, #249)"| erro
     branch -.->|"execução: autônoma (previsto, #249)"| impl["Agente implementador"]
@@ -65,14 +66,14 @@ A lista completa, com o que falta ligar:
 | `github-criar-spec` | `alinhamento-entrevistar-mudanca`, `github-criar-tarefa`, `git-criar-branch` | se não couber numa tarefa ou num PR | |
 | `codigo-diagnosticar-erro` | **ninguém** | | `github-criar-tarefa` e `git-criar-branch`, em `bugfix` e `hotfix` (#249) |
 | `github-criar-tarefa` | `CLAUDE.md` global e as skills que geram trabalho | regra | |
-| `git-criar-branch` | `CLAUDE.md` global e `github-adotar-repositorio` | regra | |
+| `git-criar-branch` | `CLAUDE.md` global, `github-adotar-repositorio` e `github-criar-spec` | regra | |
 | Agente `implementador` | **ninguém** | | `git-criar-branch` oferece em tarefa `execução: autônoma` (#249) |
 | `sessao-criar-passagem` | **ninguém** | | `CLAUDE.md` global manda oferecer (#249) |
-| `git-criar-commit` | `CLAUDE.md` global e `github-adotar-repositorio` | regra | |
+| `git-criar-commit` | `CLAUDE.md` global, `github-adotar-repositorio` e `github-criar-spec` | regra | |
 | `documentacao-criar-diagramas` | `github-criar-pr` | se houver `documentacoes/diagramas/` | |
 | Agente `revisor-de-texto` | **ninguém** | | `github-criar-pr`, em PR que muda texto do livro (#243) |
 | Agente `revisor-de-codigo` | `github-criar-pr` | oferece | obrigatório (#248) |
-| `github-criar-pr` | `CLAUDE.md` global e `github-adotar-repositorio` | regra | |
+| `github-criar-pr` | `CLAUDE.md` global, `github-adotar-repositorio` e `github-criar-spec` | regra | |
 | `github-planejar-qa` | `github-criar-pr`, `github-mesclar-pr` | se muda comportamento | `github-mesclar-pr`, que hoje avisa e oferece, não segue sem o plano ou a dispensa (#249) |
 | `github-mesclar-pr` | `CLAUDE.md` global | regra, com pedido do Daniel | |
 | `github-fazer-retrospectiva` | `github-mesclar-pr` | sugere ao fechar a milestone | |

@@ -44,13 +44,22 @@ dono_repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
    rm -f "$corpo"
    ```
    Conferir que não sobrou nenhum `- [ ]`: `gh api "repos/$dono_repo/issues/$tarefa" --jq .body | grep -c '^[[:space:]]*[-*] \[ \]'` deve dar 0 (o padrão só conta item de checklist, e não o texto `- [ ]` entre crases). Nunca mesclar com item feito sem marcar.
-6. **Documentação em dia**: o PR atualiza o `CHANGELOG.md` (item em `## [Não lançado]`) ou tem o rótulo `sem changelog`, e os demais documentos afetados (README, CLAUDE.md, ROADMAP, registros de decisão e, havendo `documentacoes/diagramas/`, os diagramas que o diff toca) foram conferidos, como na skill `github-criar-pr`; o item "Diagramas conferidos" do PR está marcado. Faltando algo, completar na branch do PR (commit `docs`) e esperar o CI antes de mesclar. O workflow `changelog` também confere isso.
-7. **Fechar a versão no último PR da milestone**: o PR é o último quando a única tarefa aberta da milestone é a dele (`$tarefa`). Contar só tarefas, nunca o contador da milestone na API, que conta também os PRs abertos, inclusive o deste merge: a lista `issues?milestone=` da REST traz PRs junto, então o filtro `has("pull_request") | not` os tira. Se a tarefa não estiver na milestone do PR, a lista não bate e o PR não é o último. Sendo o último, a versão é fechada **na branch do PR, antes do merge**, porque a main não aceita commit direto:
+6. **Documentação em dia**: o PR atualiza o `CHANGELOG.md` (item em `## [Não lançado]`) ou tem o rótulo `sem changelog`, e os demais documentos afetados (README, CLAUDE.md, ROADMAP, registros de decisão e, havendo `documentacoes/especificacoes/` ou `documentacoes/diagramas/`, as specs e os diagramas que o diff toca) foram conferidos, como na skill `github-criar-pr`; os itens "Specs conferidas" e "Diagramas conferidos" do PR estão marcados. O PR que fecha a issue-mãe de uma spec deixa a "Situação" dela em `em vigor`. Faltando algo, completar na branch do PR (commit `docs`) e esperar o CI antes de mesclar. O workflow `changelog` também confere isso.
+7. **Fechar a versão no último PR da milestone**: o PR é o último quando ele fecha alguma tarefa e **toda** tarefa aberta da milestone está entre as que ele fecha ("O que o PR fecha", acima). O PR parcial (`Refs #N`, como o do arquivo de uma spec) nunca é o último, mesmo que a issue-mãe seja a única tarefa aberta; o da última sub-issue é, porque fecha também a issue-mãe. Contar só tarefas, nunca o contador da milestone na API, que conta também os PRs abertos, inclusive o deste merge: a lista `issues?milestone=` da REST traz PRs junto, então o filtro `has("pull_request") | not` os tira. Consulta que falha dá "não é o último": publicar antes da hora não tem volta.
+   ```sh
+   numero=$(gh api "repos/$dono_repo/pulls/$pr" --jq .milestone.number)
+   fecha=$(gh pr view "$pr" --json closingIssuesReferences --jq '[.closingIssuesReferences[].number] | join(",")') || fecha=""
+   abertas=$(gh api "repos/$dono_repo/issues?milestone=$numero&state=open&per_page=100" --jq '[.[] | select(has("pull_request") | not) | .number] | join(",")') || abertas=""
+   restam=$(jq -nr "[$abertas] - [$fecha] | join(\",\")") || restam="consulta falhou"
+   if [ -n "$fecha" ] && [ -n "$abertas" ] && [ -z "$restam" ]; then
+     echo "é o último PR da milestone"
+   else
+     echo "não é o último PR da milestone: fecha ${fecha:-nenhuma tarefa}; continuam abertas ${restam:-nenhuma}"
+   fi
+   ```
+   Sendo o último, a versão é fechada **na branch do PR, antes do merge**, porque a main não aceita commit direto:
    ```sh
    milestone=$(gh api "repos/$dono_repo/pulls/$pr" --jq .milestone.title)   # ex.: "v1.5.0 · Tema"
-   numero=$(gh api "repos/$dono_repo/pulls/$pr" --jq .milestone.number)
-   abertas=$(gh api "repos/$dono_repo/issues?milestone=$numero&state=open&per_page=100" --jq '[.[] | select(has("pull_request") | not) | .number] | join(",")')
-   [ "$abertas" = "$tarefa" ] || echo "não é o último PR da milestone: tarefas abertas $abertas"
    versao=${milestone%% *}; tema=${milestone#* · }
    milestone-conferir --milestone "$milestone" || echo "avise o usuário: tarefa fechada sem PR"
    git switch "$branch" && git pull --ff-only
@@ -82,7 +91,7 @@ Usar `git branch -d` (nunca `-D`): se o git recusar, a branch tem commits que n�
 
 ## Tarefa e Project
 
-A tarefa fecha sozinha pelo `Closes #N`. Conferir e marcar tarefa e PR como Concluído:
+A tarefa fecha sozinha pelo `Closes #N`. Conferir e marcar tarefa e PR como Concluído (no PR parcial, com `Refs #N`, só o PR: a tarefa segue aberta, em "Em andamento"):
 
 ```sh
 projeto-atualizar-tarefa --issue "$url_da_tarefa" --status "Concluído"

@@ -18,7 +18,7 @@ O ADR006 deixou para depois a camada de execução sem ninguém olhando do méto
 
 Opção 3, no comando `tarefas-executar` do plugin `base`.
 
-**Fila.** Tarefas abertas com `execução: autônoma`, sem bloqueio aberto, sem `situação: bloqueada` nem `situação: precisa de decisão` e sem branch no remoto ou na máquina, com o corpo da issue-mãe (a spec). Consulta que falha deixa a tarefa de fora: sem ninguém olhando, o loop falha fechado. O agente escolhe uma tarefa por volta.
+**Fila.** Tarefas abertas com `execução: autônoma`, sem bloqueio aberto, sem `situação: bloqueada` nem `situação: precisa de decisão` e sem branch no remoto ou na máquina, com o corpo da issue-mãe, que aponta para o arquivo da spec ([ADR015](ADR015-specs-versionadas-no-repositorio.md)). Consulta que falha deixa a tarefa de fora: sem ninguém olhando, o loop falha fechado. O agente escolhe uma tarefa por volta.
 
 **Isolamento.**
 

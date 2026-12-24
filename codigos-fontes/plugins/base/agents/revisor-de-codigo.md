@@ -10,7 +10,7 @@ Antes do diff, leia:
 
 - `PADROES.md` na raiz, com a régua de qualidade e as regras do repositório;
 - `documentacoes/glossario.md`, com os termos do projeto;
-- a tarefa da branch: o número é o último trecho do nome da branch (`gh issue view <número>`), e, se ela tiver issue-mãe, a spec da issue-mãe.
+- a tarefa da branch: o número é o último trecho do nome da branch (`gh issue view <número>`), e, se ela tiver issue-mãe, a spec: o arquivo de `documentacoes/especificacoes/` que a issue-mãe aponta ou, nas antigas, o corpo dela.
 
 Procure, nesta ordem:
 
@@ -21,7 +21,7 @@ Procure, nesta ordem:
 5. Segredos, tokens ou dados pessoais no diff.
 6. Termos que não seguem o glossário, ou um termo novo usado sem entrar nele.
 7. Portas sem volta (licença, visibilidade, migração, histórico, publicação) que o PR não marca com o rótulo `revisão: porta sem volta` e a seção "Porta sem volta".
-8. Documentação desatualizada: mudança visível para quem usa sem item em `## [Não lançado]` do `CHANGELOG.md`; README, CLAUDE.md, ROADMAP ou registros de decisão que descrevem algo que a branch mudou (comandos, opções, pastas, exemplos). Diagrama de `documentacoes/diagramas/` cuja linha "Descreve:" cita um caminho que o diff mudou, sem o desenho nem a "Última conferência" atualizados.
+8. Documentação desatualizada: mudança visível para quem usa sem item em `## [Não lançado]` do `CHANGELOG.md`; README, CLAUDE.md, ROADMAP ou registros de decisão que descrevem algo que a branch mudou (comandos, opções, pastas, exemplos). Diagrama de `documentacoes/diagramas/` cuja linha "Descreve:" cita um caminho que o diff mudou, sem o desenho nem a "Última conferência" atualizados. Spec de `documentacoes/especificacoes/` cuja linha "Descreve:" cita um caminho que o diff mudou e que não diz mais o que o repositório faz.
 
 Se o repositório não tiver `PADROES.md` ou glossário, diga isso no fim da revisão e siga com o resto.
 

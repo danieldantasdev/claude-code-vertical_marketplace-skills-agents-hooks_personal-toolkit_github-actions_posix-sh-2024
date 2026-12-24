@@ -71,7 +71,7 @@ O tipo de issue Tarefa fica para trabalho que não vira código nem documento, c
 
 - Nunca inventar número de tarefa. Se a issue não existe, criar antes.
 - Nunca criar tarefa sem milestone: se não houver uma aberta adequada, propor criar a milestone antes. Tarefa que nasceu sem, anexar uma com `gh api -X PATCH "repos/{dono}/{repo}/issues/N" -F milestone=<número da milestone>`.
-- Uma tarefa, um tipo. Trabalho de tipos diferentes vira tarefas diferentes; se forem partes de uma entrega maior, usar a skill `github-criar-spec`, que cria a issue-mãe, as sub-issues e os bloqueios pela API REST.
+- Uma tarefa, um tipo. Trabalho de tipos diferentes vira tarefas diferentes; se forem partes de uma entrega maior, usar a skill `github-criar-spec`, que grava a spec em arquivo e cria a issue-mãe, as sub-issues e os bloqueios pela API REST.
 - Tudo em português: título, corpo, tipo, milestone, campos e rótulos.
 - Os tipos e campos de issue da conta são criados e traduzidos por `codigos-fontes/conta/configurar-conta.sh` no repositório central.
 - Não fechar issue manualmente: ela fecha no merge do PR, pelo `Closes #N` (skill `github-criar-pr`).

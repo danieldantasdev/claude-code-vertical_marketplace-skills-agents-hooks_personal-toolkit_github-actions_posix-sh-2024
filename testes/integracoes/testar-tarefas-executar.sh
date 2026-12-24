@@ -128,7 +128,7 @@ confere "$(git -C "$caso/origem.git" rev-parse main)" "$main_antes" "não mexe n
 confere "$(grep -c -- '--draft --base main --head feature/loop-autonomo/7' "$caso/registro/gh.log")" 1 "abre PR em rascunho da branch para a main"
 confere "$(grep -c 'Closes #7' "$caso/registro/pr.md")" 1 "PR fecha a tarefa #7"
 confere "$(grep -c -- '--milestone v0.1.0 · Teste' "$caso/registro/gh.log")" 1 "PR leva a milestone da tarefa"
-confere "$(jq -r '.[0].spec' "$caso/registro/fila.json")" "#3 Spec do exemplo" "a fila leva a spec da issue-mãe"
+confere "$(jq -r '.[0].spec' "$caso/registro/fila.json")" "#3 Spec do exemplo" "a fila leva o corpo da issue-mãe"
 confere "$(jq length "$caso/registro/fila.json")" 1 "a fila deixa de fora tarefa bloqueada e com decisão pendente"
 confere "$(grep -c '#7 na branch feature/loop-autonomo/7' "$caso/repo/.git/tarefas-executar/progresso.md")" 1 "anota o progresso"
 confere "$(grep -c -- '-e CLAUDE_CODE_OAUTH_TOKEN ' "$caso/registro/docker.log")" 1 "passa o token ao container só pelo nome"

@@ -1,15 +1,25 @@
 ---
 name: github-criar-spec
-description: Transforma uma conversa já decidida (em geral, depois da skill alinhamento-entrevistar-mudanca) numa spec, publicada como issue-mãe, e a corta em tarefas verticais, cada uma marcada como autônoma ou com humano e ligada às que a bloqueiam. Use quando uma mudança for grande demais para uma tarefa ou quando o usuário pedir uma spec ou para quebrar o trabalho em tarefas.
+description: Transforma uma conversa já decidida (em geral, depois da skill alinhamento-entrevistar-mudanca) numa spec, gravada em documentacoes/especificacoes/ e acompanhada por uma issue-mãe, e a corta em tarefas verticais, cada uma marcada como autônoma ou com humano e ligada às que a bloqueiam. Use quando uma mudança for grande demais para uma tarefa ou quando o usuário pedir uma spec ou para quebrar o trabalho em tarefas.
 ---
 
 # Spec e tarefas verticais
 
-A spec descreve o destino, não o caminho: como tudo fica quando a mudança termina. Ela vira a issue-mãe, que qualquer conversa futura pode ler sem precisar da conversa de hoje. As tarefas saem dela em fatias verticais pequenas, para que cada uma caiba numa conversa nova.
+A spec descreve o destino, não o caminho: como tudo fica quando a mudança termina. Ela é um arquivo do repositório, que qualquer conversa futura pode ler sem precisar da conversa de hoje e que muda junto com o comportamento que descreve (ADR015 do repositório central). A issue-mãe aponta para o arquivo e acompanha o andamento. As tarefas saem da spec em fatias verticais pequenas, para que cada uma caiba numa conversa nova.
 
 ## 1. Escrever a spec
 
-Sem entrevistar de novo: usar o que já foi decidido. Se faltar decisão, voltar para a skill `alinhamento-entrevistar-mudanca`. Seções, nesta ordem:
+Sem entrevistar de novo: usar o que já foi decidido. Se faltar decisão, voltar para a skill `alinhamento-entrevistar-mudanca`. O arquivo é `documentacoes/especificacoes/{resumo}.md` (minúsculas, sem acento, com hífen; a pasta nasce com a primeira spec). Se já houver uma spec do mesmo assunto, atualizar a que existe: a issue-mãe do cabeçalho passa a ser a nova, e a "Situação" volta a `em andamento`. Cabeçalho:
+
+```markdown
+# Título da mudança
+
+- **Issue-mãe:** [#N](https://github.com/dono/repositorio/issues/N)
+- **Situação:** em andamento
+- **Descreve:** `caminho/um/`, `caminho/dois.sh`
+```
+
+"Descreve" traz os caminhos do repositório que a spec explica, inclusive os que ainda vão nascer, só o caminho entre crases, separados por vírgula: é por essa linha que um PR futuro descobre que precisa atualizá-la. Seções, nesta ordem:
 
 - `## Problema`: o que dói e para quem.
 - `## Solução`: o estado final, em poucas frases.
@@ -17,14 +27,22 @@ Sem entrevistar de novo: usar o que já foi decidido. Se faltar decisão, voltar
 - `## Decisões`: módulos, formatos, nomes (do glossário) e o que foi descartado.
 - `## Testes`: como cada comportamento é provado.
 - `## Fora do escopo`
-- `## Perguntas abertas`
+- `## Perguntas abertas`: a que for respondida sai daqui e vira decisão.
 - `## Portas sem volta`: o que um revert não desfaz, se houver.
-- `## O que fazer`: preenchida no passo 3, com um `- [ ] #N` por tarefa.
-- `## Critério de pronto`: todas as sub-issues fechadas e o critério de pronto da solução.
 
-A issue-mãe segue a skill `github-criar-tarefa` em tudo (responsável, tipo de issue, campos, milestone, Status), menos nas seções do corpo, que são estas. O título segue a mesma regra das tarefas, por exemplo `feature: exporta o livro em EPUB`. Mostrar ao usuário e esperar a confirmação antes de criar.
+Mostrar a spec ao usuário e esperar a aprovação antes de criar qualquer coisa no GitHub. Repositório público: conferir com ele se algo da spec não pode ficar visível.
 
-## 2. Propor as tarefas
+## 2. Gravar a spec e criar a issue-mãe
+
+1. **Issue-mãe**, pela skill `github-criar-tarefa` em tudo (responsável, tipo de issue, campos, milestone, Status), com o título na mesma regra das tarefas, por exemplo `feature: exporta o livro em EPUB`. O corpo não repete a spec:
+   - `## Objetivo`: uma frase e o link do arquivo na branch padrão (`https://github.com/dono/repositorio/blob/main/documentacoes/especificacoes/{resumo}.md`), que abre depois do merge;
+   - `## O que fazer`: preenchida em "Criar as tarefas", com um `- [ ] #N` por tarefa;
+   - `## Critério de pronto`: todas as sub-issues fechadas e o critério de pronto da solução.
+2. **Arquivo**, com o número da issue-mãe no cabeçalho, numa branch `docs/spec-{resumo}/{issue-mãe}` criada **sem ligar** à issue (skill `git-criar-branch`, "PR que só faz parte da tarefa"): ligada, ela fecharia a issue-mãe no merge.
+3. **PR só com a spec**, pelas skills `git-criar-commit` e `github-criar-pr`, com `Refs #N` no lugar de `Closes #N` e o rótulo `sem changelog`. A issue-mãe fica em "Em andamento", e não em "Em revisão" nem em "Concluído".
+4. **Esperar o merge**, que só o usuário pede. As tarefas nascem depois dele, para que quem as pegar, inclusive o loop autônomo, encontre a spec na branch padrão.
+
+## 3. Propor as tarefas
 
 Cada tarefa é uma **tarefa vertical**: um comportamento atravessando todas as camadas, que dá para demonstrar sozinho. Nunca cortar por camada ("primeiro o esquema, depois a API, depois a tela"). A primeira tarefa é a mais fina que passa por tudo, e o trabalho arriscado (arquitetura, integração, o que ninguém sabe ainda) vem antes do acabamento.
 
@@ -38,7 +56,7 @@ Para cada tarefa, propor:
 
 Mostrar a lista inteira ao usuário, com a ordem e os bloqueios, e esperar a confirmação.
 
-## 3. Criar as tarefas
+## 4. Criar as tarefas
 
 Na ordem das dependências, para que cada bloqueio já exista. Os comandos usam o repositório e os números assim:
 
@@ -46,7 +64,6 @@ Na ordem das dependências, para que cada bloqueio já exista. Os comandos usam 
 repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
 mae=<número da issue-mãe>; numero=<número da tarefa>; bloqueadora=<número da tarefa que a bloqueia>
 ```
-
 
 1. Criar cada tarefa pela skill `github-criar-tarefa`, com o rótulo de execução, a mesma milestone da spec e Status "A fazer".
 2. Ligar à issue-mãe como sub-issue:
@@ -70,10 +87,12 @@ A spec é o capítulo (ou o livro): problema do leitor, objetivos de aprendizage
 
 ## Regras
 
-- Nenhuma tarefa sem a spec confirmada, e nenhuma criada sem a lista confirmada.
+- Nenhuma tarefa sem a spec aprovada e mesclada, e nenhuma criada sem a lista confirmada.
 - Tarefa grande demais para uma conversa vira duas.
 - A issue-mãe fecha pelo PR da última sub-issue aberta, que leva também `Closes #<mãe>` (skill `github-criar-pr`). Sem isso, a milestone não fecha.
-- Spec concluída não vira documento no repositório, para não enganar conversas futuras.
+- Mudou o comportamento que a spec descreve: o mesmo PR atualiza a spec, para não enganar conversas futuras. Comportamento que deixou de existir sai do arquivo, e spec que não descreve mais nada é apagada: o histórico do git a guarda.
+- O PR que fecha a issue-mãe troca a "Situação" para `em vigor`.
+- Issue-mãe antiga, com a spec no corpo, continua valendo: ela só vira arquivo quando o que descreve mudar.
 - Tarefa `execução: autônoma` pode ser feita pelo loop autônomo (comando `tarefas-executar`, ADR007); por isso precisa de critério de pronto com teste e nenhuma decisão aberta.
 - Bloqueio entre tarefas usa a ligação "bloqueada por"; o rótulo `situação: bloqueada` fica para dependência de algo de fora do repositório.
 - Tudo em português.

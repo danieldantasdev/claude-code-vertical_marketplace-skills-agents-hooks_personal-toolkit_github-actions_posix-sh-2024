@@ -23,7 +23,7 @@ A matemática, que pesa nos primeiros volumes, tem três partes: o formato da f�
 
 O livro novo nasce com as regras gerais que os livros do C# e do .NET aprenderam, levadas ao modelo de repositório (#253). Antes da leitura final do Daniel, o agente `revisor-do-livro-inteiro` (#254) lê o livro completo em contexto novo, porque os outros revisores olham um PR por vez e não comparam um capítulo com o outro.
 
-Isso troca, para os livros, a regra da `github-criar-spec` de que a spec concluída não vira documento no repositório. A tarefa #245 faz a troca para todos os repositórios, com o registro de decisão dela.
+Isso troca, para os livros, a regra da `github-criar-spec` de que a spec concluída não vira documento no repositório. O [ADR015](ADR015-specs-versionadas-no-repositorio.md) faz a troca para todos os repositórios.
 
 ## Consequências
 

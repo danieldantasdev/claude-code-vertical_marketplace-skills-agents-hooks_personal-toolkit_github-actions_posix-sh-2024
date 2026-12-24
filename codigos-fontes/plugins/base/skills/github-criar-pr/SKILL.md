@@ -23,6 +23,7 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
    - `README.md` e `CLAUDE.md`: comandos, opções, estrutura de pastas e exemplos que a mudança alterou;
    - `ROADMAP.md`: item entregue sai de "Agora" ou "Próximo"; plano novo entra;
    - `CONTRIBUTING.md`, `SECURITY.md`, `SUPPORT.md`: se o fluxo, a política ou os canais mudaram;
+   - spec: se o repositório tem `documentacoes/especificacoes/`, procurar os caminhos do diff na linha "Descreve:" de cada arquivo. A spec cujo comportamento mudou é atualizada (skill `github-criar-spec`, "Regras"), e, no PR que fecha a issue-mãe, a "Situação" passa a `em vigor`;
    - decisão duradoura (arquitetura, ferramenta, formato): novo registro em `documentacoes/registros-de-decisao-de-arquitetura/` e linha no índice.
    - modelos: se o diff toca `modelos/`, conferir `lista-do-que-mudar/*.txt` e o `CLAUDE.md` do modelo: o que o modelo passa a trazer pronto sai da lista e entra na seção do `CLAUDE.md` que o descreve; com workflow novo no modelo comum, conferir também a lista do que o repositório criado recebe na skill `github-criar-repositorio` (`SKILL.md`) e a tabela de workflows do README;
    - termo que mudou: se a mudança troca um nome, um gatilho, o número de uma regra ou uma lista, buscar o termo antigo com `grep -rn` no README, nos diagramas, no ROADMAP e nas descrições de input dos workflows, e atualizar o que ainda o citar;
@@ -70,6 +71,7 @@ Closes #12
 ## Documentação
 - [ ] CHANGELOG.md (Não lançado) atualizado, ou rótulo `sem changelog`
 - [ ] README, CLAUDE.md, ROADMAP e registros de decisão conferidos
+- [ ] Specs conferidas (as de `documentacoes/especificacoes/` que descrevem o que o diff muda; sem a pasta, não se aplica)
 - [ ] Diagramas conferidos (os de `documentacoes/diagramas/` que o diff toca, com a "Última conferência" atualizada; sem a pasta, não se aplica)
 
 ## Observações
@@ -95,7 +97,7 @@ projeto-atualizar-tarefa --issue "$url" --status "Em revisão"
 projeto-atualizar-tarefa --issue "$(gh issue view "$issue" --json url --jq .url)" --status "Em revisão"
 ```
 
-O PR entra no Project junto com a tarefa, e os dois ficam em "Em revisão".
+O PR entra no Project junto com a tarefa, e os dois ficam em "Em revisão". No PR parcial (`Refs #N`), só o PR muda: pular a última linha, e a tarefa segue em "Em andamento".
 
 Conferir o que o PR vai fechar:
 

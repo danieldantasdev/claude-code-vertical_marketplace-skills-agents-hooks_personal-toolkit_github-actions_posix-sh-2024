@@ -20,6 +20,7 @@ Closes #
 - [ ] O CI passa
 - [ ] O CHANGELOG.md tem a mudança em "Não lançado" (ou o PR tem o rótulo `sem changelog`)
 - [ ] README, CLAUDE.md, ROADMAP e registros de decisão conferidos e atualizados
+- [ ] Specs conferidas (as de `documentacoes/especificacoes/` que descrevem o que o diff muda; sem a pasta, não se aplica)
 - [ ] Diagramas conferidos (os de `documentacoes/diagramas/` que o diff toca, com a "Última conferência" atualizada; sem a pasta, não se aplica)
 
 ## Observações

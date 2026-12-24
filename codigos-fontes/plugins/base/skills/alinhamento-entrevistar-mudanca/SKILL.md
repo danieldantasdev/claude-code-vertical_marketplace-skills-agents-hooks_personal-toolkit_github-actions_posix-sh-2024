@@ -31,7 +31,7 @@ Quem decide o que ninguém escreveu é quem implementa, e o agente decide mal se
 Resumir em uma lista: o problema, as decisões tomadas, o que fica fora e as perguntas abertas. Depois:
 
 - mudança que cabe numa tarefa: skill `github-criar-tarefa`, com esse resumo no corpo;
-- mudança maior: skill `github-criar-spec`, que escreve a spec e a corta em tarefas verticais.
+- mudança maior: skill `github-criar-spec`, que grava a spec em arquivo e a corta em tarefas verticais.
 
 ## Num livro
 

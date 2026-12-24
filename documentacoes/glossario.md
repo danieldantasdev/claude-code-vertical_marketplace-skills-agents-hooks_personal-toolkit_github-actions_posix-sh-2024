@@ -20,13 +20,13 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Comando | Script em `bin/` que fica no PATH enquanto o plugin está ativo | utilitário |
 | Tarefa | Issue completa no GitHub Project do repositório: tipo, campos, milestone e Status | card, ticket |
 | Tarefa vertical | Tarefa que entrega um comportamento inteiro, atravessando todas as camadas, que dá para demonstrar sozinho; o contrário é cortar por camada | fatia vertical, tracer bullet |
-| Issue-mãe | A tarefa que guarda a spec; as tarefas verticais ficam ligadas a ela como sub-issues | épico, issue pai |
+| Issue-mãe | A tarefa que acompanha uma spec: aponta para o arquivo dela, e as tarefas verticais ficam ligadas a ela como sub-issues | épico, issue pai |
 | Sub-issue | Tarefa ligada a uma issue-mãe pelo recurso de sub-issues do GitHub | subtarefa |
 | Bloqueio | Ligação "bloqueada por" do GitHub entre duas tarefas: uma só começa quando a outra fecha. Dependência de algo de fora do repositório usa o rótulo `situação: bloqueada` | dependência |
 | Autônoma | Tarefa que um agente termina sem parar para perguntar (rótulo `execução: autônoma`) | AFK |
 | Com humano | Tarefa que precisa de uma decisão ou conferência do Daniel no meio (rótulo `execução: com humano`) | HITL |
-| Spec | Descrição do estado final de uma mudança grande, numa issue-mãe, de onde saem as tarefas verticais | PRD |
-| Spec do livro | A spec de um volume inteiro: público, recorte, capítulos com objetivo e fontes, e o que fica para outro volume. É um arquivo no repositório do volume, para o qual a issue-mãe aponta, e só vira tarefas depois de o Daniel aprovar (ADR014) | plano do livro, sumário (sozinho) |
+| Spec | Descrição do estado final de uma mudança grande, num arquivo de `documentacoes/especificacoes/`, de onde saem as tarefas verticais; muda no mesmo PR que muda o que ela descreve (ADR015) | PRD |
+| Spec do livro | A spec de um volume inteiro: público, recorte, capítulos com objetivo e fontes, e o que fica para outro volume. Fica no repositório do volume e só vira tarefas depois de o Daniel aprovar (ADR014) | plano do livro, sumário (sozinho) |
 | Modelo de especificação | O arquivo em branco, no modelo de repositório `livro/quarto`, que vira a spec do livro quando é preenchido | template da spec, modelo (sozinho) |
 | Saga | Coleção de livros sobre um mesmo tema amplo, com volumes em ordem cronológica de assunto | série (essa é a da KDP) |
 | Volume | Um livro de uma saga, com um assunto só e um repositório próprio | tomo, edição |
