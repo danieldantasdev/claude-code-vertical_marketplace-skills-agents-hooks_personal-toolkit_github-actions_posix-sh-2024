@@ -69,7 +69,7 @@ A lista completa, com o que falta ligar. A regra 45 de arquitetura (`conferir-ch
 | `github-criar-tarefa` | `CLAUDE.md` global, `alinhamento-entrevistar-mudanca`, `codigo-diagnosticar-erro`, `documentacao-manter-glossario`, `git-criar-branch`, `github-adotar-repositorio`, `github-criar-spec`, `github-fazer-retrospectiva`, `github-mesclar-pr`, `github-planejar-qa` | regra; nas skills, quando geram trabalho | |
 | `git-criar-branch` | `CLAUDE.md` global, `github-adotar-repositorio` e `github-criar-spec` | regra | |
 | Agente `implementador` | `git-criar-branch` | oferece em tarefa `execução: autônoma` | |
-| `sessao-criar-passagem` | `CLAUDE.md` global | oferece em conversa longa ou troca de sessão | |
+| `sessao-criar-passagem` | `CLAUDE.md` global | oferece ao terminar a tarefa em conversa já resumida, ou na troca de sessão | |
 | `git-criar-commit` | `CLAUDE.md` global, `github-adotar-repositorio` e `github-criar-spec` | regra | |
 | `documentacao-criar-diagramas` | `github-criar-pr` | se houver `documentacoes/diagramas/` | |
 | Agente `revisor-de-texto` | **ninguém** | | `github-criar-pr`, em PR que muda texto do livro (#243) |

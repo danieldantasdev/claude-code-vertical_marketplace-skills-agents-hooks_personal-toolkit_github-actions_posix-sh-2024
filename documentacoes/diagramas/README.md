@@ -20,6 +20,7 @@ Os diagramas de arquitetura do repositório, em Mermaid, por tipo de pasta (ADR0
 | Fluxo de trabalho | Processo | [caminhos-ate-a-tarefa](processos/caminhos-ate-a-tarefa.md) | Como um pedido vago, grande ou um erro vira tarefa, e onde entram o protótipo, o glossário e o registro de decisão? | 2026-12-24 |
 | Fluxo de trabalho | Processo | [quem-chama-cada-skill-e-agente](processos/quem-chama-cada-skill-e-agente.md) | Que skill ou regra chama cada skill e cada agente do plugin, e qual deles ninguém chama? | 2026-12-24 |
 | Fluxo de trabalho | Processo | [apoio-durante-a-tarefa](processos/apoio-durante-a-tarefa.md) | Que peças entram no meio de uma tarefa, e quem as chama? | 2026-12-24 |
+| Fluxo de trabalho | Sequência | [da-sessao-longa-a-sessao-seguinte](sequencias/da-sessao-longa-a-sessao-seguinte.md) | Quem fala com quem, e em que ordem, quando o trabalho passa de uma sessão longa para uma limpa? | 2026-12-24 |
 | Fluxo de trabalho | Processo | [Adoção](processos/adocao-de-repositorio-existente.md) | Como um repositório que já existe recebe o padrão sem perder o que tem? | 2026-12-24 |
 | Produção de livros | Contêineres | [producao-de-livros](conteineres/producao-de-livros.md) | Que peças produzem um livro, e em que lugar cada uma vive? | 2026-12-24 |
 | Produção de livros | Processo | [do-tema-as-tarefas-do-livro](processos/do-tema-as-tarefas-do-livro.md) | Que passos levam o tema de um volume até as tarefas dos capítulos, e onde o Daniel decide? | 2026-12-24 |
