@@ -22,7 +22,7 @@ flowchart LR
     tarefa -->|"termo novo ou trocado, antes do PR"| glossario["documentacao-manter-glossario"]
     tarefa -->|"antes do PR, salvo mudança mínima"| revisor
     tarefa -.->|"3º em livro, hoje o Daniel pede<br/>(obrigatório previsto, #243)"| texto["Agente revisor-de-texto"]
-    tarefa -->|"1º, texto do livro mudou (previsto, #243)"| fatos["Agente verificador-de-fatos<br/>(previsto, #242)"]
+    tarefa -->|"1º, texto do livro mudou (previsto, #243)"| fatos["Agente verificador-de-fatos"]
     tarefa -->|"2º, matemática mudou (previsto, #243)"| contas["Agente verificador-de-matematica<br/>(previsto, #252)"]
     tarefa -->|muda comportamento| qa["github-planejar-qa<br/>sem o plano, não há merge"]
     antes["Antes de existir a tarefa"] -.->|Daniel pede, em repositório antigo| diag["Agente diagnosticador-de-repositorio"]

@@ -37,10 +37,10 @@ Para cada fonte:
 1. **Abra o endereço.** A `WebFetch` passa a página por outro modelo de linguagem, que pode resumir ou errar. Peça a ela o trecho literal e confira-o no texto da página baixada:
    ```sh
    pasta=$(mktemp -d); curl -fsSL --max-time 60 -o "$pasta/pagina" "$endereco" && file "$pasta/pagina"
-   tr '\n' ' ' <"$pasta/pagina" | sed 's/<[^>]*>//g' | tr -s ' \t' ' ' | grep -oF "palavras do trecho"
+   export LC_ALL=C; tr '\n' ' ' <"$pasta/pagina" | sed 's/<[^>]*>//g' | tr -s ' \t' ' ' | grep -aoF "palavras do trecho"
    ```
    O `curl` que falha diz que a página não abriu, e não que o trecho falta. Sem resultado no `grep`, tente um pedaço mais curto, sem aspas, acento nem pontuação, porque o HTML pode trazê-los em código. O trecho que nem assim aparece vai como "não conferido", com o motivo.
-   PDF: abra o arquivo baixado com a `Read`, nas páginas que interessam, e anote a página. Manuscrito ou foto: diga que a transcrição é leitura sua da imagem e marque a palavra duvidosa.
+   PDF, pelo que o `file` disser: renomeie para `pagina.pdf`, porque a `Read` decide pela extensão, e abra as páginas que interessam ou, se ela não aceitar só algumas, o arquivo inteiro; anote a página. Manuscrito ou foto: diga que a transcrição é leitura sua da imagem e marque a palavra duvidosa.
 2. **Copie o trecho que prova,** na língua original e curto: uma ou duas frases por fato. Ele serve para a conferência, e não para o livro. Fato sem trecho não vai para "Sustenta".
 3. **Tire da própria página** o título, o autor e a data. O que ela não traz fica escrito como "sem autor" ou "sem data"; não complete por dedução.
 4. **Diga a situação:**
