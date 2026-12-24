@@ -3,6 +3,8 @@
 # workflow `changelog` cancela a execução anterior a cada rótulo posto no PR (cancel-in-progress e
 # gatilho `labeled`), então os check-runs do commit trazem `cancelled` antigos junto dos `success`
 # novos; só a mais recente conta. Execução mais recente `cancelled` ou falhando continua barrando.
+# A mais recente é a ainda não terminada ou, entre as terminadas, a que começou por último; o id só
+# desempata, porque duas execuções criadas no mesmo segundo podem tê-lo fora de ordem.
 # Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
 # POSIX sh. Requer gh e jq; sem uma das duas não dá para conferir, e a saída é 2 (nunca 0: é a
 # conferência que antecede o merge).
@@ -54,9 +56,9 @@ bruto=$(gh api --paginate "repos/$repo/commits/$sha/check-runs?per_page=100") ||
 execucoes=$(printf '%s\n' "$bruto" | jq -s '[.[].check_runs[]]') ||
   erro "não consegui interpretar as checagens de $sha"
 
-# O id cresce a cada execução; a mais recente de cada nome é a de maior id.
+# Execução na fila pode vir sem started_at, e por isso o status é comparado antes do horário.
 ultimas=$(printf '%s\n' "$execucoes" |
-  jq -r 'group_by(.name) | map(max_by(.id)) | .[] | "\(.name) \(.status) \(.conclusion // "-")"') ||
+  jq -r 'group_by(.name) | map(max_by([.status != "completed", .started_at // "", .id])) | .[] | "\(.name) \(.status) \(.conclusion // "-")"') ||
   erro "não consegui interpretar as checagens de $sha"
 
 [ -z "$ultimas" ] || printf '%s\n' "$ultimas"

@@ -31,7 +31,7 @@ exit 1
 GH
 chmod +x "$falso/gh"
 
-# Casos de check-runs (uma página cada). O id cresce a cada execução.
+# Casos de check-runs (uma página cada). Sem started_at, a escolha é pelo id.
 # antigo cancelado + novo verde: o PR 6 do widget
 cat >"$falso/cancelado-e-depois-verde.json" <<'J'
 {"check_runs":[
@@ -94,6 +94,32 @@ cat >"$falso/nome-com-palavras.json" <<'J'
 {"check_runs":[
  {"id":1,"name":"build completed success","status":"completed","conclusion":"failure"}]}
 J
+# os dados do PR 270: dois rótulos no mesmo segundo, e a cancelada ficou com o id maior que o da que passou
+cat >"$falso/mesmo-segundo.json" <<'J'
+{"check_runs":[
+ {"id":159648303271,"name":"changelog / milestone","status":"completed","conclusion":"cancelled","started_at":"2026-12-24T18:58:40Z"},
+ {"id":159648303128,"name":"changelog / conferir","status":"completed","conclusion":"success","started_at":"2026-12-24T18:58:49Z"},
+ {"id":159648302718,"name":"changelog / milestone","status":"completed","conclusion":"success","started_at":"2026-12-24T18:58:46Z"},
+ {"id":159648302713,"name":"changelog / conferir","status":"completed","conclusion":"cancelled","started_at":"2026-12-24T18:58:40Z"}]}
+J
+# o caso inverso: a que começou por último falhou, com o id menor
+cat >"$falso/falha-com-id-menor.json" <<'J'
+{"check_runs":[
+ {"id":2,"name":"validar","status":"completed","conclusion":"success","started_at":"2026-12-24T18:58:40Z"},
+ {"id":1,"name":"validar","status":"completed","conclusion":"failure","started_at":"2026-12-24T18:58:46Z"}]}
+J
+# as duas no mesmo segundo: desempata pelo id
+cat >"$falso/mesmo-inicio.json" <<'J'
+{"check_runs":[
+ {"id":2,"name":"validar","status":"completed","conclusion":"failure","started_at":"2026-12-24T18:58:40Z"},
+ {"id":1,"name":"validar","status":"completed","conclusion":"success","started_at":"2026-12-24T18:58:40Z"}]}
+J
+# a que ainda não começou é a mais nova, mesmo sem horário e com o id menor
+cat >"$falso/na-fila-sem-inicio.json" <<'J'
+{"check_runs":[
+ {"id":2,"name":"validar","status":"completed","conclusion":"success","started_at":"2026-12-24T18:58:40Z"},
+ {"id":1,"name":"validar","status":"queued","conclusion":null,"started_at":null}]}
+J
 # duas páginas (--paginate imprime um documento por página)
 cat >"$falso/duas-paginas.json" <<'J'
 {"check_runs":[{"id":1,"name":"a","status":"completed","conclusion":"cancelled"}]}
@@ -128,6 +154,19 @@ confere "$codigo" 0 "skipped e neutral passam"
 
 roda fora-de-ordem
 confere "$codigo" 0 "vale o maior id, não a ordem da lista"
+
+roda mesmo-segundo
+confere "$codigo" 0 "mesmo segundo: vale a que começou depois, e não a de id maior"
+confere "$(printf '%s\n' "$saida" | grep -c 'changelog / milestone completed success')" 1 "mesmo segundo: mostra a execução que passou"
+
+roda falha-com-id-menor
+confere "$codigo" 1 "a que começou por último falhando barra, mesmo com id menor"
+
+roda mesmo-inicio
+confere "$codigo" 1 "mesmo horário de início: desempata pelo maior id"
+
+roda na-fila-sem-inicio
+confere "$codigo" 3 "execução ainda não terminada é a mais recente, mesmo sem started_at"
 
 roda espacos-falhando
 confere "$codigo" 1 "nome com espaços falhando barra"
