@@ -90,7 +90,7 @@ Mudar o estilo depois de publicar um volume obriga a refazer as figuras publicad
 
 ## Matemática
 
-O livro é técnico e traz a matemática formal, e quem não a domina também o acompanha. As regras valem para todo trecho com fórmula, definição, teorema ou conta; o capítulo de exemplo do modelo mostra a forma.
+O livro é técnico e traz a matemática formal, e quem não a domina também o acompanha. As regras valem para todo trecho com fórmula, definição, teorema ou conta; o capítulo de exemplo do modelo mostra a forma, e a skill `livro-escrever-matematica` dá o roteiro de escrita.
 
 | Regra | Como conferir |
 | --- | --- |

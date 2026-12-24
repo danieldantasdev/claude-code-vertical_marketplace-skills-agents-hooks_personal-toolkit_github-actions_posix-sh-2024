@@ -27,7 +27,8 @@ O plugin `base` passa a trazer o caminho de um livro, do tema ao EPUB: spec do l
 - Agentes: `pesquisador-de-fontes` (`opus`, esforço `high`), `verificador-de-fatos` (`fable`, esforço `high`), `verificador-de-matematica` (`fable`, esforço `high`) e `revisor-do-livro-inteiro` (`fable`, esforço `high`), separados.
 - O livro novo traz o modelo de especificação em `documentacoes/especificacoes/especificacao-do-livro.md`, com o nível de matemática e, em cada capítulo, o que ganha imagem.
 - Tarefas de capítulo são `execução: com humano`, para não irem ao `implementador`, que não conhece a conversa do volume.
-- A matemática tem três partes: o formato e as regras no modelo de livro, o roteiro de escrita na skill e a conferência no agente. A fórmula sai como texto, e todo conceito se escreve em duas leituras (ADR016).
+- A matemática tem três partes: o formato e as regras no modelo de livro, o roteiro de escrita na skill e a conferência no agente. A fórmula sai como texto, e todo conceito se escreve em duas leituras (ADR016). O roteiro tem oito passos, da pergunta ao exercício com resolução, e diz que figura serve a cada caso e quando ela engana.
+- O modelo de linguagem definido numa skill só vale quando o usuário a chama pelo nome; quando o próprio Claude a chama, muda só o esforço de raciocínio (documentação do Claude Code, dezembro de 2026). Por isso, quem garante o modelo é a sugestão da tarefa, que a `git-criar-branch` aplica.
 - A lista das sagas, com as fronteiras e os termos comuns, fica em `documentacoes/sagas/` do repositório central, e no máximo 2 volumes ficam abertos ao mesmo tempo.
 - As regras gerais dos livros do C# e do .NET vão para o modelo de livro.
 - O autor aprova em dois pontos: a spec do livro e a versão final.
@@ -40,4 +41,4 @@ Cada peça nova tem as conferências de arquitetura do repositório; o primeiro 
 Escrever os livros e criar os repositórios dos volumes.
 
 ## Perguntas abertas
-- O modelo de linguagem definido numa skill vale quando o próprio Claude a chama.
+Nenhuma.

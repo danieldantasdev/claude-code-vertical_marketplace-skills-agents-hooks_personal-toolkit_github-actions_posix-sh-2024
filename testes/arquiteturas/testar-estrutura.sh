@@ -774,5 +774,43 @@ for forma in '::: {#def-' '::: {#thm-' '::: {.proof}' '{#eq-' '{#fig-' 'Em outra
 done
 if [ -z "$faltou" ]; then ok "o modelo livro/quarto traz as regras gerais dos livros já feitos, sem citar nenhum deles"; else falha "regras do modelo livro/quarto:$faltou"; fi
 
+# 49. A livro-escrever-matematica traz os oito passos na ordem, a figura de cada caso com o quando engana, e cita as regras do PADROES.md do livro sem as repetir
+faltou=""
+matematica=$base/skills/livro-escrever-matematica/SKILL.md
+passos=$(trecho livro-escrever-matematica '^## O roteiro' '^## A figura certa' | sed -n 's/^\([0-9]\)\. \*\*"\{0,1\}\([^*"]*[a-zç]\).*/\1 \2/p')
+[ "$passos" = "1 A pergunta
+2 A imagem da ideia
+3 O exemplo com números
+4 O enunciado preciso
+5 A demonstração
+6 Em outras palavras
+7 As duas notações
+8 O exercício com resolução" ] || faltou="$faltou (os oito passos, na ordem)"
+[ "$(frente "$matematica" | grep -cE '^(model: opus|effort: high)$')" -eq 2 ] || faltou="$faltou (modelo e esforço)"
+figuras=$(trecho livro-escrever-matematica '^## A figura certa' '^## Demonstração que fica de fora')
+for par in 'Algoritmo passo a passo:algoritmo passo a passo' 'Figura geométrica:figura geométrica' 'Reta numérica:reta numérica' 'Gráfico de função:gráfico de função' 'Árvore:árvore' 'Grafo:, grafo ou'; do
+  figura=${par%%:*}
+  printf '%s\n' "$figuras" | grep -qE "^\| [^|]+ \| ${figura}[^|]* \| [^|]+ \|\$" || faltou="$faltou (figura: $figura)"
+  sed -n '/^## Estilo das figuras$/,/^## Estrutura do capítulo$/p' "$extra" | grep '^| Figura de matemática |' | grep -qF "${par#*:}" || faltou="$faltou ($figura fora do estilo do livro)"
+done
+# shellcheck disable=SC2016 # crases do Markdown e variável do comando documentado
+{
+  exige livro-escrever-matematica '^## Antes de escrever' '^## O roteiro' '**Resolver a matemática primeiro**'
+  exige livro-escrever-matematica '^## Antes de escrever' '^## O roteiro' '`${CLAUDE_PLUGIN_ROOT}/modelos/livro/quarto/padroes.extra`'
+  exige livro-escrever-matematica '^## O roteiro' '^## A figura certa' '| Definição | A definição | Não há o que demonstrar'
+  exige livro-escrever-matematica '^## O roteiro' '^## A figura certa' '| Método de cálculo |'
+  exige livro-escrever-matematica '^## A figura certa' '^## Demonstração que fica' '**Sem figura** quando o desenho afirmaria o que é falso ou não mostraria nada'
+  exige livro-escrever-matematica '^## A figura certa' '^## Demonstração que fica' '**A imagem ajuda a entender e não prova.**'
+  exige livro-escrever-matematica '^## Demonstração que fica' '^## Conferir' 'que o livro não traz a prova, por quê, e em que fonte ela está'
+  exige livro-escrever-matematica '^## Conferir' '^## Regras' '**Ler só os passos 1, 2, 3 e 6, por quem não escreveu.** Copiar os quatro, com a figura, para um arquivo temporário e passar a um subagente em contexto novo'
+  exige livro-escrever-matematica '^## Conferir' '^## Regras' 'Passar pelas regras da seção "Matemática" do `PADROES.md`'
+  repetidas=$(grep -nE -e '\{#(def|thm|exm|exr|eq)-' -e '\{\.proof\}' -e 'aligned' -e 'MathML' "$matematica" || true)
+}
+[ -z "$repetidas" ] || faltou="$faltou (repete regra de forma do PADROES.md: $repetidas)"
+sed -n '/^## Matemática$/,/^## Termos e língua$/p' "$extra" | grep -qF 'livro-escrever-matematica' || faltou="$faltou (o PADROES.md do modelo não aponta a skill)"
+antigas=$(git grep -nE 'previst[oa],[^)]*#251' -- "$base" documentacoes README.md || true)
+[ -z "$antigas" ] || faltou="$faltou (ainda prevista em $antigas)"
+if [ -z "$faltou" ]; then ok "a livro-escrever-matematica traz os oito passos e a figura de cada caso, sem repetir o PADROES.md"; else falha "escrita de matemática:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
