@@ -86,7 +86,17 @@ Devolver a lista com número, título, execução, modelo sugerido, esforço de 
 
 ## Num livro
 
-A spec é o capítulo (ou o livro): problema do leitor, objetivos de aprendizagem, sumário das seções, exemplos, exercícios e o que fica para outro capítulo. A tarefa vertical é uma seção completa (texto, exemplo testado em `codigo/`, figura e exercício), não "todo o texto primeiro, todos os exemplos depois".
+A spec de um volume é o arquivo `documentacoes/especificacoes/especificacao-do-livro.md`, que nasce em branco com o livro. Ela chega aqui **já preenchida e aprovada** pelo autor (o cabeçalho traz "Aprovada pelo autor em"): não escrever outra, não mudar o formato e não pedir a aprovação de novo. Sem a aprovação, parar e pedi-la antes de criar qualquer coisa no GitHub.
+
+1. **Issue-mãe e PR com o arquivo,** como em "Gravar a spec e criar a issue-mãe", com o número da issue-mãe no cabeçalho dele. A issue-mãe fica na última milestone do `documentacoes/sumario.md`.
+2. **Uma tarefa por capítulo,** na ordem de leitura, na milestone do `documentacoes/sumario.md` que o entrega, todas com `execução: com humano`, ligadas à issue-mãe. O corpo de cada uma traz:
+   - o objetivo, as fontes e o exemplo ou figura do capítulo, como estão na especificação;
+   - em capítulo com matemática, "Escrever a matemática com a skill `livro-escrever-matematica`";
+   - "Antes do PR, a `github-criar-pr` roda o `verificador-de-fatos`, o `verificador-de-matematica` (se o capítulo tem matemática) e o `revisor-de-texto`, nesta ordem";
+   - o critério de pronto: os objetivos do capítulo cumpridos e as três verificações sem achado aberto.
+3. **A tarefa de leitura final,** a última da última milestone, ligada à issue-mãe e bloqueada por todas as de capítulo, com `execução: com humano`. O primeiro item do "O que fazer" é rodar o agente `revisor-do-livro-inteiro`, se o plugin o tiver; depois vem a leitura do autor. Ela é a última sub-issue, e o PR dela fecha a issue-mãe.
+
+A lista das tarefas é mostrada ao usuário antes de criar, como em "Propor as tarefas". Para mudar um capítulo só, sem abrir um volume, a tarefa vertical é uma seção completa (texto, exemplo testado em `codigos-fontes/codigo/`, figura e exercício), não "todo o texto primeiro, todos os exemplos depois".
 
 ## Regras
 

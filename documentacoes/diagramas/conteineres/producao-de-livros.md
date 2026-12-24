@@ -14,7 +14,7 @@ flowchart TB
 
     subgraph central["Repositório central: regras e ferramentas"]
         direction LR
-        skills["Skills<br/>sessao-organizar-saga<br/>livro-planejar-volume (prevista, #244)<br/>livro-escrever-matematica<br/>github-criar-spec (ajuste previsto, #243)<br/>e as demais"]
+        skills["Skills<br/>sessao-organizar-saga<br/>livro-planejar-volume (prevista, #244)<br/>livro-escrever-matematica<br/>github-criar-spec<br/>e as demais"]
         agentes["Agentes<br/>pesquisador-de-fontes<br/>verificador-de-fatos<br/>verificador-de-matematica<br/>revisor-de-texto<br/>revisor-do-livro-inteiro (previsto, #254)"]
         modelo["Modelo de repositório livro/quarto<br/>com as regras gerais de texto, de figuras<br/>e de matemática, o formato da fórmula<br/>o modelo de especificação<br/>e os planos de figuras e de lançamento"]
         lista["Lista das sagas<br/>volumes, fronteiras e termos<br/>documentacoes/sagas/"]

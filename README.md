@@ -66,14 +66,14 @@ Skills:
 | `github-criar-tarefa` | Cria a issue e a coloca no GitHub Project do próprio repositório |
 | `git-criar-branch` | Cria `{tipo}/{resumo}/{número-da-issue}` com `gh issue develop`, move a tarefa para "Em andamento", oferece o `implementador` em tarefa `execução: autônoma` e manda o erro para a `codigo-diagnosticar-erro` |
 | `git-criar-commit` | Commit `{tipo}({escopo}): mensagem no presente, 3ª pessoa`, corpo em lista |
-| `github-criar-pr` | PR com `Closes #N`, sem rodapé de atribuição |
+| `github-criar-pr` | PR com `Closes #N`, sem rodapé de atribuição; em livro, roda antes os verificadores de fatos e de matemática e o revisor de texto |
 | `github-mesclar-pr` | Merge só com pedido explícito, e não segue sem a revisão nem, se o PR muda comportamento, sem o plano de QA (ou a dispensa escrita de cada um); marca os checklists da tarefa e do PR; apaga a branch remota e local; Concluído no Project; ao fim da milestone, tag `vX.Y.Z`, release e, em repositório de workflows, a tag principal `vX` |
 | `github-criar-repositorio` | Repositório novo a partir do modelo `comum`, com um tipo opcional (`backend/dotnet`, `frontend/node`, `livro/quarto`), com commit único e Project próprio |
 | `github-adotar-repositorio` | Leva um repositório existente ao padrão: mostra o plano, cria o que falta, pergunta por arquivo que difere e não sobrescreve sozinha |
 | `alinhamento-entrevistar-mudanca` | Entrevista o Daniel antes de qualquer plano, uma pergunta por vez e com a resposta recomendada, até fechar as decisões |
 | `documentacao-manter-glossario` | Registra e confere os termos do `documentacoes/glossario.md`, testando o nome em frases reais |
 | `documentacao-criar-diagramas` | Cria, atualiza e confere os diagramas de arquitetura em Mermaid de `documentacoes/diagramas/`, com o índice e a data da última conferência |
-| `github-criar-spec` | Grava a spec em `documentacoes/especificacoes/`, cria a issue-mãe que aponta para ela e a corta em tarefas verticais, com `execução: autônoma` ou `execução: com humano`, sub-issues e bloqueios |
+| `github-criar-spec` | Grava a spec em `documentacoes/especificacoes/`, cria a issue-mãe que aponta para ela e a corta em tarefas verticais, com `execução: autônoma` ou `execução: com humano`, sub-issues e bloqueios; em livro, parte da especificação aprovada e cria uma tarefa por capítulo e a de leitura final |
 | `alinhamento-criar-prototipo` | Responde uma dúvida de forma com duas ou três variantes descartáveis numa branch `prototipo/...`, registra a escolha e apaga o resto |
 | `github-planejar-qa` | Marca as portas sem volta do PR (rótulo `revisão: porta sem volta`) e escreve o plano de QA em "Como testar" |
 | `sessao-criar-passagem` | Escreve a passagem de contexto num comentário da tarefa e, com o sim do usuário, abre a sessão seguinte já com ela |

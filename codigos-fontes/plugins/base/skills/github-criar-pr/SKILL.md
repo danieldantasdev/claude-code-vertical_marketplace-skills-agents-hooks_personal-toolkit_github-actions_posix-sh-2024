@@ -48,7 +48,15 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
    - **Mudança mínima dispensa a revisão:** o diff inteiro só acerta a escrita (erro de digitação, acento, formatação), sem mudar o que o texto afirma nem o que alguém executa. Nome, número, data, conta, fórmula, comando, código, configuração e instrução que um agente segue nunca são mudança mínima. Na dúvida, não é.
    - **Agente que falhou ou não está instalado:** avisar o usuário. Nesse caso, só ele dispensa a revisão, e o motivo é dele.
    - **Registrar na seção "Revisão" do PR** o último commit que o agente leu (não o das correções) e o destino dos achados, ou a dispensa com o motivo. Sem um dos dois, não abrir o PR.
-8. **Confirmar**, com a seção "Como testar" já escrita pela skill `github-planejar-qa` se o PR muda comportamento: título, descrição, rótulos e milestone com o usuário antes de `git push` e `gh pr create`.
+8. **Revisão do livro**, em repositório de livro, quando o diff muda o texto (arquivo `.qmd`): depois da revisão de código, e também sem esperar pedido, rodar os agentes abaixo, um de cada vez e nesta ordem, com tudo em commit e sem lhes contar o que se espera que achem:
+   1. `verificador-de-fatos`, sempre;
+   2. `verificador-de-matematica`, depois dele, quando o diff muda matemática: fórmula, conta, enunciado, demonstração, figura de matemática, exercício ou o "Em outras palavras";
+   3. `revisor-de-texto`, sempre, por último.
+   - **Mudança mínima dispensa os três,** com a definição da revisão de código, e o PR diz qual foi. Fórmula, conta ou demonstração nunca é mínima: trocar um sinal já pede o `verificador-de-matematica`.
+   - **Achados:** o que "não confere" é corrigido ou justificado no PR, e o "não conferido" é dito ao usuário. Depois das correções em commit, o verificador que as pediu roda de novo, recebendo o último commit que leu, para olhar só o que mudou desde então.
+   - **Agente que falhou ou não está instalado:** avisar o usuário. Só ele dispensa, e o motivo é dele.
+   - **Registrar na seção "Revisão" do PR,** de cada agente, o commit que leu e o destino dos achados, ou a dispensa com o motivo. Sem isso, não abrir o PR.
+9. **Confirmar**, com a seção "Como testar" já escrita pela skill `github-planejar-qa` se o PR muda comportamento: título, descrição, rótulos e milestone com o usuário antes de `git push` e `gh pr create`.
 
 ## Título
 
