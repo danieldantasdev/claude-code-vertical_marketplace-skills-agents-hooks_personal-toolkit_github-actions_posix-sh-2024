@@ -1,6 +1,6 @@
 ---
 name: sessao-criar-passagem
-description: Escreve uma passagem de contexto, um documento curto com o que outra conversa precisa para continuar o trabalho sem reler esta (objetivo, estado, decisões, próximos passos e onde está cada coisa), e a guarda na tarefa. Use quando a conversa estiver longa, antes de trocar de conversa ou de agente, ou quando o usuário pedir uma passagem ou um resumo para continuar depois.
+description: Escreve uma passagem de contexto, um documento curto com o que outra conversa precisa para continuar o trabalho sem reler esta (objetivo, estado, decisões, próximos passos e onde está cada coisa), guarda-a na tarefa e, com o sim do usuário, abre a sessão seguinte já com ela. Use ao terminar uma tarefa numa conversa que já foi resumida automaticamente, antes de trocar de conversa ou de agente, ou quando o usuário pedir uma passagem ou um resumo para continuar depois.
 ---
 
 # Passagem de contexto
@@ -9,7 +9,7 @@ Uma conversa longa raciocina pior e custa mais a cada mensagem. É melhor recome
 
 ## Onde guardar
 
-- **Trabalho com tarefa:** num comentário da tarefa (`gh issue comment "$numero" --body-file "$arquivo"`), com o título `## Passagem de contexto`. Fica junto do trabalho e qualquer conversa acha.
+- **Trabalho com tarefa:** num comentário da tarefa que vai continuar, que pode ser a próxima e não a que acabou (`gh issue comment "$numero" --body-file "$arquivo"`), com o título `## Passagem de contexto`. Fica junto do trabalho e qualquer conversa acha.
 - **Sem tarefa:** num arquivo temporário fora do repositório, com o caminho dito ao usuário. Passagem não é commitada: ela envelhece rápido e engana conversas futuras.
 
 ## O que escrever
@@ -26,16 +26,40 @@ Curto, para ser lido em um minuto, sem repetir o que já está na tarefa, na spe
 **Próximos passos:** em ordem, o primeiro já pronto para começar.
 **Perguntas abertas:** o que depende do Daniel.
 **Onde está:** arquivos, comandos e links que a próxima conversa vai usar.
+**Sessões ligadas:** a quem esta sessão devolve o andamento e quais devolvem a ela, pelo nome; "nenhuma", se não houver.
 ```
 
 ## Passos
 
 1. Conferir o estado real antes de escrever: `git status`, `git log origin/main..HEAD`, testes. Escrever o que é, não o que se lembra.
 2. Escrever a passagem e mostrar ao usuário.
-3. Guardar no lugar certo e devolver o link ou o caminho, com a frase para abrir a próxima conversa (por exemplo: "Continue a tarefa #12 a partir da passagem de contexto no último comentário").
+3. Guardar no lugar certo e devolver o link ou o caminho.
+4. Abrir a sessão seguinte, pela seção abaixo, se o usuário já disse sim a isso; se ele só pediu a passagem, perguntar antes. Com um não, nada é criado: devolver a frase de continuação e seguir aqui.
+
+A frase de continuação é a que abre a próxima conversa: "Continue a tarefa #12 a partir da passagem de contexto no último comentário".
+
+## Abrir a sessão seguinte
+
+É a mesma sessão numa conversa limpa, com o mesmo nome e o mesmo papel. Não é um agente nem uma sessão auxiliar.
+
+1. **Abrir** com `start_session`: `initiation` `user_asked`, `context` `fresh`, `use_worktree` falso (a mesma pasta, com o que ainda não foi commitado), `title` igual ao nome desta sessão (`get_session` com `self`), sem o "(até a N)", e a frase de continuação no `prompt`. Os códigos `local_...` das sessões ligadas vão no `background`, e não no comentário da tarefa.
+2. **Modelo e esforço:** os que a tarefa sugere (`tarefa-ler-sugestao`), em `model` e `effort`. O aplicativo não abre sessão acima desta: se a tarefa pedir mais, abrir com os desta, e a nova se ajusta quando começar a tarefa (skill `git-criar-branch`, "Usar o modelo sugerido").
+3. **Soltar** a nova com `detach_session`, para ela não ficar aninhada nesta nem devolver o andamento para cá.
+4. **Renomear esta** com `set_session_title` em `self`: o nome mais "(até a N)", com o número da última tarefa feita aqui.
+5. **Conferir** com `get_session` da nova: nome, pasta e `detached`. O pedido aceito não prova que valeu.
+6. **Passar as ligações:** avisar cada sessão que devolve a esta, com `SendMessage`, de que o andamento agora vai para a nova, com o código dela. A quem esta devolve, avisar a troca.
+7. **Devolver o link** da nova e oferecer arquivar esta; arquivar só com o sim do usuário.
+
+- Daqui em diante, só a nova mexe na pasta: esta não edita, não troca de branch e não faz commit.
+- A nova já nasce na mesma seção da lista e, se o Remote Control estiver ligado aqui, com ele ligado. Se não vier ligado, dizer ao usuário; ligar é com ele.
+- Sessão em worktree: a nova usa o mesmo worktree, então não pode ser solta, e esta não deve ser arquivada, porque a pasta vai junto.
+- Falhou ao abrir: não renomear nada, dizer o motivo e devolver a frase de continuação.
+- Fora do aplicativo (terminal, por exemplo) não há `start_session`: devolver a frase de continuação para o usuário colar numa sessão nova.
 
 ## Regras
 
 - Decisão que vale além desta mudança vai para um ADR ou para o glossário, não só para a passagem.
+- Nunca abrir sessão sem o sim do usuário. Oferta recusada não se repete na mesma tarefa.
+- Volume novo de um livro não é passagem: é outra sessão, com outro papel.
 - Nada de token, senha ou dado pessoal na passagem.
 - Tudo em português.

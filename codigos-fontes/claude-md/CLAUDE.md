@@ -22,7 +22,7 @@ Este arquivo é a fonte canônica das regras que valem em qualquer projeto. Ele 
 - Na raiz de todo repositório ficam só `codigos-fontes/`, `documentacoes/` e `testes/` (com `unitarios/`, `integracoes/` e `arquiteturas/`), além dos `.md`, da licença, do `.github` e dos arquivos de configuração.
 - Repositório novo: skill `github-criar-repositorio`. Todo repositório tem os 20 tópicos que o GitHub permite.
 - Sincronizar a branch (`git fetch`) antes de editar.
-- Conversa longa, ou trabalho que vai continuar em outra sessão: oferecer a skill `sessao-criar-passagem` antes de seguir.
+- Ao terminar uma tarefa numa conversa que já foi resumida automaticamente, ou quando o trabalho vai mudar de sessão: oferecer a skill `sessao-criar-passagem`, que abre a sessão seguinte só com o sim do Daniel. Com um não, não oferecer de novo na mesma tarefa.
 - Confirmar com o Daniel antes de commit, push ou PR. Nunca fazer merge sem pedido explícito.
 
 ## O que nunca fazer

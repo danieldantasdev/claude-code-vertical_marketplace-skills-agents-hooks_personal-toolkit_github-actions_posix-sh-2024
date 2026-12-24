@@ -668,5 +668,24 @@ antigas=$(git grep -lE 'previst[oa],? (em )?#249' -- "$base" documentacoes READM
 [ -z "$antigas" ] || faltou="$faltou (marca antiga em $antigas)"
 if [ -z "$faltou" ]; then ok "cada skill e cada agente tem quem o chame, ou a tarefa que o liga"; else falha "skill ou agente solto:$faltou"; fi
 
+# 46. A passagem de contexto abre a sessão seguinte só com o sim do usuário, na mesma pasta e com o mesmo nome.
+faltou=""
+# shellcheck disable=SC2016 # crases do Markdown
+{
+  exige sessao-criar-passagem '^4\. Abrir a sessão' '^A frase' 'se ele só pediu a passagem, perguntar antes. Com um não, nada é criado'
+  exige sessao-criar-passagem '^1\. \*\*Abrir' '^2\. ' '`use_worktree` falso'
+  exige sessao-criar-passagem '^1\. \*\*Abrir' '^2\. ' '`title` igual ao nome desta sessão'
+  exige sessao-criar-passagem '^1\. \*\*Abrir' '^2\. ' 'vão no `background`, e não no comentário da tarefa'
+  exige sessao-criar-passagem '^3\. \*\*Soltar' '^4\. ' '`detach_session`'
+  exige sessao-criar-passagem '^4\. \*\*Renomear' '^5\. ' '"(até a N)"'
+  exige sessao-criar-passagem '^6\. \*\*Passar' '^7\. ' 'avisar cada sessão que devolve a esta'
+  exige sessao-criar-passagem '^7\. \*\*Devolver' '^- ' 'arquivar só com o sim do usuário'
+  exige sessao-criar-passagem '^- Fora do aplicativo' '^## Regras' 'devolver a frase de continuação'
+  exige sessao-criar-passagem '^## Regras' '^não há$' 'Nunca abrir sessão sem o sim do usuário. Oferta recusada não se repete na mesma tarefa.'
+  regra=$(grep -F 'oferecer a skill `sessao-criar-passagem`' codigos-fontes/claude-md/CLAUDE.md || true)
+}
+case "$regra" in *'já foi resumida automaticamente'*'só com o sim do Daniel'*'não oferecer de novo na mesma tarefa'*) ;; *) faltou="$faltou (CLAUDE.md global: quando oferecer)" ;; esac
+if [ -z "$faltou" ]; then ok "a passagem abre a sessão seguinte só com o sim do usuário"; else falha "passagem de contexto:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
