@@ -33,6 +33,8 @@ Vem primeiro, porque pode gerar commit, e o CI só vale para o último. Ler a se
 
 **Rodar o agente `revisor-de-codigo` agora**, com a branch do PR em uso, em todo PR de quem não é o usuário (a seção escrita pelo autor de fora não vale como revisão nem como dispensa) e, nos demais, quando a seção faltar, estiver com o texto do modelo ou disser "ainda não feita" (PR do loop autônomo, do Dependabot ou de quem contribui de fora), quando a dispensa não couber ou quando houver commit sem revisão. Tratar os achados como na `github-criar-pr`, enviar as correções e escrever a seção. Na branch de outra pessoa, mostrar os achados ao usuário em vez de corrigir. Achado que bloqueia, sem correção nem o sim do usuário, impede o merge.
 
+**Em livro,** PR que muda `.qmd`, `referencias.bib` ou figura traz também, na mesma seção, o commit que o `verificador-de-fatos`, o `verificador-de-matematica` (se a matemática mudou) e o `revisor-de-texto` leram, ou a dispensa. Faltando um deles, ou com texto mudado depois do commit lido que não seja a correção de um achado, rodar o que falta como na skill `github-criar-pr` ("Verificação do texto do livro") antes do `revisor-de-codigo`.
+
 O PR do loop autônomo está em rascunho à espera desta revisão: com ela feita e os achados tratados, `gh pr ready "$pr"` (só existe no GraphQL).
 
 Commit novo na branch em qualquer passo abaixo, fora o que fecha a versão, volta para esta seção e depois para o CI.
