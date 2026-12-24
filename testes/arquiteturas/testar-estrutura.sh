@@ -972,9 +972,11 @@ perguntas=$(trecho livro-planejar-volume '^## Entrevistar' '^## Levantar' | sed 
   exige sessao-organizar-saga '^## Texto de abertura' '^## Receber' 'as linhas da tabela que o citam, copiadas inteiras'
   exige sessao-organizar-saga '^- \*\*Livro terminado' '^## Encerrar' 'Faltando algo, a situação não muda'
   exige livro-planejar-volume '^2\. Com o PR da especificação aberto' '^3\. ' 'É antes do merge'
-  exige livro-planejar-volume '^3\. Pedir a cada um' '^4\. ' 'copiá-lo na hora para `documentacoes/especificacoes/relatorios-de-fontes/capitulo-N.md`'
+  exige livro-planejar-volume '^3\. Pedir a cada um' '^4\. ' 'copiá-lo na hora para `documentacoes/especificacoes/relatorios-de-fontes/{resumo-do-título}.md`'
+  exige livro-planejar-volume '^5\. Levar ao autor' '^## Conferir' 'pôr no alto do relatório a linha "Levado ao autor em"'
+  exige livro-planejar-volume '^2\. \*\*Onde parou' '^3\. ' 'relatório sem a linha "Levado ao autor em"'
   exige livro-planejar-volume '^3\. O merge' '^4\. ' 'não mesclar: mostrar ao usuário'
-  exige livro-planejar-volume '^3\. \*\*Saga' '^4\. ' 'O que a tabela traz como "A decidir" é do usuário'
+  exige livro-planejar-volume '^3\. \*\*Saga' '^4\. ' 'que a tabela traz como "A decidir" é do usuário'
   exige sessao-organizar-saga '^2\. Com o sim do usuário' '^3\. ' 'não trocar por `use_worktree` falso'
   exige alinhamento-entrevistar-mudanca '^## Num livro' '^## Regras' 'usar a skill `livro-planejar-volume`'
 }
