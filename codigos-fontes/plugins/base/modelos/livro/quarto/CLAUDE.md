@@ -10,7 +10,7 @@ As regras de texto ficam no [PADROES.md](PADROES.md) e os termos do projeto no [
 
 ## Especificação do livro
 
-[documentacoes/especificacoes/especificacao-do-livro.md](documentacoes/especificacoes/especificacao-do-livro.md) diz o que o livro é: público, o que o leitor aprende, capítulos, fontes e nível de matemática. O autor a aprova antes do primeiro capítulo, e a sessão nova a lê antes de escrever.
+[documentacoes/especificacoes/especificacao-do-livro.md](documentacoes/especificacoes/especificacao-do-livro.md) diz o que o livro é: público, o que o leitor aprende, capítulos, fontes e nível de matemática. O autor a aprova antes do primeiro capítulo, e toda conversa nova a lê antes de escrever. O livro que já existia quando adotou o padrão não a recebe.
 
 ## Comandos
 

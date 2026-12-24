@@ -1,10 +1,11 @@
 # Especificação do livro
 
-- **Issue-mãe:** (preencher)
+- **Issue-mãe:** (preencher: `[#N](endereço da issue)`)
 - **Situação:** em andamento
+- **Aprovada pelo autor em:** (preencher a data)
 - **Descreve:** `codigos-fontes/index.qmd`, `codigos-fontes/capitulos/`, `codigos-fontes/apendices/`, `codigos-fontes/figuras/`, `codigos-fontes/_quarto.yml`
 
-É a spec do livro: o que ele é, antes de existir capítulo. O autor a aprova antes da primeira linha de texto, e o livro que mudar muda este arquivo no mesmo PR. Onde está "(preencher)", escrever; o que não se aplica sai, com o motivo em "Decisões".
+É a spec do livro: o que ele é, antes de existir capítulo. O autor a aprova antes da primeira linha de texto, e o livro que mudar muda este arquivo no mesmo PR. Cada campo marcado entre parênteses pede texto; o que não se aplica sai, com o motivo em "Decisões".
 
 ## Público
 
@@ -24,7 +25,7 @@ O que fica de fora, e o que só é citado porque outro volume da saga o conta.
 
 ## Nível de matemática
 
-Livro sem matemática: escrever "Sem matemática" e apagar o resto da seção e a linha "Matemática" de cada capítulo. As regras de como escrevê-la estão na seção "Matemática" do [PADROES.md](../../PADROES.md).
+Livro sem matemática: escrever "Sem matemática" e apagar o resto da seção e, em cada capítulo, a linha "Matemática" e a tabela que vem abaixo dela. As regras de como escrevê-la estão na seção "Matemática" do [PADROES.md](../../PADROES.md).
 
 - **O que o leitor já precisa saber:** (preencher)
 - **Notação da época:** (preencher: qual aparece ao lado da moderna)
@@ -35,7 +36,7 @@ Livro sem matemática: escrever "Sem matemática" e apagar o resto da seção e 
 
 ## Partes e capítulos
 
-Um bloco por capítulo, na ordem de leitura. Nas fontes, dizer o que cada uma sustenta e se foi lida; a não lida fica marcada como "não li".
+Um bloco por capítulo, na ordem de leitura. Nas fontes, dar a chave do `referencias.bib` ou o endereço e dizer o que cada uma sustenta e se foi lida; a não lida fica marcada como "não li".
 
 ### Parte: (preencher)
 
