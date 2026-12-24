@@ -41,7 +41,7 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Revisão de código | Leitura de tudo o que a branch muda, texto inclusive, pelo agente `revisor-de-codigo`, em contexto novo e antes de abrir o PR; obrigatória, salvo em mudança mínima | revisão opcional |
 | Mudança mínima | A que só acerta a escrita, sem mudar o que o texto afirma nem o que alguém executa; dispensa as revisões, com o motivo escrito no PR (skill `github-criar-pr`) | mudança pequena, mudança trivial |
 | Verificação de fatos | Conferência de datas, nomes, números e citações de um capítulo pronto, na fonte e em contexto novo; não é a conferência de texto, que só olha a forma | checagem, fact-checking |
-| Verificação de matemática | Conferência das contas e das demonstrações de um texto pronto, refeitas em contexto novo; não compara com fonte, que é a verificação de fatos | revisão matemática |
+| Verificação de matemática | Conferência das contas, das demonstrações, dos símbolos, dos exercícios e das figuras de matemática de um texto pronto, refeitos em contexto novo; não compara com fonte, que é a verificação de fatos | revisão matemática |
 | Duas leituras | Forma de escrever a matemática de um livro em que o trecho se entende com a parte formal (definição, teorema, demonstração) e também sem ela, pela imagem, pelos números e pelo "Em outras palavras" (ADR016) | versão simplificada, resumo para leigos |
 | Entrevista | Conversa em que o agente pergunta, uma questão por vez e com resposta recomendada, até não sobrar decisão aberta (skill `alinhamento-entrevistar-mudanca`) | grill |
 | Passo de workflow | Um item de `steps:` de um workflow do GitHub Actions; com `run:`, roda um script no YAML | etapa, step |
