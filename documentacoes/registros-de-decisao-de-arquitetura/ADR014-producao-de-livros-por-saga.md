@@ -21,6 +21,8 @@ Opção 3. O caminho do livro é: spec aprovada pelo Daniel, fontes levantadas a
 
 A matemática, que pesa nos primeiros volumes, tem três partes: o formato da fórmula e as regras ficam no modelo de repositório `livro/quarto` (#250), o roteiro de escrita na skill `livro-escrever-matematica` (#251) e a conferência no agente `verificador-de-matematica` (#252). As regras não ficam na skill porque valem o tempo todo, para quem escreve e para quem revisa; o verificador de matemática é separado do de fatos porque refaz a conta e a demonstração, em vez de comparar com uma fonte.
 
+O livro novo nasce com as regras gerais que os livros do C# e do .NET aprenderam, levadas ao modelo de repositório (#253). Antes da leitura final do Daniel, o agente `revisor-do-livro-inteiro` (#254) lê o livro completo em contexto novo, porque os outros revisores olham um PR por vez e não comparam um capítulo com o outro.
+
 Isso troca, para os livros, a regra da `github-criar-spec` de que a spec concluída não vira documento no repositório. A tarefa #245 faz a troca para todos os repositórios, com o registro de decisão dela.
 
 ## Consequências

@@ -15,7 +15,8 @@ flowchart TD
     tipo -.->|"vago ou grande (obrigatório previsto, #249)"| entrevista["alinhamento-entrevistar-mudanca<br/>uma pergunta por vez"]
     tipo -.->|diagnóstico de repositório antigo| diagrepo["Agente diagnosticador-de-repositorio<br/>propõe tarefas"]
     diagrepo -.->|Daniel escolhe| tarefa
-    tipo -->|livro novo de uma saga| livro["livro-planejar-volume (prevista, #244)<br/>entrevista, fontes e spec do livro"]
+    tipo -->|livro novo de uma saga| saga["sessao-organizar-saga (prevista, #239)<br/>cria o repositório e abre a sessão do volume"]
+    saga --> livro["livro-planejar-volume (prevista, #244)<br/>entrevista, fontes e spec do livro"]
     livro -->|spec aprovada pelo Daniel| spec
     tipo -->|pequeno e claro| tarefa["github-criar-tarefa"]
     diag -->|se não houver tarefa| tarefa

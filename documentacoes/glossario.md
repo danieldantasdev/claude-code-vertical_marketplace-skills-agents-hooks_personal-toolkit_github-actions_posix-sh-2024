@@ -32,6 +32,7 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Volume | Um livro de uma saga, com um assunto só e um repositório próprio | tomo, edição |
 | Sessão da saga | Conversa do Claude Code que coordena uma saga: escolhe o próximo volume com o Daniel, cuida das fronteiras entre volumes e abre as sessões dos volumes; não escreve capítulo (ADR014) | sessão centralizadora |
 | Sessão do volume | Conversa do Claude Code que planeja e escreve um volume, dentro do repositório dele, e devolve o andamento à sessão da saga (ADR014) | sessão do livro |
+| Leitura final | Última tarefa da milestone de um livro: o Daniel lê o livro completo e aprova a versão que vai a release | revisão final |
 | Verificação de fatos | Conferência de datas, nomes, números e citações de um capítulo pronto, na fonte e em contexto novo; não é a conferência de texto, que só olha a forma | checagem, fact-checking |
 | Verificação de matemática | Conferência das contas e das demonstrações de um texto pronto, refeitas em contexto novo; não compara com fonte, que é a verificação de fatos | revisão matemática |
 | Entrevista | Conversa em que o agente pergunta, uma questão por vez e com resposta recomendada, até não sobrar decisão aberta (skill `alinhamento-entrevistar-mudanca`) | grill |
