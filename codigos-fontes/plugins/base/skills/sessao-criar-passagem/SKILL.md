@@ -36,25 +36,25 @@ Curto, para ser lido em um minuto, sem repetir o que já está na tarefa, na spe
 3. Guardar no lugar certo e devolver o link ou o caminho.
 4. Abrir a sessão seguinte, pela seção abaixo, se o usuário já disse sim a isso; se ele só pediu a passagem, perguntar antes. Com um não, nada é criado: devolver a frase de continuação e seguir aqui.
 
-A frase de continuação é a que abre a próxima conversa: "Continue a tarefa #12 a partir da passagem de contexto no último comentário".
+A frase de continuação é a que abre a próxima conversa: "Continue a tarefa #12 a partir da passagem de contexto no último comentário" ou, sem tarefa, "Continue o trabalho a partir da passagem de contexto em `<caminho do arquivo>`".
 
 ## Abrir a sessão seguinte
 
-É a mesma sessão numa conversa limpa, com o mesmo nome e o mesmo papel. Não é um agente nem uma sessão auxiliar.
+A sessão seguinte é a mesma sessão numa conversa limpa, com o mesmo nome e o mesmo papel. Não é um agente nem uma sessão auxiliar.
 
 1. **Abrir** com `start_session`: `initiation` `user_asked`, `context` `fresh`, `use_worktree` falso (a mesma pasta, com o que ainda não foi commitado), `title` igual ao nome desta sessão (`get_session` com `self`), sem o "(até a N)", e a frase de continuação no `prompt`. Os códigos `local_...` das sessões ligadas vão no `background`, e não no comentário da tarefa.
-2. **Modelo e esforço:** os que a tarefa sugere (`tarefa-ler-sugestao`), em `model` e `effort`. O aplicativo não abre sessão acima desta: se a tarefa pedir mais, abrir com os desta, e a nova se ajusta quando começar a tarefa (skill `git-criar-branch`, "Usar o modelo sugerido").
-3. **Soltar** a nova com `detach_session`, para ela não ficar aninhada nesta nem devolver o andamento para cá.
-4. **Renomear esta** com `set_session_title` em `self`: o nome mais "(até a N)", com o número da última tarefa feita aqui.
-5. **Conferir** com `get_session` da nova: nome, pasta e `detached`. O pedido aceito não prova que valeu.
-6. **Passar as ligações:** avisar cada sessão que devolve a esta, com `SendMessage`, de que o andamento agora vai para a nova, com o código dela. A quem esta devolve, avisar a troca.
-7. **Devolver o link** da nova e oferecer arquivar esta; arquivar só com o sim do usuário.
+2. **Modelo e esforço**, em `model` e `effort`: os que o usuário escolheu para a tarefa na conversa ou, sem escolha, os que ela sugere (`tarefa-ler-sugestao`). Sem tarefa, ou na parte da sugestão que falta (`-`), os desta sessão. O aplicativo não abre sessão acima desta: se a tarefa pedir mais, abrir com os desta, e a seguinte se ajusta quando começar a tarefa (skill `git-criar-branch`, "Usar o modelo sugerido").
+3. **Soltar** a sessão seguinte com `detach_session`, salvo em worktree, para ela não ficar aninhada nesta nem devolver o andamento para cá.
+4. **Conferir** com `get_session` da sessão seguinte: nome, pasta e, fora de worktree, `detached`. O pedido aceito não prova que valeu. Com algo errado, parar antes de renomear e dizer ao usuário.
+5. **Renomear esta** com `set_session_title` em `self`: o nome mais "(até a N)", com o número da última tarefa em que se trabalhou aqui, terminada ou não. Sem nenhuma, "(anterior)".
+6. **Passar as ligações:** avisar cada sessão que devolve a esta, com `SendMessage`, de que o andamento agora vai para a sessão seguinte, com o código dela. A quem esta devolve, avisar a troca.
+7. **Devolver o link** da sessão seguinte e, salvo em worktree, oferecer arquivar esta; arquivar só com o sim do usuário.
 
-- Daqui em diante, só a nova mexe na pasta: esta não edita, não troca de branch e não faz commit.
-- A nova já nasce na mesma seção da lista e, se o Remote Control estiver ligado aqui, com ele ligado. Se não vier ligado, dizer ao usuário; ligar é com ele.
-- Sessão em worktree: a nova usa o mesmo worktree, então não pode ser solta, e esta não deve ser arquivada, porque a pasta vai junto.
+- Daqui em diante, só a sessão seguinte mexe na pasta: esta não edita, não troca de branch e não faz commit.
+- A sessão seguinte já nasce na mesma seção da lista e, se o Remote Control estiver ligado aqui, com ele ligado. Se não vier ligado, dizer ao usuário; ligar é com ele.
+- Em worktree, as duas usam a mesma pasta, que some se esta for arquivada: por isso não soltar nem arquivar.
 - Falhou ao abrir: não renomear nada, dizer o motivo e devolver a frase de continuação.
-- Fora do aplicativo (terminal, por exemplo) não há `start_session`: devolver a frase de continuação para o usuário colar numa sessão nova.
+- Fora do aplicativo (terminal, por exemplo) não há `start_session`: devolver a frase de continuação para o usuário colar numa conversa nova.
 
 ## Regras
 
