@@ -1,6 +1,6 @@
 # Diagramas
 
-Os diagramas de arquitetura do repositório, em Mermaid, por tipo de pasta (ADR012). Esta tabela os lista por assunto; a regra 8 de arquitetura confere que todo arquivo está aqui e tem a data da última conferência. As figuras do miolo dos livros seguem o ADR002 e não entram aqui. Os diagramas do fluxo de ponta a ponta (do repositório vazio ao release, com hooks e agentes) vivem só aqui; os diagramas de cada livro ligam-se a eles por link, sem copiá-los. A skill `documentacao-criar-diagramas` cria e atualiza os arquivos.
+Os diagramas de arquitetura do repositório, em Mermaid, por tipo de pasta (ADR012). Esta tabela os lista por assunto; a regra 8 de arquitetura confere que todo arquivo está aqui e tem a data da última conferência. As figuras do miolo dos livros seguem a seção "Estilo das figuras" do `PADROES.md` de cada livro (nos dois primeiros, o ADR002 deles) e não entram aqui. Os diagramas do fluxo de ponta a ponta (do repositório vazio ao release, com hooks e agentes) vivem só aqui; os diagramas de cada livro ligam-se a eles por link, sem copiá-los. A skill `documentacao-criar-diagramas` cria e atualiza os arquivos.
 
 | Assunto | Tipo | Diagrama | Pergunta que responde | Última conferência |
 | --- | --- | --- | --- | --- |

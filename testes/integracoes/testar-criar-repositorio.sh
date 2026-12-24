@@ -82,7 +82,8 @@ confere "$(grep -c '^node_modules/$' "$saida/frontend/node/codigos-fontes/.gitig
 confere "$(existe "$saida/livro/quarto" codigos-fontes/_quarto.yml)" sim "livro/quarto: projeto Quarto em codigos-fontes/"
 confere "$(grep -c 'pasta: codigos-fontes' "$saida/livro/quarto/.github/workflows/livro.yml")" 2 "livro/quarto: os dois jobs do workflow apontam para codigos-fontes/"
 confere "$(grep -c 'modelo-testes-livro.yml@v2' "$saida/livro/quarto/.github/workflows/livro.yml")" 1 "livro/quarto: livro.yml chama o modelo de testes"
-confere "$(grep -c '^      conferencias: termos$' "$saida/livro/quarto/.github/workflows/livro.yml")" 1 "livro/quarto: livro.yml liga a conferência dos termos"
+ligadas=$(sed -n 's/^      conferencias: //p' "$saida/livro/quarto/.github/workflows/livro.yml")
+confere "$ligadas" "termos aspas siglas versoes fontes" "livro/quarto: livro.yml liga as cinco conferências que passam num livro vazio"
 confere "$(existe "$saida/livro/quarto" documentacoes/publicacao-kdp.md)" sim "livro/quarto: traz o publicacao-kdp.md"
 for dg in conteineres/da-fonte-ao-livro processos/da-tarefa-ao-release sequencias/publicar-depois-do-merge processos/do-epub-ao-painel-da-kdp; do
   confere "$(existe "$saida/livro/quarto" "documentacoes/diagramas/$dg.md")" sim "livro/quarto: traz o diagrama $dg"
@@ -102,13 +103,41 @@ confere "$(grep -c '(preencher)' "$saida/livro/quarto/documentacoes/publicacao-k
 confere "$modo" executavel "livro/quarto: o ajustar-epub.sh sai com permissão de execução"
 for lista in capitulos-com-aviso termos-ignorados siglas-dispensadas glossario-so-do-projeto; do
   confere "$(existe "$saida/livro/quarto" "codigos-fontes/scripts/$lista.txt")" sim "livro/quarto: traz a lista $lista.txt"
+  [ "$lista" != glossario-so-do-projeto ] || continue
   confere "$(wc -c <"$saida/livro/quarto/codigos-fontes/scripts/$lista.txt" | tr -d ' ')" 0 "livro/quarto: a lista $lista.txt nasce vazia"
 done
 confere "$(grep -c '^/\.quarto/$' "$saida/livro/quarto/codigos-fontes/.gitignore")" 1 "livro/quarto: o .gitignore de codigos-fontes/ já traz o que o Quarto recria"
 confere "$(grep -c 'quarto_ipynb' "$saida/livro/quarto/.gitignore")" 1 "livro/quarto: o .gitignore da raiz ignora o quarto_ipynb"
-# livro novo e vazio: a conferência que o livro.yml liga (termos) passa
-confere "$(sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$saida/livro/quarto" termos >"$saida/termos-livro-novo.out" 2>&1; echo $?)" 0 "livro/quarto: a conferência dos termos passa no livro novo"
-confere "$(grep -c '^== conferir-termos.sh$' "$saida/termos-livro-novo.out")" 1 "livro/quarto: a conferência dos termos rodou de fato"
+# livro novo e vazio: as conferências que o livro.yml liga passam, e cada uma das outras quatro ainda não
+# shellcheck disable=SC2086 # os nomes vêm separados por espaço, como no workflow
+confere "$(sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$saida/livro/quarto" $ligadas >"$saida/livro-novo.out" 2>&1; echo $?)" 0 "livro/quarto: as conferências ligadas passam no livro novo"
+confere "$(grep -c '^== conferir-' "$saida/livro-novo.out")" 5 "livro/quarto: as cinco conferências ligadas rodaram de fato"
+for desligada in citacoes status glossario apendices; do
+  confere "$(sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$saida/livro/quarto" "$desligada" >/dev/null 2>&1 && echo passa || echo reprova)" reprova "livro/quarto: $desligada ainda não passa no livro novo, e por isso nasce desligada"
+done
+# quem segue à risca o "quando ligar" do PADROES.md vê a conferência passar
+cp -R "$saida/livro/quarto" "$saida/livro-crescido"
+cresce="$saida/livro-crescido"
+printf '@book{x,\n  author = {X},\n  title = {X},\n}\n' >"$cresce/codigos-fontes/referencias.bib"
+printf '\nFato [@x].\n' >>"$cresce/codigos-fontes/index.qmd"
+printf '# Sumário\n\n## Milestones\n\n| Milestone | Descrição |\n| --- | --- |\n| v0.1.0 · Estrutura inicial | começo |\n' >"$cresce/documentacoes/sumario.md"
+printf '\n| Versão | Tema | Situação |\n| --- | --- | --- |\n| v0.1.0 | Estrutura inicial | em andamento |\n' >>"$cresce/README.md"
+printf '| Pêndulo | Peso que oscila | balanço |\n' >>"$cresce/documentacoes/glossario.md"
+printf '# Glossário\n\n**Pêndulo**\n\nPeso que oscila.\n\n## Resumo\n\n- São 1 termos.\n' >"$cresce/codigos-fontes/apendices/c-glossario.qmd"
+for ligavel in citacoes status glossario; do
+  if sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$cresce" "$ligavel" >"$saida/$ligavel.out" 2>&1; then resultado=passa; else resultado=$(cat "$saida/$ligavel.out"); fi
+  confere "$resultado" passa "livro/quarto: $ligavel passa depois do que o PADROES.md pede"
+done
+alheio=$(grep -rnE -e 'C#' -e '\.NET' -e 'dotnet' "$saida/livro/quarto/PADROES.md" "$saida/livro/quarto/CLAUDE.md" "$saida/livro/quarto/README.md" "$saida/livro/quarto/documentacoes" "$saida/livro/quarto/codigos-fontes" || true)
+confere "$alheio" "" "livro/quarto: o livro gerado não cita os livros já feitos"
+# as conferências ligadas pegam um capítulo com defeito, e não só passam em branco
+cp -R "$saida/livro/quarto" "$saida/livro-com-defeito"
+printf '# Teste {#sec-teste}\n\nHoje a API é usada. O *heap* ("monte") cresce.\n' >"$saida/livro-com-defeito/codigos-fontes/capitulos/02-teste.qmd"
+printf '@online{x,\n  title = {X},\n  url = {https://exemplo.test},\n}\n' >"$saida/livro-com-defeito/codigos-fontes/referencias.bib"
+for defeito in aspas siglas versoes fontes; do
+  confere "$(sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$saida/livro-com-defeito" "$defeito" >/dev/null 2>&1 && echo passa || echo reprova)" reprova "livro/quarto: $defeito pega o capítulo com defeito"
+done
+confere "$(grep -cx -e '## Fontes e afirmações' -e '## Figuras' -e '## Estilo das figuras' -e '## Estrutura do capítulo' -e '## Termos e língua' "$saida/livro/quarto/PADROES.md")" 5 "livro/quarto: PADROES.md sai com as regras gerais dos livros já feitos"
 confere "$(existe "$saida/livro/quarto" codigos-fontes/.gitkeep)" não "livro/quarto: sem .gitkeep em codigos-fontes/ com conteúdo"
 confere "$(grep -c '^## Diagramas$' "$saida/livro/quarto/PADROES.md")" 1 "livro/quarto: PADROES.md traz uma só seção Diagramas"
 confere "$(grep -c '^## Diagramas do livro$' "$saida/livro/quarto/PADROES.md")" 1 "livro/quarto: PADROES.md traz a seção Diagramas do livro"

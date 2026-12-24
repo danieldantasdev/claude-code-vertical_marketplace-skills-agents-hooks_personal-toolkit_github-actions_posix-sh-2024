@@ -60,7 +60,7 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Milestone | Conjunto de tarefas que vira uma versão `vX.Y.Z · Tema`, com tag e release | sprint |
 | Tag principal | A tag móvel `v1`, `v2`... do repositório central, que aponta para a última versão compatível e que os workflows dos repositórios chamam (`@v2`) | tag vigente, tag major |
 | Diagrama de arquitetura | Desenho em Mermaid, em `documentacoes/diagramas/`, que documenta o projeto (processo, estrutura, trocas, estados, dados, linha do tempo); não é a figura do miolo de um livro (ADR012) | figura (essa é a do miolo), esquema, mapa |
-| Figura | Imagem do miolo de um livro (SVG e PNG, com legenda, fonte e `fig-alt`), no estilo do ADR002 do livro do .NET | diagrama (esse é o de arquitetura) |
+| Figura | Imagem do miolo de um livro (SVG e PNG, com legenda, fonte e `fig-alt`), no estilo da seção "Estilo das figuras" do `PADROES.md` do livro | diagrama (esse é o de arquitetura) |
 | Diagrama de contexto | Diagrama de arquitetura que mostra o repositório e quem fica ao redor dele: pessoas e outros sistemas (C4 nível 1) | visão geral (como tipo) |
 | Diagrama de contêineres | Diagrama de arquitetura que mostra as peças por dentro do repositório (skills, workflows, scripts, ferramentas) e como se ligam (C4 nível 2) | diagrama de componentes |
 | Diagrama de processo | Diagrama de arquitetura que mostra um fluxo, com os passos e os pontos de decisão, e as raias de quem faz cada um (fluxograma) | diagrama de negócio, fluxograma (sozinho) |

@@ -14,6 +14,9 @@ jobs:
     uses: {{MARKETPLACE_REPO}}/.github/workflows/modelo-livro-quarto.yml@v2
     with:
       pasta: codigos-fontes
+      # Referência cruzada ou citação que o Quarto não resolve reprova o job.
+      referencia-nao-resolvida-reprova: true
+      citacao-nao-resolvida-reprova: true
       # O EPUB passa pelo EPUBCheck por padrão (e o -com-capa também); epubcheck-reprova: true faz o job falhar com erro dele.
       # Capa do EPUB: descomente a linha abaixo quando a capa estiver em codigos-fontes/capa/ (o caminho é relativo à pasta do livro).
       # Gera também um EPUB com a capa dentro, só para ler. O EPUB que vai à KDP é o outro, sem a capa: a capa vai à
@@ -22,10 +25,10 @@ jobs:
 
   # Sem testes no livro, o job avisa e passa; os testes ficam em testes/unitarios/, testes/integracoes/
   # e testes/arquiteturas/ (a arquitetura vem do repositório central).
-  # A conferência dos termos que o glossário manda evitar roda em todo PR; as outras ficam desligadas até o livro ter
-  # apêndices, referências e sumário (conferencias: todas liga as nove, ou liste os nomes: "termos aspas siglas").
+  # As cinco conferências abaixo passam num livro novo e rodam em todo PR. As outras quatro (citacoes, status, glossario e
+  # apendices) pedem arquivo que ele ainda não tem: a seção "Conferências de texto" do PADROES.md diz quando ligar cada uma.
   testes:
     uses: {{MARKETPLACE_REPO}}/.github/workflows/modelo-testes-livro.yml@v2
     with:
       pasta: codigos-fontes
-      conferencias: termos
+      conferencias: termos aspas siglas versoes fontes
