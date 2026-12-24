@@ -26,6 +26,12 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Autônoma | Tarefa que um agente termina sem parar para perguntar (rótulo `execução: autônoma`) | AFK |
 | Com humano | Tarefa que precisa de uma decisão ou conferência do Daniel no meio (rótulo `execução: com humano`) | HITL |
 | Spec | Descrição do estado final de uma mudança grande, numa issue-mãe, de onde saem as tarefas verticais | PRD |
+| Spec do livro | A spec de um volume inteiro: público, recorte, capítulos com objetivo e fontes, e o que fica para outro volume; vive no repositório do volume e só vira tarefas depois de o Daniel aprovar (ADR014) | plano do livro, sumário (sozinho) |
+| Saga | Coleção de livros sobre um mesmo tema amplo, com volumes em ordem cronológica de assunto | série (essa é a da KDP) |
+| Volume | Um livro de uma saga, com um assunto só e um repositório próprio | tomo, edição |
+| Sessão da saga | Conversa do Claude Code que coordena uma saga: escolhe o próximo volume com o Daniel, cuida das fronteiras entre volumes e abre as sessões dos volumes; não escreve capítulo (ADR014) | sessão centralizadora |
+| Sessão do volume | Conversa do Claude Code que planeja e escreve um volume, dentro do repositório dele, e devolve o andamento à sessão da saga (ADR014) | sessão do livro |
+| Verificação de fatos | Conferência de datas, nomes, números e citações de um capítulo pronto, na fonte e em contexto novo; não é a conferência de texto, que só olha a forma | checagem, fact-checking |
 | Entrevista | Conversa em que o agente pergunta, uma questão por vez e com resposta recomendada, até não sobrar decisão aberta (skill `alinhamento-entrevistar-mudanca`) | grill |
 | Passo de workflow | Um item de `steps:` de um workflow do GitHub Actions; com `run:`, roda um script no YAML | etapa, step |
 | Retrospectiva | Revisão do fim da milestone que transforma correções repetidas em regra, documento ou skill (skill `github-fazer-retrospectiva`) | retro |

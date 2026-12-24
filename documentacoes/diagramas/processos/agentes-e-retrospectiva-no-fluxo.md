@@ -4,18 +4,20 @@
 - **Tipo:** processo
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `codigos-fontes/plugins/base/agents/`, `codigos-fontes/plugins/base/bin/tarefas-executar`, `codigos-fontes/plugins/base/loop/`, `codigos-fontes/plugins/base/skills/github-criar-pr/SKILL.md`, `codigos-fontes/plugins/base/skills/github-fazer-retrospectiva/`
-- **Última conferência:** 2026-12-22
+- **Última conferência:** 2026-12-23
 
 ```mermaid
 flowchart TD
     antigo["Repositório antigo"] -.->|Daniel pede| diag["Agente diagnosticador-de-repositorio<br/>propõe tarefas"]
     diag -.->|Daniel escolhe| criar["Skill github-criar-tarefa"]
+    volume["Livro novo"] -->|livro-planejar-volume| fontes["Agente pesquisador-de-fontes<br/>(previsto, #241)"]
+    fontes -->|spec aprovada pelo Daniel| criar
     criar --> tarefa
     tarefa{"Rótulo da tarefa"} -->|"execução: autônoma"| loop["tarefas-executar<br/>container Docker, uma volta por tarefa<br/>claude -p com loop/instrucoes.md"]
     tarefa -->|"execução: com humano"| sessao["Sessão do Daniel com o Claude Code<br/>agente implementador, se ele pedir"]
     loop --> rascunho["Branch e PR em rascunho"]
     sessao --> revisao{"Daniel aceita a revisão<br/>antes do PR?"}
-    revisao -->|sim| revisor["Agente revisor-de-codigo<br/>revisor-de-texto, em livro"]
+    revisao -->|sim| revisor["Agente revisor-de-codigo<br/>em livro, verificador-de-fatos (previsto, #242)<br/>e revisor-de-texto"]
     revisao -->|não| pr
     revisor --> pr["PR aberto pela skill github-criar-pr"]
     rascunho --> merge
@@ -31,4 +33,4 @@ flowchart TD
     class sessao,revisao,merge humano
 ```
 
-**Legenda:** os nós tracejados são os pontos em que o Daniel decide ou está presente. O loop autônomo não usa os agentes do plugin: ele roda o Claude Code sem interface, com as `instrucoes.md` da volta, faz commit na branch do loop e termina num PR em rascunho, sem nunca enviar nada para a `main`. O `implementador` (contexto novo, só a tarefa) é o agente que o Daniel chama na sessão para uma tarefa já especificada. A revisão é oferecida antes de abrir o PR (passo "Revisão opcional" da `github-criar-pr`), e o PR em rascunho do loop segue direto para o pedido de merge, depois de conferido pelo Daniel. O `diagnosticador-de-repositorio` vem antes da tarefa: compara o repositório com o que está escrito nele e só propõe. O `revisor-de-texto` revisa os arquivos `.qmd` dos livros. A retrospectiva é uma sugestão depois de fechar a milestone; cada correção que o Daniel aceita muda o sistema e vale para as tarefas seguintes. Ficaram de fora a entrevista e a spec, que estão em [da tarefa ao release](da-tarefa-ao-release.md).
+**Legenda:** os nós tracejados são os pontos em que o Daniel decide ou está presente. O loop autônomo não usa os agentes do plugin: ele roda o Claude Code sem interface, com as `instrucoes.md` da volta, faz commit na branch do loop e termina num PR em rascunho, sem nunca enviar nada para a `main`. O `implementador` (contexto novo, só a tarefa) é o agente que o Daniel chama na sessão para uma tarefa já especificada. A revisão é oferecida antes de abrir o PR (passo "Revisão opcional" da `github-criar-pr`), e o PR em rascunho do loop segue direto para o pedido de merge, depois de conferido pelo Daniel. O `diagnosticador-de-repositorio` vem antes da tarefa: compara o repositório com o que está escrito nele e só propõe. O `revisor-de-texto` revisa os arquivos `.qmd` dos livros. "Previsto", com o número da tarefa, marca o agente que ainda não existe: o `pesquisador-de-fontes` trabalha antes da escrita e o `verificador-de-fatos`, depois, em [do tema ao livro](do-tema-ao-livro.md). As tarefas de capítulo são `execução: com humano`, e quem escreve é a sessão do volume, não o `implementador`. A retrospectiva é uma sugestão depois de fechar a milestone; cada correção que o Daniel aceita muda o sistema e vale para as tarefas seguintes. Ficaram de fora a entrevista e a spec, que estão em [da tarefa ao release](da-tarefa-ao-release.md).

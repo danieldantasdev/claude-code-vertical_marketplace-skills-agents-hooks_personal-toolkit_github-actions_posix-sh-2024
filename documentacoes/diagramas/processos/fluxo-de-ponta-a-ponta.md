@@ -4,11 +4,12 @@
 - **Tipo:** processo
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/plugins/base/hooks/`, `.github/workflows/publicar.yml`
-- **Última conferência:** 2026-12-22
+- **Última conferência:** 2026-12-23
 
 Este é o mapa. Cada parte tem o seu desenho de detalhe:
 
 - repositório novo: [do repositório vazio à primeira tarefa](do-repositorio-vazio-a-primeira-tarefa.md);
+- livro novo de uma saga: [do tema ao livro](do-tema-ao-livro.md);
 - repositório existente: [adoção de um repositório existente](adocao-de-repositorio-existente.md);
 - o que acontece antes de existir a tarefa: [caminhos até a tarefa](caminhos-ate-a-tarefa.md);
 - da tarefa ao release, passo a passo: [da tarefa ao release](da-tarefa-ao-release.md) e [ciclo de uma tarefa](../sequencias/ciclo-de-uma-tarefa-com-hooks-e-agentes.md);
@@ -17,6 +18,10 @@ Este é o mapa. Cada parte tem o seu desenho de detalhe:
 
 ```mermaid
 flowchart TD
+    livro{{"Livro novo de uma saga"}} -->|Daniel escolhe o volume| saga["sessao-organizar-saga<br/>(prevista, #239)"]
+    saga -->|cria o repositório| criar
+    criar -->|livro: a sessão do volume planeja| planejar["livro-planejar-volume<br/>(prevista, #244)<br/>spec aprovada pelo Daniel"]
+    planejar -->|uma tarefa por capítulo| tarefa
     novo{{"Repositório novo"}} -->|Daniel pede| criar["github-criar-repositorio<br/>kit, Project, milestone e tarefa 1"]
     existente{{"Repositório existente"}} -->|Daniel abre a sessão| hooks[["Hooks do plugin passam a valer"]]
     existente -.->|Daniel pede| adotar["github-adotar-repositorio<br/>kit sem sobrescrever"]
@@ -36,7 +41,7 @@ flowchart TD
     retro -->|correção aceita| tarefa
 
     classDef humano stroke-dasharray: 5 5
-    class novo,existente humano
+    class novo,existente,livro humano
 ```
 
-**Legenda:** Seta cheia: o texto da skill manda seguir. Seta pontilhada: a skill só sugere, ou é o Daniel que pede (o rótulo diz qual). Borda tracejada: o Daniel decide ou pede. Barras laterais: automático, sem ninguém chamar. O hexágono é o ponto de partida. A adoção do padrão num repositório existente é pedida pelo Daniel; sem ela, a `github-criar-tarefa` cria o Project e os rótulos se faltarem, o resto do kit não é aplicado e, sem o workflow `publicar`, o release não sai sozinho.
+**Legenda:** Seta cheia: o texto da skill manda seguir. Seta pontilhada: a skill só sugere, ou é o Daniel que pede (o rótulo diz qual). Borda tracejada: o Daniel decide ou pede. Barras laterais: automático, sem ninguém chamar. O hexágono é o ponto de partida. "Prevista", com o número da tarefa, marca a peça que ainda não existe. O livro novo usa a mesma criação de repositório e o mesmo caminho da tarefa ao release; o que ele acrescenta é o planejamento antes e, em cada capítulo, a verificação de fatos. A adoção do padrão num repositório existente é pedida pelo Daniel; sem ela, a `github-criar-tarefa` cria o Project e os rótulos se faltarem, o resto do kit não é aplicado e, sem o workflow `publicar`, o release não sai sozinho.

@@ -4,7 +4,7 @@
 - **Tipo:** processo
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `codigos-fontes/plugins/base/skills/alinhamento-entrevistar-mudanca/`, `codigos-fontes/plugins/base/skills/alinhamento-criar-prototipo/`, `codigos-fontes/plugins/base/skills/github-criar-spec/`, `codigos-fontes/plugins/base/skills/codigo-diagnosticar-erro/`, `codigos-fontes/plugins/base/skills/documentacao-manter-glossario/`, `codigos-fontes/plugins/base/skills/github-criar-tarefa/`, `codigos-fontes/plugins/base/agents/diagnosticador-de-repositorio.md`
-- **Última conferência:** 2026-12-22
+- **Última conferência:** 2026-12-23
 
 O primeiro desenho do [fluxo de ponta a ponta](fluxo-de-ponta-a-ponta.md) resume tudo isto numa caixa só.
 
@@ -15,6 +15,8 @@ flowchart TD
     tipo -->|vago ou grande| entrevista["alinhamento-entrevistar-mudanca<br/>uma pergunta por vez"]
     tipo -.->|diagnóstico de repositório antigo| diagrepo["Agente diagnosticador-de-repositorio<br/>propõe tarefas"]
     diagrepo -.->|Daniel escolhe| tarefa
+    tipo -->|livro novo de uma saga| livro["livro-planejar-volume (prevista, #244)<br/>entrevista, fontes e spec do livro"]
+    livro -->|spec aprovada pelo Daniel| spec
     tipo -->|pequeno e claro| tarefa["github-criar-tarefa"]
     diag -->|se não houver tarefa| tarefa
     entrevista -.->|só vendo se decide| prototipo["alinhamento-criar-prototipo<br/>branch descartável"]
@@ -26,4 +28,4 @@ flowchart TD
     spec --> tarefa
 ```
 
-**Legenda:** Seta cheia: o texto da skill manda seguir. Seta pontilhada: a skill só sugere, ou é o Daniel que pede (o rótulo diz qual). Borda tracejada: o Daniel decide ou pede. Barras laterais: automático, sem ninguém chamar. O protótipo nunca é mesclado. A spec volta à entrevista quando falta uma decisão. No erro, a skill propõe uma regra no `PADROES.md` quando ela faltava.
+**Legenda:** Seta cheia: o texto da skill manda seguir. Seta pontilhada: a skill só sugere, ou é o Daniel que pede (o rótulo diz qual). Borda tracejada: o Daniel decide ou pede. Barras laterais: automático, sem ninguém chamar. "Prevista", com o número da tarefa, marca a peça que ainda não existe. O caminho do livro está em [do tema ao livro](do-tema-ao-livro.md). Hoje a spec vive na issue-mãe; a tarefa #245 passa a gravá-la também num arquivo versionado, em `documentacoes/especificacoes/`. O protótipo nunca é mesclado. A spec volta à entrevista quando falta uma decisão. No erro, a skill propõe uma regra no `PADROES.md` quando ela faltava.
