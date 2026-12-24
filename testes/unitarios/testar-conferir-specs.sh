@@ -65,8 +65,12 @@ prepara; muda 's/\[#12\]/[#99]/'; espera 1 "Issue-mãe" "número diferente do li
 prepara; muda 's/em andamento$/pronta/'; espera 1 'veio "pronta"' "situação fora das duas"
 prepara; muda '/Situação/d'; espera 1 'veio ""' "sem a situação"
 prepara; muda '/Descreve/d'; espera 1 "Descreve" "sem os caminhos"
-prepara; muda 's/`src\/`/src\//'; espera 1 "e veio: src/" "um caminho sem crases no meio dos certos"
-prepara; muda 's/nao-existe.sh`/nao-existe.sh` (previsto)/'; espera 1 "(previsto)" "texto depois do caminho"
+prepara
+# shellcheck disable=SC2016 # as crases são o texto procurado, não expansão
+muda 's/`src\/`/src\//'; espera 1 "e veio: src/" "um caminho sem crases no meio dos certos"
+prepara
+# shellcheck disable=SC2016 # as crases são o texto procurado, não expansão
+muda 's/nao-existe.sh`/nao-existe.sh` (previsto)/'; espera 1 "(previsto)" "texto depois do caminho"
 prepara; muda '/^## Testes/d'; espera 1 '"## Testes"' "sem uma seção"
 prepara; muda 's/^## Testes/### Testes/'; espera 1 '"## Testes"' "seção com outro nível"
 

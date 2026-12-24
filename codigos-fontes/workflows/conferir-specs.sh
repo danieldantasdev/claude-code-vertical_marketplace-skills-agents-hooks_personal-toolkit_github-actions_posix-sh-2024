@@ -37,6 +37,7 @@ for spec in "$pasta"/*.md; do
   [ -n "$itens" ] || achado "$nome" "falta a linha \"- **Descreve:**\" com os caminhos"
   while IFS= read -r item; do
     [ -n "$itens" ] || break
+    # shellcheck disable=SC2016 # as crases são o texto procurado, não expansão
     caminho=$(printf '%s\n' "$item" | sed -n 's/^`\([^`][^`]*\)`$/\1/p')
     if [ -z "$caminho" ]; then
       achado "$nome" "em \"Descreve\", cada item é só um caminho entre crases, e veio: $item"

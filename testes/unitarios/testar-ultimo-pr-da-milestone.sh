@@ -24,9 +24,9 @@ filtro=""; chamada="$*"
 while [ $# -gt 0 ]; do [ "$1" = --jq ] && filtro=$2; shift; done
 case $FALHA:$chamada in "fecha:pr view"* | "abertas:api repos/dono/repo/issues"*) echo "gh simulado: falhou" >&2; exit 1 ;; esac
 case $chamada in
-  "pr view 9 "*) printf '%s' "$FECHA" ;;
+  "pr view 9 "*) cat "$RESPOSTAS/fecha" ;;
   "api repos/dono/repo/pulls/9 "*) printf '{"milestone":{"number":5}}' ;;
-  "api repos/dono/repo/issues?milestone=5&state=open&per_page=100 "*) printf '%s' "$ABERTAS" ;;
+  "api repos/dono/repo/issues?milestone=5&state=open&per_page=100 "*) cat "$RESPOSTAS/abertas" ;;
   *) echo "gh simulado: chamada inesperada: $chamada" >&2; exit 1 ;;
 esac | jq -r "$filtro"
 FIM
@@ -34,11 +34,11 @@ chmod +x "$tmp/bin/gh"
 
 # caso ESPERADO FECHA ABERTAS FALHA DESCRIÇÃO (o PR 9 também está na lista da milestone, como na API)
 caso() {
-  FECHA=$(printf '%s' "$2" | jq -Rc '{closingIssuesReferences: [splits(" +") | select(. != "") | {number: tonumber}]}')
-  [ -n "$FECHA" ] || FECHA='{"closingIssuesReferences":[]}'
-  ABERTAS=$(printf '%s ' "$3" | jq -Rc '[splits(" +") | select(. != "") | {number: tonumber}] + [{number: 9, pull_request: {}}]')
+  printf '%s ' "$2" | jq -Rc '{closingIssuesReferences: [splits(" +") | select(. != "") | {number: tonumber}]}' >"$tmp/fecha"
+  printf '%s ' "$3" | jq -Rc '[splits(" +") | select(. != "") | {number: tonumber}] + [{number: 9, pull_request: {}}]' >"$tmp/abertas"
   FALHA=$4
-  export FECHA ABERTAS FALHA
+  RESPOSTAS=$tmp
+  export FALHA RESPOSTAS
   saida=$(PATH="$tmp/bin:$PATH" pr=9 dono_repo=dono/repo sh "$tmp/bloco.sh" 2>/dev/null) || saida="saiu com erro"
   case $saida in "$1"*) printf 'ok    %s\n' "$5" ;;
     *) printf 'FALHA %s: %s\n' "$5" "$saida"; falhas=$((falhas + 1)) ;; esac
