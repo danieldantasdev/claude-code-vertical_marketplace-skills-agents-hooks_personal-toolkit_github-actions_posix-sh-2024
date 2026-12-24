@@ -23,7 +23,7 @@ flowchart LR
     tarefa -->|"antes do PR, salvo mudança mínima"| revisor
     tarefa -.->|"3º em livro, hoje o Daniel pede<br/>(obrigatório previsto, #243)"| texto["Agente revisor-de-texto"]
     tarefa -->|"1º, texto do livro mudou (previsto, #243)"| fatos["Agente verificador-de-fatos"]
-    tarefa -->|"2º, matemática mudou (previsto, #243)"| contas["Agente verificador-de-matematica<br/>(previsto, #252)"]
+    tarefa -->|"2º, matemática mudou (previsto, #243)"| contas["Agente verificador-de-matematica"]
     tarefa -->|muda comportamento| qa["github-planejar-qa<br/>sem o plano, não há merge"]
     antes["Antes de existir a tarefa"] -.->|Daniel pede, em repositório antigo| diag["Agente diagnosticador-de-repositorio"]
     comando["Todo comando de terminal"] --> hooks[["Hooks: barram coautoria, rodapé,<br/>no-verify, token e push na main"]]

@@ -26,7 +26,7 @@ Numa lista $a_1 < a_2 < \dots < a_n$, a busca binária compara o número procura
 
 Procurar o 27 na lista da figura é uma busca binária. Olhar os números um por um não é, porque cada comparação descarta só um. A lista precisa estar em ordem: em 8, 3 e 19, saber que o procurado é maior que o do meio não diz de que lado ele está.
 
-O teorema usa dois símbolos. O **piso** $\lfloor y \rfloor$ é o maior inteiro que não passa de $y$: $\lfloor 3{,}7 \rfloor = 3$. O **logaritmo** $\log_2 n$ é o expoente a que se eleva 2 para chegar a $n$: $\log_2 8 = 3$, porque $2^3 = 8$.
+O teorema e a demonstração usam três símbolos. A **potência** $2^k$ é o resultado de multiplicar $k$ números iguais a 2: $2^3$ é 2 vezes 2 vezes 2, que dá 8. O **piso** $\lfloor y \rfloor$ é o maior inteiro que não passa de $y$: $\lfloor 3{,}7 \rfloor = 3$. O **logaritmo** $\log_2 n$ é o expoente a que se eleva 2 para chegar a $n$: $\log_2 8 = 3$, porque $2^3 = 8$.
 
 ::: {#thm-busca-binaria}
 ## Custo da busca binária
@@ -34,8 +34,10 @@ O teorema usa dois símbolos. O **piso** $\lfloor y \rfloor$ é o maior inteiro 
 Numa lista em ordem com $n$ números, pelo menos um, a busca binária faz no máximo $C(n)$ comparações, em que
 
 $$
-C(n) = \lfloor \log_2 n \rfloor + 1 .
+C(n) = \lfloor \log_2 n \rfloor + 1 ,
 $$ {#eq-custo}
+
+e alguma busca chega a fazer todas elas.
 :::
 
 ::: {.proof}
@@ -53,6 +55,8 @@ n/2^k < 1 &\iff n < 2^k \\
 $$
 
 O piso é o maior inteiro que não passa de $\log_2 n$; logo, o inteiro seguinte, $\lfloor \log_2 n \rfloor + 1$, é o menor $k$ que passa. É o valor da @eq-custo.
+
+Alguma busca chega a esse valor: a de um número maior que todos os da lista. Ela vai sempre para a direita, que é a maior parte ou empata com a outra, e por isso o que resta depois de $k$ comparações é exatamente $\lfloor n/2^k \rfloor$.
 :::
 
 Em outras palavras: dobrar o tamanho da lista acrescenta só uma comparação ao máximo. A figura mostra uma única busca, numa lista de 7 números; quem garante o máximo para qualquer lista é o @thm-busca-binaria.
