@@ -925,7 +925,7 @@ passo=$(sed -n '/^7\. \*\*Verificação do texto do livro\*\*/,/^8\. \*\*Revisã
 ordem=$(printf '%s\n' "$passo" | sed -n 's/^   [1-3]\. `\([a-z-]*\)`.*/\1/p' | tr '\n' ' ')
 [ "$ordem" = "verificador-de-fatos verificador-de-matematica revisor-de-texto " ] || faltou="$faltou (ordem dos agentes: $ordem)"
 # shellcheck disable=SC2016 # crases do Markdown
-for frase in '(arquivo `.qmd`, `referencias.bib` ou figura de `codigos-fontes/figuras/`)' 'antes da revisão de código' 'o "não confere" e a "falta fonte"' 'marca como "bloqueia o PR" ou "deveria corrigir"' 'A correção vem depois de os três lerem' 'uma segunda rodada, e só uma' 'parar e levar ao usuário' 'inclusive a pedida pela revisão de código' 'trocar um sinal já pede o `verificador-de-matematica`' '**Mudança mínima dispensa os três,**' 'Sem isso, não abrir o PR'; do
+for frase in '(arquivo `.qmd`, `referencias.bib` ou figura de `codigos-fontes/figuras/`)' 'antes da revisão de código' 'o "não confere" e a "falta fonte"' 'marca como "bloqueia o PR" ou "deveria corrigir"' 'A correção vem depois de os três lerem' 'uma segunda leitura, e só uma' 'do verificador cujo assunto a correção tocou' '"bloqueia o PR" ou "deveria corrigir", parar' 'parar e levar ao usuário' 'inclusive a pedida pela revisão de código' 'trocar um sinal já pede o `verificador-de-matematica`' '**Mudança mínima dispensa os três,**' 'Sem isso, não abrir o PR'; do
   printf '%s\n' "$passo" | grep -qF -- "$frase" || faltou="$faltou (github-criar-pr: $frase)"
 done
 livro=$(sed -n '/^## Num livro$/,/^## Regras$/p' $base/skills/github-criar-spec/SKILL.md)
