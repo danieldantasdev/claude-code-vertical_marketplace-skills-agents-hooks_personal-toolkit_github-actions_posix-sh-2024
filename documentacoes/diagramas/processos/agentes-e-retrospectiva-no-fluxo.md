@@ -17,7 +17,7 @@ flowchart TD
     tarefa -->|"execução: com humano"| sessao["Sessão do Daniel com o Claude Code<br/>no modelo sugerido na tarefa<br/>agente implementador, se ele aceitar"]
     tarefa -.->|"autônoma, com o Daniel presente<br/>(a git-criar-branch oferece o implementador)"| sessao
     loop --> rascunho["Branch e PR em rascunho"]
-    sessao -->|"muda texto do livro (.qmd)"| capitulo["Agentes verificador-de-fatos,<br/>verificador-de-matematica, se houver<br/>e revisor-de-texto"]
+    sessao -->|"muda texto, figura ou referência do livro"| capitulo["Agentes verificador-de-fatos,<br/>verificador-de-matematica, se houver<br/>e revisor-de-texto"]
     capitulo --> revisor
     sessao -->|"outra mudança, salvo a mínima"| revisor["Agente revisor-de-codigo"]
     revisor --> plano["Skill github-planejar-qa<br/>escreve o plano, se muda comportamento"]

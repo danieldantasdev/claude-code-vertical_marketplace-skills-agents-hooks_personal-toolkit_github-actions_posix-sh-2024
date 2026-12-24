@@ -67,7 +67,7 @@ Skills:
 | `git-criar-branch` | Cria `{tipo}/{resumo}/{número-da-issue}` com `gh issue develop`, move a tarefa para "Em andamento", oferece o `implementador` em tarefa `execução: autônoma` e manda o erro para a `codigo-diagnosticar-erro` |
 | `git-criar-commit` | Commit `{tipo}({escopo}): mensagem no presente, 3ª pessoa`, corpo em lista |
 | `github-criar-pr` | PR com `Closes #N`, sem rodapé de atribuição; em livro, roda antes os verificadores de fatos e de matemática e o revisor de texto |
-| `github-mesclar-pr` | Merge só com pedido explícito, e não segue sem a revisão nem, se o PR muda comportamento, sem o plano de QA (ou a dispensa escrita de cada um); marca os checklists da tarefa e do PR; apaga a branch remota e local; Concluído no Project; ao fim da milestone, tag `vX.Y.Z`, release e, em repositório de workflows, a tag principal `vX` |
+| `github-mesclar-pr` | Merge só com pedido explícito, e não segue sem a revisão (em livro, também a verificação do texto) nem, se o PR muda comportamento, sem o plano de QA (ou a dispensa escrita de cada um); marca os checklists da tarefa e do PR; apaga a branch remota e local; Concluído no Project; ao fim da milestone, tag `vX.Y.Z`, release e, em repositório de workflows, a tag principal `vX` |
 | `github-criar-repositorio` | Repositório novo a partir do modelo `comum`, com um tipo opcional (`backend/dotnet`, `frontend/node`, `livro/quarto`), com commit único e Project próprio |
 | `github-adotar-repositorio` | Leva um repositório existente ao padrão: mostra o plano, cria o que falta, pergunta por arquivo que difere e não sobrescreve sozinha |
 | `alinhamento-entrevistar-mudanca` | Entrevista o Daniel antes de qualquer plano, uma pergunta por vez e com a resposta recomendada, até fechar as decisões |

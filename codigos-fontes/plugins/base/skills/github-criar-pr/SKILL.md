@@ -48,7 +48,7 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
    3. `revisor-de-texto`, sempre, por último.
    - **Mudança mínima dispensa os três,** com a definição da revisão de código, e o PR diz qual foi. Fórmula, conta ou demonstração nunca é mínima: trocar um sinal já pede o `verificador-de-matematica`.
    - **Achados:** o "não confere" e a "falta fonte" dos verificadores e o que o `revisor-de-texto` marca como "bloqueia o PR" ou "deveria corrigir" são corrigidos ou justificados no PR; o que bloqueia só fica sem correção com o sim do usuário. O "não conferido" é dito ao usuário.
-   - **Rodar de novo:** depois das correções em commit, e a cada novo commit no PR aberto que mude o texto, rodar de novo cada agente cujo assunto a mudança tocou (um fato, uma conta, a redação), passando o último commit que ele leu, para olhar só o que veio depois.
+   - **Rodar de novo:** depois das correções em commit, inclusive as da revisão de código, e a cada novo commit no PR aberto, sempre que mudarem o texto, uma figura ou o `referencias.bib`, rodar de novo cada agente cujo assunto a mudança tocou (um fato, uma conta, a redação), passando o último commit que ele leu, para olhar só o que veio depois.
    - **Agente que falhou ou não está instalado:** avisar o usuário. Só ele dispensa, e o motivo é dele.
    - **Registrar na seção "Revisão" do PR,** de cada agente, o commit que leu e o destino dos achados, ou a dispensa com o motivo. Sem isso, não abrir o PR.
 8. **Revisão de código**, obrigatória, sem esperar pedido e com tudo em commit (o agente lê `origin/<base>...HEAD`): rodar o agente `revisor-de-codigo`, sem lhe contar o que se espera que ele ache.
