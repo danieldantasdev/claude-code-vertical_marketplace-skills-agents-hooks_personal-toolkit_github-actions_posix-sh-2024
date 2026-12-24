@@ -30,9 +30,9 @@ montar() { # plugin certo; cada caso estraga uma coisa
     peca agents/solto.md 'espera' 'Só lê.'
     printf '%s\n' '# Quem chama' '' '| Outra tabela | Nada |' '| --- | --- |' '| `fantasma` | |' '' \
       '| Skill ou agente | Quem chama hoje | Como | O que falta |' '| --- | --- | --- | --- |' \
-      '| `criar-tarefa` | `CLAUDE.md` global | regra | |' \
-      '| `criar-pr` | `criar-tarefa` | regra | |' \
       '| Agente `revisor` | `criar-pr` | regra | |' \
+      '| `criar-pr` | `criar-tarefa` | regra | |' \
+      '| `criar-tarefa` | `CLAUDE.md` global | regra | |' \
       '| Agente `solto` | **ninguém** | | `criar-pr` (#7) |' \
       '| `futura` (prevista, #8) | | | `criar-pr` (#9) |' '' '**Legenda:** `fantasma`.' >"$tabela"
   }
@@ -77,6 +77,16 @@ montar
 # shellcheck disable=SC2016 # crases do Markdown
 trocar 's/^| `criar-pr` .*/&\
 &/'; caso 1 "skill criar-pr está em mais de uma linha" "linha repetida"
+montar
+# shellcheck disable=SC2016 # crases do Markdown
+peca skills/ida/SKILL.md 'vai' 'A skill `volta`.'
+# shellcheck disable=SC2016 # crases do Markdown
+peca skills/volta/SKILL.md 'volta' 'A skill `ida`.'
+# shellcheck disable=SC2016 # crases do Markdown
+trocar 's/^| `criar-pr` .*/&\
+| `ida` | `volta` | regra | |\
+| `volta` | `ida` | regra | (#7) |/'
+caso 1 "ida só é chamado por quem o CLAUDE.md global não alcança" "duas que só se chamam entre si; a que tem tarefa anotada passa"
 montar; trocar '/^| Skill ou agente/d'; caso 2 "está vazia ou não existe" "sem a tabela"
 montar; rm "$tabela"; caso 2 "não foi possível ler" "sem o diagrama"
 montar; rm -r "$base"; caso 2 "pasta não encontrada" "sem o plugin"

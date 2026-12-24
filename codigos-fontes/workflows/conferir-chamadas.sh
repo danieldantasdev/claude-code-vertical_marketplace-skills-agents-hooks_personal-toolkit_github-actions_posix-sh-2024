@@ -1,7 +1,8 @@
 #!/bin/sh
 # Confere a tabela do diagrama quem-chama-cada-skill-e-agente contra as skills e os agentes do plugin:
 # todos têm uma linha, e quem a tabela diz que chama cita mesmo o nome, entre crases, fora do cabeçalho.
-# Sem ninguém que chame, a linha precisa da tarefa que faz a ligação (#N) em "O que falta". A linha de
+# Seguindo as chamadas a partir do CLAUDE.md global, chega-se a todos: dois que só se chamam entre si
+# estão soltos. Sem ninguém que chame, a linha precisa da tarefa que faz a ligação (#N) em "O que falta". A linha de
 # uma skill ou de um agente previsto traz a tarefa que o cria e a que o liga, e perde a marca quando ele
 # nasce. Se a citação manda usar ou só menciona, só a leitura diz.
 # Status: 0 sem defeito, 1 com algum (um por linha) e 2 se não conseguiu ler a tabela.
@@ -35,6 +36,8 @@ cita() { # arquivo e nome; o cabeçalho de uma skill ou de um agente não conta
 
 : >"$tmp/defeitos"
 : >"$tmp/listados"
+: >"$tmp/ligacoes"
+: >"$tmp/ligados"
 while IFS='|' read -r _ peca quem _ falta _; do
   nome=$(nomes_em "$peca" | head -1)
   [ -n "$nome" ] || { defeito "linha sem nome entre crases:$peca"; continue; }
@@ -55,7 +58,9 @@ while IFS='|' read -r _ peca quem _ falta _; do
     continue
   fi
   printf '%s\n' "$chamadores" >"$tmp/chamadores"
+  tem_tarefa "$falta" || printf '%s\n' "$nome" >>"$tmp/ligados"
   while IFS= read -r chamador; do
+    printf '%s %s\n' "$chamador" "$nome" >>"$tmp/ligacoes"
     if [ "$chamador" = "$nome" ]; then
       defeito "$nome aparece como quem chama a si mesmo"
       continue
@@ -76,6 +81,18 @@ for arquivo in "$base"/skills/*/SKILL.md "$base"/agents/*.md; do
   grep -qxF "$tipo $nome" "$tmp/listados" || defeito "$tipo $nome não está na tabela"
 done
 sort "$tmp/listados" | uniq -d | while IFS= read -r repetido; do defeito "$repetido está em mais de uma linha"; done
+
+if [ ! -s "$tmp/defeitos" ]; then
+  awk 'FILENAME == ARGV[1] { de[++n] = $1; para[n] = $2; next } { conferir[++m] = $1 }
+    END {
+      chegou["CLAUDE.md"] = mudou = 1
+      while (mudou) {
+        mudou = 0
+        for (i = 1; i <= n; i++) if (chegou[de[i]] && !chegou[para[i]]) chegou[para[i]] = mudou = 1
+      }
+      for (i = 1; i <= m; i++) if (!chegou[conferir[i]]) print conferir[i] " só é chamado por quem o CLAUDE.md global não alcança"
+    }' "$tmp/ligacoes" "$tmp/ligados" >>"$tmp/defeitos"
+fi
 
 cat "$tmp/defeitos"
 [ ! -s "$tmp/defeitos" ]

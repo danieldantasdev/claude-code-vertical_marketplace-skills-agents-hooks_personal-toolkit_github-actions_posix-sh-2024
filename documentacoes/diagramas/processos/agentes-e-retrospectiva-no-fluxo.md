@@ -20,11 +20,12 @@ flowchart TD
     sessao -->|"muda texto do livro (.qmd)"| capitulo["Agentes verificador-de-fatos (previsto, #242),<br/>verificador-de-matematica, se houver (previsto, #252)<br/>e revisor-de-texto (obrigatório previsto, #243)"]
     capitulo --> revisor
     sessao -->|"outra mudança, salvo a mínima"| revisor["Agente revisor-de-codigo"]
-    revisor --> pr["PR aberto pela skill github-criar-pr"]
+    revisor --> plano["Skill github-planejar-qa<br/>escreve o plano, se muda comportamento"]
+    plano --> pr["PR aberto pela skill github-criar-pr"]
     rascunho --> merge
     merge -.->|"PR ainda sem revisão (loop, Dependabot, de fora)"| revisor
     sessao -->|"mudança mínima, com a dispensa escrita"| pr
-    pr --> qa["Skill github-planejar-qa"]
+    pr --> qa["Plano de QA executado<br/>e resultado escrito no PR"]
     qa --> merge{{"Daniel pede o merge"}}
     merge --> fecha{"Milestone fechada?"}
     fecha -->|sim| retro["Skill github-fazer-retrospectiva<br/>sugerida depois do merge<br/>lê as correções e conta os usos"]

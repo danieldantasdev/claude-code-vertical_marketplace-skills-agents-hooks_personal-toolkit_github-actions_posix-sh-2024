@@ -54,12 +54,12 @@ flowchart TD
     class mudanca humano
 ```
 
-A lista completa, com o que falta ligar. A regra 45 de arquitetura (`conferir-chamadas.sh`) a confere contra as skills e os agentes: reprova o que não está nela, quem não cita o que ela diz que chama e a linha sem ninguém e sem a tarefa que liga. Quantas vezes cada um foi chamado de fato, o comando `usos-contar` diz na retrospectiva.
+A lista completa, com o que falta ligar. A regra 45 de arquitetura (`conferir-chamadas.sh`) a confere contra as skills e os agentes: reprova o que não está nela, o que não se alcança a partir do `CLAUDE.md` global, quem não cita o que ela diz que chama e a linha sem ninguém e sem a tarefa que liga. Quantas vezes cada um foi chamado de fato, o comando `usos-contar` diz na retrospectiva.
 
 | Skill ou agente | Quem chama hoje | Como | O que falta |
 | --- | --- | --- | --- |
 | `github-criar-repositorio` | `CLAUDE.md` global | regra | |
-| `github-adotar-repositorio` | agente `diagnosticador-de-repositorio` | recomenda, sem `PADROES.md` | |
+| `github-adotar-repositorio` | `github-criar-repositorio`, agente `diagnosticador-de-repositorio` | se o repositório já existe; recomenda, sem `PADROES.md` | |
 | Agente `diagnosticador-de-repositorio` | `github-adotar-repositorio` | oferece no fim | |
 | `alinhamento-entrevistar-mudanca` | `github-criar-tarefa`, `github-criar-spec` | em pedido vago ou grande; se faltar decisão | |
 | `alinhamento-criar-prototipo` | `alinhamento-entrevistar-mudanca` | oferece, se só vendo se decide | |

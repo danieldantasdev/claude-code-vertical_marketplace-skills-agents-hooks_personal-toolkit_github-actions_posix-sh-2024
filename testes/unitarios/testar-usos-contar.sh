@@ -88,8 +88,10 @@ confere "$(de planejar-qa)" 0 "quem não foi chamado aparece com zero"
 confere "$(grep -c 'general-purpose\|SEGREDO\|outro-plugin' "$tmp/saida" "$tmp/erro" | cut -d: -f2 | paste -sd, -)" "0,0" "nada do conteúdo nem de fora do plugin sai"
 confere "$(grep -v '^ *0 ' "$tmp/saida" | sed -n '/^Skills/,/^$/p' | sed -n 2p | tr -s ' ')" " 2 criar" "as mais chamadas vêm primeiro"
 confere "$(grep -c 'há mais de' "$tmp/erro")" 0 "período recente: sem o aviso do prazo de limpeza"
-confere "$(grep '^  ' "$tmp/erro")" "  $tmp/nunca existiu" "avisa só da pasta que sumiu; a worktree apagada e o outro clone, não"
 echo >>"$conversas/a.jsonl" # fecha a linha cortada
+usos a.jsonl 07:00:08 "$tmp/ensaio apagado" Agent general-purpose
+contar
+confere "$(grep '^  ' "$tmp/erro")" "  $tmp/nunca existiu" "avisa só da pasta que sumiu; a worktree apagada, o outro clone e o agente de fora do plugin, não"
 usos a.jsonl 07:00:09 "$tmp/nunca existiu/sub" Agent base:revisor
 usos a.jsonl 07:00:10 "$tmp/nunca existiu mais" Agent base:revisor
 contar
@@ -106,8 +108,12 @@ contar --versao v1.0.0
 confere "$s,$(de criar-pr)" "0,1" "primeira versão: conta desde o começo"
 confere "$(sed -n 1p "$tmp/saida")" "Período: do começo do repositório até a v1.0.0" "e diz que é do começo"
 
+confere "$(grep -c 'há mais de' "$tmp/erro")" 0 "repositório recente, sem versão anterior: sem o aviso do prazo"
+
 # Conversa mais velha que o prazo de limpeza do Claude Code
 GIT_AUTHOR_DATE=2020-01-01T00:00:00Z GIT_COMMITTER_DATE=2020-01-01T00:00:00Z git -C "$tmp/outro" commit -q --allow-empty -m a
+(cd "$tmp/outro" && sh "$plugin/bin/usos-contar") >"$tmp/saida" 2>"$tmp/erro"
+confere "$(sed -n 1p "$tmp/saida"),$(grep -c 'há mais de 30 dias' "$tmp/erro"),$(de revisor)" "Período: do começo do repositório até agora,1,1" "sem versão nenhuma e com o primeiro commit antigo: avisa que pode faltar"
 git -C "$tmp/outro" tag v0.1.0
 (cd "$tmp/outro" && sh "$plugin/bin/usos-contar") >"$tmp/saida" 2>"$tmp/erro"
 confere "$(grep -c 'há mais de 30 dias' "$tmp/erro"),$(de revisor)" "1,1" "período mais antigo que o prazo: avisa que pode faltar, e conta o que há"
