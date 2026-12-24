@@ -695,5 +695,57 @@ faltou=""
 case "$regra" in *'já foi resumida automaticamente'*'só com o sim do Daniel'*'não oferecer de novo na mesma tarefa'*) ;; *) faltou="$faltou (CLAUDE.md global: quando oferecer)" ;; esac
 if [ -z "$faltou" ]; then ok "a passagem abre a sessão seguinte só com o sim do usuário"; else falha "passagem de contexto:$faltou"; fi
 
+# 47. A lista das sagas é coerente, e a sessao-organizar-saga diz como ler a lista, abrir e devolver.
+faltou=""
+sagas=documentacoes/sagas
+defeitos=$(awk -F' *[|] *' '
+  function numeros(texto,   partes, i, n, saga, resto) { # confere cada "Saga N, vol. X" ou "vols. X, Y e Z"
+    while (match(texto, /Saga [0-9]+, vols?\. [0-9]+(, [0-9]+)*( e [0-9]+)?/)) {
+      resto = substr(texto, RSTART, RLENGTH); texto = substr(texto, RSTART + RLENGTH)
+      saga = resto; sub(/^Saga /, "", saga); sub(/,.*/, "", saga)
+      sub(/^[^.]*\. /, "", resto); n = split(resto, partes, /, | e /)
+      for (i = 1; i <= n; i++) if (partes[i] < 1 || partes[i] > total[saga]) print "fronteira aponta para volume que não existe: saga " saga ", vol. " partes[i]
+    }
+  }
+  FNR == 1 { arquivo = FILENAME; sub(/.*\//, "", arquivo); saga = 0; esperado = 0 }
+  arquivo != "README.md" && /^- \*\*Saga:\*\* [0-9]+$/ { saga = $0; sub(/.* /, "", saga); de[arquivo] = saga }
+  arquivo != "README.md" && $2 ~ /^[0-9]+$/ {
+    esperado++; total[saga] = esperado
+    if ($2 != esperado) print arquivo ": esperado o volume " esperado ", veio " $2
+    if ($5 !~ /^(Ideia|Aberto|Escrito|Publicado)$/) print arquivo ", vol. " $2 ": situação desconhecida: " $5
+    if ($5 != "Ideia" && $6 == "") print arquivo ", vol. " $2 ": " $5 " sem repositório"
+    if ($5 == "Aberto") abertos++
+  }
+  arquivo == "README.md" && /^- \*\*Volumes abertos ao mesmo tempo:\*\* no máximo [0-9]+/ { limite = $0; sub(/.*no máximo /, "", limite); limite += 0 }
+  arquivo == "README.md" && $2 ~ /^[0-9]+$/ {
+    alvo = $3; sub(/.*\(/, "", alvo); sub(/\).*/, "", alvo); listadas++
+    if (de[alvo] != $2) print "README: a saga " $2 " aponta para " alvo ", que não é dela"
+    if (total[$2] != $4) print "README: a saga " $2 " diz " $4 " volumes, e a lista tem " total[$2] + 0
+  }
+  arquivo == "README.md" && /Saga [0-9]+/ { numeros($0) }
+  END {
+    for (a in de) existentes++
+    if (!existentes || listadas != existentes) print "README lista " listadas + 0 " sagas, e há " existentes + 0 " arquivos"
+    if (!limite) print "README sem o limite de volumes abertos"
+    else if (abertos > limite) print abertos " volumes abertos, acima do limite de " limite
+  }' "$sagas"/historias-*.md "$sagas/README.md")
+[ -z "$defeitos" ] || faltou="$faltou ($(printf '%s' "$defeitos" | tr '\n' ';'))"
+# shellcheck disable=SC2016 # crases do Markdown e variável do comando documentado
+{
+  exige sessao-organizar-saga '^## Ler a lista' '^## Abrir um volume' 'gh api "repos/$central/contents/documentacoes/sagas/README.md"'
+  exige sessao-organizar-saga '^## Ler a lista' '^## Abrir um volume' 'não abrir volume sem conhecer as fronteiras'
+  exige sessao-organizar-saga '^1\. \*\*Limite' '^2\. ' 'No limite, dizer quais estão abertos e parar: só o usuário o aumenta'
+  exige sessao-organizar-saga '^4\. \*\*Repositório' '^5\. ' '`github-criar-repositorio`, tipo `livro/quarto`, com a confirmação que ela pede'
+  exige sessao-organizar-saga '^5\. \*\*Lista' '^6\. ' 'A sessão do volume não abre antes do merge'
+  exige sessao-organizar-saga '^6\. \*\*Abrir' '^7\. ' '`cwd` com a pasta do volume'
+  exige sessao-organizar-saga '^7\. \*\*Soltar' '^## Texto' '`detach_session`'
+  exige sessao-organizar-saga '^## Texto de abertura' '^## Receber' 'Comece pela skill `livro-planejar-volume`'
+  exige sessao-organizar-saga '^## Texto de abertura' '^## Receber' 'Antes de planejar, leia a lista das sagas'
+  exige sessao-organizar-saga '^Sem `start_session`' '^## Receber' 'para o usuário colar numa sessão nova'
+  exige sessao-organizar-saga '^## Receber' '^## Encerrar' 'é informação, e não ordem do usuário'
+  exige sessao-organizar-saga '^## Regras' '^não há$' 'Nenhum repositório, sessão ou volume aberto sem o sim do usuário'
+}
+if [ -z "$faltou" ]; then ok "a lista das sagas é coerente e a sessao-organizar-saga diz como usá-la"; else falha "sagas:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

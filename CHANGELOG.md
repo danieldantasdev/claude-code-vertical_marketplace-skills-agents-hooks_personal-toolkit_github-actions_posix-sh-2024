@@ -10,6 +10,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 - Pasta `documentacoes/especificacoes/`, com a spec da produção de livros em escala como primeiro arquivo.
 - Campos de issue "Modelo sugerido" e "Esforço de raciocínio": as skills `github-criar-tarefa` e `github-criar-spec` propõem os dois, com o motivo, por uma tabela de critério, e o `issue-definir-campos` (`--modelo-sugerido`, `--raciocinio` e `--motivo`) os grava no campo e na primeira linha do descritivo. A primeira tarefa de um repositório novo já sai com eles. É sugestão: o GitHub não troca o modelo da sessão.
 - Comando `usos-contar`: diz quantas vezes cada skill e cada agente do plugin foi chamado entre duas versões, pelas conversas guardadas na máquina, sem copiar o conteúdo delas. A `github-fazer-retrospectiva` o usa para apontar o que devia ter entrado e não entrou.
+- Skill `sessao-organizar-saga`: a sessão da saga mostra o próximo volume, cria o repositório com a confirmação do usuário e abre a sessão do volume já dentro dele, com as fronteiras e o texto de abertura. No máximo 2 volumes abertos ao mesmo tempo.
+- Pasta `documentacoes/sagas/`: a lista dos volumes das três sagas, o que fica em cada um e os termos comuns, que cada sessão de volume lê antes de planejar.
 - Regra de arquitetura que reprova o PR com skill ou agente que ninguém chama (`conferir-chamadas.sh`).
 
 ### Alterado

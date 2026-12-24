@@ -77,6 +77,7 @@ Skills:
 | `alinhamento-criar-prototipo` | Responde uma dúvida de forma com duas ou três variantes descartáveis numa branch `prototipo/...`, registra a escolha e apaga o resto |
 | `github-planejar-qa` | Marca as portas sem volta do PR (rótulo `revisão: porta sem volta`) e escreve o plano de QA em "Como testar" |
 | `sessao-criar-passagem` | Escreve a passagem de contexto num comentário da tarefa e, com o sim do usuário, abre a sessão seguinte já com ela |
+| `sessao-organizar-saga` | Coordena uma saga de livros: mostra o próximo volume, cria o repositório, abre a sessão do volume e cuida da lista, das fronteiras e dos termos em `documentacoes/sagas/` |
 | `codigo-diagnosticar-erro` | Investiga um erro a partir de uma reprodução, que vira teste antes da correção |
 | `github-fazer-retrospectiva` | Lê os comentários dos PRs da milestone, conta quantas vezes cada skill e cada agente foi chamado e propõe a regra, o documento ou a skill que evitaria cada correção |
 

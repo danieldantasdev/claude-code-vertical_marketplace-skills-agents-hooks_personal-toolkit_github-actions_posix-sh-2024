@@ -19,7 +19,7 @@ Este é o mapa. Cada parte tem o seu desenho de detalhe:
 
 ```mermaid
 flowchart TD
-    livro{{"Livro novo de uma saga"}} -->|Daniel escolhe o volume| saga["sessao-organizar-saga<br/>(prevista, #239)"]
+    livro{{"Livro novo de uma saga"}} -->|Daniel escolhe o volume| saga["sessao-organizar-saga"]
     saga -->|cria o repositório| criar
     criar -->|livro: a sessão do volume planeja| planejar["livro-planejar-volume<br/>(prevista, #244)<br/>spec aprovada pelo Daniel"]
     planejar -->|uma tarefa por capítulo| tarefa
