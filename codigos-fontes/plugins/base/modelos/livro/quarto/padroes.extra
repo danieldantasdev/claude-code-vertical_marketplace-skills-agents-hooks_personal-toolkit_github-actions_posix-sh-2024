@@ -90,13 +90,13 @@ Mudar o estilo depois de publicar um volume obriga a refazer as figuras publicad
 
 ## Matemática
 
-O livro é técnico e traz a matemática formal, e quem não a domina também o acompanha. As regras valem para todo trecho com fórmula, definição, teorema ou conta; o capítulo de exemplo do modelo mostra a forma.
+O livro é técnico e traz a matemática formal, e quem não a domina também o acompanha. As regras valem para todo trecho com fórmula, definição, teorema ou conta; o capítulo de exemplo do modelo mostra a forma, e a skill `livro-escrever-matematica` dá o roteiro de escrita.
 
 | Regra | Como conferir |
 | --- | --- |
 | Duas leituras: cada conceito traz, nesta ordem, o problema concreto, a imagem, o exemplo com números, a parte formal e "Em outras palavras", uma ou duas frases simples sobre o que ela disse. Conceito em que a imagem não ajuda ou engana fica sem ela, e o PR diz por quê | Ler o trecho pulando a parte formal: o fio não se perde |
 | A imagem e o "Em outras palavras" ajudam a entender e não substituem a demonstração: não afirmam mais do que ela prova, e o texto avisa quando a imagem mostra só um caso | Ler cada um contra o enunciado |
-| Definição, teorema e demonstração vão nos blocos do Quarto (`::: {#def-...}`, `::: {#thm-...}` e `::: {.proof}`), que os numeram e nomeiam; o enunciado diz todas as hipóteses | `grep -rn -e "^\*\*Teorema" -e "^\*\*Definição" -e "^\*\*Demonstração" codigos-fontes/capitulos` volta vazio; leitura |
+| Definição, teorema e demonstração vão nos blocos do Quarto (`::: {#def-...}`, `::: {#thm-...}` e `::: {.proof}`), que os numeram e nomeiam. O conceito auxiliar que cabe numa frase pode ser explicado no texto, em negrito, salvo quando um enunciado depende dele; o enunciado diz todas as hipóteses | `grep -rn -e "^\*\*Teorema" -e "^\*\*Definição" -e "^\*\*Demonstração" codigos-fontes/capitulos` volta vazio; leitura |
 | Exemplo e exercício de matemática seguem a "Estrutura do capítulo". O exemplo começa pela pergunta em negrito e mostra a conta até a resposta; o gabarito traz o caminho, e não só o resultado. O que o texto cita pelo número vai no bloco `::: {#exm-...}` ou `::: {#exr-...}` | Resolver cada um sem olhar a resposta e comparar |
 | A demonstração diz o motivo de cada passo. A que fica de fora é anunciada no texto, com a fonte onde está | Seguir passo a passo, perguntando "por quê?" |
 | Símbolo é explicado antes do primeiro uso em cada capítulo, com um exemplo em números, inclusive os comuns (somatório, logaritmo, piso) | Listar os símbolos de cada fórmula e achar a explicação |

@@ -3,14 +3,14 @@
 - **Pergunta que responde:** que passos levam a tarefa de um capítulo até o livro publicado, e onde o Daniel decide?
 - **Tipo:** processo
 - **Assunto:** produção de livros
-- **Descreve:** `codigos-fontes/plugins/base/skills/github-criar-pr/`, `codigos-fontes/plugins/base/skills/github-mesclar-pr/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/testes-de-livro/`
+- **Descreve:** `codigos-fontes/plugins/base/skills/github-criar-pr/`, `codigos-fontes/plugins/base/skills/github-mesclar-pr/`, `codigos-fontes/plugins/base/skills/livro-escrever-matematica/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/testes-de-livro/`
 - **Última conferência:** 2026-12-24
 
 É a segunda metade do caminho; a primeira está em [do tema às tarefas do livro](do-tema-as-tarefas-do-livro.md). Tudo acontece na sessão do volume. O ciclo de cada tarefa (branch, commit, PR e merge) está em [da tarefa ao release](da-tarefa-ao-release.md) e aqui aparece resumido.
 
 ```mermaid
 flowchart TD
-    tarefa(["Tarefa do capítulo"]) --> texto["Escrita do capítulo na sessão do volume<br/>com matemática: livro-escrever-matematica (prevista, #251)"]
+    tarefa(["Tarefa do capítulo"]) --> texto["Escrita do capítulo na sessão do volume<br/>com matemática: livro-escrever-matematica (chamada prevista, #243)"]
     texto --> forma["Testes de livro na máquina<br/>executar-todos.sh"]
     forma --> fatos["Fatos contra as fontes e, se houver, matemática refeita<br/>verificador-de-fatos (previsto, #242)<br/>verificador-de-matematica (previsto, #252)"]
     fatos --> clareza["Texto, padrões e tarefa<br/>revisor-de-texto (obrigatório previsto, #243)<br/>revisor-de-codigo"]
