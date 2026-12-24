@@ -1,13 +1,66 @@
 # Introdução {#sec-introducao}
 
+<!-- Capítulo de exemplo, para reescrever. O conteúdo mostra a forma que as regras de matemática do livro pedem: num livro sem matemática, apagar tudo e também a figura busca-binaria. -->
+
 ## Objetivos
+
+- Explicar por que uma lista em ordem se percorre depressa.
 
 ## Conteúdo
 
+### Busca binária
+
+Um catálogo tem mil nomes em ordem alfabética. Quantos nomes é preciso olhar, no máximo, para achar um deles? Quem olha um por um pode precisar dos mil. Quem começa pelo meio descarta metade de uma vez, como mostra a @fig-busca-binaria.
+
+![Busca do 27 numa lista em ordem. Preenchido: o número do meio. Tracejado: o que já foi descartado. Desenho do autor.](../figuras/busca-binaria.png){#fig-busca-binaria fig-alt="Três linhas com sete caixas. Na primeira, o meio é 19. Na segunda, restam 27, 31 e 40, e o meio é 31. Na terceira, resta 27, o número procurado."}
+
+Na figura, a lista tem 7 números. Depois da primeira comparação restam no máximo 3; depois da segunda, 1; a terceira resolve. Com 1000 números, restam no máximo 500, 250, 125, 62, 31, 15, 7, 3 e 1, e a décima comparação resolve.
+
+::: {#def-busca-binaria}
+## Busca binária
+
+Numa lista $a_1 < a_2 < \dots < a_n$, a busca binária compara o número procurado $x$ com o do meio. Se forem iguais, termina. Se $x$ for menor, repete o processo só com os números à esquerda do meio; se for maior, só com os da direita. Se não restar nenhum, $x$ não está na lista.
+:::
+
+Dois símbolos aparecem no teorema. O **piso** $\lfloor y \rfloor$ é o maior inteiro que não passa de $y$: $\lfloor 3{,}7 \rfloor = 3$. O **logaritmo** $\log_2 n$ é o expoente a que se eleva 2 para chegar a $n$: $\log_2 8 = 3$, porque $2^3 = 8$.
+
+::: {#thm-busca-binaria}
+## Custo da busca binária
+
+Numa lista em ordem com $n \ge 1$ números, a busca binária faz no máximo $C(n)$ comparações, em que
+
+$$
+C(n) = \lfloor \log_2 n \rfloor + 1 .
+$$ {#eq-custo}
+:::
+
+::: {.proof}
+Com $n$ números, a comparação tira o do meio, e a maior das duas partes que sobram tem no máximo $\lfloor n/2 \rfloor$ números. Repetindo, depois de $k$ comparações restam no máximo $\lfloor n/2^k \rfloor$ números. A busca termina, no pior caso, quando não resta nenhum, isto é, quando $n/2^k < 1$. Multiplicar os dois lados por $2^k$, que é positivo, não muda a desigualdade; e o logaritmo é crescente, então também a mantém:
+
+$$
+\begin{aligned}
+n/2^k < 1 &\iff n < 2^k \\
+          &\iff \log_2 n < k .
+\end{aligned}
+$$
+
+O menor inteiro $k$ maior que $\log_2 n$ é $\lfloor \log_2 n \rfloor + 1$, o valor da @eq-custo.
+:::
+
+Em outras palavras: dobrar o tamanho da lista custa só uma comparação a mais. É o que o @thm-busca-binaria garante para qualquer tamanho, e que a figura mostra só para uma lista de 7.
+
 ## Exemplos
+
+**Quantas comparações, no máximo, para achar um nome entre um milhão?** Como $2^{19} = 524\,288$ e $2^{20} = 1\,048\,576$, o logaritmo de um milhão fica entre 19 e 20, e o piso dele é 19. São no máximo $19 + 1 = 20$ comparações.
 
 ## Resumo
 
+- Numa lista em ordem, cada comparação com o meio descarta pelo menos metade do que resta, e por isso a busca é rápida mesmo em listas enormes.
+
 ## Exercícios
 
+1. Quantas comparações, no máximo, a busca binária faz numa lista de 100 números?
+
 ## Gabarito dos exercícios {.unnumbered}
+
+1. Como $2^6 = 64$ e $2^7 = 128$, o piso de $\log_2 100$ é 6, e são no máximo 7 comparações.

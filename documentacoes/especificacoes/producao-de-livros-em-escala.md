@@ -17,7 +17,7 @@ O plugin `base` passa a trazer o caminho de um livro, do tema ao EPUB: spec do l
 2. Como autor, quero saber o que cada fonte sustenta e o que ninguém leu.
 3. Como autor, quero uma conferência de fatos feita por quem não escreveu o texto.
 4. Como autor, quero uma sessão por saga que coordene as sessões dos volumes.
-5. Como autor, quero que a matemática siga sempre o mesmo roteiro e que alguém refaça as contas e as demonstrações.
+5. Como autor, quero que a matemática siga sempre o mesmo roteiro e que alguém refaça as contas e as demonstrações; e que quem não domina a parte formal acompanhe o livro pelas imagens e pelos exemplos.
 6. Como autor, quero que alguém leia o livro inteiro antes de mim e aponte contradição e repetição.
 7. Como autor, quero que o livro novo nasça com as regras que os anteriores aprenderam.
 8. Como autor, quero que as regras fiquem versionadas, e não na memória de uma conversa.
@@ -26,7 +26,7 @@ O plugin `base` passa a trazer o caminho de um livro, do tema ao EPUB: spec do l
 - Skills: `sessao-organizar-saga`, `livro-planejar-volume` e `livro-escrever-matematica`.
 - Agentes: `pesquisador-de-fontes` (`opus`, esforço `high`), `verificador-de-fatos` (`fable`, esforço `high`), `verificador-de-matematica` (`fable`, esforço `high`) e `revisor-do-livro-inteiro` (`fable`, esforço `high`), separados.
 - Tarefas de capítulo são `execução: com humano`, para não irem ao `implementador`, que não conhece a conversa do volume.
-- A matemática tem três partes: o formato e as regras no modelo de livro, o roteiro de escrita na skill e a conferência no agente.
+- A matemática tem três partes: o formato e as regras no modelo de livro, o roteiro de escrita na skill e a conferência no agente. A fórmula sai como texto, e todo conceito se escreve em duas leituras (ADR016).
 - A lista das sagas, com as fronteiras e os termos comuns, fica em `documentacoes/sagas/` do repositório central, e no máximo 2 volumes ficam abertos ao mesmo tempo.
 - As regras gerais dos livros do C# e do .NET vão para o modelo de livro.
 - O autor aprova em dois pontos: a spec do livro e a versão final.

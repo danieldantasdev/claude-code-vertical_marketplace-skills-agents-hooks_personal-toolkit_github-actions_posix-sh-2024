@@ -55,7 +55,7 @@ Para ligar, acrescentar o nome à entrada `conferencias` do `.github/workflows/l
 | Toda figura tem legenda com a fonte, texto alternativo em português (`fig-alt`) e referência `@fig-...` no texto, e só redesenha o que o capítulo já afirma | A regra 6 de arquitetura do repositório central confere que a imagem existe, que tem `fig-alt` e que toda figura citada foi definida; figura que nenhum texto cita, a fonte e os fatos são leitura |
 | O `fig-alt` descreve só o que o desenho mostra (os rótulos, as formas e a ordem), sem dado nem relação a mais | Ler o `fig-alt` ao lado da figura |
 | Figura e tabela vizinhas não repetem o mesmo conteúdo: a tabela só fica se trouxer dado que a figura não traz; ao tirá-la, as citações dela vão para a legenda, e nenhuma frase continua apontando para ela | Ler a tabela do trecho antes de pôr a figura; `grep -rni -e "tabela acima" -e "tabela abaixo" -e "tabela anterior" codigos-fontes/capitulos codigos-fontes/apendices codigos-fontes/index.qmd` só acha tabela que existe |
-| A figura tem até uns 12 elementos, contados com os rótulos; passou disso, vira duas. Termo estrangeiro fica como o capítulo o escreve, sem itálico | Contar os elementos |
+| A figura tem até uns 12 elementos, contados com os rótulos; passou disso, vira duas. Na sequência de passos de um algoritmo, a conta é outra: até 4 passos, um por linha, e até uns 8 itens por passo. Termo estrangeiro fica como o capítulo o escreve, sem itálico | Contar os elementos |
 | O nome do arquivo, que vira a referência `@fig-...`, não leva termo da coluna "Evitar" do glossário | `conferir-termos.sh` |
 
 ## Estilo das figuras
@@ -67,7 +67,8 @@ Para ligar, acrescentar o nome à entrada `conferencias` do `.github/workflows/l
 | Escala de cinza | Nada depende só da cor: o destaque usa tamanho, preenchimento e negrito |
 | Letra | Inter (licença OFL 1.1), em 34 px numa figura de 1000 px de largura |
 | Arquivos | O SVG em `codigos-fontes/figuras/` é a fonte, e o PNG gerado dele, com a mesma largura, é o que o livro usa, porque o SVG isolado não leva a letra; largura e altura pares |
-| Gráfico de dados | Só de barras, horizontais ou agrupadas: eixo começando em zero, valor escrito em cada barra e, com duas séries, uma preenchida e outra só com contorno; sem pizza nem dispersão |
+| Figura de matemática | Um destes tipos: figura geométrica, reta numérica, gráfico de função (curva para valor contínuo, pontos para valor inteiro, eixos com nome), árvore, grafo ou algoritmo passo a passo, com o estado a cada passo; medida, valor e ordem iguais aos do texto |
+| Gráfico de dados | Vale para número pesquisado (mercado, adoção, desempenho). Só de barras, horizontais ou agrupadas: eixo começando em zero, valor escrito em cada barra e, com duas séries, uma preenchida e outra só com contorno; sem pizza nem dispersão |
 | No EPUB | O `codigos-fontes/templates/epub.css` centraliza a figura e a legenda e usa a largura toda da tela, para a letra ser legível no celular; o `width` escrito no capítulo vale só no PDF |
 
 Mudar o estilo depois de publicar um volume obriga a refazer as figuras publicadas.
@@ -86,6 +87,23 @@ Mudar o estilo depois de publicar um volume obriga a refazer as figuras publicad
 | O título do apêndice é numerado pelo Quarto: sem "Apêndice A" digitado e sem `.unnumbered` | `grep -n "^# " codigos-fontes/apendices/*.qmd` |
 | O glossário para o leitor traz os termos do `documentacoes/glossario.md` com a mesma definição, sem instrução de quem escreve; os termos que são só do projeto ficam em `codigos-fontes/scripts/glossario-so-do-projeto.txt` | `conferir-glossario.sh` confere os nomes; as definições, só a leitura |
 | Outro volume da saga só aparece como remissão ("fica para o volume sobre X"), sem dizer o que ele contém nem se já foi publicado | Ler cada menção a outro volume |
+
+## Matemática
+
+O livro é técnico e traz a matemática formal, e quem não a domina também o acompanha. As regras valem para todo trecho com fórmula, definição, teorema ou conta; o capítulo de exemplo do modelo mostra a forma.
+
+| Regra | Como conferir |
+| --- | --- |
+| Duas leituras: cada conceito traz, nesta ordem, o problema concreto, a imagem, o exemplo com números, a parte formal e "Em outras palavras", uma ou duas frases simples sobre o que ela disse. Conceito em que a imagem não ajuda ou engana fica sem ela, e o PR diz por quê | Ler o trecho pulando a parte formal: o fio não se perde |
+| A imagem e o "Em outras palavras" ajudam a entender e não substituem a demonstração: não afirmam mais do que ela prova, e o texto avisa quando a imagem mostra só um caso | Ler cada um contra o enunciado |
+| Definição, teorema e demonstração vão nos blocos do Quarto (`::: {#def-...}`, `::: {#thm-...}` e `::: {.proof}`), que os numeram e nomeiam; o enunciado diz todas as hipóteses | `grep -rn -e "^\*\*Teorema" -e "^\*\*Definição" -e "^\*\*Demonstração" codigos-fontes/capitulos` volta vazio; leitura |
+| A demonstração diz o motivo de cada passo. A que fica de fora é anunciada no texto, com a fonte onde está | Seguir passo a passo, perguntando "por quê?" |
+| Símbolo é explicado antes do primeiro uso em cada capítulo, com um exemplo em números, inclusive os comuns (somatório, logaritmo, piso) | Listar os símbolos de cada fórmula e achar a explicação |
+| A notação da época aparece ao lado da moderna, cada uma dita como tal, e a da época tem fonte | Ler cada trecho que mostra notação antiga |
+| Fórmula é escrita em LaTeX (`$...$` na linha, `$$` em destaque), e nunca como imagem: ela sai como texto (MathML) no EPUB, e acompanha a letra e o modo escuro do leitor | O job `construir` do CI falha com fórmula que o Quarto não converte (`formula-quebrada-reprova: true` no `livro.yml`), o que acontece com alguns comandos, como `\cfrac` |
+| Fórmula em destaque tem linhas curtas, de até uns 30 símbolos, para caber no celular e no PDF: a longa é quebrada com `aligned`, e o motivo do passo vai no texto, não numa coluna ao lado | Abrir o PDF e o EPUB no Kindle Previewer, na tela de celular; nenhuma conferência pega a fórmula cortada |
+| Só leva número (`{#eq-...}`) a fórmula que o texto cita com `@eq-...`; o decimal usa vírgula entre chaves (`3{,}7`) e o milhar, espaço fino (`1\,000`) | `grep -rn -o "{#eq-[a-z-]*}" codigos-fontes/capitulos` e procurar a citação de cada uma |
+| Toda conta, inclusive a dos exemplos e a do gabarito, foi refeita por quem não a escreveu ou por um programa | O PR diz como cada conta foi conferida |
 
 ## Termos e língua
 

@@ -27,3 +27,4 @@ Um ADR registra uma decisão que vale por muito tempo: por que foi tomada, que o
 | [ADR013](ADR013-gerar-capa-no-repositorio-central.md) | O `gerar-capa.sh` tem a fonte única no repositório central | Aceito |
 | [ADR014](ADR014-producao-de-livros-por-saga.md) | Produção de livros por saga, com spec aprovada e verificação separada da escrita | Aceito |
 | [ADR015](ADR015-specs-versionadas-no-repositorio.md) | Specs versionadas no repositório | Aceito |
+| [ADR016](ADR016-formula-como-texto-nos-livros.md) | Fórmula como texto (MathML) nos livros, com duas leituras | Aceito |

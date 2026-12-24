@@ -8,3 +8,4 @@ Diagrama de estados
 Diagrama de dados
 Linha do tempo
 Última conferência
+Duas leituras

@@ -108,6 +108,10 @@ for lista in capitulos-com-aviso termos-ignorados siglas-dispensadas glossario-s
 done
 confere "$(grep -c '^/\.quarto/$' "$saida/livro/quarto/codigos-fontes/.gitignore")" 1 "livro/quarto: o .gitignore de codigos-fontes/ já traz o que o Quarto recria"
 confere "$(grep -c 'quarto_ipynb' "$saida/livro/quarto/.gitignore")" 1 "livro/quarto: o .gitignore da raiz ignora o quarto_ipynb"
+confere "$(cmp -s "$saida/livro/quarto/codigos-fontes/figuras/busca-binaria.png" "$raiz/codigos-fontes/plugins/base/modelos/livro/quarto/codigos-fontes/figuras/busca-binaria.png" && echo igual || echo diferente)" igual "livro/quarto: a figura do capítulo de exemplo chega intacta"
+for regra in 02-chaves 03-capitulos 06-figuras; do
+  confere "$(sh "$raiz/codigos-fontes/testes-de-livro/regra-$regra.sh" "$saida/livro/quarto" >/dev/null 2>&1 && echo passa || echo falha)" passa "livro/quarto: a regra $regra passa com o capítulo de exemplo"
+done
 # livro novo e vazio: as conferências que o livro.yml liga passam, e cada uma das outras quatro ainda não
 # shellcheck disable=SC2086 # os nomes vêm separados por espaço, como no workflow
 confere "$(sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$saida/livro/quarto" $ligadas >"$saida/livro-novo.out" 2>&1; echo $?)" 0 "livro/quarto: as conferências ligadas passam no livro novo"
@@ -128,7 +132,7 @@ for ligavel in citacoes status glossario; do
   if sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$cresce" "$ligavel" >"$saida/$ligavel.out" 2>&1; then resultado=passa; else resultado=$(cat "$saida/$ligavel.out"); fi
   confere "$resultado" passa "livro/quarto: $ligavel passa depois do que o PADROES.md pede"
 done
-alheio=$(grep -rnE -e 'C#' -e '\.NET' -e 'dotnet' "$saida/livro/quarto/PADROES.md" "$saida/livro/quarto/CLAUDE.md" "$saida/livro/quarto/README.md" "$saida/livro/quarto/documentacoes" "$saida/livro/quarto/codigos-fontes" || true)
+alheio=$(grep -rnIE -e 'C#' -e '\.NET' -e 'dotnet' "$saida/livro/quarto/PADROES.md" "$saida/livro/quarto/CLAUDE.md" "$saida/livro/quarto/README.md" "$saida/livro/quarto/documentacoes" "$saida/livro/quarto/codigos-fontes" || true)
 confere "$alheio" "" "livro/quarto: o livro gerado não cita os livros já feitos"
 # as conferências ligadas pegam um capítulo com defeito, e não só passam em branco
 cp -R "$saida/livro/quarto" "$saida/livro-com-defeito"

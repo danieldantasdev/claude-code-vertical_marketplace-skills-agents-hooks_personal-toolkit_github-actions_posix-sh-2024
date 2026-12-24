@@ -17,6 +17,8 @@ jobs:
       # Referência cruzada ou citação que o Quarto não resolve reprova o job.
       referencia-nao-resolvida-reprova: true
       citacao-nao-resolvida-reprova: true
+      # Fórmula que o Quarto não converteu, ou com elemento fora da lista da KDP, também.
+      formula-quebrada-reprova: true
       # O EPUB passa pelo EPUBCheck por padrão (e o -com-capa também); epubcheck-reprova: true faz o job falhar com erro dele.
       # Capa do EPUB: descomente a linha abaixo quando a capa estiver em codigos-fontes/capa/ (o caminho é relativo à pasta do livro).
       # Gera também um EPUB com a capa dentro, só para ler. O EPUB que vai à KDP é o outro, sem a capa: a capa vai à
