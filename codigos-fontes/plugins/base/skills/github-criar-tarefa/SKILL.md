@@ -44,7 +44,7 @@ O tipo de issue Tarefa fica para trabalho que não vira código nem documento, c
 
 ## Modelo sugerido e esforço de raciocínio
 
-Toda tarefa sugere com que modelo de linguagem e com que esforço de raciocínio executá-la, para que a sessão certa seja aberta sem depender da conversa de hoje. É só sugestão: o GitHub não troca o modelo da sessão; quem abre a sessão escolhe, e o loop autônomo e o agente `implementador` não leem o campo. O campo guarda a família do modelo, sem a versão, para a tarefa antiga continuar certa.
+Toda tarefa sugere com que modelo de linguagem e com que esforço de raciocínio executá-la, para que a sessão certa seja aberta sem depender da conversa de hoje. O GitHub não troca o modelo da sessão: quem aplica a sugestão é a skill `git-criar-branch`, ao começar a tarefa, e o loop autônomo, ao abrir o Claude Code. O usuário pode escolher outro. O campo guarda a família do modelo, sem a versão, para a tarefa antiga continuar certa.
 
 | Trabalho | Modelo sugerido | Esforço de raciocínio |
 | --- | --- | --- |

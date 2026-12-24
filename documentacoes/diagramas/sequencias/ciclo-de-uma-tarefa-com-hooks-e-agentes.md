@@ -22,6 +22,8 @@ sequenceDiagram
     S-->>D: uma pergunta por vez, com a resposta recomendada
     C->>S: github-criar-tarefa e git-criar-branch
     S->>G: issue, campos, Project e gh issue develop
+    G-->>C: modelo e esforço de raciocínio sugeridos na tarefa
+    C->>C: põe a sessão neles, antes de editar
     C->>S: git-criar-commit
     S-->>D: mensagem para confirmar
     C->>H: git commit, PreToolUse
@@ -43,4 +45,4 @@ sequenceDiagram
     G-->>D: tarefa e PR Concluído, versão publicada se for a última
 ```
 
-**Legenda:** setas cheias são chamadas e tracejadas são respostas. O participante `Hooks` aparece onde ele pode interromper; na prática, o `PreToolUse` roda antes de **cada** comando `Bash` do agente, e o desenho marca só os momentos em que algum hook age (o detalhe, hook por hook, está em [hooks por momento](../processos/hooks-por-momento.md)). O bloco "opt" é a revisão, que a `github-criar-pr` exige; só a mudança mínima, que apenas acerta a escrita, passa sem ela, com a dispensa escrita no PR. O Daniel confirma a mensagem de commit, o conteúdo do PR e o pedido de merge; nada disso acontece sozinho. Ficaram de fora o CI do GitHub e o `publicar`, que estão em [publicar e mover a tag v2](publicar-e-mover-a-tag-v2.md), e o loop autônomo, em [agentes e retrospectiva no fluxo](../processos/agentes-e-retrospectiva-no-fluxo.md).
+**Legenda:** setas cheias são chamadas e tracejadas são respostas. O participante `Hooks` aparece onde ele pode interromper; na prática, o `PreToolUse` roda antes de **cada** comando `Bash` do agente, e o desenho marca só os momentos em que algum hook age (o detalhe, hook por hook, está em [hooks por momento](../processos/hooks-por-momento.md)). O bloco "opt" é a revisão, que a `github-criar-pr` exige; só a mudança mínima, que apenas acerta a escrita, passa sem ela, com a dispensa escrita no PR. O Daniel confirma a mensagem de commit, o conteúdo do PR e o pedido de merge; nada disso acontece sozinho. No terminal, a sessão não troca o próprio modelo de linguagem: o Claude Code diz ao Daniel o que escolher em `/model` e `/effort`. Ficaram de fora o CI do GitHub e o `publicar`, que estão em [publicar e mover a tag v2](publicar-e-mover-a-tag-v2.md), e o loop autônomo, em [agentes e retrospectiva no fluxo](../processos/agentes-e-retrospectiva-no-fluxo.md).

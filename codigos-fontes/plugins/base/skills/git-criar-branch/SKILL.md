@@ -32,6 +32,24 @@ Duas exceções, feitas por outras ferramentas: `prototipo/{resumo}`, sem tarefa
    projeto-atualizar-tarefa --issue "$url" --status "Em andamento"
    issue-definir-campos --issue "$url" --inicio "$(date +%Y-%m-%d)"
    ```
+7. **Usar o modelo sugerido**, antes de editar qualquer arquivo: seção abaixo.
+
+## Usar o modelo sugerido
+
+A tarefa diz com que modelo de linguagem e com que esforço de raciocínio vale a pena fazê-la. O pedido de começar a tarefa inclui pôr a sessão neles, para mais ou para menos:
+
+```sh
+tarefa-ler-sugestao --issue "$issue"   # por exemplo: opus medium
+```
+
+1. **Comparar com a sessão.** No aplicativo, `get_session` com `self` traz `model` e `effort`. Fora dele, a sessão sabe em que modelo de linguagem roda, e `echo "$CLAUDE_EFFORT"` diz o esforço. Iguais: seguir. Se o usuário escolheu outro modelo ou esforço para esta tarefa na conversa, vale a escolha dele.
+2. **Trocar o que estiver diferente**, primeiro o modelo e depois o esforço, com `set_session_model` e `set_session_effort` em `self`. O modelo vai pelo código da versão mais nova da família, tirado das informações do ambiente da sessão e não da memória; se o aplicativo recusar o código, a resposta traz os que ele aceita. O aplicativo pode pedir a confirmação do usuário.
+3. **Conferir** com `get_session` de novo e dizer ao usuário, em uma frase, o que mudou. O pedido de troca não prova que ela valeu.
+4. **Diferente e sem essas ferramentas** (terminal, por exemplo), ou com a troca recusada: parar antes da primeira edição, dizer ao usuário o que escolher em `/model` e `/effort` e esperar a resposta. Se ele preferir seguir como está, seguir. Sessão aberta por outra sessão avisa a que a abriu.
+
+- Saída 3: falta uma parte da sugestão, que sai como `-`. Aplicar a que houver, avisar o que falta e não inventar o resto. Saída 1: não deu para ler a tarefa; avisar e seguir sem trocar.
+- Agente `implementador`: passar na chamada o modelo e o esforço sugeridos (`model` e `effort`). O `revisor-de-codigo` tem os seus e não recebe nenhum.
+- Trocar o modelo numa conversa longa faz a sessão reler tudo, o que gasta mais uma vez. Se a tarefa não depende da conversa, trocar assim mesmo e dizer ao usuário que a próxima sai mais barata numa sessão nova.
 
 ## Com o limite da API estourado
 

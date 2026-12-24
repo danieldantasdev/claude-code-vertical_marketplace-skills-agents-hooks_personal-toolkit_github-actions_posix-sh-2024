@@ -25,7 +25,7 @@ O plugin `base` passa a trazer o caminho de um livro, do tema ao EPUB: spec do l
 ## Decisões
 - Skills: `sessao-organizar-saga`, `livro-planejar-volume` e `livro-escrever-matematica`.
 - Agentes: `pesquisador-de-fontes` (`opus`, esforço `high`), `verificador-de-fatos` (`fable`, esforço `high`), `verificador-de-matematica` (`fable`, esforço `high`) e `revisor-do-livro-inteiro` (`fable`, esforço `high`), separados.
-- Tarefas de capítulo são `execução: com humano`, para não irem ao `implementador` (`sonnet`).
+- Tarefas de capítulo são `execução: com humano`, para não irem ao `implementador`, que não conhece a conversa do volume.
 - A matemática tem três partes: o formato e as regras no modelo de livro, o roteiro de escrita na skill e a conferência no agente.
 - As regras gerais dos livros do C# e do .NET vão para o modelo de livro.
 - O autor aprova em dois pontos: a spec do livro e a versão final.

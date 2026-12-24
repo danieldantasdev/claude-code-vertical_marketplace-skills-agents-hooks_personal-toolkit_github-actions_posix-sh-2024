@@ -1,6 +1,8 @@
 #!/bin/sh
 # Loop autônomo: executa, uma por volta, as tarefas com o rótulo "execução: autônoma" do repositório
-# atual. Cada volta copia a branch base para uma pasta temporária, roda o Claude Code num container
+# atual. A tarefa da volta é a de maior Prioridade e, no empate, a de menor número, e o Claude Code
+# abre com o modelo de linguagem e o esforço de raciocínio que ela sugere.
+# Cada volta copia a branch base para uma pasta temporária, roda o Claude Code num container
 # Docker (só o token do Claude entra lá), lê a branch de volta de um git bundle, confere os commits,
 # envia a branch e abre um PR em rascunho. Nunca envia nada para a main (ADR007).
 # Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
@@ -83,7 +85,8 @@ fi
 # Tarefas já tentadas nesta execução, separadas por espaço, para não repetir
 tentadas=" "
 
-# Escreve em $1 a fila: tarefas abertas com o rótulo, sem rótulo de bloqueio ou de decisão pendente,
+# Escreve em $1 a fila, só com a tarefa da vez: a primeira por Prioridade e número
+# entre as abertas com o rótulo, sem rótulo de bloqueio ou de decisão pendente,
 # sem bloqueio aberto, sem branch no remoto nem aqui e ainda não tentadas nesta execução. Na dúvida
 # (uma consulta que falha), a tarefa fica de fora.
 montar_fila() {
@@ -100,12 +103,17 @@ montar_fila() {
     abertos=$(gh api "repos/{owner}/{repo}/issues/$numero/dependencies/blocked_by" --jq '[.[] | select(.state == "open")] | length') ||
       { aviso "não consegui ler os bloqueios da tarefa #$numero; ela fica de fora"; continue; }
     [ "$abertos" = 0 ] || continue
+    detalhe=$(gh api "repos/{owner}/{repo}/issues/$numero") ||
+      { aviso "não consegui ler os campos da tarefa #$numero; ela fica de fora"; continue; }
+    prioridade=$(printf '%s' "$detalhe" | jq '[.issue_field_values[]? | select(.issue_field_name == "Prioridade") | .single_select_option.name][0] as $p | {"Urgente": 1, "Alta": 2, "Média": 3, "Baixa": 4}[$p // ""] // 5')
     mae=$(gh api "repos/{owner}/{repo}/issues/$numero/parent" --jq '"#\(.number) \(.title)\n\n\(.body // "")"' 2>/dev/null) || mae=""
     [ "$primeiro" -eq 1 ] || printf ',' >>"$1"
-    printf '%s' "$bruto" | jq -c --arg mae "$mae" ".[] | select(.number == $numero) | {number, title, body, labels: [.labels[].name], spec: \$mae}" >>"$1"
+    printf '%s' "$bruto" | jq -c --arg mae "$mae" --argjson prioridade "$prioridade" ".[] | select(.number == $numero) | {number, title, body, labels: [.labels[].name], spec: \$mae, prioridade: \$prioridade}" >>"$1"
     primeiro=0
   done
   printf ']\n' >>"$1"
+  vez=$(jq -c 'sort_by(.prioridade, .number)[:1] | map(del(.prioridade))' "$1")
+  printf '%s\n' "$vez" >"$1"
 }
 
 # Anota uma linha no progresso; fim_da_volta limpa a volta atual e passa para a próxima
@@ -131,6 +139,21 @@ while [ "$volta" -le "$voltas" ]; do
     printf 'Nada a fazer: não há tarefa com o rótulo "%s" pronta para começar.\n' "$rotulo"
     break
   fi
+  da_vez=$(jq '.[0].number' "$trabalho/contexto/fila.json")
+  tentadas="$tentadas$da_vez "
+  leitura=0
+  sugestao=$(sh "$dir_bin/tarefa-ler-sugestao" --issue "$da_vez" 2>/dev/null) || leitura=$?
+  if [ "$leitura" -ne 0 ] && [ "$leitura" -ne 3 ]; then
+    aviso "não consegui ler o modelo sugerido da tarefa #$da_vez; ela fica de fora"
+    anotar "#$da_vez de fora (modelo sugerido ilegível)"
+    fim_da_volta
+    continue
+  fi
+  case "$sugestao" in
+    *-*) aviso "a tarefa #$da_vez não tem o modelo sugerido e o esforço de raciocínio completos; o que falta fica no padrão do Claude Code" ;;
+  esac
+  modelo=${sugestao% *} raciocinio=${sugestao#* }
+  printf 'Tarefa #%s: modelo %s, esforço de raciocínio %s\n' "$da_vez" "$modelo" "$raciocinio"
   cp "$progresso" "$trabalho/contexto/progresso.md"
   cp "$dir_loop/instrucoes.md" "$trabalho/contexto/instrucoes.md"
 
@@ -149,21 +172,27 @@ while [ "$volta" -le "$voltas" ]; do
       -e CLAUDE_CODE_OAUTH_TOKEN \
       -e GIT_AUTHOR_NAME="$nome_git" -e GIT_AUTHOR_EMAIL="$email_git" \
       -e GIT_COMMITTER_NAME="$nome_git" -e GIT_COMMITTER_EMAIL="$email_git" \
-      "$imagem" "$minutos" </dev/null || situacao=$?
+      "$imagem" "$minutos" "$modelo" "$raciocinio" </dev/null || situacao=$?
     echo "$situacao" >"$trabalho/situacao"
   } 2>&1 | tee "$registro"
   # shellcheck disable=SC2012 # nomes gerados por este comando, sem espaços
   ls -t "$estado"/volta-*.log 2>/dev/null | sed -n '21,$p' | while IFS= read -r antigo; do rm -f "$antigo"; done
 
   tarefa=$(sed -n 's/.*<tarefa>\([0-9][0-9]*\)<\/tarefa>.*/\1/p' "$registro" | tail -1)
-  if [ -z "$tarefa" ] || [ "$(jq "[.[] | select(.number == $tarefa)] | length" "$trabalho/contexto/fila.json")" -eq 0 ]; then
-    aviso "a volta não indicou uma tarefa da fila; parando (registro em $registro)"
+  situacao=$(cat "$trabalho/situacao" 2>/dev/null || echo 1)
+  if [ -z "$tarefa" ] && [ "$situacao" = 0 ] && ! grep -q '<pergunta>' "$registro"; then
+    aviso "a volta da tarefa #$da_vez terminou sem dizer que a fez; nada foi enviado (registro em $registro)"
+    anotar "#$da_vez sem resposta final"
+    fim_da_volta
+    continue
+  fi
+  [ -n "$tarefa" ] || tarefa=$da_vez
+  if [ "$tarefa" != "$da_vez" ]; then
+    aviso "a volta indicou a tarefa #$tarefa, e não a #$da_vez; parando (registro em $registro)"
     break
   fi
-  tentadas="$tentadas$tarefa "
   titulo=$(jq -r ".[] | select(.number == $tarefa) | .title" "$trabalho/contexto/fila.json")
 
-  situacao=$(cat "$trabalho/situacao" 2>/dev/null || echo 1)
   if [ "$situacao" != 0 ]; then
     aviso "o container da tarefa #$tarefa terminou com erro $situacao; nada foi enviado (registro em $registro)"
     anotar "#$tarefa com erro $situacao no container"

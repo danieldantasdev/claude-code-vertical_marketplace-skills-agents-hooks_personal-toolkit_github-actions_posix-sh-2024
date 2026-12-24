@@ -570,7 +570,8 @@ criterio=$(sed -n '/^## Modelo sugerido e esforço de raciocínio/,/^## Passos/p
 linhas=$(printf '%s\n' "$criterio" | grep '^| ' | sed '1,2d')
 [ -n "$linhas" ] || faltou="$faltou (tabela de critério)"
 printf '%s\n' "$linhas" | grep -vqE '\| (Fable|Opus|Sonnet|Haiku) \| (Baixo|Médio|Alto|Extra|Máximo) \|$' && faltou="$faltou (linha da tabela com valor que a conta não tem)"
-printf '%s\n' "$criterio" | grep -qF 'o GitHub não troca o modelo da sessão' || faltou="$faltou (aviso de que é sugestão)"
+# shellcheck disable=SC2016 # crases do Markdown
+printf '%s\n' "$criterio" | grep -qF 'quem aplica a sugestão é a skill `git-criar-branch`' || faltou="$faltou (quem aplica a sugestão)"
 passos=$(sed -n '/^## Passos/,/^## Regras/p' "$tarefa")
 printf '%s\n' "$passos" | grep -qF 'com o modelo sugerido, o esforço de raciocínio e o motivo, e esperar a confirmação' || faltou="$faltou (confirmação na github-criar-tarefa)"
 # shellcheck disable=SC2016 # variáveis do comando documentado, não deste script
@@ -622,6 +623,20 @@ grep -qF 'em todo PR de quem não é o usuário' "$mesclar" || faltou="$faltou (
 antigas=$(git grep -lE 'Revisão opcional|obrigatóri[oa] previst[oa], #248' -- "$base" documentacoes README.md PADROES.md || true)
 [ -z "$antigas" ] || faltou="$faltou (texto antigo em $antigas)"
 if [ -z "$faltou" ]; then ok "a revisão de código é obrigatória antes do PR e conferida no merge"; else falha "revisão de código obrigatória:$faltou"; fi
+
+# 44. A sugestão da tarefa é aplicada: a git-criar-branch troca o modelo e o esforço da sessão antes de editar, o implementador não tem modelo fixo e o revisor-de-codigo tem o seu
+faltou=""
+branch=$base/skills/git-criar-branch/SKILL.md
+sed -n '/^## Passos/,/^## Usar o modelo sugerido/p' "$branch" | grep -qF '**Usar o modelo sugerido**, antes de editar qualquer arquivo' || faltou="$faltou (passo na git-criar-branch)"
+secao=$(sed -n '/^## Usar o modelo sugerido/,/^## Com o limite/p' "$branch")
+# shellcheck disable=SC2016 # comandos documentados, não deste script
+for frase in 'tarefa-ler-sugestao --issue "$issue"' '`set_session_model` e `set_session_effort` em `self`' 'O pedido de troca não prova que ela valeu' 'echo "$CLAUDE_EFFORT"' 'Iguais: seguir' 'parar antes da primeira edição, dizer ao usuário o que escolher em `/model` e `/effort`' 'avisar o que falta e não inventar o resto' 'Se o usuário escolheu outro modelo' 'Agente `implementador`: passar na chamada o modelo e o esforço sugeridos'; do
+  printf '%s\n' "$secao" | grep -qF -- "$frase" || faltou="$faltou (git-criar-branch: $frase)"
+done
+frente() { awk '/^---$/ { n++; next } n == 1' "$1"; }
+frente $base/agents/implementador.md | grep -qE '^(model|effort):' && faltou="$faltou (implementador com modelo fixo)"
+[ "$(frente $base/agents/revisor-de-codigo.md | grep -cE '^(model: opus|effort: high)$')" -eq 2 ] || faltou="$faltou (modelo e esforço do revisor-de-codigo)"
+if [ -z "$faltou" ]; then ok "a sugestão de modelo da tarefa é aplicada ao começar"; else falha "aplicação do modelo sugerido:$faltou"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

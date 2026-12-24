@@ -11,7 +11,7 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Repositório filho | Repositório que instala o plugin `base` e segue o repositório central; tem o tópico `claude-code` | projeto filho |
 | Modelo de repositório | Conjunto de arquivos em `codigos-fontes/plugins/base/modelos/` de onde nasce um repositório novo: `comum/`, mais um tipo opcional: `backend/dotnet`, `frontend/node` ou `livro/quarto` | template, modelo (sozinho) |
 | Modelo de linguagem | O modelo do Claude que roda uma conversa ou um agente (Fable, Opus, Sonnet, Haiku) | modelo (sozinho) |
-| Modelo sugerido | Campo da tarefa com a família do modelo de linguagem que vale a pena usar nela, sem a versão; é sugestão, repetida com o motivo no descritivo (skill `github-criar-tarefa`) | modelo recomendado, modelo da tarefa |
+| Modelo sugerido | Campo da tarefa com a família do modelo de linguagem que vale a pena usar nela, sem a versão; repete-se com o motivo no descritivo (skill `github-criar-tarefa`), e a sessão passa a usá-lo ao começar a tarefa (skill `git-criar-branch`) | modelo recomendado, modelo da tarefa |
 | Esforço de raciocínio | Quanto o modelo de linguagem pensa antes de responder (Baixo, Médio, Alto, Extra, Máximo); campo da tarefa, ao lado do modelo sugerido | effort, esforço (esse é o tamanho do trabalho) |
 | Esforço | Campo da tarefa que mede o tamanho do trabalho (Alto, Médio, Baixo), e não quanto o modelo de linguagem pensa | complexidade |
 | Plugin | Pacote do Claude Code com skills, agentes, hooks e comandos; aqui, o `base` | extensão |

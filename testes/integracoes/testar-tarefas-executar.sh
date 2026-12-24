@@ -17,7 +17,8 @@ falsos="$base_teste/falsos"
 mkdir "$falsos"
 
 # gh simulado. FALSO_FILA escolhe as tarefas: normal (#7 pronta, #8 com decisão pendente, #9
-# bloqueada), vazia (só #8 e #9) ou bugfix (#7 com título bugfix(escopo)). FALSO_API=falha faz a
+# bloqueada), vazia (só #8 e #9), bugfix (#7 com título bugfix(escopo)) ou duas (#7 de Prioridade
+# Alta e #6 da que FALSO_SEIS disser). FALSO_DETALHE=N faz a consulta da #7 falhar a partir da N-ésima. FALSO_SUGESTAO=nenhuma tira o modelo sugerido da #7. FALSO_API=falha faz a
 # consulta de bloqueios falhar. Cada chamada fica registrada em $FALSO_DIR.
 cat >"$falsos/gh" <<'GH'
 #!/bin/sh
@@ -28,9 +29,20 @@ case "$1 $2" in
   "issue list")
     case "${FALSO_FILA:-normal}" in
       vazia) echo "[$oito,$nove]" ;;
+      duas) echo '[{"number":7,"title":"feature: adiciona o exemplo","body":"corpo","labels":[]},{"number":6,"title":"feature: menor","body":"","labels":[]}]' ;;
       bugfix) echo "[{\"number\":7,\"title\":\"bugfix(loop): corrige o exemplo\",\"body\":\"corpo\",\"labels\":[{\"name\":\"execução: autônoma\"}]},$oito,$nove]" ;;
       *) echo "[{\"number\":7,\"title\":\"feature: adiciona o exemplo\",\"body\":\"corpo\",\"labels\":[{\"name\":\"execução: autônoma\"},{\"name\":\"área: skills\"}]},$oito,$nove]" ;;
     esac ;;
+  "api repos/{owner}/{repo}/issues/6/dependencies/blocked_by") echo 0 ;;
+  "api repos/{owner}/{repo}/issues/6")
+    if [ -z "${FALSO_SEIS:-}" ]; then echo '{"body":""}'; else
+      echo "{\"issue_field_values\":[{\"issue_field_name\":\"Prioridade\",\"single_select_option\":{\"name\":\"$FALSO_SEIS\"}}]}"
+    fi ;;
+  "api repos/{owner}/{repo}/issues/7")
+    [ "$(grep -c 'issues/7$' "$FALSO_DIR/gh.log")" -lt "${FALSO_DETALHE:-99}" ] || exit 1
+    if [ "${FALSO_SUGESTAO:-}" = nenhuma ]; then echo '{"body":"corpo"}'; else
+      echo '{"body":"corpo","issue_field_values":[{"issue_field_name":"Prioridade","single_select_option":{"name":"Alta"}},{"issue_field_name":"Modelo sugerido","single_select_option":{"name":"Opus"}},{"issue_field_name":"Esforço de raciocínio","single_select_option":{"name":"Médio"}}]}'
+    fi ;;
   "api repos/{owner}/{repo}/issues/9/dependencies/blocked_by") echo 1 ;;
   "api repos/{owner}/{repo}/issues/7/dependencies/blocked_by") [ "${FALSO_API:-}" = falha ] && exit 1; echo 0 ;;
   "api repos/{owner}/{repo}/issues/7/parent") echo "#3 Spec do exemplo" ;;
@@ -49,7 +61,9 @@ esac
 GH
 
 # docker simulado: faz o papel do container (loop/volta.sh). FALSO_MODO diz o que o agente faz:
-# commit, outra (commit noutra branch), coautor, token, pergunta, falha (commit e erro 3) ou nada.
+# commit, outra (commit noutra branch), coautor, token, pergunta, falha (commit e erro 3), mudo
+# (erro 3 sem dizer a tarefa), calado (commit, sem erro e sem dizer a tarefa),
+# pergunta-calada (pergunta sem dizer a tarefa) ou nada.
 cat >"$falsos/docker" <<'DOCKER'
 #!/bin/sh
 echo "$*" >>"$FALSO_DIR/docker.log"
@@ -66,17 +80,18 @@ case "$1" in
     done
     cd "$pasta" || exit 1
     cp "$contexto/fila.json" "$FALSO_DIR/fila.json"
+    jq -r ".[].number" "$contexto/fila.json" >>"$FALSO_DIR/ordem"
     situacao=0
     case "${FALSO_MODO:-commit}" in
-      commit | falha) echo exemplo >exemplo.txt; git add exemplo.txt; git commit -q -m "feature(exemplo): adiciona o exemplo" ;;
+      commit | falha | mudo | calado) echo exemplo >exemplo.txt; git add exemplo.txt; git commit -q -m "feature(exemplo): adiciona o exemplo" ;;
       outra) git checkout -q -b outra; echo exemplo >exemplo.txt; git add exemplo.txt; git commit -q -m "feature(exemplo): adiciona o exemplo" ;;
       coautor) echo exemplo >exemplo.txt; git add exemplo.txt; git commit -q -m "feature(exemplo): adiciona o exemplo" -m "Co-Authored-By: Alguém <a@b.c>" ;;
       token) echo "$CLAUDE_CODE_OAUTH_TOKEN" >exemplo.txt; git add exemplo.txt; git commit -q -m "feature(exemplo): adiciona o exemplo" ;;
-      pergunta) echo "<pergunta>Qual formato usar?"; echo "Recomendo JSON.</pergunta>" ;;
+      pergunta | pergunta-calada) echo "<pergunta>Qual formato usar?"; echo "Recomendo JSON.</pergunta>" ;;
     esac
-    [ "${FALSO_MODO:-commit}" = falha ] && situacao=3
+    case "${FALSO_MODO:-commit}" in falha | mudo) situacao=3 ;; esac
     git bundle create "$contexto/volta.bundle" refs/heads/loop/volta >/dev/null 2>&1
-    echo "pronto <tarefa>7</tarefa>"
+    case "${FALSO_MODO:-commit}" in mudo | calado | pergunta-calada) ;; *) echo "pronto <tarefa>7</tarefa>" ;; esac
     exit "$situacao" ;;
 esac
 DOCKER
@@ -131,6 +146,7 @@ confere "$(grep -c 'Closes #7' "$caso/registro/pr.md")" 1 "PR fecha a tarefa #7"
 confere "$(sed -n '/^## Revisão/,/^## Porta sem volta/p' "$caso/registro/pr.md" | grep -c 'ainda não feita: rodar o agente `revisor-de-codigo` antes do merge')" 1 "PR do loop diz que a revisão de código falta"
 confere "$(grep -c -- '--milestone v0.1.0 · Teste' "$caso/registro/gh.log")" 1 "PR leva a milestone da tarefa"
 confere "$(jq -r '.[0].spec' "$caso/registro/fila.json")" "#3 Spec do exemplo" "a fila leva o corpo da issue-mãe"
+confere "$(grep -c "^run .* 60 opus medium\$" "$caso/registro/docker.log")" 1 "o container recebe o modelo e o esforço sugeridos na tarefa"
 confere "$(jq length "$caso/registro/fila.json")" 1 "a fila deixa de fora tarefa bloqueada e com decisão pendente"
 confere "$(grep -c '#7 na branch feature/loop-autonomo/7' "$caso/repo/.git/tarefas-executar/progresso.md")" 1 "anota o progresso"
 confere "$(grep -c -- '-e CLAUDE_CODE_OAUTH_TOKEN ' "$caso/registro/docker.log")" 1 "passa o token ao container só pelo nome"
@@ -207,6 +223,58 @@ confere "$(git -C "$caso/origem.git" rev-list --count "$dev_antes..feature/loop-
 confere "$(grep -c -- '--draft --base dev --head feature/loop-autonomo/7' "$caso/registro/gh.log")" 1 "abre PR em rascunho da branch para dev"
 confere "$(git -C "$caso/origem.git" rev-parse dev)" "$dev_antes" "não mexe na dev do remoto"
 confere "$(git -C "$caso/origem.git" rev-parse main)" "$main_antes" "não mexe na main do remoto com --base dev"
+
+# 11. A tarefa da vez é escolhida antes de abrir o container, por Prioridade; sem sugestão, vale o padrão
+vez() { # nome do caso, Prioridade da #6, tarefa esperada e descrição
+  preparar "vez-$1"
+  (FALSO_FILA=duas FALSO_SEIS=$2 && export FALSO_FILA FALSO_SEIS && rodar --voltas 1)
+  confere "$(jq -c 'map(.number)' "$caso/registro/fila.json")" "[$3]" "$4"
+}
+vez baixa Baixa 7 "Prioridade Alta passa na frente do número menor, e só ela vai para o container"
+vez media Média 7 "Alta passa na frente de Média"
+vez urgente Urgente 6 "Urgente passa na frente de Alta"
+vez empate Alta 6 "no empate, vai a de menor número, mesmo listada depois"
+vez sem-prioridade "" 7 "tarefa sem Prioridade vai para o fim"
+preparar detalhe-falha
+(FALSO_FILA=duas FALSO_DETALHE=1 && export FALSO_FILA FALSO_DETALHE && rodar --voltas 1)
+confere "$(jq -c 'map(.number)' "$caso/registro/fila.json")" "[6]" "tarefa com os campos ilegíveis fica de fora"
+confere "$(grep -c 'não consegui ler os campos da tarefa #7; ela fica de fora' "$caso/saida.txt")" 1 "e avisa"
+preparar so-ela-ilegivel
+(FALSO_DETALHE=1 && export FALSO_DETALHE && rodar --voltas 1)
+confere "$(grep -c 'Nada a fazer' "$caso/saida.txt")" 1 "só com ela na fila, não há nada a fazer"
+preparar sugestao-ilegivel
+(FALSO_DETALHE=2 && export FALSO_DETALHE && rodar --voltas 2)
+confere "$(voltas_rodadas)" 0 "sugestão que não se consegue ler deixa a tarefa de fora, e não roda no padrão"
+confere "$(grep -c 'não consegui ler o modelo sugerido' "$caso/saida.txt")$(grep -c 'não tem o modelo sugerido' "$caso/saida.txt")" 10 "e o aviso diz que a leitura falhou"
+for modo in mudo calado; do
+  preparar "segue-$modo"
+  (FALSO_FILA=duas FALSO_MODO=$modo && export FALSO_FILA FALSO_MODO && rodar --voltas 5)
+  confere "$(tr '\n' ' ' <"$caso/registro/ordem")" "7 6 " "modo $modo: a volta que falha não trava a fila"
+  confere "$(grep -c '#7' "$caso/repo/.git/tarefas-executar/progresso.md")" 1 "modo $modo: anota a tarefa que falhou"
+  confere "$(grep -c 'pr create' "$caso/registro/gh.log")" 0 "modo $modo: não abre PR"
+done
+preparar pergunta-calada
+(FALSO_MODO=pergunta-calada && export FALSO_MODO && rodar --voltas 1)
+confere "$(grep -c 'issue comment 7' "$caso/registro/gh.log")$(grep -c 'Recomendo JSON' "$caso/registro/comentario.md")" 11 "pergunta sem dizer a tarefa vai para a tarefa da vez"
+preparar outra-tarefa
+(FALSO_FILA=duas FALSO_SEIS=Urgente && export FALSO_FILA FALSO_SEIS && rodar --voltas 5)
+confere "$(voltas_rodadas)$(grep -c 'indicou a tarefa #7, e não a #6' "$caso/saida.txt")$(grep -c 'pr create' "$caso/registro/gh.log")" 110 "agente que fez outra tarefa: para sem abrir PR"
+preparar sem-sugestao
+(FALSO_SUGESTAO=nenhuma && export FALSO_SUGESTAO && rodar --voltas 1)
+confere "$(grep -c "^run .* 60 - -\$" "$caso/registro/docker.log")" 1 "tarefa sem sugestão roda no padrão do Claude Code"
+confere "$(grep -c 'a tarefa #7 não tem o modelo sugerido' "$caso/saida.txt")" 1 "avisa que a tarefa não tem sugestão"
+
+# 12. volta.sh passa ao Claude Code só o que recebeu
+mkdir -p "$base_teste/volta/bin" "$base_teste/volta/contexto"
+: >"$base_teste/volta/contexto/instrucoes.md"
+sed "s|/contexto|$base_teste/volta/contexto|g; s|/trabalho|$base_teste/volta|g" "$raiz/codigos-fontes/plugins/base/loop/volta.sh" >"$base_teste/volta/volta.sh"
+printf '#!/bin/sh\nprintf "%%s\\n" "$*" >"%s"\n' "$base_teste/volta/chamada" >"$base_teste/volta/bin/timeout"
+printf '#!/bin/sh\nexit 0\n' >"$base_teste/volta/bin/git"
+chmod +x "$base_teste/volta/bin/timeout" "$base_teste/volta/bin/git"
+volta() { PATH="$base_teste/volta/bin:$PATH" sh "$base_teste/volta/volta.sh" "$@"; cat "$base_teste/volta/chamada"; }
+confere "$(volta 60 opus medium)" "3600 claude -p --model opus --effort medium --dangerously-skip-permissions" "volta.sh abre o Claude Code com o modelo e o esforço"
+confere "$(volta 60 - -)" "3600 claude -p --dangerously-skip-permissions" "volta.sh sem sugestão não passa opção"
+confere "$(volta 60 haiku -)" "3600 claude -p --model haiku --dangerously-skip-permissions" "volta.sh com uma parte só passa só ela"
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

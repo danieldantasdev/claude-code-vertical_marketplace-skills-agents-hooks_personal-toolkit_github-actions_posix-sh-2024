@@ -1,0 +1,42 @@
+#!/bin/sh
+# Lê de uma tarefa o modelo sugerido e o esforço de raciocínio e os imprime numa linha, com os nomes
+# que o Claude Code usa: "opus medium". O campo da issue vale mais que a primeira linha do descritivo,
+# que só entra quando o campo está vazio. O que faltar sai como "-".
+# Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
+# POSIX sh. Requer gh e jq. Só usa a API REST.
+#
+# Uso: tarefa-ler-sugestao --issue NUMERO|URL
+# Saída: 0 com as duas partes; 3 se faltar uma ou as duas; 1 se não conseguiu ler a tarefa.
+
+set -eu
+erro() { printf 'erro: %s\n' "$1" >&2; exit 1; }
+
+issue=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --issue) [ $# -ge 2 ] || erro "a opção --issue precisa de um valor"; issue=$2; shift 2 ;;
+    *) erro "opção desconhecida: $1" ;;
+  esac
+done
+repo="{owner}/{repo}"
+case "$issue" in
+  https://github.com/*/issues/*)
+    repo=$(printf '%s' "$issue" | sed -E 's#https://github.com/([^/]+/[^/]+)/issues/.*#\1#')
+    issue=$(printf '%s' "$issue" | sed -E 's#.*/issues/([0-9]+).*#\1#') ;;
+esac
+case "$issue" in '' | *[!0-9]*) erro "--issue precisa do número ou da URL da tarefa" ;; esac
+for ferramenta in gh jq; do
+  command -v "$ferramenta" >/dev/null 2>&1 || erro "$ferramenta não encontrado"
+done
+
+tarefa=$(gh api "repos/$repo/issues/$issue" 2>/dev/null) || erro "não consegui ler a tarefa $issue"
+sugestao=$(printf '%s' "$tarefa" | jq -r '
+  def campo($nome): [.issue_field_values[]? | select(.issue_field_name == $nome) | .single_select_option.name][0];
+  ([(.body // "") | split("\n")[] | select(startswith("**Modelo sugerido:**"))][0] // "") as $linha
+  | (campo("Modelo sugerido") // ($linha | capture("^\\*\\*Modelo sugerido:\\*\\* (?<v>[^,.]+)")? | .v) // "") as $modelo
+  | (campo("Esforço de raciocínio") // ($linha | capture("esforço de raciocínio (?<v>[^,. ]+)")? | .v) // "") as $nivel
+  | [({"fable":"fable","opus":"opus","sonnet":"sonnet","haiku":"haiku"}[$modelo | ascii_downcase] // "-"),
+     ({"baixo":"low","médio":"medium","alto":"high","extra":"xhigh","máximo":"max"}[$nivel | ascii_downcase] // "-")]
+  | join(" ")') || erro "não entendi a resposta do GitHub para a tarefa $issue"
+printf '%s\n' "$sugestao"
+case " $sugestao " in *" - "*) exit 3 ;; esac
