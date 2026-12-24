@@ -27,7 +27,7 @@ O que cada volume conta e o que só cita. Assunto que dois volumes disputam ganh
 | --- | --- | --- |
 | Nuvem | Saga 1, vol. 22 (Sistemas distribuídos e nuvem): a ideia de sistema distribuído | Saga 3, vol. 19 (Plataformas de nuvem): os fornecedores e os seus serviços |
 | Dados | Saga 1, vol. 17 (Bancos de dados): modelos e bancos de dados | Saga 2, vol. 15 (SQL): a linguagem SQL |
-| Compiladores | Saga 1, vol. 12 (Compiladores): como se traduz um programa | Saga 2: cada linguagem só cita o seu |
+| Compiladores | Saga 1, vol. 12 (Compiladores): como se traduz um programa | Saga 2: cada linguagem só cita o seu, salvo o vol. 33 (C#), que conta o Roslyn (linha "Roslyn") |
 | Redes e web | Saga 1, vol. 18 (Redes) e vol. 20 (A internet): protocolos e internet | Saga 3, vol. 7 (A plataforma web): o navegador como plataforma |
 | Máquinas | Saga 1, vol. 7 (Arquitetura de computadores) e vol. 8 (Do transistor ao microprocessador): arquitetura e processador | Saga 3, vol. 1 (System/360) e vol. 4 (IBM PC): System/360 e IBM PC |
 | Sistemas | Saga 1, vol. 14 (Sistemas operacionais): como um sistema operacional funciona | Saga 3, vol. 2 (Unix), vol. 5 (Windows) e vol. 8 (Linux): Unix, Windows e Linux |
