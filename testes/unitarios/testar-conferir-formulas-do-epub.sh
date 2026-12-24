@@ -52,6 +52,33 @@ confere "$estado" 1 "elemento com prefixo de namespace também é visto"
 epub '<p><mstack>fora de fórmula</mstack></p>'; roda
 confere "$estado" 0 "elemento fora de uma fórmula não é assunto desta conferência"
 
+# shellcheck disable=SC2016 # cifrões do LaTeX
+for texto in '$ n &lt; 10 $' 'vale $ $ sempre' 'com $n &lt; 10 $, sim' 'com $ n$'; do
+  epub "<p>$texto</p>"; roda
+  confere "$estado" 1 "cifrão separado da fórmula reprova: $texto"
+done
+# shellcheck disable=SC2016 # cifrões do LaTeX
+epub "<p>$BOA e "'$ n &lt; 10 $ aqui</p>'; roda
+confere "$estado" 1 "cifrão separado logo depois de uma fórmula boa reprova"
+epub '<p>Se $ n &lt; 10 '"$BOA"' 10 reais.</p>'; roda
+confere "$estado" 1 "cifrão que ficou sem par reprova"
+epub '<p><code>echo $ x $</code> e $ n $</p>'; roda
+confere "$estado" 1 "cifrão separado depois de um trecho de código reprova"
+epub '<p>com $ n$</p>'; roda
+confere "$(tem 'ch001.xhtml: cifrão separado da fórmula por espaço em com $ n$')" 1 "mostra o trecho com o cifrão"
+
+# shellcheck disable=SC2016 # cifrões do texto
+epub '<p>De R$ 10 a R$ 20, ou US$ 5 e US$ 6; custa $5 ou $6.</p><pre><code><span>echo $ x $</span></code></pre><p>O <code>$ x $</code> e <br/> fim.</p>'; roda
+confere "$estado" 0 "moeda e código com cifrão passam"
+confere "$(printf '%s\n' "$saida")" "ok: 0 fórmula(s) convertida(s) em livro.epub" "nada além do total quando está tudo certo"
+
+rm -rf "$tmp/e" "$tmp/livro.epub"; mkdir -p "$tmp/e/EPUB"; echo x >"$tmp/e/EPUB/content.opf"; (cd "$tmp/e" && zip -qr "$tmp/livro.epub" EPUB); roda
+confere "$estado$(tem 'não tem nenhuma página de texto')" 21 "EPUB sem página de texto sai com 2 e diz o motivo"
+
+mkdir "$tmp/bin"; printf '#!/bin/sh\nexit 2\n' >"$tmp/bin/awk"; chmod +x "$tmp/bin/awk"
+epub "<p>$BOA</p>"; saida=$(PATH="$tmp/bin:$PATH" sh "$cmd" "$tmp/livro.epub" 2>&1); confere "$?" 2 "falha do awk sai com 2, em vez de passar"
+confere "$(tem 'o awk falhou em ch001.xhtml')" 1 "diz em que arquivo o awk falhou"
+
 saida=$(sh "$cmd" 2>&1); confere "$?" 2 "sem argumento, sai com 2"
 saida=$(sh "$cmd" "$tmp/nao-existe.epub" 2>&1); confere "$?" 2 "arquivo que não existe sai com 2"
 printf 'texto\n' >"$tmp/falso.epub"

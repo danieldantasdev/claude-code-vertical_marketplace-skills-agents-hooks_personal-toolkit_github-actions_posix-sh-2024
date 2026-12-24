@@ -20,7 +20,7 @@ Um protótipo com o mesmo capítulo nas três formas passou pelo conversor do Ki
 
 Opção 1, com o `html-math-method: mathml` do Quarto no EPUB e o LaTeX no PDF, a partir do mesmo código. As regras de escrita ficam na seção "Matemática" do `PADROES.md` do livro. A principal é a das duas leituras: problema concreto, imagem, exemplo com números, parte formal e "Em outras palavras".
 
-O `conferir-formulas-do-epub.sh` abre o EPUB pronto e reprova a fórmula que o Quarto não converteu, que o render só avisa, e a que usa elemento fora da lista da Amazon.
+O `conferir-formulas-do-epub.sh` abre o EPUB pronto e reprova a fórmula que o Quarto não converteu, que o render só avisa, a que ele nem leu como fórmula, por ter espaço colado ao cifrão, e a que usa elemento fora da lista da Amazon.
 
 ## Fontes
 
@@ -34,5 +34,6 @@ Páginas da ajuda da KDP, consultadas em 2026-12-24. A Amazon pode mudá-las; an
 
 - Quando a lista da Amazon mudar, o script muda junto; até lá, ele pode reprovar um elemento novo já aceito.
 - Nenhuma conferência pega a fórmula cortada na tela pequena ou na margem do PDF: a regra das linhas curtas depende de alguém abrir o livro.
+- A conferência não vê a fórmula escrita com `\(...\)` ou `\[...\]`, que some do EPUB; a regra pede uma busca nos capítulos.
 - Trocar o formato num livro publicado obriga a conferir todas as fórmulas de novo.
 - Os livros do C# e do .NET não têm fórmula e não mudam.

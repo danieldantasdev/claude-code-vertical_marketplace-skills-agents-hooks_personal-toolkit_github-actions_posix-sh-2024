@@ -169,17 +169,6 @@ jobs:
           fi
           exit "$falta"
 
-      # Só o EPUB sem capa: o outro tem o mesmo texto.
-      - name: Conferir as fórmulas do EPUB
-        if: inputs.formula-quebrada-reprova && contains(inputs.formatos, 'epub')
-        shell: sh
-        env:
-          SAIDA: ${{ runner.temp }}/livro
-          CONFERIR: ${{ github.workspace }}/.central/codigos-fontes/testes-de-livro/conferir-formulas-do-epub.sh
-        run: |
-          arquivo=$(find "$SAIDA" -maxdepth 1 -name '*.epub' ! -name '*-com-capa.epub' -print | head -1)
-          sh "$CONFERIR" "$arquivo"
-
       # O EPUBCheck é o validador oficial do formato. O Java já vem no ubuntu-latest. O passo falha
       # aberto: sem epubcheck-reprova, qualquer problema (rede, download, o próprio EPUBCheck) vira
       # aviso e o job continua, para não travar quem chama o modelo pela tag v2.
@@ -249,6 +238,18 @@ jobs:
           name: livro
           path: ${{ runner.temp }}/livro/
           if-no-files-found: error
+
+      # Só o EPUB sem capa: o outro tem o mesmo texto. Vem depois do artefato, para o EPUB
+      # reprovado poder ser baixado e aberto.
+      - name: Conferir as fórmulas do EPUB
+        if: inputs.formula-quebrada-reprova && contains(inputs.formatos, 'epub')
+        shell: sh
+        env:
+          SAIDA: ${{ runner.temp }}/livro
+          CONFERIR: ${{ github.workspace }}/.central/codigos-fontes/testes-de-livro/conferir-formulas-do-epub.sh
+        run: |
+          arquivo=$(find "$SAIDA" -maxdepth 1 -name '*.epub' ! -name '*-com-capa.epub' -print | head -1)
+          sh "$CONFERIR" "$arquivo"
 
       - name: Publicar release
         if: inputs.publicar-release

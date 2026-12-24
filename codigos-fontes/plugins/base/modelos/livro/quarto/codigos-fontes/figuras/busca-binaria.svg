@@ -1,39 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700">
 <style>@font-face{font-family:"Inter";src:url("data:font/ttf;base64,@@FONTE_SANS@@")} text{font-family:Inter;font-size:34px;fill:#1F1535}</style>
 <rect width="1000" height="700" fill="#FFFFFF"/>
-<text x="38.0" y="56" text-anchor="start" fill="#1F1535" font-weight="600" style="font-size:31px;fill:#1F1535">1. O meio é 19. Como 27 é maior, fica a metade da direita.</text>
+<text x="38.0" y="56" text-anchor="start" fill="#1F1535" font-weight="600" style="font-size:34px;fill:#1F1535">1. O meio é 19. Como 27 é maior, fica a metade da direita.</text>
 <rect x="38.0" y="86" width="120" height="90" rx="8" fill="#FFFFFF" stroke="#5B3BB0" stroke-width="5"/>
-<text x="98.0" y="144" text-anchor="middle" fill="#1F1535" font-weight="400" style="font-size:38px;fill:#1F1535">3</text>
+<text x="98.0" y="144" text-anchor="middle" fill="#1F1535" font-weight="400" style="font-size:34px;fill:#1F1535">3</text>
 <rect x="172.0" y="86" width="120" height="90" rx="8" fill="#FFFFFF" stroke="#5B3BB0" stroke-width="5"/>
-<text x="232.0" y="144" text-anchor="middle" fill="#1F1535" font-weight="400" style="font-size:38px;fill:#1F1535">8</text>
+<text x="232.0" y="144" text-anchor="middle" fill="#1F1535" font-weight="400" style="font-size:34px;fill:#1F1535">8</text>
 <rect x="306.0" y="86" width="120" height="90" rx="8" fill="#FFFFFF" stroke="#5B3BB0" stroke-width="5"/>
-<text x="366.0" y="144" text-anchor="middle" fill="#1F1535" font-weight="400" style="font-size:38px;fill:#1F1535">12</text>
+<text x="366.0" y="144" text-anchor="middle" fill="#1F1535" font-weight="400" style="font-size:34px;fill:#1F1535">12</text>
 <rect x="440.0" y="86" width="120" height="90" rx="8" fill="#5B3BB0"/>
-<text x="500.0" y="144" text-anchor="middle" fill="#FFFFFF" font-weight="700" style="font-size:38px;fill:#FFFFFF">19</text>
+<text x="500.0" y="144" text-anchor="middle" fill="#FFFFFF" font-weight="700" style="font-size:34px;fill:#FFFFFF">19</text>
 <rect x="574.0" y="86" width="120" height="90" rx="8" fill="#FFFFFF" stroke="#5B3BB0" stroke-width="5"/>
-<text x="634.0" y="144" text-anchor="middle" fill="#1F1535" font-weight="400" style="font-size:38px;fill:#1F1535">27</text>
+<text x="634.0" y="144" text-anchor="middle" fill="#1F1535" font-weight="400" style="font-size:34px;fill:#1F1535">27</text>
 <rect x="708.0" y="86" width="120" height="90" rx="8" fill="#FFFFFF" stroke="#5B3BB0" stroke-width="5"/>
-<text x="768.0" y="144" text-anchor="middle" fill="#1F1535" font-weight="400" style="font-size:38px;fill:#1F1535">31</text>
+<text x="768.0" y="144" text-anchor="middle" fill="#1F1535" font-weight="400" style="font-size:34px;fill:#1F1535">31</text>
 <rect x="842.0" y="86" width="120" height="90" rx="8" fill="#FFFFFF" stroke="#5B3BB0" stroke-width="5"/>
-<text x="902.0" y="144" text-anchor="middle" fill="#1F1535" font-weight="400" style="font-size:38px;fill:#1F1535">40</text>
-<text x="38.0" y="286" text-anchor="start" fill="#1F1535" font-weight="600" style="font-size:31px;fill:#1F1535">2. O meio é 31. Como 27 é menor, fica a metade da esquerda.</text>
+<text x="902.0" y="144" text-anchor="middle" fill="#1F1535" font-weight="400" style="font-size:34px;fill:#1F1535">40</text>
+<text x="38.0" y="286" text-anchor="start" fill="#1F1535" font-weight="600" style="font-size:34px;fill:#1F1535">2. O meio é 31. Como 27 é menor, fica a metade da esquerda.</text>
 <rect x="38.0" y="316" width="120" height="90" rx="8" fill="#FFFFFF" stroke="#B794F6" stroke-width="3" stroke-dasharray="8 8"/>
 <rect x="172.0" y="316" width="120" height="90" rx="8" fill="#FFFFFF" stroke="#B794F6" stroke-width="3" stroke-dasharray="8 8"/>
 <rect x="306.0" y="316" width="120" height="90" rx="8" fill="#FFFFFF" stroke="#B794F6" stroke-width="3" stroke-dasharray="8 8"/>
 <rect x="440.0" y="316" width="120" height="90" rx="8" fill="#FFFFFF" stroke="#B794F6" stroke-width="3" stroke-dasharray="8 8"/>
 <rect x="574.0" y="316" width="120" height="90" rx="8" fill="#FFFFFF" stroke="#5B3BB0" stroke-width="5"/>
-<text x="634.0" y="374" text-anchor="middle" fill="#1F1535" font-weight="400" style="font-size:38px;fill:#1F1535">27</text>
+<text x="634.0" y="374" text-anchor="middle" fill="#1F1535" font-weight="400" style="font-size:34px;fill:#1F1535">27</text>
 <rect x="708.0" y="316" width="120" height="90" rx="8" fill="#5B3BB0"/>
-<text x="768.0" y="374" text-anchor="middle" fill="#FFFFFF" font-weight="700" style="font-size:38px;fill:#FFFFFF">31</text>
+<text x="768.0" y="374" text-anchor="middle" fill="#FFFFFF" font-weight="700" style="font-size:34px;fill:#FFFFFF">31</text>
 <rect x="842.0" y="316" width="120" height="90" rx="8" fill="#FFFFFF" stroke="#5B3BB0" stroke-width="5"/>
-<text x="902.0" y="374" text-anchor="middle" fill="#1F1535" font-weight="400" style="font-size:38px;fill:#1F1535">40</text>
-<text x="38.0" y="516" text-anchor="start" fill="#1F1535" font-weight="600" style="font-size:31px;fill:#1F1535">3. O meio é 27. Achou, em três comparações.</text>
+<text x="902.0" y="374" text-anchor="middle" fill="#1F1535" font-weight="400" style="font-size:34px;fill:#1F1535">40</text>
+<text x="38.0" y="516" text-anchor="start" fill="#1F1535" font-weight="600" style="font-size:34px;fill:#1F1535">3. O meio é 27. Achou, em três comparações.</text>
 <rect x="38.0" y="546" width="120" height="90" rx="8" fill="#FFFFFF" stroke="#B794F6" stroke-width="3" stroke-dasharray="8 8"/>
 <rect x="172.0" y="546" width="120" height="90" rx="8" fill="#FFFFFF" stroke="#B794F6" stroke-width="3" stroke-dasharray="8 8"/>
 <rect x="306.0" y="546" width="120" height="90" rx="8" fill="#FFFFFF" stroke="#B794F6" stroke-width="3" stroke-dasharray="8 8"/>
 <rect x="440.0" y="546" width="120" height="90" rx="8" fill="#FFFFFF" stroke="#B794F6" stroke-width="3" stroke-dasharray="8 8"/>
 <rect x="574.0" y="546" width="120" height="90" rx="8" fill="#5B3BB0"/>
-<text x="634.0" y="604" text-anchor="middle" fill="#FFFFFF" font-weight="700" style="font-size:38px;fill:#FFFFFF">27</text>
+<text x="634.0" y="604" text-anchor="middle" fill="#FFFFFF" font-weight="700" style="font-size:34px;fill:#FFFFFF">27</text>
 <rect x="708.0" y="546" width="120" height="90" rx="8" fill="#FFFFFF" stroke="#B794F6" stroke-width="3" stroke-dasharray="8 8"/>
 <rect x="842.0" y="546" width="120" height="90" rx="8" fill="#FFFFFF" stroke="#B794F6" stroke-width="3" stroke-dasharray="8 8"/>
 </svg>
