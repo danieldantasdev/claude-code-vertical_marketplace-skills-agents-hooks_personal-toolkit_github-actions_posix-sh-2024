@@ -1,6 +1,6 @@
 # Plano das figuras
 
-O que vira figura em cada capítulo, decidido antes de desenhar. A especificação do livro (`documentacoes/especificacoes/especificacao-do-livro.md`) diz que imagem o capítulo pede; este plano detalha cada uma: o arquivo, o tipo, o que mostra, onde entra e em que se apoia. Livro sem figura: dizer aqui, com o motivo, e apagar o resto.
+O que vira figura em cada capítulo, decidido antes de desenhar. Quando o livro tem a especificação (`documentacoes/especificacoes/especificacao-do-livro.md`), é ela que diz que imagem o capítulo pede. Este plano detalha cada uma: o arquivo, o tipo, o que mostra, onde entra e em que se apoia. Livro sem figura: dizer aqui, com o motivo, e apagar o resto.
 
 As regras de como a figura é feita estão nas seções "Figuras" e "Estilo das figuras" do [PADROES.md](../PADROES.md), e não se repetem aqui.
 

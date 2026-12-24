@@ -9,3 +9,6 @@ Diagrama de dados
 Linha do tempo
 Última conferência
 Duas leituras
+Sumário
+Plano das figuras
+Plano de lançamento

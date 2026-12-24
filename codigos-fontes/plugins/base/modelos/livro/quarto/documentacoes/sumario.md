@@ -1,6 +1,6 @@
 # Sumário
 
-O calendário do livro: que milestone entrega o quê e até quando. Os capítulos, com o objetivo, as fontes e as figuras de cada um, ficam na especificação do livro (`documentacoes/especificacoes/especificacao-do-livro.md`), e não se repetem aqui. A milestone nova, a que muda de tema e a que muda de data mudam este arquivo no mesmo PR.
+Diz que milestone entrega o quê e até quando. Os capítulos, com o objetivo, as fontes e as figuras de cada um, ficam na especificação do livro (`documentacoes/especificacoes/especificacao-do-livro.md`), quando o livro a tem, e não se repetem aqui. A milestone nova, a que muda de tema e a que muda de data mudam este arquivo no mesmo PR.
 
 ## Milestones
 

@@ -112,8 +112,16 @@ for plano in $planos; do
   confere "$(grep -c "documentacoes/$plano.md" "$raiz/codigos-fontes/plugins/base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt" | awk '{ print ($1 > 0) }')" 1 "livro/quarto: a lista do que mudar cita o $plano.md"
 done
 confere "$(grep -c '^## Milestones$' "$saida/livro/quarto/documentacoes/sumario.md")" 1 "livro/quarto: o sumário tem a seção que a conferência status lê"
+st=$(mktemp -d)
+# shellcheck disable=SC2016 # crases do Markdown
+sed 's/^| (preencher: `vX.Y.Z · Tema`).*/| v0.2.0 · Parte I | capítulo 1 | 2027-01-31 |/' "$saida/livro/quarto/documentacoes/sumario.md" >"$st/sumario.md"
+printf '| Versão | Tema | Situação |\n| --- | --- | --- |\n| v0.2.0 | Parte I | a fazer |\n' >"$st/readme.md"
+: >"$st/changelog.md"; : >"$st/roadmap.md"
+confere "$(sh "$raiz/codigos-fontes/testes-de-livro/conferir/conferir-status.sh" "$st/readme.md" "$st/changelog.md" "$st/roadmap.md" "$st/sumario.md" >/dev/null 2>&1 && echo passa || echo falha)" passa "livro/quarto: preenchido, o sumário passa na conferência status"
+rm -rf "$st"
+confere "$(grep -c '^| \(Descrição\|Palavras-chave\|Categorias\) |' "$saida/livro/quarto/documentacoes/publicacao-kdp.md" | tr -d ' ')" 3 "livro/quarto: o publicacao-kdp.md tem os campos que o plano de lançamento manda conferir"
 confere "$(grep -c '(plano-das-figuras.md)\|(../plano-das-figuras.md)' "$saida/livro/quarto/$espec")" 1 "livro/quarto: a especificação aponta para o plano das figuras"
-confere "$(grep -c 'sem o ASIN' "$saida/livro/quarto/documentacoes/plano-de-lancamento.md")" 1 "livro/quarto: o plano de lançamento não manda anotar o ASIN"
+confere "$(grep -c 'O ASIN não é anotado' "$saida/livro/quarto/documentacoes/plano-de-lancamento.md")" 1 "livro/quarto: o plano de lançamento não manda anotar o ASIN"
 # os tipos de figura da especificação são os da linha "Figura de matemática" do PADROES.md
 for tipo in 'figura geométrica' 'reta numérica' 'gráfico de função' 'árvore' 'grafo' 'algoritmo passo a passo'; do
   confere "$(grep '^| Figura de matemática |' "$saida/livro/quarto/PADROES.md" | grep -ciw "$tipo" | awk '{ print ($1 > 0) }')$(grep -c "$tipo" "$saida/livro/quarto/$espec")" 11 "livro/quarto: o tipo de figura $tipo está no PADROES.md e na especificação"

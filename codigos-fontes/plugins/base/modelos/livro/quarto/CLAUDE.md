@@ -16,7 +16,7 @@ As regras de texto ficam no [PADROES.md](PADROES.md) e os termos do projeto no [
 
 | Arquivo | O que decide |
 | --- | --- |
-| [documentacoes/sumario.md](documentacoes/sumario.md) | As milestones, o que cada uma entrega e até quando; os capítulos ficam na especificação |
+| [documentacoes/sumario.md](documentacoes/sumario.md) | As milestones, o que cada uma entrega e até quando; os capítulos ficam na especificação, quando há |
 | [documentacoes/plano-das-figuras.md](documentacoes/plano-das-figuras.md) | As figuras de cada capítulo, antes do desenho |
 | [documentacoes/plano-de-lancamento.md](documentacoes/plano-de-lancamento.md) | O que fazer antes, no dia e depois da publicação |
 
