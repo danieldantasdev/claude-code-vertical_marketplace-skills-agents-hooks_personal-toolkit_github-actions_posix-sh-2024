@@ -21,12 +21,12 @@ flowchart LR
     tarefa -->|antes do PR| diagramas["documentacao-criar-diagramas"]
     tarefa -->|"termo novo ou trocado, antes do PR"| glossario["documentacao-manter-glossario"]
     tarefa -->|"antes do PR, salvo mudança mínima"| revisor
-    tarefa -.->|"3º em livro, hoje o Daniel pede<br/>(obrigatório previsto, #243)"| texto["Agente revisor-de-texto"]
-    tarefa -->|"1º, texto do livro mudou (previsto, #243)"| fatos["Agente verificador-de-fatos"]
-    tarefa -->|"2º, matemática mudou (previsto, #243)"| contas["Agente verificador-de-matematica"]
+    tarefa -->|"3º, texto, figura ou referência mudou"| texto["Agente revisor-de-texto"]
+    tarefa -->|"1º, texto, figura ou referência mudou"| fatos["Agente verificador-de-fatos"]
+    tarefa -->|"2º, matemática mudou"| contas["Agente verificador-de-matematica"]
     tarefa -->|muda comportamento| qa["github-planejar-qa<br/>sem o plano, não há merge"]
     antes["Antes de existir a tarefa"] -.->|Daniel pede, em repositório antigo| diag["Agente diagnosticador-de-repositorio"]
     comando["Todo comando de terminal"] --> hooks[["Hooks: barram coautoria, rodapé,<br/>no-verify, token e push na main"]]
 ```
 
-**Legenda:** Seta cheia: o texto da skill manda seguir. Seta pontilhada: a skill só sugere, ou é o Daniel que pede (o rótulo diz qual). Losango: o Daniel decide. Barras laterais: automático, sem ninguém chamar. "Previsto", com o número da tarefa, marca o agente ou a ligação que ainda não existe. Ficou de fora o `revisor-do-livro-inteiro` (previsto, #254), que entra uma vez por livro, na tarefa de leitura final. A troca de sessão, passo a passo, está em [da sessão longa à sessão seguinte](../sequencias/da-sessao-longa-a-sessao-seguinte.md). Os agentes trabalham em contexto novo e devolvem um relatório: não conversam entre si nem fazem commit. A skill `documentacao-criar-diagramas` só se aplica a repositório com `documentacoes/diagramas/`. Hoje o `revisor-de-texto` não é citado por nenhuma skill; a tarefa #243 o torna obrigatório em PR que muda texto do livro (`.qmd`), depois dos verificadores (o de matemática, só quando houver). O `revisor-de-codigo` vem por último e é obrigatório em toda mudança que não seja mínima.
+**Legenda:** Seta cheia: o texto da skill manda seguir. Seta pontilhada: a skill só sugere, ou é o Daniel que pede (o rótulo diz qual). Losango: o Daniel decide. Barras laterais: automático, sem ninguém chamar. "Previsto", com o número da tarefa, marca o agente ou a ligação que ainda não existe. Ficou de fora o `revisor-do-livro-inteiro` (previsto, #254), que entra uma vez por livro, na tarefa de leitura final. A troca de sessão, passo a passo, está em [da sessão longa à sessão seguinte](../sequencias/da-sessao-longa-a-sessao-seguinte.md). Os agentes trabalham em contexto novo e devolvem um relatório: não conversam entre si nem fazem commit. A skill `documentacao-criar-diagramas` só se aplica a repositório com `documentacoes/diagramas/`. Em PR que muda texto do livro (`.qmd`), salvo mudança mínima, a `github-criar-pr` roda o `verificador-de-fatos`, o `verificador-de-matematica` (se a matemática mudou) e o `revisor-de-texto`, nesta ordem. O `revisor-de-codigo` vem por último e é obrigatório em toda mudança que não seja mínima.

@@ -38,14 +38,17 @@ flowchart TD
     commit -.->|Daniel pede| pr["github-criar-pr"]
     pr -->|"o diff toca um diagrama"| diagramas["documentacao-criar-diagramas"]
     pr -->|"termo novo ou trocado"| glossario["documentacao-manter-glossario"]
-    pr -->|"1º, texto do livro mudou (previsto, #243)"| fatos["Agente verificador-de-fatos"]
-    pr -->|"2º, matemática mudou (previsto, #243)"| contas["Agente verificador-de-matematica"]
-    pr -->|"3º, texto do livro mudou (previsto, #243)"| texto["Agente revisor-de-texto"]
+    pr -->|"1º, texto, figura ou referência mudou"| fatos["Agente verificador-de-fatos"]
+    pr -->|"2º, matemática mudou"| contas["Agente verificador-de-matematica"]
+    pr -->|"3º, texto, figura ou referência mudou"| texto["Agente revisor-de-texto"]
     pr -->|"por último, salvo mudança mínima"| revisor["Agente revisor-de-codigo"]
     pr -->|muda comportamento| qa["github-planejar-qa"]
     pr -.->|Daniel pede| mesclar["github-mesclar-pr"]
     mesclar -->|"muda comportamento e falta o plano"| qa
     mesclar -->|"falta a revisão no PR"| revisor
+    mesclar -->|"livro: falta a verificação"| texto
+    mesclar -->|"livro: falta a verificação"| fatos
+    mesclar -->|"livro: matemática sem verificação"| contas
     mesclar -.->|sugere ao fechar a milestone| retro["github-fazer-retrospectiva"]
     retro -->|correção aceita| tarefa["github-criar-tarefa"]
     retro -->|termo confuso| glossario
@@ -72,7 +75,7 @@ A lista completa, com o que falta ligar. A regra 45 de arquitetura (`conferir-ch
 | `sessao-criar-passagem` | `CLAUDE.md` global, `sessao-organizar-saga` | oferece ao terminar a tarefa em conversa já resumida, ou na troca de sessão | |
 | `git-criar-commit` | `CLAUDE.md` global, `github-adotar-repositorio` e `github-criar-spec` | regra | |
 | `documentacao-criar-diagramas` | `github-criar-pr` | se houver `documentacoes/diagramas/` | |
-| Agente `revisor-de-texto` | **ninguém** | | `github-criar-pr`, em PR que muda texto do livro (#243) |
+| Agente `revisor-de-texto` | `github-criar-pr`, `github-mesclar-pr` | em PR que muda texto, figura ou referência do livro, salvo mudança mínima; no merge, se faltar | |
 | Agente `revisor-de-codigo` | `github-criar-pr`, `github-mesclar-pr` | obrigatório, salvo mudança mínima; no merge, se faltar | |
 | `github-criar-pr` | `CLAUDE.md` global, `github-adotar-repositorio` e `github-criar-spec` | regra | |
 | `github-planejar-qa` | `github-criar-pr`, `github-mesclar-pr` | se muda comportamento; o merge não segue sem o plano ou a dispensa | |
@@ -80,10 +83,10 @@ A lista completa, com o que falta ligar. A regra 45 de arquitetura (`conferir-ch
 | `github-fazer-retrospectiva` | `github-mesclar-pr` | sugere ao fechar a milestone | |
 | `sessao-organizar-saga` | `CLAUDE.md` global | regra, em volume novo ou andamento das sagas | |
 | `livro-planejar-volume` (prevista, #244) | `sessao-organizar-saga` | no texto que abre a sessão do volume | a skill em si (#244) |
-| `livro-escrever-matematica` | **ninguém** | | a tarefa do capítulo com matemática, criada pela `github-criar-spec` (#243) |
+| `livro-escrever-matematica` | `github-criar-spec` | no corpo da tarefa do capítulo com matemática | |
 | Agente `pesquisador-de-fontes` | **ninguém** | | `livro-planejar-volume` (#244) |
-| Agente `verificador-de-fatos` | **ninguém** | | `github-criar-pr`, em PR que muda texto do livro (#243) |
-| Agente `verificador-de-matematica` | **ninguém** | | `github-criar-pr`, em PR que muda matemática no texto do livro (#243) |
+| Agente `verificador-de-fatos` | `github-criar-pr`, `github-mesclar-pr` | em PR que muda texto, figura ou referência do livro, salvo mudança mínima; no merge, se faltar | |
+| Agente `verificador-de-matematica` | `github-criar-pr`, `github-mesclar-pr` | em PR de livro que muda matemática; no merge, se faltar | |
 | Agente `revisor-do-livro-inteiro` (previsto, #254) | | | a tarefa de leitura final, criada pela `github-criar-spec` (#254) |
 
 **Legenda:** Seta cheia: o texto da skill ou da regra manda usar. Seta pontilhada: só oferece ou sugere, ou é o Daniel que pede (o rótulo diz qual). Branch, commit, PR e merge têm as duas coisas: o `CLAUDE.md` global diz que skill usar, e o Daniel dá a partida. O hexágono tracejado é o ponto de partida. "Previsto", com o número da tarefa, marca a skill, o agente ou a ligação que ainda não existe. "Ninguém" quer dizer que nenhuma skill, agente ou regra manda usar a skill ou o agente: hoje só entra se o Daniel pedir ou se o Claude Code escolher pela descrição. Tudo na lista também pode ser pedido diretamente. Estão só na tabela, e não nos desenhos: criar e adotar repositório, o diagnóstico, a passagem de contexto, a organização das sagas, o planejamento de livro, a escrita de matemática, a revisão do livro inteiro e a `github-criar-spec` chamada para dividir uma tarefa ou uma branch grande demais. Citação que não manda usar (como a da `github-mesclar-pr`, que aponta a `git-criar-branch` para desligar uma branch) não entra em lugar nenhum. Os comandos de `bin/` e os hooks também ficaram de fora: os hooks estão em [hooks por momento](hooks-por-momento.md).

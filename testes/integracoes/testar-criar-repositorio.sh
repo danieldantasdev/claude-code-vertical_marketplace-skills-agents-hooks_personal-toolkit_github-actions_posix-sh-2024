@@ -114,7 +114,7 @@ done
 confere "$(grep -c '^## Milestones$' "$saida/livro/quarto/documentacoes/sumario.md")" 1 "livro/quarto: o sumário tem a seção que a conferência status lê"
 st=$(mktemp -d)
 # shellcheck disable=SC2016 # crases do Markdown
-sed 's/^| (preencher: `vX.Y.Z · Tema`).*/| v0.2.0 · Parte I | capítulo 1 | 2027-01-31 |/' "$saida/livro/quarto/documentacoes/sumario.md" >"$st/sumario.md"
+sed 's/^| (preencher: vX.Y.Z · Tema, sem crases).*/| v0.2.0 · Parte I | capítulo 1 | 2027-01-31 |/' "$saida/livro/quarto/documentacoes/sumario.md" >"$st/sumario.md"
 printf '| Versão | Tema | Situação |\n| --- | --- | --- |\n| v0.2.0 | Parte I | a fazer |\n' >"$st/readme.md"
 : >"$st/changelog.md"; : >"$st/roadmap.md"
 confere "$(sh "$raiz/codigos-fontes/testes-de-livro/conferir/conferir-status.sh" "$st/readme.md" "$st/changelog.md" "$st/roadmap.md" "$st/sumario.md" >/dev/null 2>&1 && echo passa || echo falha)" passa "livro/quarto: preenchido, o sumário passa na conferência status"

@@ -42,13 +42,22 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
    ```
    Teste de correção ou de regra nova roda o comando como está documentado e se prova contra o código antigo: falha antes da correção e passa depois (`git show HEAD:arquivo` numa cópia); o PR diz o que cada caso mostrou. Conferência ou filtro novo leva também o caso parecido que não pode pegar.
    Com arquivo novo na branch, rodar `git add -A` antes: várias regras de arquitetura (como a regra 20, dos testes que gravam argumento com `echo`) listam os arquivos com `git ls-files`, e o arquivo ainda não rastreado passa na máquina e cai no CI (PR 188). Para cada "FALHOU", rodar o script de novo sem suprimir a saída e corrigir antes do PR. Script de shell roda também com o dash no lugar do `sh`: `d=$(mktemp -d); ln -s /bin/dash "$d/sh"; PATH="$d:$PATH" dash "$t"`. Repositório com outra estrutura de teste ou sem testes automatizados: rodar o que o CI roda, ou conferir o conteúdo do jeito que o `PADROES.md` diz.
-7. **Revisão de código**, obrigatória, sem esperar pedido e com tudo em commit (o agente lê `origin/<base>...HEAD`): rodar o agente `revisor-de-codigo`, sem lhe contar o que se espera que ele ache.
+7. **Verificação do texto do livro**, em repositório de livro, quando o diff muda o texto ou o que o leitor vê no miolo (arquivo `.qmd`, `referencias.bib` ou figura de `codigos-fontes/figuras/`): antes da revisão de código, para que ela leia também as correções, e sem esperar pedido, rodar os agentes abaixo, um de cada vez e nesta ordem, com tudo em commit e sem lhes contar o que se espera que achem:
+   1. `verificador-de-fatos`, sempre;
+   2. `verificador-de-matematica`, depois dele, quando o diff muda matemática: fórmula, conta, enunciado, demonstração, figura de matemática, exercício ou o "Em outras palavras";
+   3. `revisor-de-texto`, sempre, por último.
+   - **Mudança mínima dispensa os três,** com a definição da revisão de código, e o PR diz qual foi. Fórmula, conta ou demonstração nunca é mínima: trocar um sinal já pede o `verificador-de-matematica`.
+   - **Achados:** o "não confere" e a "falta fonte" dos verificadores e o que o `revisor-de-texto` marca como "bloqueia o PR" ou "deveria corrigir" são corrigidos ou justificados no PR; o que bloqueia só fica sem correção com o sim do usuário. O "não conferido" é dito ao usuário.
+   - **Rodar de novo:** depois das correções em commit, inclusive as da revisão de código, e a cada novo commit no PR aberto, sempre que mudarem o texto, uma figura ou o `referencias.bib`, rodar de novo cada agente cujo assunto a mudança tocou (um fato, uma conta, a redação), passando o último commit que ele leu, para olhar só o que veio depois.
+   - **Agente que falhou ou não está instalado:** avisar o usuário. Só ele dispensa, e o motivo é dele.
+   - **Registrar na seção "Revisão" do PR,** de cada agente, o commit que leu e o destino dos achados, ou a dispensa com o motivo. Sem isso, não abrir o PR.
+8. **Revisão de código**, obrigatória, sem esperar pedido e com tudo em commit (o agente lê `origin/<base>...HEAD`): rodar o agente `revisor-de-codigo`, sem lhe contar o que se espera que ele ache.
    - **Achados:** o que "bloqueia o PR" e o que "deveria corrigir" é corrigido na branch ou justificado no PR; o que bloqueia só fica sem correção com o sim do usuário. Sugestão recusada não precisa de justificativa. As correções entram em commit (skill `git-criar-commit`), e "Documentação em dia" e "Testes em dia" se repetem.
    - **Rodar de novo**, passando ao agente o último commit revisado para ele ler só o que veio depois, quando a correção for além do achado e a cada novo commit no PR aberto que não seja só a correção de um achado.
    - **Mudança mínima dispensa a revisão:** o diff inteiro só acerta a escrita (erro de digitação, acento, formatação), sem mudar o que o texto afirma nem o que alguém executa. Nome, número, data, conta, fórmula, comando, código, configuração e instrução que um agente segue nunca são mudança mínima. Na dúvida, não é.
    - **Agente que falhou ou não está instalado:** avisar o usuário. Nesse caso, só ele dispensa a revisão, e o motivo é dele.
    - **Registrar na seção "Revisão" do PR** o último commit que o agente leu (não o das correções) e o destino dos achados, ou a dispensa com o motivo. Sem um dos dois, não abrir o PR.
-8. **Confirmar**, com a seção "Como testar" já escrita pela skill `github-planejar-qa` se o PR muda comportamento: título, descrição, rótulos e milestone com o usuário antes de `git push` e `gh pr create`.
+9. **Confirmar**, com a seção "Como testar" já escrita pela skill `github-planejar-qa` se o PR muda comportamento: título, descrição, rótulos e milestone com o usuário antes de `git push` e `gh pr create`.
 
 ## Título
 
@@ -73,6 +82,7 @@ Closes #12
 
 ## Revisão
 - revisão de código até o commit `abc1234`: o que foi corrigido e, do que não foi, o porquê (ou "dispensada", com o motivo)
+- em PR que muda o texto de um livro, uma linha por agente (`verificador-de-fatos`, `verificador-de-matematica`, `revisor-de-texto`): o commit que leu e o destino dos achados, ou a dispensa com o motivo
 
 ## Porta sem volta
 - o que um revert não desfaz (omitir a seção se não houver; com ela, rótulo `revisão: porta sem volta`)
