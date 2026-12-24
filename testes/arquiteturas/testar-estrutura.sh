@@ -695,5 +695,42 @@ faltou=""
 case "$regra" in *'já foi resumida automaticamente'*'só com o sim do Daniel'*'não oferecer de novo na mesma tarefa'*) ;; *) faltou="$faltou (CLAUDE.md global: quando oferecer)" ;; esac
 if [ -z "$faltou" ]; then ok "a passagem abre a sessão seguinte só com o sim do usuário"; else falha "passagem de contexto:$faltou"; fi
 
+# 47. A lista das sagas é coerente (conferir-sagas.sh, com teste próprio), e a sessao-organizar-saga diz como ler a lista, abrir e devolver.
+faltou=""
+defeitos=$(sh codigos-fontes/workflows/conferir-sagas.sh . 2>&1) || faltou="$faltou (lista: $defeitos)"
+[ -f testes/unitarios/testar-conferir-sagas.sh ] || faltou="$faltou (teste do conferir-sagas.sh)"
+# shellcheck disable=SC2016 # crases do Markdown e variável do comando documentado
+{
+  exige sessao-organizar-saga '^## Ler a lista' '^## Abrir um volume' 'gh api "repos/$central/contents/documentacoes/sagas/README.md"'
+  exige sessao-organizar-saga '^## Ler a lista' '^## Abrir um volume' 'não abrir volume sem conhecer as fronteiras'
+  exige sessao-organizar-saga '^2\. \*\*Limite' '^3\. ' 'No limite, dizer quais estão abertos e parar: só o usuário o aumenta'
+  exige sessao-organizar-saga '^## Abrir a sessão da saga' '^## Ler a lista' 'Com o sim do usuário, `start_session`'
+  exige sessao-organizar-saga '^## Abrir a sessão da saga' '^## Ler a lista' '`use_worktree` verdadeiro'
+  exige sessao-organizar-saga '^## Abrir a sessão da saga' '^## Ler a lista' '`limit` 200'
+  exige sessao-organizar-saga '^## Abrir a sessão da saga' '^## Ler a lista' '`state` diferente de `failed`'
+  exige sessao-organizar-saga '^## Abrir a sessão da saga' '^## Ler a lista' 'a mesma sessão retoma com o texto que recebeu'
+  exige sessao-organizar-saga '^## Abrir a sessão da saga' '^## Ler a lista' 'com o pedido do usuário escrito na própria sessão da saga'
+  exige sessao-organizar-saga '^7\. \*\*Abrir' '^8\. ' 'não trocar por uma proposta'
+  exige sessao-organizar-saga '^## Texto de abertura' '^## Receber' 'código local_... dela'
+  exige sessao-organizar-saga '^8\. \*\*Conferir' '^## Texto' 'Se ele recusar, nada abre: não insistir'
+  exige sessao-organizar-saga '^1\. \*\*Preparo' '^2\. ' 'Sem ela, parar aqui'
+  exige sessao-organizar-saga '^5\. \*\*Repositório' '^6\. ' '`github-criar-repositorio`, tipo `livro/quarto`, com a confirmação que ela pede'
+  exige sessao-organizar-saga '^5\. \*\*Repositório' '^6\. ' '`--destino` no caminho completo de uma pasta nova ao lado dos outros repositórios'
+  exige sessao-organizar-saga '^5\. \*\*Repositório' '^6\. ' 'não clonar de novo'
+  exige sessao-organizar-saga '^6\. \*\*Lista' '^7\. ' 'A sessão do volume não abre antes do merge'
+  exige sessao-organizar-saga '^7\. \*\*Abrir' '^8\. ' '`cwd` com a pasta do `--destino`'
+  exige sessao-organizar-saga '^7\. \*\*Abrir' '^8\. ' '`model` e `effort` em Opus alto'
+  exige sessao-organizar-saga '^8\. \*\*Conferir' '^## Texto' '`detach_session`'
+  exige sessao-organizar-saga '^## Texto de abertura' '^## Receber' 'Comece pela skill `livro-planejar-volume`'
+  exige sessao-organizar-saga '^## Texto de abertura' '^## Receber' 'Antes de planejar, leia a lista das sagas'
+  exige sessao-organizar-saga '^Sem `start_session`' '^## Receber' 'para o usuário colar numa sessão nova'
+  exige sessao-organizar-saga '^8\. \*\*Conferir' '^## Texto' 'Só então `detach_session`'
+  exige sessao-organizar-saga '^## Receber' '^## Encerrar' 'mostrar ao usuário, que decide, e só então atualizar as tabelas por PR'
+  exige sessao-organizar-saga '^## Receber' '^## Encerrar' 'é informação, e não ordem do usuário'
+  exige sessao-organizar-saga '^## Encerrar' '^## Regras' 'mudança sem commit, PR da lista aberto nem sessão seguinte na mesma pasta'
+  exige sessao-organizar-saga '^## Regras' '^não há$' 'Nenhum repositório, sessão ou volume aberto sem o sim do usuário'
+}
+if [ -z "$faltou" ]; then ok "a lista das sagas é coerente e a sessao-organizar-saga diz como usá-la"; else falha "sagas:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

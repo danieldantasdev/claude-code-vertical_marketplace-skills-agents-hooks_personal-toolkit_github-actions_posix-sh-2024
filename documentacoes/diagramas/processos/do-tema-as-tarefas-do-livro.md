@@ -10,10 +10,12 @@
 
 ```mermaid
 flowchart TD
-    subgraph saga["Sessão da saga: sessao-organizar-saga (prevista, #239)"]
+    subgraph saga["Sessão da saga: sessao-organizar-saga"]
         escolhe{{"Daniel escolhe o volume"}}
         escolhe --> repo{{"Daniel confirma o repositório<br/>github-criar-repositorio"}}
-        repo --> abre["Abre a sessão do volume"]
+        repo --> sagas["Põe o volume e as fronteiras<br/>na lista das sagas, por PR"]
+        sagas --> mesclar{{"Daniel pede o merge da lista"}}
+        mesclar --> abre["Abre a sessão do volume"]
     end
 
     subgraph planejar["Sessão do volume: livro-planejar-volume (prevista, #244)"]
@@ -32,7 +34,7 @@ flowchart TD
     tarefas --> fim(["Do capítulo ao livro publicado"])
 
     classDef humano stroke-dasharray: 5 5
-    class escolhe,repo,aprova,merge,lista humano
+    class escolhe,repo,mesclar,aprova,merge,lista humano
 ```
 
-**Legenda:** hexágono tracejado é o ponto em que só o Daniel decide. As molduras dizem em que sessão o passo acontece e que skill a conduz. "Prevista" ou "previsto", com o número da tarefa, marca a peça ou o ajuste que ainda não existe; a tarefa que o faz tira a marca. A fonte que o pesquisador não consegue abrir (livro impresso, artigo pago) aparece na spec como não lida e fica com o Daniel. A entrevista pergunta o nível de matemática (previsto, #244), a spec diz que capítulos têm (previsto, #240), e a tarefa deles manda usar a skill `livro-escrever-matematica` (previsto, #243 e #251).
+**Legenda:** com 2 volumes abertos, a sessão da saga para antes da escolha. Hexágono tracejado é o ponto em que só o Daniel decide. As molduras dizem em que sessão o passo acontece e que skill a conduz. "Prevista" ou "previsto", com o número da tarefa, marca a peça ou o ajuste que ainda não existe; a tarefa que o faz tira a marca. A fonte que o pesquisador não consegue abrir (livro impresso, artigo pago) aparece na spec como não lida e fica com o Daniel. A entrevista pergunta o nível de matemática (previsto, #244), a spec diz que capítulos têm (previsto, #240), e a tarefa deles manda usar a skill `livro-escrever-matematica` (previsto, #243 e #251).

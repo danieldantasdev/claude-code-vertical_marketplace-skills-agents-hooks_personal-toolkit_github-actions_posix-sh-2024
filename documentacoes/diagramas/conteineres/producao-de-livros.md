@@ -3,7 +3,7 @@
 - **Pergunta que responde:** que peças produzem um livro, e em que lugar cada uma vive?
 - **Tipo:** contêineres
 - **Assunto:** produção de livros
-- **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/plugins/base/modelos/livro/quarto/`, `codigos-fontes/testes-de-livro/`
+- **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/plugins/base/modelos/livro/quarto/`, `codigos-fontes/testes-de-livro/`, `documentacoes/sagas/`
 - **Última conferência:** 2026-12-24
 
 A ordem dos passos está em [do tema às tarefas do livro](../processos/do-tema-as-tarefas-do-livro.md) e [do capítulo ao livro publicado](../processos/do-capitulo-ao-livro.md); a decisão, no [ADR014](../../registros-de-decisao-de-arquitetura/ADR014-producao-de-livros-por-saga.md).
@@ -14,9 +14,10 @@ flowchart TB
 
     subgraph central["Repositório central: regras e ferramentas"]
         direction LR
-        skills["Skills<br/>sessao-organizar-saga (prevista, #239)<br/>livro-planejar-volume (prevista, #244)<br/>livro-escrever-matematica (prevista, #251)<br/>github-criar-spec (ajuste previsto, #243)<br/>e as demais"]
+        skills["Skills<br/>sessao-organizar-saga<br/>livro-planejar-volume (prevista, #244)<br/>livro-escrever-matematica (prevista, #251)<br/>github-criar-spec (ajuste previsto, #243)<br/>e as demais"]
         agentes["Agentes<br/>pesquisador-de-fontes (previsto, #241)<br/>verificador-de-fatos (previsto, #242)<br/>verificador-de-matematica (previsto, #252)<br/>revisor-de-texto<br/>revisor-do-livro-inteiro (previsto, #254)"]
         modelo["Modelo de repositório livro/quarto<br/>com as regras dos livros já feitos (previstas, #253),<br/>o modelo de especificação (previsto, #240)<br/>e o formato e as regras de matemática (previstos, #250)"]
+        lista["Lista das sagas<br/>volumes, fronteiras e termos<br/>documentacoes/sagas/"]
         testes["Testes de livro<br/>estrutura, termos e citações<br/>fórmulas (previsto, #250)"]
     end
 
@@ -37,6 +38,8 @@ flowchart TB
     daniel -->|responde, aprova e pede o merge| volume
     saga -->|cria o repositório e abre a sessão| volume
     volume -.->|devolve andamento e pendências| saga
+    saga -->|atualiza por PR| lista
+    lista -->|lida antes de planejar| volume
     skills -->|instruem| sessoes
     volume -->|chama| agentes
     modelo -->|dá origem| livro
