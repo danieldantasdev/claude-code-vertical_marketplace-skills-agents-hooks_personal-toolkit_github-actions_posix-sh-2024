@@ -10,7 +10,7 @@
 
 ```mermaid
 flowchart TD
-    tarefa(["Tarefa do capítulo"]) --> texto["Escrita do capítulo na sessão do volume<br/>com matemática: livro-escrever-matematica"]
+    tarefa(["Tarefa do capítulo"]) --> texto["Escrita do capítulo na sessão do volume<br/>com matemática: livro-escrever-matematica (chamada prevista, #243)"]
     texto --> forma["Testes de livro na máquina<br/>executar-todos.sh"]
     forma --> fatos["Fatos contra as fontes e, se houver, matemática refeita<br/>verificador-de-fatos (previsto, #242)<br/>verificador-de-matematica (previsto, #252)"]
     fatos --> clareza["Texto, padrões e tarefa<br/>revisor-de-texto (obrigatório previsto, #243)<br/>revisor-de-codigo"]
