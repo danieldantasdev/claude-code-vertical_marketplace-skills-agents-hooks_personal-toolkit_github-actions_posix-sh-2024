@@ -11,20 +11,20 @@ O caminho da mudança está no [fluxo de ponta a ponta](fluxo-de-ponta-a-ponta.m
 ```mermaid
 flowchart TD
     pedido{{"Pedido do Daniel"}} -->|regra do CLAUDE.md global| tarefa["github-criar-tarefa"]
-    tarefa -->|"pedido vago ou grande (previsto, #249)"| entrevista["alinhamento-entrevistar-mudanca"]
-    entrevista -.->|"só vendo se decide (previsto, #249)"| prototipo["alinhamento-criar-prototipo"]
+    tarefa -->|"pedido vago ou grande"| entrevista["alinhamento-entrevistar-mudanca"]
+    entrevista -.->|"oferece, se só vendo se decide"| prototipo["alinhamento-criar-prototipo"]
     entrevista -->|termo fixado| glossario["documentacao-manter-glossario"]
     prototipo -->|termo novo| glossario
     entrevista -->|maior que uma tarefa| spec["github-criar-spec"]
     entrevista -->|cabe numa tarefa| tarefa
     spec -->|cada tarefa da spec| tarefa
     spec -->|falta decisão| entrevista
-    spec -->|"termo novo (previsto, #249)"| glossario
+    spec -->|"termo novo"| glossario
     tarefa -.->|Daniel pede| branch["git-criar-branch"]
     spec -->|"branch, commit e PR do arquivo da spec"| branch
-    tarefa -->|"bugfix ou hotfix (previsto, #249)"| erro["codigo-diagnosticar-erro"]
-    branch -->|"bugfix ou hotfix (previsto, #249)"| erro
-    branch -.->|"execução: autônoma (previsto, #249)"| impl["Agente implementador"]
+    tarefa -->|"bugfix ou hotfix: a reprodução"| erro["codigo-diagnosticar-erro"]
+    branch -->|"bugfix ou hotfix: o resto"| erro
+    branch -.->|"oferece em execução: autônoma"| impl["Agente implementador"]
 
     classDef humano stroke-dasharray: 5 5
     class pedido humano
@@ -37,14 +37,14 @@ flowchart TD
     mudanca{{"Mudança pronta"}} -.->|Daniel pede| commit["git-criar-commit"]
     commit -.->|Daniel pede| pr["github-criar-pr"]
     pr -->|"o diff toca um diagrama"| diagramas["documentacao-criar-diagramas"]
-    pr -->|"termo novo ou trocado (previsto, #249)"| glossario["documentacao-manter-glossario"]
+    pr -->|"termo novo ou trocado"| glossario["documentacao-manter-glossario"]
     pr -->|"1º, texto do livro mudou (previsto, #243)"| fatos["Agente verificador-de-fatos<br/>(previsto, #242)"]
     pr -->|"2º, matemática mudou (previsto, #243)"| contas["Agente verificador-de-matematica<br/>(previsto, #252)"]
     pr -->|"3º, texto do livro mudou (previsto, #243)"| texto["Agente revisor-de-texto"]
     pr -->|"por último, salvo mudança mínima"| revisor["Agente revisor-de-codigo"]
     pr -->|muda comportamento| qa["github-planejar-qa"]
     pr -.->|Daniel pede| mesclar["github-mesclar-pr"]
-    mesclar -.->|"oferece se falta o plano<br/>(obrigatório previsto, #249)"| qa
+    mesclar -->|"muda comportamento e falta o plano"| qa
     mesclar -->|"falta a revisão no PR"| revisor
     mesclar -.->|sugere ao fechar a milestone| retro["github-fazer-retrospectiva"]
     retro -->|correção aceita| tarefa["github-criar-tarefa"]
@@ -54,28 +54,28 @@ flowchart TD
     class mudanca humano
 ```
 
-A lista completa, com o que falta ligar:
+A lista completa, com o que falta ligar. A regra 45 de arquitetura (`conferir-chamadas.sh`) a confere contra as skills e os agentes: reprova o que não está nela, o que não se alcança a partir do `CLAUDE.md` global, quem não cita o que ela diz que chama e a linha sem ninguém e sem a tarefa que liga. Quantas vezes cada um foi chamado de fato, o comando `usos-contar` diz na retrospectiva.
 
 | Skill ou agente | Quem chama hoje | Como | O que falta |
 | --- | --- | --- | --- |
 | `github-criar-repositorio` | `CLAUDE.md` global | regra | |
-| `github-adotar-repositorio` | agente `diagnosticador-de-repositorio` | recomenda, sem `PADROES.md` | |
+| `github-adotar-repositorio` | `github-criar-repositorio`, agente `diagnosticador-de-repositorio` | se o repositório já existe; recomenda, sem `PADROES.md` | |
 | Agente `diagnosticador-de-repositorio` | `github-adotar-repositorio` | oferece no fim | |
-| `alinhamento-entrevistar-mudanca` | `github-criar-spec` | se faltar decisão | `github-criar-tarefa`, em pedido vago ou grande (#249) |
-| `alinhamento-criar-prototipo` | **ninguém** | | `alinhamento-entrevistar-mudanca` oferece (#249) |
-| `documentacao-manter-glossario` | `alinhamento-entrevistar-mudanca`, `alinhamento-criar-prototipo`, `github-fazer-retrospectiva` | se houver termo | `github-criar-spec` e `github-criar-pr` (#249) |
+| `alinhamento-entrevistar-mudanca` | `github-criar-tarefa`, `github-criar-spec` | em pedido vago ou grande; se faltar decisão | |
+| `alinhamento-criar-prototipo` | `alinhamento-entrevistar-mudanca` | oferece, se só vendo se decide | |
+| `documentacao-manter-glossario` | `alinhamento-entrevistar-mudanca`, `alinhamento-criar-prototipo`, `github-criar-spec`, `github-criar-pr`, `github-fazer-retrospectiva` | se houver termo novo, trocado ou confuso | |
 | `github-criar-spec` | `alinhamento-entrevistar-mudanca`, `github-criar-tarefa`, `git-criar-branch` | se não couber numa tarefa ou num PR | |
-| `codigo-diagnosticar-erro` | **ninguém** | | `github-criar-tarefa` e `git-criar-branch`, em `bugfix` e `hotfix` (#249) |
-| `github-criar-tarefa` | `CLAUDE.md` global e as skills que geram trabalho | regra | |
+| `codigo-diagnosticar-erro` | `github-criar-tarefa`, `git-criar-branch` | em `bugfix` e `hotfix`: a reprodução antes da tarefa, o resto na branch | |
+| `github-criar-tarefa` | `CLAUDE.md` global, `alinhamento-entrevistar-mudanca`, `codigo-diagnosticar-erro`, `documentacao-manter-glossario`, `git-criar-branch`, `github-adotar-repositorio`, `github-criar-spec`, `github-fazer-retrospectiva`, `github-mesclar-pr`, `github-planejar-qa` | regra; nas skills, quando geram trabalho | |
 | `git-criar-branch` | `CLAUDE.md` global, `github-adotar-repositorio` e `github-criar-spec` | regra | |
-| Agente `implementador` | **ninguém** | | `git-criar-branch` oferece em tarefa `execução: autônoma` (#249) |
-| `sessao-criar-passagem` | **ninguém** | | `CLAUDE.md` global manda oferecer (#249) |
+| Agente `implementador` | `git-criar-branch` | oferece em tarefa `execução: autônoma` | |
+| `sessao-criar-passagem` | `CLAUDE.md` global | oferece em conversa longa ou troca de sessão | |
 | `git-criar-commit` | `CLAUDE.md` global, `github-adotar-repositorio` e `github-criar-spec` | regra | |
 | `documentacao-criar-diagramas` | `github-criar-pr` | se houver `documentacoes/diagramas/` | |
 | Agente `revisor-de-texto` | **ninguém** | | `github-criar-pr`, em PR que muda texto do livro (#243) |
 | Agente `revisor-de-codigo` | `github-criar-pr`, `github-mesclar-pr` | obrigatório, salvo mudança mínima; no merge, se faltar | |
 | `github-criar-pr` | `CLAUDE.md` global, `github-adotar-repositorio` e `github-criar-spec` | regra | |
-| `github-planejar-qa` | `github-criar-pr`, `github-mesclar-pr` | se muda comportamento | `github-mesclar-pr`, que hoje avisa e oferece, não segue sem o plano ou a dispensa (#249) |
+| `github-planejar-qa` | `github-criar-pr`, `github-mesclar-pr` | se muda comportamento; o merge não segue sem o plano ou a dispensa | |
 | `github-mesclar-pr` | `CLAUDE.md` global | regra, com pedido do Daniel | |
 | `github-fazer-retrospectiva` | `github-mesclar-pr` | sugere ao fechar a milestone | |
 | `sessao-organizar-saga` (prevista, #239) | | | `CLAUDE.md` global, quando o Daniel escolhe o volume (#239) |

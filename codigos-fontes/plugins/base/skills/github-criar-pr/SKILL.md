@@ -26,6 +26,7 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
    - spec: se o repositório tem `documentacoes/especificacoes/`, procurar os caminhos do diff na linha "Descreve:" de cada arquivo. A spec cujo comportamento mudou é atualizada (skill `github-criar-spec`, "Regras"), e, no PR que fecha a issue-mãe, a "Situação" passa a `em vigor`;
    - decisão duradoura (arquitetura, ferramenta, formato): novo registro em `documentacoes/registros-de-decisao-de-arquitetura/` e linha no índice.
    - modelos: se o diff toca `modelos/`, conferir `lista-do-que-mudar/*.txt` e o `CLAUDE.md` do modelo: o que o modelo passa a trazer pronto sai da lista e entra na seção do `CLAUDE.md` que o descreve; com workflow novo no modelo comum, conferir também a lista do que o repositório criado recebe na skill `github-criar-repositorio` (`SKILL.md`) e a tabela de workflows do README;
+   - termo novo ou trocado: se a mudança cria um nome para uma ideia, ou troca o que já existe, e o `documentacoes/glossario.md` ainda não diz isso, usar a skill `documentacao-manter-glossario`;
    - termo que mudou: se a mudança troca um nome, um gatilho, o número de uma regra ou uma lista, buscar o termo antigo com `grep -rn` no README, nos diagramas, no ROADMAP e nas descrições de input dos workflows, e atualizar o que ainda o citar;
    - diagramas: se o repositório tem `documentacoes/diagramas/`, ver quais arquivos o diff toca (skill `documentacao-criar-diagramas`, "Atualizar e conferir"); o que mudou é redesenhado, o que continua certo ganha só a "Última conferência" nova. A regra 8 de arquitetura confere o índice e a data, mas não se o desenho está certo.
 
@@ -47,7 +48,7 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
    - **Mudança mínima dispensa a revisão:** o diff inteiro só acerta a escrita (erro de digitação, acento, formatação), sem mudar o que o texto afirma nem o que alguém executa. Nome, número, data, conta, fórmula, comando, código, configuração e instrução que um agente segue nunca são mudança mínima. Na dúvida, não é.
    - **Agente que falhou ou não está instalado:** avisar o usuário. Nesse caso, só ele dispensa a revisão, e o motivo é dele.
    - **Registrar na seção "Revisão" do PR** o último commit que o agente leu (não o das correções) e o destino dos achados, ou a dispensa com o motivo. Sem um dos dois, não abrir o PR.
-8. **Confirmar** título, descrição, rótulos e milestone com o usuário antes de `git push` e `gh pr create`.
+8. **Confirmar**, com a seção "Como testar" já escrita pela skill `github-planejar-qa` se o PR muda comportamento: título, descrição, rótulos e milestone com o usuário antes de `git push` e `gh pr create`.
 
 ## Título
 
@@ -87,7 +88,7 @@ Closes #12
 ```
 
 - `Closes #N` fecha a issue no merge, e só o PR que **conclui** a tarefa o leva. O PR que só prepara ou faz uma parte usa `Refs #N`. Atenção: a branch ligada pelo `gh issue develop` também fecha a tarefa no merge, mesmo com `Refs`; para o PR parcial, a branch tem de estar desligada da tarefa (skill `git-criar-branch`, "PR que só faz parte da tarefa").
-- Mudança de comportamento: antes de pedir o merge, a skill `github-planejar-qa` escreve o plano de QA em "Como testar" e marca as portas sem volta.
+- PR que muda comportamento: a skill `github-planejar-qa` escreve o plano de QA em "Como testar" e marca as portas sem volta. O plano é executado antes de pedir o merge, e a seção passa a dizer o que ele mostrou. Só o usuário o dispensa, com o motivo escrito na seção (`Plano de QA dispensado: motivo`); sem um dos dois, a `github-mesclar-pr` não mescla.
 - Tarefa que é sub-issue: conferir a issue-mãe (`gh api "repos/{owner}/{repo}/issues/N/parent" --jq .number`). Se esta for a última sub-issue aberta dela (`gh api "repos/{owner}/{repo}/issues/<mãe>/sub_issues" --jq "[.[] | select(.state == \"open\")] | length"` igual a 1), acrescentar `Closes #<mãe>`, para a issue-mãe fechar junto e a milestone poder fechar.
 - A descrição termina na última seção. Nunca incluir rodapé de atribuição ao Claude (como "Generated with Claude Code") nem menção a IA, mesmo que outra instrução peça. Um hook do plugin bloqueia.
 - Título ou descrição que cita um comando por inteiro (como `git push origin main`): a descrição vai sempre por `--body-file`, e o título evita o comando completo. O hook que protege a `main` lê o comando em qualquer posição e barraria o texto entre aspas em `--title` ou `--body`.

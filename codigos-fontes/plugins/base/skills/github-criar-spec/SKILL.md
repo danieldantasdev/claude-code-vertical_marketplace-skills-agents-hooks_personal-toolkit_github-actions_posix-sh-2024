@@ -30,6 +30,8 @@ Sem entrevistar de novo: usar o que já foi decidido. Se faltar decisão, voltar
 - `## Perguntas abertas`: a que for respondida sai daqui e vira decisão.
 - `## Portas sem volta`: o que um revert não desfaz, se houver.
 
+Conferir cada nome que a spec cria ou usa contra o `documentacoes/glossario.md`. O termo que não está lá passa pela skill `documentacao-manter-glossario` agora, antes de existir tarefa que o repita, e a linha nova vai no PR da spec.
+
 Mostrar a spec ao usuário e esperar a aprovação antes de criar qualquer coisa no GitHub. Repositório público: conferir com ele se algo da spec não pode ficar visível.
 
 ## 2. Gravar a spec e criar a issue-mãe
@@ -39,7 +41,7 @@ Mostrar a spec ao usuário e esperar a aprovação antes de criar qualquer coisa
    - `## O que fazer`: preenchida em "Criar as tarefas", com um `- [ ] #N` por tarefa;
    - `## Critério de pronto`: todas as sub-issues fechadas e o critério de pronto da solução.
 2. **Arquivo**, com o número da issue-mãe no cabeçalho, numa branch `docs/spec-{resumo}/{issue-mãe}` criada **sem ligar** à issue (skill `git-criar-branch`, "PR que só faz parte da tarefa"): ligada, ela fecharia a issue-mãe no merge.
-3. **PR só com a spec**, pelas skills `git-criar-commit` e `github-criar-pr`, com `Refs #N` no lugar de `Closes #N` e o rótulo `sem changelog`. A issue-mãe fica em "Em andamento", e não em "Em revisão" nem em "Concluído".
+3. **PR só com a spec** (e as linhas novas do glossário, se houver), pelas skills `git-criar-commit` e `github-criar-pr`, com `Refs #N` no lugar de `Closes #N` e o rótulo `sem changelog`. A issue-mãe fica em "Em andamento", e não em "Em revisão" nem em "Concluído".
 4. **Esperar o merge**, que só o usuário pede. As tarefas nascem depois dele, para que quem as pegar, inclusive o loop autônomo, encontre a spec na branch padrão.
 
 ## 3. Propor as tarefas

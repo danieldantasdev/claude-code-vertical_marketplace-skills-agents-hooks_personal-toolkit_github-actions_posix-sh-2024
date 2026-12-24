@@ -10,16 +10,17 @@ Estas peças não são um passo fixo do caminho: entram quando a situação pede
 
 ```mermaid
 flowchart LR
-    tarefa["Tarefa em andamento"] -.->|"Daniel pede (oferta prevista, #249)"| impl["Agente implementador"]
+    tarefa["Tarefa em andamento"] -.->|"oferecido em execução: autônoma"| impl["Agente implementador"]
     impl -.->|indica o que revisar| revisor["Agente revisor-de-codigo"]
-    tarefa -.->|"Daniel pede (oferta prevista, #249)"| passagem["sessao-criar-passagem<br/>comentário na tarefa"]
+    tarefa -.->|"oferecida em conversa longa"| passagem["sessao-criar-passagem<br/>comentário na tarefa"]
+    tarefa -->|bugfix ou hotfix| erro["codigo-diagnosticar-erro<br/>teste, causa e correção"]
     tarefa -->|antes do PR| diagramas["documentacao-criar-diagramas"]
-    tarefa -.->|"termo novo (no PR, prevista, #249)"| glossario["documentacao-manter-glossario"]
+    tarefa -->|"termo novo ou trocado, antes do PR"| glossario["documentacao-manter-glossario"]
     tarefa -->|"antes do PR, salvo mudança mínima"| revisor
     tarefa -.->|"3º em livro, hoje o Daniel pede<br/>(obrigatório previsto, #243)"| texto["Agente revisor-de-texto"]
     tarefa -->|"1º, texto do livro mudou (previsto, #243)"| fatos["Agente verificador-de-fatos<br/>(previsto, #242)"]
     tarefa -->|"2º, matemática mudou (previsto, #243)"| contas["Agente verificador-de-matematica<br/>(previsto, #252)"]
-    tarefa -->|muda comportamento| qa["github-planejar-qa<br/>antes do merge"]
+    tarefa -->|muda comportamento| qa["github-planejar-qa<br/>sem o plano, não há merge"]
     antes["Antes de existir a tarefa"] -.->|Daniel pede, em repositório antigo| diag["Agente diagnosticador-de-repositorio"]
     comando["Todo comando de terminal"] --> hooks[["Hooks: barram coautoria, rodapé,<br/>no-verify, token e push na main"]]
 ```

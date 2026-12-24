@@ -20,7 +20,7 @@ Ler o diff (`git diff origin/main...HEAD`) e a tarefa. É porta sem volta o que 
 
 A seção "Portas sem volta" do `PADROES.md` do repositório dá os exemplos de lá. Se houver alguma:
 
-- pôr o rótulo `revisão: porta sem volta` no PR (`gh pr edit "$pr" --add-label "revisão: porta sem volta"`);
+- pôr o rótulo `revisão: porta sem volta`: com o PR ainda por abrir, somá-lo aos rótulos que a `github-criar-pr` aplica em "Criar" (`$rotulos`); com ele aberto, pela API (`gh api -X POST "repos/{owner}/{repo}/issues/$pr/labels" -f "labels[]=revisão: porta sem volta"`);
 - preencher a seção `## Porta sem volta` do PR com o que é, o arquivo e como seria desfazer à mão;
 - quando der, deixar a porta sem volta no último PR, e o que pode ser desfeito nos anteriores.
 

@@ -34,11 +34,12 @@ sequenceDiagram
         A-->>C: achados, sem alterar arquivos
         C->>C: corrige ou justifica no PR
     end
-    S-->>D: título, descrição e milestone para confirmar
+    C->>S: github-planejar-qa, se muda comportamento
+    S-->>D: título, descrição com o plano de QA e milestone para confirmar
     C->>H: git push e gh pr create, PreToolUse
     H-->>C: bloqueia push na main e rodapé de atribuição
     S->>G: PR com Closes, milestone e Status Em revisão
-    C->>S: github-planejar-qa
+    C->>C: executa o plano de QA e escreve no PR o que ele mostrou
     D->>C: pede o merge
     C->>S: github-mesclar-pr
     S->>G: CI, checklists, merge e limpeza da branch

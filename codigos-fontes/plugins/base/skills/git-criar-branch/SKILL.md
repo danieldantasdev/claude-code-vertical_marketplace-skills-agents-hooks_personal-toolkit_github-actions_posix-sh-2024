@@ -32,7 +32,9 @@ Duas exceções, feitas por outras ferramentas: `prototipo/{resumo}`, sem tarefa
    projeto-atualizar-tarefa --issue "$url" --status "Em andamento"
    issue-definir-campos --issue "$url" --inicio "$(date +%Y-%m-%d)"
    ```
-7. **Usar o modelo sugerido**, antes de editar qualquer arquivo: seção abaixo.
+7. **Escolher quem faz.** Tarefa com o rótulo `execução: autônoma`: oferecer ao usuário o agente `implementador`, que a faz em contexto novo e devolve o resultado sem commit. Aceito, passar a ele o número da tarefa e o modelo e o esforço sugeridos (`tarefa-ler-sugestao`), e pular os dois passos seguintes; em `bugfix` ou `hotfix`, mandar que siga a skill `codigo-diagnosticar-erro`. Quando ele terminar, conferir a prova que devolveu, mostrar ao usuário e seguir para o commit; pergunta aberta vai para o usuário. Sem o rótulo, ou com a oferta recusada, quem faz é esta sessão.
+8. **Usar o modelo sugerido**, antes de editar qualquer arquivo: seção abaixo.
+9. **Erro começa pela reprodução.** Tarefa `bugfix` ou `hotfix`: seguir a skill `codigo-diagnosticar-erro`, a partir do que a tarefa já traz (a reprodução, em geral), antes de mudar o que está errado. Erro só de escrita, sem nada para rodar, dispensa.
 
 ## Usar o modelo sugerido
 
