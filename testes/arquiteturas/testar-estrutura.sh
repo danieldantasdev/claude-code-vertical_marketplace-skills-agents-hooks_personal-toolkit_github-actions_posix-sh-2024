@@ -930,7 +930,7 @@ for frase in '(arquivo `.qmd`, `referencias.bib` ou figura de `codigos-fontes/fi
 done
 livro=$(sed -n '/^## Num livro$/,/^## Regras$/p' $base/skills/github-criar-spec/SKILL.md)
 # shellcheck disable=SC2016 # crases do Markdown
-for frase in 'já preenchida e aprovada' 'e não "(preencher a data)"' 'criada como em "Criar as tarefas"' 'não pedir a aprovação de novo' 'Uma tarefa por capítulo' 'todas com `execução: com humano`' 'com a skill `livro-escrever-matematica`' 'o `verificador-de-fatos`, o `verificador-de-matematica` (se o capítulo tem matemática) e o `revisor-de-texto`, nesta ordem' 'A tarefa de leitura final' 'rodar o agente `revisor-do-livro-inteiro`'; do
+for frase in 'já preenchida e aprovada' 'as verificações que se aplicam sem achado aberto' 'O título é `docs: escreve o livro {título}`' 'O PR não leva só a spec' 'todas, são criadas' 'e não "(preencher a data)"' 'criada como em "Criar as tarefas"' 'não pedir a aprovação de novo' 'Uma tarefa por capítulo' 'todas com `execução: com humano`' 'com a skill `livro-escrever-matematica`' 'o `verificador-de-fatos`, o `verificador-de-matematica` (se o capítulo tem matemática) e o `revisor-de-texto`, nesta ordem' 'A tarefa de leitura final' 'rodar o agente `revisor-do-livro-inteiro`'; do
   printf '%s\n' "$livro" | grep -qF -- "$frase" || faltou="$faltou (github-criar-spec: $frase)"
 done
 printf '%s\n' "$passo" | grep -q '^8\. ' || faltou="$faltou (a verificação do texto vem antes da revisão de código)"

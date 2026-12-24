@@ -8,4 +8,4 @@ Uma linha por milestone, na ordem em que saem. A primeira coluna é o título da
 
 | Milestone | Descrição | Entrega |
 | --- | --- | --- |
-| (preencher: `vX.Y.Z · Tema`) | (preencher) | (preencher a data) |
+| (preencher: vX.Y.Z · Tema, sem crases) | (preencher) | (preencher a data) |
