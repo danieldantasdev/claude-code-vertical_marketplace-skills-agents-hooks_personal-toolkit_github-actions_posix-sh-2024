@@ -1,0 +1,63 @@
+# Especificação do livro
+
+- **Issue-mãe:** (preencher)
+- **Situação:** em andamento
+- **Descreve:** `codigos-fontes/index.qmd`, `codigos-fontes/capitulos/`, `codigos-fontes/apendices/`, `codigos-fontes/figuras/`, `codigos-fontes/_quarto.yml`
+
+É a spec do livro: o que ele é, antes de existir capítulo. O autor a aprova antes da primeira linha de texto, e o livro que mudar muda este arquivo no mesmo PR. Onde está "(preencher)", escrever; o que não se aplica sai, com o motivo em "Decisões".
+
+## Público
+
+- **Quem lê:** (preencher)
+- **O que o leitor quer resolver:** (preencher)
+- **O que ele já sabe:** (preencher)
+
+## O que o leitor aprende
+
+1. (preencher: um verbo que dê para conferir, como "explicar" ou "calcular")
+
+## Fora do escopo
+
+O que fica de fora, e o que só é citado porque outro volume da saga o conta.
+
+- (preencher)
+
+## Nível de matemática
+
+Livro sem matemática: escrever "Sem matemática" e apagar o resto da seção e a linha "Matemática" de cada capítulo. As regras de como escrevê-la estão na seção "Matemática" do [PADROES.md](../../PADROES.md).
+
+- **O que o leitor já precisa saber:** (preencher)
+- **Notação da época:** (preencher: qual aparece ao lado da moderna)
+
+| Capítulo com matemática | O que é demonstrado | O que é só mostrado com exemplo |
+| --- | --- | --- |
+| (preencher) | (preencher) | (preencher) |
+
+## Partes e capítulos
+
+Um bloco por capítulo, na ordem de leitura. Nas fontes, dizer o que cada uma sustenta e se foi lida; a não lida fica marcada como "não li".
+
+### Parte: (preencher)
+
+#### Capítulo: (preencher o título)
+
+- **Objetivo:** (preencher)
+- **Fontes:** (preencher)
+- **Exemplo ou figura:** (preencher)
+- **Matemática:** (preencher "não tem" ou a tabela abaixo)
+
+| Conceito | Imagem (tipo) | O que o leitor precisa saber antes |
+| --- | --- | --- |
+| (preencher) | (preencher: figura geométrica, reta numérica, gráfico de função, árvore, grafo, algoritmo passo a passo ou "sem imagem", com o motivo) | (preencher) |
+
+## Decisões
+
+O que foi decidido sobre título, ordem, recorte e termos, e o que foi descartado.
+
+- (preencher)
+
+## Perguntas abertas
+
+A que for respondida sai daqui e vira decisão.
+
+- (preencher)

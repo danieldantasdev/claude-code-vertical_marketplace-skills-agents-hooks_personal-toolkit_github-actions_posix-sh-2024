@@ -29,7 +29,7 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Autônoma | Tarefa que um agente termina sem parar para perguntar (rótulo `execução: autônoma`) | AFK |
 | Com humano | Tarefa que precisa de uma decisão ou conferência do Daniel no meio (rótulo `execução: com humano`) | HITL |
 | Spec | Descrição do estado final de uma mudança grande, num arquivo de `documentacoes/especificacoes/`, de onde saem as tarefas verticais; muda no mesmo PR que muda o que ela descreve (ADR015) | PRD |
-| Spec do livro | A spec de um volume inteiro: público, recorte, capítulos com objetivo e fontes, e o que fica para outro volume. Fica no repositório do volume e só vira tarefas depois de o Daniel aprovar (ADR014) | plano do livro, sumário (sozinho) |
+| Spec do livro | A spec de um volume inteiro: público, recorte, nível de matemática, capítulos com objetivo e fontes, e o que fica para outro volume. Fica no repositório do volume e só vira tarefas depois de o Daniel aprovar (ADR014) | plano do livro, sumário (sozinho) |
 | Modelo de especificação | O arquivo em branco, no modelo de repositório `livro/quarto`, que vira a spec do livro quando é preenchido | template da spec, modelo (sozinho) |
 | Saga | Coleção de livros sobre um mesmo tema amplo, com volumes em ordem cronológica de assunto | série (essa é a da KDP) |
 | Volume | Um livro de uma saga, com um assunto só e um repositório próprio | tomo, edição |

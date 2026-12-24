@@ -85,6 +85,21 @@ confere "$(grep -c 'modelo-testes-livro.yml@v2' "$saida/livro/quarto/.github/wor
 ligadas=$(sed -n 's/^      conferencias: //p' "$saida/livro/quarto/.github/workflows/livro.yml")
 confere "$ligadas" "termos aspas siglas versoes fontes" "livro/quarto: livro.yml liga as cinco conferências que passam num livro vazio"
 confere "$(existe "$saida/livro/quarto" documentacoes/publicacao-kdp.md)" sim "livro/quarto: traz o publicacao-kdp.md"
+espec=documentacoes/especificacoes/especificacao-do-livro.md
+confere "$(existe "$saida/livro/quarto" "$espec")" sim "livro/quarto: traz o modelo de especificação"
+for secao in 'Público' 'O que o leitor aprende' 'Fora do escopo' 'Nível de matemática' 'Partes e capítulos' 'Decisões' 'Perguntas abertas'; do
+  confere "$(grep -cx "## $secao" "$saida/livro/quarto/$espec")" 1 "livro/quarto: a especificação tem a seção $secao"
+done
+for campo in Objetivo Fontes 'Exemplo ou figura' Matemática; do
+  confere "$(grep -c "^- \*\*$campo:\*\*" "$saida/livro/quarto/$espec")" 1 "livro/quarto: cada capítulo da especificação tem o campo $campo"
+done
+for campo in 'Issue-mãe' 'Situação' Descreve; do
+  confere "$(grep -c "^- \*\*$campo:\*\*" "$saida/livro/quarto/$espec")" 1 "livro/quarto: a especificação tem o cabeçalho $campo, como as specs"
+done
+# os tipos de figura da especificação são os do PADROES.md
+for tipo in 'figura geométrica' 'reta numérica' 'gráfico de função' 'árvore' 'grafo' 'algoritmo passo a passo'; do
+  confere "$(grep -ci "$tipo" "$saida/livro/quarto/PADROES.md" | awk '{ print ($1 > 0) }')$(grep -c "$tipo" "$saida/livro/quarto/$espec")" 11 "livro/quarto: o tipo de figura $tipo está no PADROES.md e na especificação"
+done
 for dg in conteineres/da-fonte-ao-livro processos/da-tarefa-ao-release sequencias/publicar-depois-do-merge processos/do-epub-ao-painel-da-kdp; do
   confere "$(existe "$saida/livro/quarto" "documentacoes/diagramas/$dg.md")" sim "livro/quarto: traz o diagrama $dg"
 done
