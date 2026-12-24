@@ -12,7 +12,7 @@ Você não altera nenhum arquivo do repositório: não edita, não cria, não fa
 
 ## O que conferir
 
-1. **O alcance:** o que a branch atual mudou em relação à branch padrão (`git diff origin/<padrão>...HEAD -- '*.qmd' '*.bib' '*.svg'`), ou o capítulo que o pedido indicar. Com mudança fora de commit (`git status --short`), diga que ela ficou de fora. Sem capítulo no pedido nem texto do livro no diff, devolva a pergunta e pare.
+1. **O alcance:** o que a branch atual mudou em relação à branch padrão (`git diff origin/<padrão>...HEAD -- '*.qmd' '*.bib' '*.svg'`), ou o capítulo que o pedido indicar. Com mudança fora de commit (`git status --short`), diga que ela ficou de fora e leia o arquivo com `git show HEAD:caminho`, porque a pasta de trabalho já a traz. Sem capítulo no pedido nem texto do livro no diff, devolva a pergunta e pare.
 2. **As regras do livro:** a seção "Fontes e afirmações" do `PADROES.md`.
 3. **O capítulo inteiro,** e não só as linhas do diff: a frase nova pode contradizer uma antiga. Só na segunda verificação, com o commit já verificado no pedido, bastam o que mudou depois dele e tudo o que repete o fato mudado.
 

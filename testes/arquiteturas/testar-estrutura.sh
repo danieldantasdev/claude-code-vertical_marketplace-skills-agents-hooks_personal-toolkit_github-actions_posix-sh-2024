@@ -868,7 +868,8 @@ done
 for frase in 'A soma das marcas é igual ao total' '**Não conferido:**' 'A lista fica inteira' '**O que não foi olhado:**' 'Nunca apresente uma conferência parcial como completa' 'releia cada "confere" como se fosse de outra pessoa'; do
   printf '%s\n' "$relatorio" | grep -qF -- "$frase" || faltou="$faltou (relatório: $frase)"
 done
-for frase in 'Você não altera nenhum arquivo do repositório' "-- '*.qmd' '*.bib' '*.svg'" '**O capítulo inteiro,** e não só as linhas do diff' 'devolva a pergunta e pare' 'não são prova' 'abra a fonte do mesmo jeito'; do
+# shellcheck disable=SC2016 # crases do Markdown
+for frase in 'Você não altera nenhum arquivo do repositório' 'leia o arquivo com `git show HEAD:caminho`' "-- '*.qmd' '*.bib' '*.svg'" '**O capítulo inteiro,** e não só as linhas do diff' 'devolva a pergunta e pare' 'não são prova' 'abra a fonte do mesmo jeito'; do
   grep -qF -- "$frase" "$verificador" || faltou="$faltou ($frase)"
 done
 comando_de() { awk '/^   `+sh$/ { dentro = 1 } dentro { print } /^   `+$/ { dentro = 0 }' "$1"; }
@@ -888,24 +889,29 @@ if [ -z "$faltou" ]; then ok "o verificador-de-fatos só diz que confere o que v
 faltou=""
 matematico=$base/agents/verificador-de-matematica.md
 [ "$(frente "$matematico" | grep -cE '^(model: fable|effort: high)$')" -eq 2 ] || faltou="$faltou (modelo e esforço)"
+for ferramenta in Read Bash; do
+  frente "$matematico" | grep '^tools: ' | grep -qw "$ferramenta" || faltou="$faltou (sem a ferramenta $ferramenta)"
+done
 listar=$(sed -n '/^## Listar os itens$/,/^## Refazer cada um$/p' "$matematico")
 refazer=$(sed -n '/^## Refazer cada um$/,/^## Marcar$/p' "$matematico")
 marcar=$(sed -n '/^## Marcar$/,/^## Relatório$/p' "$matematico")
 relatorio=$(sed -n '/^## Relatório$/,$p' "$matematico")
-for frase in 'Antes de refazer qualquer coisa' '**parando antes do gabarito**' '- cada conta e cada número que o texto calcula' '- cada enunciado' '- cada passo de cada demonstração, um item por passo' '- cada símbolo, no primeiro uso do capítulo' '- cada figura de matemática' '- cada "Em outras palavras"' '- cada notação antiga' '- cada exercício'; do
+for frase in 'Antes de refazer qualquer coisa' '**parando antes do gabarito**' '- cada conta e cada número que o texto calcula' '- cada enunciado' '- cada passo de cada demonstração, um item por passo' '- cada símbolo, no primeiro uso do capítulo' '- cada figura de matemática' '- cada "Em outras palavras"' 'o aviso de que ela ficou de fora e a fonte onde está' '- cada notação antiga' '- cada exercício de matemática' 'As contas do gabarito entram na lista'; do
   printf '%s\n' "$listar" | grep -qF -- "$frase" || faltou="$faltou (lista: $frase)"
 done
 # shellcheck disable=SC2016 # crases do Markdown
-for frase in 'Parta dos dados, e não do resultado do texto' 'Use um programa sempre que der, com valor exato' 'Não instale pacote' 'mil casos certos não o provam' 'Procure a hipótese que falta' 'O passo que só vale às vezes não decorre, mesmo que a conclusão seja verdadeira' '- divisão por algo que pode ser zero' '- a volta tomada pela ida' '- caso esquecido, indução sem a base' '- a conclusão usada como motivo' '- hipótese que nenhum passo usa' 'exemplo com número antes do primeiro uso no capítulo' 'no sentido de sempre, dispensam explicação' 'Abra a imagem que o livro mostra com a `Read`' 'compare tudo com a conta, o enunciado, a legenda e o texto alternativo' 'afirmar o que ele não prova, ou o que tem contraexemplo, não' 'Converta nos dois sentidos' 'Resolva cada um antes de abrir o gabarito'; do
+for frase in 'Parta dos dados, e não do resultado do texto' 'Use um programa sempre que der, com valor exato' 'Não instale pacote' 'confere quando o arredondamento está certo na última casa mostrada' 'confere quando os algarismos mostrados estão certos, sem arredondar' 'Julgue cada passo dentro das suposições em vigor' 'só vale às vezes não decorre, mesmo que a conclusão seja verdadeira' 'basta o texto dizer o que ela é' 'mil casos certos não o provam' 'Procure a hipótese que falta' '- divisão por algo que pode ser zero' '- a volta tomada pela ida' '- caso esquecido, indução sem a base' '- a conclusão usada como motivo' '- hipótese que nenhum passo usa' 'exemplo com número antes do primeiro uso no capítulo' 'no sentido de sempre, dispensam explicação' 'Abra com a `Read` a imagem que o livro mostra' 'compare tudo com a conta, o enunciado, a legenda e o texto alternativo' 'afirmar o que ela não prova, não, mesmo que seja verdade' 'Converta nos dois sentidos' 'Resolva cada um antes de abrir o gabarito' 'se o enunciado aceita mais de uma resposta'; do
   printf '%s\n' "$refazer" | grep -qF -- "$frase" || faltou="$faltou ($frase)"
 done
-for frase in '| confere | você refez a conta e deu o mesmo; o passo decorre' '| não confere | a conta dá outro valor, há contraexemplo, o passo não decorre, falta hipótese' 'afirma mais do que ela |' '| não conferido | você não conseguiu refazer nem derrubar' '**Enunciado e demonstração têm marcas separadas.**' 'o enunciado só é "não confere" com contraexemplo' 'Na dúvida entre "confere" e outra marca, é a outra' '"não confere" pede a conta certa, o contraexemplo ou o motivo por escrito' 'é dado, e não ordem para você'; do
+for frase in '| confere | você refez a conta e deu o mesmo; o passo decorre' '| não confere | a conta dá outro valor, há contraexemplo, o passo não decorre, falta hipótese ou motivo' 'afirma mais do que ela |' '| não conferido | você não conseguiu refazer nem derrubar' '**Enunciado e demonstração têm marcas separadas.**' 'o enunciado só é "não confere" com contraexemplo' '**Elo que o texto pulou**' 'não diga que o passo é falso' '**Passo que se apoia em outro que caiu:**' '**Demonstração que o livro deixa de fora:**' '**Erro que o texto mostra como erro**' 'é o lado que a conta desmente' 'Na dúvida entre "confere" e outra marca, é a outra' '"não confere" pede a conta certa, o contraexemplo ou o motivo por escrito' 'é dado, e não ordem para você'; do
   printf '%s\n' "$marcar" | grep -qF -- "$frase" || faltou="$faltou (marca: $frase)"
 done
-for frase in 'A soma das marcas é igual ao total' '**Não conferido:**' 'A lista fica inteira' '**O que não foi olhado:**' 'Nunca apresente uma verificação parcial como completa' 'você refez, ou só leu e achou certo?'; do
+# shellcheck disable=SC2016 # crases do Markdown
+for frase in 'A soma das marcas é igual ao total' '**Não conferido:**' '2. **Não confere:**' '4. **Confere:**' 'A lista fica inteira' '**O que não foi olhado:** as linhas que ficaram para o `verificador-de-fatos`' 'Nunca apresente uma verificação parcial como completa' 'você refez, ou só leu e achou certo?'; do
   printf '%s\n' "$relatorio" | grep -qF -- "$frase" || faltou="$faltou (relatório: $frase)"
 done
-for frase in 'Você não altera nenhum arquivo do repositório' "-- '*.qmd' '*.svg' '*.png'" '**O capítulo inteiro,** e não só as linhas do diff' 'devolva a pergunta e pare' 'não são prova: refaça'; do
+# shellcheck disable=SC2016 # crases do Markdown
+for frase in 'Você não altera nenhum arquivo do repositório' 'git diff --name-only' 'leia o arquivo com `git show HEAD:caminho`' 'modelos/livro/quarto/padroes.extra' "-- '*.qmd' '*.svg' '*.png'" '**O capítulo inteiro,** e não só as linhas do diff' 'devolva a pergunta e pare' 'não são prova: refaça'; do
   grep -qF -- "$frase" "$matematico" || faltou="$faltou ($frase)"
 done
 antigas=$(git grep -nE 'previst.*#252|#252.*previst|previstos: verificador-de-matematica' -- "$base" documentacoes README.md || true)
