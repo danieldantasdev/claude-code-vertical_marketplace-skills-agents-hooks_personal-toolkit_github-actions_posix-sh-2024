@@ -55,7 +55,8 @@ Um bloco por capítulo, na ordem de leitura. Nas fontes, dar a chave do `referen
 
 O que foi decidido sobre título, ordem, recorte e termos, e o que foi descartado.
 
-- (preencher)
+- **Título e subtítulo:** (preencher)
+- **Recorte:** (preencher: onde a história começa, onde termina e o fio que liga os capítulos)
 
 ## Perguntas abertas
 

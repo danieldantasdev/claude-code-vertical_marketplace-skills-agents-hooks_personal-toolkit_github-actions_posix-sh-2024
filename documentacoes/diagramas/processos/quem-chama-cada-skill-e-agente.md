@@ -64,10 +64,10 @@ A lista completa, com o que falta ligar. A regra 45 de arquitetura (`conferir-ch
 | `github-criar-repositorio` | `CLAUDE.md` global, `sessao-organizar-saga` | regra; para o volume novo | |
 | `github-adotar-repositorio` | `github-criar-repositorio`, agente `diagnosticador-de-repositorio` | se o repositório já existe; recomenda, sem `PADROES.md` | |
 | Agente `diagnosticador-de-repositorio` | `github-adotar-repositorio` | oferece no fim | |
-| `alinhamento-entrevistar-mudanca` | `github-criar-tarefa`, `github-criar-spec` | em pedido vago ou grande; se faltar decisão | |
+| `alinhamento-entrevistar-mudanca` | `github-criar-tarefa`, `github-criar-spec`, `livro-planejar-volume` | em pedido vago ou grande; se faltar decisão; as regras da entrevista | |
 | `alinhamento-criar-prototipo` | `alinhamento-entrevistar-mudanca` | oferece, se só vendo se decide | |
 | `documentacao-manter-glossario` | `alinhamento-entrevistar-mudanca`, `alinhamento-criar-prototipo`, `github-criar-spec`, `github-criar-pr`, `github-fazer-retrospectiva` | se houver termo novo, trocado ou confuso | |
-| `github-criar-spec` | `alinhamento-entrevistar-mudanca`, `github-criar-tarefa`, `git-criar-branch` | se não couber numa tarefa ou num PR | |
+| `github-criar-spec` | `alinhamento-entrevistar-mudanca`, `github-criar-tarefa`, `git-criar-branch`, `livro-planejar-volume` | se não couber numa tarefa ou num PR; com a spec do livro aprovada | |
 | `codigo-diagnosticar-erro` | `github-criar-tarefa`, `git-criar-branch` | em `bugfix` e `hotfix`: a reprodução antes da tarefa, o resto na branch | |
 | `github-criar-tarefa` | `CLAUDE.md` global, `alinhamento-entrevistar-mudanca`, `codigo-diagnosticar-erro`, `documentacao-manter-glossario`, `git-criar-branch`, `github-adotar-repositorio`, `github-criar-spec`, `github-fazer-retrospectiva`, `github-mesclar-pr`, `github-planejar-qa` | regra; nas skills, quando geram trabalho | |
 | `git-criar-branch` | `CLAUDE.md` global, `github-adotar-repositorio` e `github-criar-spec` | regra | |
@@ -82,9 +82,9 @@ A lista completa, com o que falta ligar. A regra 45 de arquitetura (`conferir-ch
 | `github-mesclar-pr` | `CLAUDE.md` global | regra, com pedido do Daniel | |
 | `github-fazer-retrospectiva` | `github-mesclar-pr` | sugere ao fechar a milestone | |
 | `sessao-organizar-saga` | `CLAUDE.md` global | regra, em volume novo ou andamento das sagas | |
-| `livro-planejar-volume` (prevista, #244) | `sessao-organizar-saga` | no texto que abre a sessão do volume | a skill em si (#244) |
+| `livro-planejar-volume` | `sessao-organizar-saga`, `alinhamento-entrevistar-mudanca` | no texto que abre a sessão do volume; para um livro inteiro | |
 | `livro-escrever-matematica` | `github-criar-spec` | no corpo da tarefa do capítulo com matemática | |
-| Agente `pesquisador-de-fontes` | **ninguém** | | `livro-planejar-volume` (#244) |
+| Agente `pesquisador-de-fontes` | `livro-planejar-volume` | um por capítulo, depois da entrevista | |
 | Agente `verificador-de-fatos` | `github-criar-pr`, `github-mesclar-pr` | em PR que muda texto, figura ou referência do livro, salvo mudança mínima; no merge, se faltar | |
 | Agente `verificador-de-matematica` | `github-criar-pr`, `github-mesclar-pr` | em PR de livro que muda matemática; no merge, se faltar | |
 | Agente `revisor-do-livro-inteiro` (previsto, #254) | | | a tarefa de leitura final, criada pela `github-criar-spec` (#254) |

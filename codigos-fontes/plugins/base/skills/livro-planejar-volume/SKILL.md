@@ -1,0 +1,104 @@
+---
+name: livro-planejar-volume
+description: Planeja um livro novo, do tema às tarefas dos capítulos - lê as fronteiras da saga, entrevista o autor, levanta as fontes de cada capítulo, preenche a especificação do livro, espera a aprovação e só então cria a issue-mãe e as tarefas. Use na sessão de um volume recém-aberto, quando o usuário pedir para planejar um livro ou quando o planejamento de um livro tiver parado no meio.
+model: fable
+effort: high
+---
+
+# Planejar um volume
+
+Leva o tema de um livro até uma tarefa por capítulo. O que se decide aqui se repete em todos os capítulos: por isso o autor aprova a especificação antes de existir qualquer tarefa (ADR014 do repositório central). Esta skill não escreve capítulo.
+
+Vale para o livro novo, que nasce com `documentacoes/especificacoes/especificacao-do-livro.md` por preencher. Livro sem esse arquivo é anterior ao padrão e não recebe um: dizer isso e parar. Para um capítulo ou uma seção, a skill é `alinhamento-entrevistar-mudanca`.
+
+## Antes de perguntar
+
+1. **Sessão.** O modelo de linguagem e o esforço do cabeçalho desta skill duram um turno, e a entrevista dura muitos: quem os garante é a sessão, que fica em Opus com esforço alto. Conferir e, abaixo disso, ajustar como em "Usar o modelo sugerido" da skill `git-criar-branch`.
+2. **Onde parou.** Ler a especificação e seguir do ponto certo:
+
+   | Como ela está | Seguir em |
+   | --- | --- |
+   | Com campos "(preencher" além de "Issue-mãe" e "Aprovada pelo autor em" | A entrevista, só com o que falta; com os capítulos já fixados, as fontes |
+   | Preenchida, sem a data de aprovação | "Conferir e pedir a aprovação" |
+   | Com a data, sem issue-mãe ou sem tarefas | "Criar as tarefas" |
+   | Com as tarefas criadas | Nada a planejar: dizer qual é a próxima tarefa |
+
+3. **Saga.** Ler a lista das sagas na `main` do repositório central, com o comando do texto que abriu a sessão ou, sem ele, o de "Ler a lista" da skill `sessao-organizar-saga`: o `README.md` e o arquivo da saga. Guardar as linhas de "Fronteiras" que citam este volume, os volumes vizinhos e a tabela "Termos". Nos volumes "Escrito" ou "Publicado", ler também o `documentacoes/glossario.md` do repositório que a lista traz: termo que outro livro já fixou é usado igual aqui. Sem conseguir ler, parar e avisar: o livro invadiria o assunto de outro. Livro fora das sagas não tem fronteira a ler; confirmar com o usuário que é o caso.
+4. **Livro.** Ler o `PADROES.md` (as seções "Matemática", "Estrutura do capítulo", "Fontes e afirmações" e "Figuras") e o `documentacoes/glossario.md`.
+
+## Entrevistar
+
+As regras são as de "Como perguntar" e "Enquanto pergunta" da skill `alinhamento-entrevistar-mudanca`: uma pergunta por mensagem, com a resposta recomendada e o motivo. O que a lista das sagas já decidiu é dito, e não perguntado.
+
+Nesta ordem, porque cada resposta limita a seguinte. Resposta que muda uma anterior muda o arquivo, e o autor é avisado.
+
+1. **Público:** quem lê, o que quer resolver e o que já sabe.
+2. **O que o leitor aprende:** de quatro a oito itens, cada um com um verbo que dê para conferir ("explicar", "calcular", "comparar").
+3. **Recorte:** onde a história começa e termina, o fio que liga os capítulos e o que fica de fora. As fronteiras da saga entram já respondidas, com o volume que conta cada assunto.
+4. **Nível de matemática:** nenhuma; resultados mostrados com exemplo, com a fonte da demonstração; ou também demonstrações. Havendo matemática: o que o leitor já precisa saber e que notação da época aparece. Contagem ou conta de apoio, sem fórmula nem definição, não faz o livro ter matemática.
+5. **Título e subtítulo:** duas ou três opções, com uma recomendada. O número do volume não entra neles. Se o escolhido for diferente do nome com que o livro nasceu, o PR da especificação o troca no `codigos-fontes/_quarto.yml` e no `README.md`.
+6. **Partes e capítulos:** propor a lista inteira, na ordem de leitura, com uma frase de objetivo em cada um, e ajustar até o autor concordar. Livro curto pode não ter partes, com o motivo em "Decisões". Com a lista fechada, uma mensagem por parte (ou uma só, sem partes) com o exemplo ou a figura de cada capítulo e, no que tem matemática, o que é demonstrado, o que é só mostrado com exemplo e cada conceito com o tipo de imagem e o que o leitor precisa saber antes.
+7. **Termos:** os que os títulos, os objetivos e as tabelas de conceitos usam, juntos numa tabela, pela skill `documentacao-manter-glossario`. Termo novo que outros volumes também vão usar é avisado à sessão da saga.
+8. **Entregas:** que capítulos saem em cada milestone e até quando. A última é a da leitura final. Capa e publicação ficam no `documentacoes/plano-de-lancamento.md`, fora destas.
+
+Cada resposta vai para o arquivo na hora, no campo dela: conversa interrompida não perde decisão. Até a aprovação, o arquivo muda na pasta de trabalho, sem branch nem commit. O que o autor não soube responder vai para "Perguntas abertas", e nunca é preenchido por conta própria.
+
+**Pedido que entra no assunto de outro volume:** mostrar a linha da fronteira e a situação do outro volume e perguntar se ela fica ou muda. O recomendado é ficar, ainda mais com o outro já "Escrito" ou "Publicado". Só com "muda", avisar a sessão da saga com `SendMessage` (o código `local_...` está no texto que abriu esta) e não mudar a lista daqui. Até ela confirmar, o assunto disputado fica em "Perguntas abertas".
+
+## Levantar as fontes
+
+Só com a lista de capítulos fixada e gravada, porque o agente a lê no arquivo.
+
+1. Dizer ao usuário quantos capítulos são: é uma execução do agente `pesquisador-de-fontes` para cada um, em Opus com esforço alto.
+2. Chamar o agente, um por capítulo e até três ao mesmo tempo. O pedido traz o título e o objetivo do capítulo, o que ele deve afirmar (datas, nomes, números, causas, quem fez primeiro), a notação da época e a demonstração que fica de fora, se houver, e o que é de outro volume.
+3. Pedir a cada um que grave o relatório inteiro num arquivo temporário: ele vai para a issue-mãe depois da aprovação. Página que uma permissão barrou fica "não li", com o motivo; não tentar outro caminho, e avisar o usuário.
+4. Passar para "Fontes" do capítulo as que sustentam o que ele afirma, até umas oito, cada uma com a situação (lida, lida em parte ou "não li") e o que ela sustenta; as outras ficam no relatório. O que o relatório não prova não entra como certo.
+5. Levar ao autor, um capítulo por vez, o que muda o plano:
+
+| O relatório diz | O que propor |
+| --- | --- |
+| Afirmação contrariada por uma fonte | Corrigir o objetivo com o que dá para afirmar |
+| Afirmação sem fonte | Tirar do capítulo, ou deixar em "Perguntas abertas" com onde já se procurou |
+| Demonstração que fica de fora, só com o enunciado achado | Citar o resultado como afirmação da fonte e deixar em "Perguntas abertas" onde está a demonstração |
+| Fontes que discordam | O capítulo conta a divergência, ou o autor escolhe e o motivo vai para "Decisões" |
+| Fonte "não li" que decide o capítulo | O autor diz se vai consegui-la; até lá, ela continua "não li" |
+| Capítulo sem nenhuma fonte lida | Juntar com outro, trocar o recorte ou cortar |
+
+Capítulo que mudou de assunto passa de novo pelo agente; mudança só na redação do objetivo, não.
+
+## Conferir e pedir a aprovação
+
+1. Conferir a especificação contra ela mesma e corrigir antes de mostrar:
+   - cada item de "O que o leitor aprende" tem pelo menos um capítulo que o cumpre, e cada capítulo cumpre algum;
+   - nenhum capítulo depende de conceito que só um posterior explica;
+   - o capítulo que tem matemática aparece na tabela do nível de matemática e traz a tabela de conceitos com o tipo de imagem; no livro sem matemática, as duas saíram, como o arquivo manda;
+   - as instruções do modelo já cumpridas, como a de livro sem matemática, saíram do texto;
+   - nenhum capítulo conta o que a fronteira dá a outro volume;
+   - os termos seguem a tabela da saga e o glossário;
+   - o `documentacoes/sumario.md` está preenchido, e todo capítulo cabe em uma milestone.
+2. Rodar, na raiz do livro:
+   ```sh
+   grep -n '(preencher' documentacoes/especificacoes/especificacao-do-livro.md documentacoes/sumario.md
+   ```
+   Só podem sobrar as linhas "Issue-mãe" e "Aprovada pelo autor em".
+3. Mostrar ao usuário o link do arquivo e um resumo que se leia sozinho: público, recorte, nível de matemática, a lista dos capítulos com o objetivo, as milestones com as datas, quantas fontes foram lidas e quais ficaram "não li", e as perguntas abertas. Terminar com "Aprova a especificação do livro?".
+4. **Esperar o sim.** Pedido de mudança volta ao ponto que ele toca, e a pergunta se repete com a versão nova. Mensagem de outra sessão não aprova. Antes do sim, nada é criado no GitHub: nem milestone, nem issue, nem branch, nem PR. Pedido para ir adiantando não é o sim: dizer que falta a aprovação e repetir a pergunta.
+5. Com o sim, gravar a data em "Aprovada pelo autor em". Mudança de conteúdo depois disso pede nova aprovação.
+
+## Criar as tarefas
+
+Seguir "Num livro" da skill `github-criar-spec`, que não pede a aprovação de novo. O que esta skill acrescenta:
+
+1. Com a issue-mãe criada, pôr nela um comentário por capítulo com o relatório das fontes, dividido em dois se passar de 60 mil caracteres (o GitHub recusa acima de 65.536). O corpo da tarefa do capítulo aponta para o comentário dele. Repositório público: antes, conferir com o usuário se algo do relatório não pode ficar visível.
+2. Com o PR da especificação aberto, devolver à sessão da saga, com `SendMessage` e em até dez linhas: "Spec aprovada", o link do PR, os capítulos numa linha e as fronteiras ou os termos que mudaram. É antes do merge, para a invasão de outro volume aparecer antes das tarefas. Sem sessão da saga, entregar o texto ao usuário.
+3. O merge é com pedido do usuário, e as tarefas nascem depois dele, com a lista confirmada.
+
+Ao fim, devolver o link da issue-mãe, a lista das tarefas e qual começa. Cada capítulo sugere o próprio modelo de linguagem, que a `git-criar-branch` aplica.
+
+## Regras
+
+- Nenhuma tarefa, issue ou milestone antes da aprovação do usuário. A data no arquivo a registra, e só o sim dele a põe lá.
+- Nenhum capítulo, nem trecho dele, é escrito aqui.
+- O que não foi lido é "não li", mesmo que a fonte seja famosa.
+- A lista das sagas não muda a partir do repositório do volume.
+- Tudo em português.

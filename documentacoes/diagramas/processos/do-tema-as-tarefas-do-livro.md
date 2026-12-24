@@ -18,12 +18,12 @@ flowchart TD
         mesclar --> abre["Abre a sessão do volume"]
     end
 
-    subgraph planejar["Sessão do volume: livro-planejar-volume (prevista, #244)"]
+    subgraph planejar["Sessão do volume: livro-planejar-volume"]
         entrevista["Entrevista<br/>público, recorte, fronteiras<br/>e nível de matemática"]
         entrevista --> pesquisa["Fontes de cada capítulo<br/>pesquisador-de-fontes"]
         pesquisa --> spec["Spec do livro<br/>modelo de especificação"]
         spec --> aprova{{"Daniel aprova a spec?"}}
-        aprova -->|não| entrevista
+        aprova -->|"não: volta ao ponto que muda"| entrevista
         aprova -->|sim| arquivo["Issue-mãe e PR com o arquivo da spec<br/>github-criar-spec"]
         arquivo --> merge{{"Daniel pede o merge da spec"}}
         merge --> lista{{"Daniel confirma a lista de tarefas"}}
@@ -31,10 +31,11 @@ flowchart TD
     end
 
     abre --> entrevista
+    arquivo -.->|"devolve: spec aprovada"| saga
     tarefas --> fim(["Do capítulo ao livro publicado"])
 
     classDef humano stroke-dasharray: 5 5
     class escolhe,repo,mesclar,aprova,merge,lista humano
 ```
 
-**Legenda:** com 2 volumes abertos, a sessão da saga para antes da escolha. Hexágono tracejado é o ponto em que só o Daniel decide. As molduras dizem em que sessão o passo acontece e que skill a conduz. "Prevista" ou "previsto", com o número da tarefa, marca a peça ou o ajuste que ainda não existe; a tarefa que o faz tira a marca. A fonte que o pesquisador não consegue abrir (livro impresso, artigo pago) aparece na spec como "não li" e fica com o Daniel. A entrevista pergunta o nível de matemática (previsto, #244), a spec diz que capítulos têm, e a tarefa deles manda usar a skill `livro-escrever-matematica`.
+**Legenda:** com 2 volumes abertos, a sessão da saga para antes da escolha. Hexágono tracejado é o ponto em que só o Daniel decide. As molduras dizem em que sessão o passo acontece e que skill a conduz. Seta pontilhada é a informação que volta à sessão da saga, que confere as fronteiras antes do merge. A fonte que o pesquisador não consegue abrir (livro impresso, artigo pago) aparece na spec como "não li" e fica com o Daniel. A entrevista pergunta o nível de matemática, a spec diz que capítulos têm, e a tarefa deles manda usar a skill `livro-escrever-matematica`.

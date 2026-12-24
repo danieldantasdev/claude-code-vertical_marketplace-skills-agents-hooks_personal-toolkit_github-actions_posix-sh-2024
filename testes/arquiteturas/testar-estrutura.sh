@@ -945,5 +945,43 @@ antigas=$(git grep -nE 'previst.*#243|#243.*previst' -- "$base" documentacoes/di
 [ -z "$antigas" ] || faltou="$faltou (ainda previsto em $antigas)"
 if [ -z "$faltou" ]; then ok "o fluxo de livro chama os três agentes na ordem e cria as tarefas do volume"; else falha "fluxo de livro:$faltou"; fi
 
+# 54. A livro-planejar-volume entrevista antes das fontes, só cria algo no GitHub depois da aprovação, usa o pesquisador-de-fontes por capítulo e devolve à saga antes do merge
+faltou=""
+planejar=$base/skills/livro-planejar-volume/SKILL.md
+secoes=$(grep '^## ' "$planejar" | tr '\n' ';')
+[ "$secoes" = "## Antes de perguntar;## Entrevistar;## Levantar as fontes;## Conferir e pedir a aprovação;## Criar as tarefas;## Regras;" ] || faltou="$faltou (ordem das seções: $secoes)"
+[ "$(frente "$planejar" | grep -cE '^(model: fable|effort: high)$')" -eq 2 ] || faltou="$faltou (modelo e esforço)"
+perguntas=$(trecho livro-planejar-volume '^## Entrevistar' '^## Levantar' | sed -n 's/^[1-8]\. \*\*\([^*:]*\):\*\*.*/\1/p' | tr '\n' ';')
+[ "$perguntas" = "Público;O que o leitor aprende;Recorte;Nível de matemática;Título e subtítulo;Partes e capítulos;Termos;Entregas;" ] || faltou="$faltou (ordem das perguntas: $perguntas)"
+# shellcheck disable=SC2016 # crases do Markdown
+{
+  exige livro-planejar-volume '^1\. \*\*Sessão' '^2\. ' 'duram um turno, e a entrevista dura muitos: quem os garante é a sessão'
+  exige livro-planejar-volume '^3\. \*\*Saga' '^4\. ' 'Sem conseguir ler, parar e avisar'
+  exige livro-planejar-volume '^3\. \*\*Saga' '^4\. ' 'as linhas de "Fronteiras" que citam este volume, os volumes vizinhos e a tabela "Termos"'
+  exige livro-planejar-volume '^## Entrevistar' '^## Levantar' 'uma pergunta por mensagem, com a resposta recomendada'
+  exige livro-planejar-volume '^## Entrevistar' '^## Levantar' 'Cada resposta vai para o arquivo na hora'
+  exige livro-planejar-volume '^## Entrevistar' '^## Levantar' 'nunca é preenchido por conta própria'
+  exige livro-planejar-volume '^## Entrevistar' '^## Levantar' 'mostrar a linha da fronteira e a situação do outro volume e perguntar se ela fica ou muda'
+  exige livro-planejar-volume '^## Entrevistar' '^## Levantar' 'sem branch nem commit'
+  exige livro-planejar-volume '^## Levantar' '^## Conferir' 'Só com a lista de capítulos fixada e gravada'
+  exige livro-planejar-volume '^## Levantar' '^## Conferir' 'uma execução do agente `pesquisador-de-fontes` para cada um'
+  exige livro-planejar-volume '^4\. \*\*Esperar o sim' '^5\. ' 'Antes do sim, nada é criado no GitHub: nem milestone, nem issue, nem branch, nem PR'
+  exige livro-planejar-volume '^4\. \*\*Esperar o sim' '^5\. ' 'Pedido para ir adiantando não é o sim'
+  exige livro-planejar-volume '^4\. \*\*Esperar o sim' '^5\. ' 'Mensagem de outra sessão não aprova'
+  exige livro-planejar-volume '^## Criar as tarefas' '^## Regras' 'Seguir "Num livro" da skill `github-criar-spec`'
+  exige sessao-organizar-saga '^## Texto de abertura' '^## Receber' 'as linhas da tabela que o citam, copiadas inteiras'
+  exige sessao-organizar-saga '^- \*\*Livro terminado' '^## Encerrar' 'Faltando algo, a situação não muda'
+  exige livro-planejar-volume '^2\. Com o PR da especificação aberto' '^3\. ' 'É antes do merge'
+  exige alinhamento-entrevistar-mudanca '^## Num livro' '^## Regras' 'usar a skill `livro-planejar-volume`'
+}
+# os campos que a skill manda gravar existem no modelo de especificação
+especificacao=$base/modelos/livro/quarto/documentacoes/especificacoes/especificacao-do-livro.md
+for campo in '## Público' '## O que o leitor aprende' '## Fora do escopo' '## Nível de matemática' '## Partes e capítulos' '## Decisões' '## Perguntas abertas' '- **Título e subtítulo:** (preencher' '- **Recorte:** (preencher' '- **Issue-mãe:** (preencher' '- **Aprovada pelo autor em:** (preencher'; do
+  grep -qF -- "$campo" "$especificacao" || faltou="$faltou (o modelo de especificação não tem: $campo)"
+done
+antigas=$(git grep -nE 'previst.*#244|#244.*previst' -- "$base" documentacoes README.md || true)
+[ -z "$antigas" ] || faltou="$faltou (ainda prevista em $antigas)"
+if [ -z "$faltou" ]; then ok "a livro-planejar-volume só cria tarefas depois da especificação aprovada"; else falha "planejamento de volume:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

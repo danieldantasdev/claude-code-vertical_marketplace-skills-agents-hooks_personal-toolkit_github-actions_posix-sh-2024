@@ -21,7 +21,7 @@ Este é o mapa. Cada parte tem o seu desenho de detalhe:
 flowchart TD
     livro{{"Livro novo de uma saga"}} -->|Daniel escolhe o volume| saga["sessao-organizar-saga"]
     saga -->|cria o repositório| criar
-    criar -->|livro: a sessão do volume planeja| planejar["livro-planejar-volume<br/>(prevista, #244)<br/>spec aprovada pelo Daniel"]
+    criar -->|livro: a sessão do volume planeja| planejar["livro-planejar-volume<br/>spec aprovada pelo Daniel"]
     planejar -->|uma tarefa por capítulo| tarefa
     novo{{"Repositório novo"}} -->|Daniel pede| criar["github-criar-repositorio<br/>kit, Project, milestone e tarefa 1"]
     existente{{"Repositório existente"}} -->|Daniel abre a sessão| hooks[["Hooks do plugin passam a valer"]]
@@ -45,4 +45,4 @@ flowchart TD
     class novo,existente,livro humano
 ```
 
-**Legenda:** Seta cheia: o texto da skill manda seguir. Seta pontilhada: a skill só sugere, ou é o Daniel que pede (o rótulo diz qual). Borda tracejada: o Daniel decide ou pede. Barras laterais: automático, sem ninguém chamar. O hexágono é o ponto de partida. "Prevista", com o número da tarefa, marca a peça que ainda não existe. O livro novo usa a mesma criação de repositório e o mesmo caminho da tarefa ao release; o que ele acrescenta é o planejamento antes, as verificações de fatos e de matemática em cada capítulo e a revisão do livro inteiro antes da leitura final. A adoção do padrão num repositório existente é pedida pelo Daniel; sem ela, a `github-criar-tarefa` cria o Project e os rótulos se faltarem, o resto do kit não é aplicado e, sem o workflow `publicar`, o release não sai sozinho.
+**Legenda:** Seta cheia: o texto da skill manda seguir. Seta pontilhada: a skill só sugere, ou é o Daniel que pede (o rótulo diz qual). Borda tracejada: o Daniel decide ou pede. Barras laterais: automático, sem ninguém chamar. O hexágono é o ponto de partida. O livro novo usa a mesma criação de repositório e o mesmo caminho da tarefa ao release; o que ele acrescenta é o planejamento antes, as verificações de fatos e de matemática em cada capítulo e a revisão do livro inteiro antes da leitura final. A adoção do padrão num repositório existente é pedida pelo Daniel; sem ela, a `github-criar-tarefa` cria o Project e os rótulos se faltarem, o resto do kit não é aplicado e, sem o workflow `publicar`, o release não sai sozinho.

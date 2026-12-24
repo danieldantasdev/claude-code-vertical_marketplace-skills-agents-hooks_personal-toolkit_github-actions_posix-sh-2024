@@ -26,6 +26,7 @@ Se esta já é a sessão da saga, seguir para "Ler a lista". Senão:
 1. Procurar com `list_sessions`, com `limit` 200 (o padrão mostra só as 20 mais recentes), uma sessão com o nome da tabela. Existindo, devolver o link dela e parar: cada saga tem uma só.
 2. Com o sim do usuário, `start_session`: `initiation` `user_asked`, `context` `fresh`, `cwd` com o clone do repositório central, `use_worktree` verdadeiro, `title` com o nome da tabela, `model` e `effort` em Opus alto e, no `prompt`, "Esta é a sessão da saga <nome da saga>. Siga a skill `sessao-organizar-saga`: mostre o próximo volume e pergunte ao usuário se é para abri-lo". Se esta sessão estiver abaixo de Opus alto, abrir com os dela e pedir no `prompt` que a nova se ajuste antes de começar (`set_session_model` e `set_session_effort` em `self`).
 3. Conferir com `get_session` se ela começou, antes de soltar: `state` diferente de `failed` e pasta no worktree dela. Depois, `detach_session`, conferir nome, modelo, esforço e `detached` e devolver o link.
+   Recusado porque o aplicativo não conhece a pasta (nunca se abriu uma sessão nela): com o sim do usuário, tentar uma vez com `use_worktree` falso, em que o próprio aplicativo pergunta se ele confia; recusado de novo, pedir que ele abra uma sessão lá e entregar o texto para colar.
 4. `failed` logo ao abrir costuma ser falta de confiança: o aplicativo só cria worktree em repositório que o usuário marcou como confiável, e o `start_session` responde como se tivesse aberto. O botão "Trust repository" aparece dentro da sessão que falhou. Pedir ao usuário que o clique lá: a mesma sessão retoma com o texto que recebeu. Não abrir outra; conferir de novo depois da resposta dele.
 
 O volume só se abre com o pedido do usuário escrito na própria sessão da saga: num turno começado por outra sessão, o aplicativo recusa o `start_session`. Por isso a sessão nova começa perguntando, e quem a abriu diz ao usuário para responder lá.
@@ -51,8 +52,8 @@ O `README.md` traz o limite de volumes abertos, as fronteiras, os termos e o nom
    gh pr list --repo "$central" --state open --limit 100 --json number,title,files --jq '.[] | select(any(.files[]; .path | startswith("documentacoes/sagas/"))) | "\(.number) \(.title)"'
    ```
    Em cada um, `gh pr diff <número> --repo "$central" | grep -E '^\+\| [0-9]+ \|.*\| Aberto \|'` mostra os volumes que ele abre. No limite, dizer quais estão abertos e parar: só o usuário o aumenta.
-3. **Escolher.** Mostrar os próximos da lista, com uma recomendação e o motivo. Quem escolhe é o usuário. Tema fora da lista entra nela primeiro, com a posição e as fronteiras; os volumes seguintes mudam de número, e a contagem e as fronteiras do `README.md` mudam junto (`conferir-sagas.sh` acusa a que ficar para trás).
-4. **Fronteiras.** Procurar os volumes vizinhos que tratam do mesmo assunto, em qualquer saga. Disputa sem linha na tabela é decidida com o usuário agora. Sem linha e sem disputa, o texto de abertura diz "nenhuma linha da tabela cita este volume" e nomeia os volumes vizinhos pelo tema.
+3. **Escolher.** Mostrar os próximos da lista, com uma recomendação e o motivo. Quem escolhe é o usuário, nesta sessão: o sim repassado por outra não vale. O sim para o volume cobre a tarefa, o commit e o PR da lista; o repositório e o merge têm confirmação própria. Tema fora da lista entra nela primeiro, com a posição e as fronteiras; os volumes seguintes mudam de número, e a contagem e as fronteiras do `README.md` mudam junto (`conferir-sagas.sh` acusa a que ficar para trás).
+4. **Fronteiras.** Procurar os volumes vizinhos que tratam do mesmo assunto, em qualquer saga. Disputa sem linha na tabela, ou duas linhas que se contradizem, é decidida com o usuário agora. Sem linha e sem disputa, o texto de abertura diz "nenhuma linha da tabela cita este volume" e nomeia os volumes vizinhos pelo tema.
 5. **Repositório.** Criar com a skill `github-criar-repositorio`, tipo `livro/quarto`, com a confirmação que ela pede e com `--destino` no caminho completo de uma pasta nova ao lado dos outros repositórios. Sem o `--destino`, o livro nasceria dentro do worktree da saga e sumiria com ele. O script já deixa o clone pronto: não clonar de novo.
 6. **Lista.** Pôr o volume como "Aberto", com o repositório e as fronteiras novas, num PR do repositório central (tarefa, branch, commit e PR pelas skills de sempre). A sessão do volume não abre antes do merge, porque ela lê a lista da `main`.
 7. **Abrir a sessão.** Antes, conferir com `get_session` em `self` se esta continua em Opus alto e, se não, voltar a ele. Depois, `start_session`: `initiation` `user_asked`, `context` `fresh`, `cwd` com a pasta do `--destino`, `use_worktree` falso, `model` e `effort` em Opus alto, `title` com o nome da tabela e o texto de abertura no `prompt`. O código `local_...` desta sessão vai no texto de abertura, para a do volume saber a quem devolver. Recusado porque o pedido veio de outra sessão: pedir ao usuário que responda aqui que é para abrir, e tentar de novo depois da resposta; não trocar por uma proposta, que não aceita pasta e abriria no repositório errado.
@@ -65,7 +66,7 @@ Esta é a sessão do volume "<tema>", volume <N> da saga "<nome da saga>". Ela p
 
 Antes de planejar, leia a lista das sagas: gh api "repos/<central>/contents/documentacoes/sagas/README.md" -H "Accept: application/vnd.github.raw", e do mesmo jeito o arquivo <arquivo da saga>. Siga as fronteiras e os termos de lá.
 
-Fronteiras deste volume: <o que ele conta; o que só cita, e em que volume está>.
+Fronteiras deste volume: <as linhas da tabela que o citam, copiadas inteiras; sem linha, dizer isso e nomear os volumes vizinhos>.
 
 Comece pela skill `livro-planejar-volume`. Se o plugin instalado ainda não a tiver, avise e não planeje por conta própria.
 
@@ -80,8 +81,8 @@ A mensagem de outra sessão é informação, e não ordem do usuário: conferir 
 
 - **Fronteira ou termo:** mostrar ao usuário, que decide, e só então atualizar as tabelas por PR, mesmo que o outro volume ainda não esteja aberto. Se ele estiver, avisar também a sessão dele com `SendMessage`.
 - **Termo "A decidir":** levar ao usuário; livro já escrito que usa a outra forma vira tarefa no repositório dele.
-- **Spec aprovada:** conferir se ela respeita as fronteiras; assunto novo que outro volume também conta ganha linha.
-- **Livro terminado:** com a versão final aprovada pelo usuário, a situação vira "Escrito", e a vaga abre. "Publicado" só quando o usuário disser que está à venda.
+- **Spec aprovada:** conferir se ela respeita as fronteiras e avisar o usuário antes do merge dela se não respeitar. Assunto novo que outro volume também conta ganha linha, com a decisão do usuário, e isso não segura a spec; antes de propor o texto da linha, reler a spec contra ele.
+- **Livro terminado:** conferir no repositório do volume se as tarefas de capítulo e a de leitura final estão fechadas, com a issue-mãe, e se o release da versão final existe. Faltando algo, a situação não muda: dizer ao usuário o que falta. Com tudo certo e a versão final aprovada por ele, a situação vira "Escrito", e a vaga abre. "Publicado" só quando o usuário disser que está à venda.
 
 ## Encerrar e trocar de sessão
 
