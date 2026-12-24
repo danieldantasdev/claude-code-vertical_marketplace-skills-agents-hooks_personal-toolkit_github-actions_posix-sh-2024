@@ -1,3 +1,4 @@
+Preencher a especificação em `documentacoes/especificacoes/especificacao-do-livro.md` e aprová-la antes do primeiro capítulo
 Trocar o título do livro em `codigos-fontes/_quarto.yml` (hoje é o nome do repositório) e escrever o prefácio em `codigos-fontes/index.qmd`
 Pôr a capa em `codigos-fontes/capa/` e descomentar a entrada `capa-do-epub` no `livro.yml` e no `publicar.yml`
 Reescrever o primeiro capítulo (`codigos-fontes/capitulos/01-introducao.qmd`; o que ele traz é um exemplo de matemática no formato certo, com a figura `busca-binaria`, a apagar em `codigos-fontes/figuras/` se não for usada) e as fontes em `codigos-fontes/referencias.bib`

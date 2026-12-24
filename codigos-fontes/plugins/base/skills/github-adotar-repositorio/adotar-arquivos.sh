@@ -104,7 +104,8 @@ ci_sem_projeto() {
 e_conteudo() {
   case "$1" in
     codigos-fontes/index.qmd | codigos-fontes/referencias.* | codigos-fontes/capitulos/* | \
-      codigos-fontes/apendices/* | codigos-fontes/capa/* | codigos-fontes/codigo/* | codigos-fontes/figuras/*) return 0 ;;
+      codigos-fontes/apendices/* | codigos-fontes/capa/* | codigos-fontes/codigo/* | codigos-fontes/figuras/* | \
+      documentacoes/especificacoes/especificacao-do-livro.md) return 0 ;;
   esac
   return 1
 }

@@ -8,6 +8,10 @@ As convenções de tarefa, branch, commit e PR vêm do plugin `base@{{MARKETPLAC
 
 As regras de texto ficam no [PADROES.md](PADROES.md) e os termos do projeto no [glossário](documentacoes/glossario.md). Ler os dois antes de mudar algo.
 
+## Especificação do livro
+
+[documentacoes/especificacoes/especificacao-do-livro.md](documentacoes/especificacoes/especificacao-do-livro.md) diz o que o livro é: público, o que o leitor aprende, capítulos, fontes e nível de matemática. O autor a aprova antes do primeiro capítulo, e toda conversa nova a lê antes de escrever. O livro que já existia quando adotou o padrão não a recebe.
+
 ## Comandos
 
 Dentro de `codigos-fontes/`, com o Quarto instalado (e, para o PDF, uma instalação de LaTeX, como `quarto install tinytex`):

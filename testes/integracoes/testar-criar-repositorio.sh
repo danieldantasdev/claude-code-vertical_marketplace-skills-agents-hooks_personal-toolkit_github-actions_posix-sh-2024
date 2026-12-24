@@ -85,6 +85,27 @@ confere "$(grep -c 'modelo-testes-livro.yml@v2' "$saida/livro/quarto/.github/wor
 ligadas=$(sed -n 's/^      conferencias: //p' "$saida/livro/quarto/.github/workflows/livro.yml")
 confere "$ligadas" "termos aspas siglas versoes fontes" "livro/quarto: livro.yml liga as cinco conferências que passam num livro vazio"
 confere "$(existe "$saida/livro/quarto" documentacoes/publicacao-kdp.md)" sim "livro/quarto: traz o publicacao-kdp.md"
+espec=documentacoes/especificacoes/especificacao-do-livro.md
+confere "$(existe "$saida/livro/quarto" "$espec")" sim "livro/quarto: traz o modelo de especificação"
+for secao in 'Público' 'O que o leitor aprende' 'Fora do escopo' 'Nível de matemática' 'Partes e capítulos' 'Decisões' 'Perguntas abertas'; do
+  confere "$(grep -cx "## $secao" "$saida/livro/quarto/$espec")" 1 "livro/quarto: a especificação tem a seção $secao"
+done
+for campo in 'Quem lê' 'O que o leitor já precisa saber' 'Notação da época' Objetivo Fontes 'Exemplo ou figura' Matemática; do
+  confere "$(grep -c "^- \*\*$campo:\*\*" "$saida/livro/quarto/$espec")" 1 "livro/quarto: a especificação tem o campo $campo"
+done
+for campo in 'Issue-mãe' 'Situação' 'Aprovada pelo autor em' Descreve; do
+  confere "$(grep -c "^- \*\*$campo:\*\*" "$saida/livro/quarto/$espec")" 1 "livro/quarto: a especificação tem o cabeçalho $campo, como as specs"
+done
+for coluna in 'O que é demonstrado' 'O que é só mostrado com exemplo' 'O que o leitor precisa saber antes' 'Imagem (tipo)'; do
+  confere "$(grep -c "^|.*| $coluna " "$saida/livro/quarto/$espec")" 1 "livro/quarto: a especificação tem a coluna $coluna"
+done
+confere "$(grep -c '(preencher)' "$saida/livro/quarto/$espec" | awk '{ print ($1 > 0) }')$(grep '^É a spec do livro' "$saida/livro/quarto/$espec" | grep -c '(preencher')" 10 "livro/quarto: preenchida, a especificação não deixa marcador na instrução"
+confere "$(grep -c '^\[documentacoes/especificacoes/especificacao-do-livro.md\]' "$saida/livro/quarto/CLAUDE.md")" 1 "livro/quarto: o CLAUDE.md aponta para a especificação"
+confere "$(grep -c '^Preencher a especificação' "$raiz/codigos-fontes/plugins/base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt")" 1 "livro/quarto: a lista do que mudar pede para preencher a especificação"
+# os tipos de figura da especificação são os da linha "Figura de matemática" do PADROES.md
+for tipo in 'figura geométrica' 'reta numérica' 'gráfico de função' 'árvore' 'grafo' 'algoritmo passo a passo'; do
+  confere "$(grep '^| Figura de matemática |' "$saida/livro/quarto/PADROES.md" | grep -ciw "$tipo" | awk '{ print ($1 > 0) }')$(grep -c "$tipo" "$saida/livro/quarto/$espec")" 11 "livro/quarto: o tipo de figura $tipo está no PADROES.md e na especificação"
+done
 for dg in conteineres/da-fonte-ao-livro processos/da-tarefa-ao-release sequencias/publicar-depois-do-merge processos/do-epub-ao-painel-da-kdp; do
   confere "$(existe "$saida/livro/quarto" "documentacoes/diagramas/$dg.md")" sim "livro/quarto: traz o diagrama $dg"
 done

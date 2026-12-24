@@ -216,6 +216,7 @@ confere "$(roda versao "$r")" v1.10.0 "a tag maior vale, em ordem numérica"
 r=$(novo livro-antigo); mkdir -p "$r/codigos-fontes"; printf 'meu\n' >"$r/codigos-fontes/_quarto.yml"
 roda plano "$r" "$livro" >"$tmp/p5"
 confere "$(grep -c '	codigos-fontes/\(index\|referencias\|capitulos\)' "$tmp/p5" || true)" 0 "livro: sem capítulos de exemplo"
+confere "$(grep -c 'documentacoes/especificacoes/' "$tmp/p5" || true)" 0 "livro: a especificação em branco não vai para um livro que já existe"
 confere "$(estado "$tmp/p5" codigos-fontes/templates/ajustar-epub.sh)" criar "livro: o ajustar-epub.sh entra"
 confere "$(quantos "$tmp/p5" bloqueado)" 0 "livro: nada bloqueado"
 
