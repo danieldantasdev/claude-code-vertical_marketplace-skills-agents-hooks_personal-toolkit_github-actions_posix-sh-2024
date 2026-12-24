@@ -4,7 +4,7 @@
 - **Tipo:** contêineres
 - **Assunto:** produção de livros
 - **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/plugins/base/modelos/livro/quarto/`, `codigos-fontes/testes-de-livro/`
-- **Última conferência:** 2026-12-23
+- **Última conferência:** 2026-12-24
 
 A ordem dos passos está em [do tema às tarefas do livro](../processos/do-tema-as-tarefas-do-livro.md) e [do capítulo ao livro publicado](../processos/do-capitulo-ao-livro.md); a decisão, no [ADR014](../../registros-de-decisao-de-arquitetura/ADR014-producao-de-livros-por-saga.md).
 

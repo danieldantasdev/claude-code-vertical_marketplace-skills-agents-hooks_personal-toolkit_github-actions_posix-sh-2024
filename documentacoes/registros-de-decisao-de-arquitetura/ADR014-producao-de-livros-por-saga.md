@@ -30,7 +30,7 @@ Isso troca, para os livros, a regra da `github-criar-spec` de que a spec conclu�
 - Uma sessão nova retoma o livro pela spec e pelas tarefas, sem depender da memória de uma conversa.
 - O Daniel aprova em dois pontos fixos, a spec e a versão final, além de pedir cada merge.
 - As tarefas de capítulo levam `execução: com humano`, o que as tira do loop autônomo. Que o `implementador` não escreva capítulos é regra de uso, porque o rótulo não o impede.
-- Em PR que muda texto do livro (`.qmd`: capítulo, apêndice, introdução), salvo mudança mínima, o `verificador-de-fatos` e o `revisor-de-texto` são obrigatórios antes de abrir o PR, com o `verificador-de-matematica` entre os dois quando houver matemática, seguidos do `revisor-de-codigo`, que a tarefa #248 torna obrigatório em toda mudança que não seja mínima. Mudança em fórmula, conta ou demonstração nunca é mínima.
+- Em PR que muda texto do livro (`.qmd`: capítulo, apêndice, introdução), salvo mudança mínima, o `verificador-de-fatos` e o `revisor-de-texto` são obrigatórios antes de abrir o PR, com o `verificador-de-matematica` entre os dois quando houver matemática, seguidos do `revisor-de-codigo`, obrigatório em toda mudança que não seja mínima (#248). Mudança em fórmula, conta ou demonstração nunca é mínima.
 - O verificador de fatos reduz o erro de fato, mas não alcança fonte impressa ou paga; essas ficam marcadas e com o Daniel.
 - Abrir sessões depende do aplicativo do Claude; fora dele, a skill entrega o texto para colar numa sessão nova.
 - Fica em aberto, para a tarefa #239, onde a lista das sagas é versionada, porque este repositório é público (ADR003).

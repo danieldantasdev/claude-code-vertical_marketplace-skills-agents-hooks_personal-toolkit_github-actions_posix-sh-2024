@@ -38,6 +38,7 @@ Estas regras valem onde o repositório tem scripts de shell.
 
 - Uma tarefa, um PR. Item da tarefa que não foi feito sai da tarefa e vira outra tarefa; o PR que a conclui leva `Closes #N`.
 - Tarefa e PR sempre têm milestone `vX.Y.Z · Tema`.
+- Todo PR passa pelo agente `revisor-de-codigo` antes de abrir (o do loop autônomo, o do Dependabot e o de quem contribui de fora, antes do merge), salvo mudança mínima, e a seção "Revisão" diz o commit revisado e o destino dos achados, ou a dispensa e o motivo (skill `github-criar-pr`, "Revisão de código").
 - O mesmo PR atualiza o `CHANGELOG.md` (seção "Não lançado") e os documentos que a mudança afeta.
 - Mudança grande tem a spec num arquivo de `documentacoes/especificacoes/` (skill `github-criar-spec`), para o qual a issue-mãe aponta. Mudou o comportamento que uma spec descreve: o mesmo PR atualiza a spec.
 - O motivo de uma correção vai no commit e no PR, não em comentário no código. Comentário explica o que o código não deixa claro.

@@ -4,7 +4,7 @@
 - **Tipo:** processo
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/claude-md/CLAUDE.md`
-- **Última conferência:** 2026-12-23
+- **Última conferência:** 2026-12-24
 
 O caminho da mudança está no [fluxo de ponta a ponta](fluxo-de-ponta-a-ponta.md); este documento mostra só as chamadas. O primeiro desenho vai do pedido até começar a mudança:
 
@@ -41,10 +41,11 @@ flowchart TD
     pr -->|"1º, texto do livro mudou (previsto, #243)"| fatos["Agente verificador-de-fatos<br/>(previsto, #242)"]
     pr -->|"2º, matemática mudou (previsto, #243)"| contas["Agente verificador-de-matematica<br/>(previsto, #252)"]
     pr -->|"3º, texto do livro mudou (previsto, #243)"| texto["Agente revisor-de-texto"]
-    pr -.->|"por último, oferece (obrigatório previsto, #248)"| revisor["Agente revisor-de-codigo"]
+    pr -->|"por último, salvo mudança mínima"| revisor["Agente revisor-de-codigo"]
     pr -->|muda comportamento| qa["github-planejar-qa"]
     pr -.->|Daniel pede| mesclar["github-mesclar-pr"]
     mesclar -.->|"oferece se falta o plano<br/>(obrigatório previsto, #249)"| qa
+    mesclar -->|"falta a revisão no PR"| revisor
     mesclar -.->|sugere ao fechar a milestone| retro["github-fazer-retrospectiva"]
     retro -->|correção aceita| tarefa["github-criar-tarefa"]
     retro -->|termo confuso| glossario
@@ -72,7 +73,7 @@ A lista completa, com o que falta ligar:
 | `git-criar-commit` | `CLAUDE.md` global, `github-adotar-repositorio` e `github-criar-spec` | regra | |
 | `documentacao-criar-diagramas` | `github-criar-pr` | se houver `documentacoes/diagramas/` | |
 | Agente `revisor-de-texto` | **ninguém** | | `github-criar-pr`, em PR que muda texto do livro (#243) |
-| Agente `revisor-de-codigo` | `github-criar-pr` | oferece | obrigatório (#248) |
+| Agente `revisor-de-codigo` | `github-criar-pr`, `github-mesclar-pr` | obrigatório, salvo mudança mínima; no merge, se faltar | |
 | `github-criar-pr` | `CLAUDE.md` global, `github-adotar-repositorio` e `github-criar-spec` | regra | |
 | `github-planejar-qa` | `github-criar-pr`, `github-mesclar-pr` | se muda comportamento | `github-mesclar-pr`, que hoje avisa e oferece, não segue sem o plano ou a dispensa (#249) |
 | `github-mesclar-pr` | `CLAUDE.md` global | regra, com pedido do Daniel | |

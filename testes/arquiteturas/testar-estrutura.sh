@@ -585,5 +585,42 @@ outras=$(grep -rlE '\| (Fable|Opus|Sonnet|Haiku) \| (Baixo|Médio|Alto|Extra|Má
 [ -z "$outras" ] || faltou="$faltou (critério repetido em $outras)"
 if [ -z "$faltou" ]; then ok "as skills de tarefa e de spec sugerem modelo de linguagem e esforço de raciocínio"; else falha "sugestão de modelo nas tarefas:$faltou"; fi
 
+# 43. A revisão de código é obrigatória antes do PR: a github-criar-pr a roda antes de confirmar, define a mudança mínima e manda registrar; a github-mesclar-pr a confere; os modelos de PR têm a seção
+faltou=""
+criar=$base/skills/github-criar-pr/SKILL.md
+mesclar=$base/skills/github-mesclar-pr/SKILL.md
+passo=$(sed -n '/^7\. \*\*Revisão de código\*\*, obrigatória/,/^8\. \*\*Confirmar\*\*/p' "$criar")
+printf '%s\n' "$passo" | grep -q '^8\. ' || faltou="$faltou (passo Revisão de código antes de Confirmar)"
+# shellcheck disable=SC2016 # crases do Markdown
+for frase in '7. **Revisão de código**, obrigatória, sem esperar pedido e com tudo em commit' 'é corrigido na branch ou justificado no PR; o que bloqueia só fica sem correção com o sim do usuário' 'As correções entram em commit' 'a cada novo commit no PR aberto' 'o diff inteiro só acerta a escrita (erro de digitação, acento, formatação), sem mudar o que o texto afirma nem o que alguém executa' 'Nome, número, data, conta, fórmula, comando, código, configuração e instrução que um agente segue nunca são mudança mínima. Na dúvida, não é.' 'só ele dispensa a revisão' 'o último commit que o agente leu (não o das correções) e o destino dos achados, ou a dispensa com o motivo. Sem um dos dois, não abrir o PR.'; do
+  printf '%s\n' "$passo" | grep -qF "$frase" || faltou="$faltou (github-criar-pr: $frase)"
+done
+passo=$(sed -n '/^## Revisão de código$/,/^## Antes de mesclar$/p' "$mesclar")
+# shellcheck disable=SC2016 # variáveis do comando documentado, não deste script
+for frase in 'git range-diff "origin/$base" "${revisado:?falta o commit revisado}" "pr/$pr"' 'Sem revisão só passam a correção de um achado e o fechamento da versão' 'quando a seção faltar, estiver com o texto do modelo ou disser "ainda não feita"' 'quando a dispensa não couber ou quando houver commit sem revisão' 'sem correção nem o sim do usuário, impede o merge' 'gh pr ready "$pr"' 'volta para esta seção e depois para o CI'; do
+  printf '%s\n' "$passo" | grep -qF -- "$frase" || faltou="$faltou (github-mesclar-pr: $frase)"
+done
+grep -q '^| Mudança mínima | ' documentacoes/glossario.md || faltou="$faltou (Mudança mínima no glossário)"
+grep -qF 'git rev-parse --short HEAD' $base/agents/revisor-de-codigo.md || faltou="$faltou (commit revisado no agente)"
+for arquivo in CONTRIBUTING.md $base/modelos/comum/CONTRIBUTING.md; do
+  grep -q 'Todo PR passa por uma revisão de código' "$arquivo" || faltou="$faltou ($arquivo)"
+done
+sed -n '/^## Regras/,$p' "$mesclar" | grep -qF 'sem a revisão de código ou a dispensa escrita no PR' || faltou="$faltou (Regras da github-mesclar-pr)"
+for arquivo in "$criar" .github/pull_request_template.md $base/modelos/comum/.github/pull_request_template.md; do
+  sed -n '/^## Revisão$/,/^## Porta sem volta/p' "$arquivo" | grep -q '^- .*revisão de código até o commit' || faltou="$faltou (seção Revisão em $arquivo)"
+done
+for arquivo in PADROES.md $base/modelos/comum/PADROES.md; do
+  # shellcheck disable=SC2016 # crases do Markdown
+  grep -q '^- Todo PR passa pelo .*`revisor-de-codigo` antes de abrir (.*antes do merge), salvo mudança mínima' "$arquivo" || faltou="$faltou ($arquivo)"
+done
+modificador=$(git grep -nE '\$[A-Za-z_][A-Za-z0-9_]*:[a-z&]' -- "$base/skills/*.md" "$base/agents/*.md" || true)
+[ -z "$modificador" ] || faltou="$faltou (\$var:letra é modificador no zsh: $modificador)"
+# shellcheck disable=SC2016 # variável do comando documentado
+grep -qF 'pulls/$pr/merge" -f merge_method=merge -f sha="$conferido"' "$mesclar" || faltou="$faltou (o merge não exige o commit conferido)"
+grep -qF 'em todo PR de quem não é o usuário' "$mesclar" || faltou="$faltou (PR de fora aceito com a seção do autor)"
+antigas=$(git grep -lE 'Revisão opcional|obrigatóri[oa] previst[oa], #248' -- "$base" documentacoes README.md PADROES.md || true)
+[ -z "$antigas" ] || faltou="$faltou (texto antigo em $antigas)"
+if [ -z "$faltou" ]; then ok "a revisão de código é obrigatória antes do PR e conferida no merge"; else falha "revisão de código obrigatória:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

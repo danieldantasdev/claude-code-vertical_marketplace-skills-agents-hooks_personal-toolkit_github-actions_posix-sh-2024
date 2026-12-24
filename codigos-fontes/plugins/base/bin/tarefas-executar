@@ -242,6 +242,8 @@ while [ "$volta" -le "$voltas" ]; do
     printf '## O que mudou\n\n'
     git log --reverse --format='- %s' "$base_sha..$ref_volta"
     printf '\n## Tarefa\n\nCloses #%s\n\n## Como testar\n\n- rodar as verificações do repositório; antes do merge, escrever o plano de QA (skill github-planejar-qa)\n\n' "$tarefa"
+    # shellcheck disable=SC2016 # as crases são Markdown, não substituição de comando
+    printf '## Revisão\n\n- revisão de código ainda não feita: rodar o agente `revisor-de-codigo` antes do merge (skill github-mesclar-pr)\n\n'
     printf '## Porta sem volta\n\n- conferir na revisão: o loop não marca portas sem volta\n\n'
     # shellcheck disable=SC2016 # as crases são Markdown, não substituição de comando
     printf '## Observações\n\n- feito pelo comando `tarefas-executar` (loop autônomo, ADR007); PR em rascunho até a revisão\n'

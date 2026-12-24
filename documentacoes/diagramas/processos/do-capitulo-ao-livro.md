@@ -4,7 +4,7 @@
 - **Tipo:** processo
 - **Assunto:** produção de livros
 - **Descreve:** `codigos-fontes/plugins/base/skills/github-criar-pr/`, `codigos-fontes/plugins/base/skills/github-mesclar-pr/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/testes-de-livro/`
-- **Última conferência:** 2026-12-23
+- **Última conferência:** 2026-12-24
 
 É a segunda metade do caminho; a primeira está em [do tema às tarefas do livro](do-tema-as-tarefas-do-livro.md). Tudo acontece na sessão do volume. O ciclo de cada tarefa (branch, commit, PR e merge) está em [da tarefa ao release](da-tarefa-ao-release.md) e aqui aparece resumido.
 
@@ -13,7 +13,7 @@ flowchart TD
     tarefa(["Tarefa do capítulo"]) --> texto["Escrita do capítulo na sessão do volume<br/>com matemática: livro-escrever-matematica (prevista, #251)"]
     texto --> forma["Testes de livro na máquina<br/>executar-todos.sh"]
     forma --> fatos["Fatos contra as fontes e, se houver, matemática refeita<br/>verificador-de-fatos (previsto, #242)<br/>verificador-de-matematica (previsto, #252)"]
-    fatos --> clareza["Texto, padrões e tarefa<br/>revisor-de-texto (obrigatório previsto, #243)<br/>revisor-de-codigo (obrigatório previsto, #248)"]
+    fatos --> clareza["Texto, padrões e tarefa<br/>revisor-de-texto (obrigatório previsto, #243)<br/>revisor-de-codigo"]
     clareza --> pendente{"Algo a corrigir?"}
     pendente -->|sim| texto
     pendente -->|não| pr["Pull request e CI do livro<br/>github-criar-pr"]
@@ -32,4 +32,4 @@ flowchart TD
     class merge,final,kdp humano
 ```
 
-**Legenda:** hexágono tracejado é o ponto em que só o Daniel decide; losango é decisão da sessão. "Previsto", com o número da tarefa, marca o que ainda não existe; a tarefa que o faz tira a marca. As revisões valem para todo PR que muda texto do livro (`.qmd`), não só o de capítulo; mudança mínima, como corrigir uma palavra, as dispensa, mas mudança em fórmula, conta ou demonstração nunca é mínima. O verificador de fatos trabalha em contexto novo e não é quem levantou as fontes; o que ele não consegue abrir sai no relatório como "não conferido" e fica com o Daniel. O verificador de matemática só entra quando o PR muda matemática: refaz as contas e segue as demonstrações, porque conta errada não aparece em fonte. A leitura final é uma tarefa própria, a última da milestone. O primeiro item dela chama o `revisor-do-livro-inteiro`, que compara os capítulos entre si e aponta contradição, repetição e promessa não cumprida. Cada achado vira tarefa e PR próprios, e depois o agente confere só o que mudou. Com isso resolvido, o Daniel lê: a versão é fechada na branch dela e o merge dispara o release, de modo que o livro não sai antes de o Daniel lê-lo. A retrospectiva cria cada correção no repositório certo, o do livro ou o central.
+**Legenda:** hexágono tracejado é o ponto em que só o Daniel decide; losango é decisão da sessão. "Previsto", com o número da tarefa, marca o que ainda não existe; a tarefa que o faz tira a marca. As revisões valem para todo PR que muda texto do livro (`.qmd`), não só o de capítulo; mudança mínima, que só acerta a escrita sem mudar o que o texto afirma, as dispensa, mas mudança em fórmula, conta ou demonstração nunca é mínima. O verificador de fatos trabalha em contexto novo e não é quem levantou as fontes; o que ele não consegue abrir sai no relatório como "não conferido" e fica com o Daniel. O verificador de matemática só entra quando o PR muda matemática: refaz as contas e segue as demonstrações, porque conta errada não aparece em fonte. A leitura final é uma tarefa própria, a última da milestone. O primeiro item dela chama o `revisor-do-livro-inteiro`, que compara os capítulos entre si e aponta contradição, repetição e promessa não cumprida. Cada achado vira tarefa e PR próprios, e depois o agente confere só o que mudou. Com isso resolvido, o Daniel lê: a versão é fechada na branch dela e o merge dispara o release, de modo que o livro não sai antes de o Daniel lê-lo. A retrospectiva cria cada correção no repositório certo, o do livro ou o central.

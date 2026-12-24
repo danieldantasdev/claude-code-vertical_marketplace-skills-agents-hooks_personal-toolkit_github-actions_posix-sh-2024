@@ -26,11 +26,12 @@ sequenceDiagram
     S-->>D: mensagem para confirmar
     C->>H: git commit, PreToolUse
     H-->>C: bloqueia co-autoria, rodapé, verificações puladas e token
-    opt Daniel aceita a revisão (obrigatória prevista, #248)
+    C->>S: github-criar-pr
+    opt mudança que não é mínima
         C->>A: revisor-de-codigo
         A-->>C: achados, sem alterar arquivos
+        C->>C: corrige ou justifica no PR
     end
-    C->>S: github-criar-pr
     S-->>D: título, descrição e milestone para confirmar
     C->>H: git push e gh pr create, PreToolUse
     H-->>C: bloqueia push na main e rodapé de atribuição
@@ -42,4 +43,4 @@ sequenceDiagram
     G-->>D: tarefa e PR Concluído, versão publicada se for a última
 ```
 
-**Legenda:** setas cheias são chamadas e tracejadas são respostas. O participante `Hooks` aparece onde ele pode interromper; na prática, o `PreToolUse` roda antes de **cada** comando `Bash` do agente, e o desenho marca só os momentos em que algum hook age (o detalhe, hook por hook, está em [hooks por momento](../processos/hooks-por-momento.md)). O bloco "opt" é a revisão, que a `github-criar-pr` oferece e o Daniel pode recusar. O Daniel confirma a mensagem de commit, o conteúdo do PR e o pedido de merge; nada disso acontece sozinho. Ficaram de fora o CI do GitHub e o `publicar`, que estão em [publicar e mover a tag v2](publicar-e-mover-a-tag-v2.md), e o loop autônomo, em [agentes e retrospectiva no fluxo](../processos/agentes-e-retrospectiva-no-fluxo.md).
+**Legenda:** setas cheias são chamadas e tracejadas são respostas. O participante `Hooks` aparece onde ele pode interromper; na prática, o `PreToolUse` roda antes de **cada** comando `Bash` do agente, e o desenho marca só os momentos em que algum hook age (o detalhe, hook por hook, está em [hooks por momento](../processos/hooks-por-momento.md)). O bloco "opt" é a revisão, que a `github-criar-pr` exige; só a mudança mínima, que apenas acerta a escrita, passa sem ela, com a dispensa escrita no PR. O Daniel confirma a mensagem de commit, o conteúdo do PR e o pedido de merge; nada disso acontece sozinho. Ficaram de fora o CI do GitHub e o `publicar`, que estão em [publicar e mover a tag v2](publicar-e-mover-a-tag-v2.md), e o loop autônomo, em [agentes e retrospectiva no fluxo](../processos/agentes-e-retrospectiva-no-fluxo.md).

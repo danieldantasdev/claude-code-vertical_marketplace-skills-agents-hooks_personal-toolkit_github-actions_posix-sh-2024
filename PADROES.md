@@ -19,12 +19,13 @@ As regras que o código deste repositório segue. O agente lê este arquivo ante
 - Nenhum passo manual. O que a API do GitHub não permite fica fora da skill, com o motivo no README.
 - Opção nova entra com valor padrão, para não quebrar quem já usa.
 - Nunca token, senha ou chave em arquivo, commit ou comando: usar o login do `gh`.
+- Comando documentado escreve `${var}` antes de dois-pontos: no zsh, o shell padrão do macOS, `$var:r` é um modificador e muda o valor, mesmo entre aspas (regra 43 de arquitetura)
 
 ## Nomes e textos
 
 - Nomes de arquivos, variáveis, funções e mensagens em português, sem acento em nomes de arquivo e de variável.
 - O motivo de uma correção vai no commit e no PR, não em comentário. Comentário explica o que o código não deixa claro, como uma limitação da API.
-- Documento, diagrama ou skill que cita um passo de outra skill ou de um comando o chama pelo nome ("Testes em dia", "Revisão opcional"), nunca pelo número: a renumeração desatualiza a citação, como no diagrama do fluxo (PR 177). Número só vale dentro do arquivo que numera os passos. A regra 24 de arquitetura (`conferir-passo-por-nome.sh`) reprova a citação por número (no singular e no plural, com o nome da skill ou do comando entre crases ou depois da palavra "skill" ou "comando") nos `.md` e `.sh` de skills, modelos, documentação e testes, mais README, ROADMAP e este arquivo; fora dela ficam o CHANGELOG (histórico) e os `.yml`.
+- Documento, diagrama ou skill que cita um passo de outra skill ou de um comando o chama pelo nome ("Testes em dia", "Revisão de código"), nunca pelo número: a renumeração desatualiza a citação, como no diagrama do fluxo (PR 177). Número só vale dentro do arquivo que numera os passos. A regra 24 de arquitetura (`conferir-passo-por-nome.sh`) reprova a citação por número (no singular e no plural, com o nome da skill ou do comando entre crases ou depois da palavra "skill" ou "comando") nos `.md` e `.sh` de skills, modelos, documentação e testes, mais README, ROADMAP e este arquivo; fora dela ficam o CHANGELOG (histórico) e os `.yml`.
 - Texto que descreve regra de terceiro (Amazon, KDP, GitHub) manda conferir a regra atual na fonte, com o link, e não a afirma como fato: a regra muda, e o texto vira informação errada (avisos e diagramas da v2.21.0).
 - Mudança que faz um modelo (`modelos/`) trazer algo pronto confere, no mesmo PR, `lista-do-que-mudar/*.txt` e o `CLAUDE.md` do modelo: o que já vem pronto sai da lista e entra no `CLAUDE.md`, senão quem usa o modelo refaz o que já existe (PRs 187 e 192).
 - Item de CHANGELOG, README ou comentário de código diz só o que a mudança faz hoje: não promete "na tarefa seguinte" nem "em breve", porque o PR seguinte pode ser o último e a frase fica falsa (PRs 195 e 196).
@@ -34,6 +35,7 @@ As regras que o código deste repositório segue. O agente lê este arquivo ante
 
 - Tarefa e PR sempre têm milestone `vX.Y.Z · Tema`. O CI confere (`modelo-changelog.yml`, job `milestone`): neste repositório a falta é erro; nos repositórios gerados, aviso, até a regra apertar.
 - Mudança grande tem a spec num arquivo de `documentacoes/especificacoes/` (skill `github-criar-spec`), para o qual a issue-mãe aponta. Mudou o comportamento que uma spec descreve: o mesmo PR atualiza a spec. A regra 41 de arquitetura (`conferir-specs.sh`) confere o cabeçalho e as seções e, na spec `em vigor`, se cada caminho de "Descreve" existe; se o texto ainda é verdade, só a leitura diz.
+- Todo PR passa pelo `revisor-de-codigo` antes de abrir (o do loop autônomo, o do Dependabot e o de quem contribui de fora, antes do merge), salvo mudança mínima, e a seção "Revisão" diz o commit revisado e o destino dos achados, ou a dispensa e o motivo (skill `github-criar-pr`, "Revisão de código"). A revisão do PR 247 achou contradições que os testes e o CI não pegam.
 
 ## Testes
 

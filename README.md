@@ -133,7 +133,7 @@ Agentes, cada um com contexto próprio:
 
 | Agente | Faz |
 | --- | --- |
-| `revisor-de-codigo` | Revisa a branch antes do PR, contra o `PADROES.md`, o glossário e a tarefa ligada (e a spec) |
+| `revisor-de-codigo` | Revisa a branch contra o `PADROES.md`, o glossário e a tarefa ligada (e a spec). Obrigatório antes de abrir o PR, salvo em mudança mínima; a `github-mesclar-pr` confere que a revisão ou a dispensa está no PR |
 | `implementador` | Implementa uma tarefa só, com testes antes do código, sem decidir o que a tarefa não decidiu; não faz commit, devolve a prova de que funciona. Roda no Sonnet (`model: sonnet`); numa conversa em outro modelo de linguagem, a revisão do `revisor-de-codigo` vem de um modelo diferente |
 | `diagnosticador-de-repositorio` | Compara um repositório antigo com o que está escrito nele (padrões, glossário, ADRs, diagramas) e propõe tarefas de refatoração, na área pedida ou no repositório inteiro; não altera nada |
 | `revisor-de-texto` | Revisa capítulos de livro (`.qmd`): erros técnicos, fontes, estrutura, clareza, termos, português e leitura em tela pequena |

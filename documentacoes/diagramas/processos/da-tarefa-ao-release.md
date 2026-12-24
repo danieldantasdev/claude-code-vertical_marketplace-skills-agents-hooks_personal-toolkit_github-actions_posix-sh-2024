@@ -4,7 +4,7 @@
 - **Tipo:** processo
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `codigos-fontes/plugins/base/skills/`, `.github/workflows/publicar.yml`, `.github/workflows/modelo-publicar.yml`, `codigos-fontes/plugins/base/bin/plugin-atualizar`
-- **Última conferência:** 2026-12-23
+- **Última conferência:** 2026-12-24
 
 Este desenho começa com o repositório pronto. O planejamento de um livro inteiro, antes das tarefas de capítulo, está em [do tema às tarefas do livro](do-tema-as-tarefas-do-livro.md). O que vem antes está em [do repositório vazio à primeira tarefa](do-repositorio-vazio-a-primeira-tarefa.md); a conversa entre o Daniel, o Claude Code, as skills, os hooks e os agentes está em [ciclo de uma tarefa](../sequencias/ciclo-de-uma-tarefa-com-hooks-e-agentes.md), e o que cada hook bloqueia, em [hooks por momento](hooks-por-momento.md).
 
@@ -17,7 +17,7 @@ flowchart TD
     tarefa --> branch["Branch<br/>git-criar-branch"]
     branch --> codigo["Mudança com testes<br/>e documentação"]
     codigo --> commit["Commit<br/>git-criar-commit"]
-    commit --> pr["Pull request com Closes<br/>github-criar-pr"]
+    commit --> pr["Revisão de código e<br/>pull request com Closes<br/>github-criar-pr"]
     pr --> ci{"CI passa?"}
     ci -->|não| codigo
     ci -->|sim| conferencia{{"Daniel confere e pede o merge"}}
