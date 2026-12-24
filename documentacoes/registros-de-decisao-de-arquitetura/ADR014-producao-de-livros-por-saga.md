@@ -1,0 +1,36 @@
+# ADR014: Produção de livros por saga, com spec aprovada e verificação separada da escrita
+
+- **Situação:** Aceito
+- **Data:** 2026-12-23
+- **Tarefa:** #238
+
+## Contexto
+
+Os dois primeiros livros nasceram de decisões guardadas em conversas. Para produzir vários livros em sequência, cada sessão nova precisa saber o que o livro é, o que fica para outro volume e que fontes sustentam cada capítulo, sem reler conversas antigas. Os testes de livro conferem a forma (termos, citações, siglas), mas não dizem se uma data ou um nome está certo.
+
+## Opções consideradas
+
+1. **Uma sessão por saga, que escreve todos os volumes:** uma conversa só guarda o contexto, mas ela mistura muitos livros, cresce demais e perde os detalhes dos primeiros.
+2. **Uma sessão por volume, sem coordenação:** cada livro fica isolado, mas ninguém cuida das fronteiras entre volumes nem da ordem.
+3. **Uma sessão por saga, que coordena, e uma por volume, que escreve:** mais sessões para acompanhar, e o que uma sabe precisa estar em arquivo para a outra ler.
+4. **Ferramenta externa de desenvolvimento guiado por especificação:** traz um processo pronto, mas repete a entrevista, a spec e as tarefas que o plugin `base` já tem.
+
+## Decisão
+
+Opção 3. O caminho do livro é: spec aprovada pelo Daniel, fontes levantadas antes da escrita, uma tarefa por capítulo, verificação de fatos em contexto novo e versão final aprovada pelo Daniel. O `pesquisador-de-fontes` e o `verificador-de-fatos` são agentes separados, para que quem levanta a fonte não confira o próprio trabalho. As peças novas ficam no plugin `base`; a spec de cada livro é um arquivo no repositório dele, para o qual a issue-mãe aponta.
+
+A matemática, que pesa nos primeiros volumes, tem três partes: o formato da fórmula e as regras ficam no modelo de repositório `livro/quarto` (#250), o roteiro de escrita na skill `livro-escrever-matematica` (#251) e a conferência no agente `verificador-de-matematica` (#252). As regras não ficam na skill porque valem o tempo todo, para quem escreve e para quem revisa; o verificador de matemática é separado do de fatos porque refaz a conta e a demonstração, em vez de comparar com uma fonte.
+
+O livro novo nasce com as regras gerais que os livros do C# e do .NET aprenderam, levadas ao modelo de repositório (#253). Antes da leitura final do Daniel, o agente `revisor-do-livro-inteiro` (#254) lê o livro completo em contexto novo, porque os outros revisores olham um PR por vez e não comparam um capítulo com o outro.
+
+Isso troca, para os livros, a regra da `github-criar-spec` de que a spec concluída não vira documento no repositório. A tarefa #245 faz a troca para todos os repositórios, com o registro de decisão dela.
+
+## Consequências
+
+- Uma sessão nova retoma o livro pela spec e pelas tarefas, sem depender da memória de uma conversa.
+- O Daniel aprova em dois pontos fixos, a spec e a versão final, além de pedir cada merge.
+- As tarefas de capítulo levam `execução: com humano`, o que as tira do loop autônomo. Que o `implementador` não escreva capítulos é regra de uso, porque o rótulo não o impede.
+- Em PR que muda texto do livro (`.qmd`: capítulo, apêndice, introdução), salvo mudança mínima, o `verificador-de-fatos` e o `revisor-de-texto` são obrigatórios antes de abrir o PR, com o `verificador-de-matematica` entre os dois quando houver matemática, seguidos do `revisor-de-codigo`, que a tarefa #248 torna obrigatório em toda mudança que não seja mínima. Mudança em fórmula, conta ou demonstração nunca é mínima.
+- O verificador de fatos reduz o erro de fato, mas não alcança fonte impressa ou paga; essas ficam marcadas e com o Daniel.
+- Abrir sessões depende do aplicativo do Claude; fora dele, a skill entrega o texto para colar numa sessão nova.
+- Fica em aberto, para a tarefa #239, onde a lista das sagas é versionada, porque este repositório é público (ADR003).

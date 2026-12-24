@@ -4,9 +4,9 @@
 - **Tipo:** processo
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `.github/workflows/livro.yml`, `.github/workflows/changelog.yml`, `.github/workflows/publicar.yml`
-- **Última conferência:** 2026-12-21
+- **Última conferência:** 2026-12-23
 
-Os passos da ideia até o commit são os do [diagrama do repositório central](https://github.com/{{MARKETPLACE_REPO}}/blob/main/documentacoes/diagramas/processos/da-tarefa-ao-release.md); este desenho começa no pull request e mostra só o que o livro acrescenta: o CI do livro e a publicação do EPUB e do PDF.
+Os passos da ideia até o commit são os do [diagrama do repositório central](https://github.com/{{MARKETPLACE_REPO}}/blob/main/documentacoes/diagramas/processos/da-tarefa-ao-release.md); o planejamento do livro, da spec às tarefas de capítulo, está em [do tema às tarefas do livro](https://github.com/{{MARKETPLACE_REPO}}/blob/main/documentacoes/diagramas/processos/do-tema-as-tarefas-do-livro.md). Este desenho começa no pull request e mostra só o que o livro acrescenta: o CI do livro e a publicação do EPUB e do PDF.
 
 ```mermaid
 flowchart TD
