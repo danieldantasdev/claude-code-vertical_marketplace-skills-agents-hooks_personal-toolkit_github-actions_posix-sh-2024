@@ -925,7 +925,7 @@ passo=$(sed -n '/^7\. \*\*Verificação do texto do livro\*\*/,/^8\. \*\*Revisã
 ordem=$(printf '%s\n' "$passo" | sed -n 's/^   [1-3]\. `\([a-z-]*\)`.*/\1/p' | tr '\n' ' ')
 [ "$ordem" = "verificador-de-fatos verificador-de-matematica revisor-de-texto " ] || faltou="$faltou (ordem dos agentes: $ordem)"
 # shellcheck disable=SC2016 # crases do Markdown
-for frase in '(arquivo `.qmd`, `referencias.bib` ou figura de `codigos-fontes/figuras/`)' 'antes da revisão de código' 'o "não confere" e a "falta fonte"' 'marca como "bloqueia o PR" ou "deveria corrigir"' 'inclusive as da revisão de código' 'sempre que mudarem o texto, uma figura ou o `referencias.bib`' 'trocar um sinal já pede o `verificador-de-matematica`' '**Mudança mínima dispensa os três,**' 'Sem isso, não abrir o PR'; do
+for frase in '(arquivo `.qmd`, `referencias.bib` ou figura de `codigos-fontes/figuras/`)' 'antes da revisão de código' 'o "não confere" e a "falta fonte"' 'marca como "bloqueia o PR" ou "deveria corrigir"' 'A correção vem depois de os três lerem' 'uma segunda leitura, e só uma' 'do verificador cujo assunto a correção tocou' '"bloqueia o PR" ou "deveria corrigir", parar' 'parar e levar ao usuário' 'inclusive a pedida pela revisão de código' 'trocar um sinal já pede o `verificador-de-matematica`' '**Mudança mínima dispensa os três,**' 'Sem isso, não abrir o PR'; do
   printf '%s\n' "$passo" | grep -qF -- "$frase" || faltou="$faltou (github-criar-pr: $frase)"
 done
 livro=$(sed -n '/^## Num livro$/,/^## Regras$/p' $base/skills/github-criar-spec/SKILL.md)
@@ -937,9 +937,10 @@ printf '%s\n' "$passo" | grep -q '^8\. ' || faltou="$faltou (a verificação do 
 # shellcheck disable=SC2016 # crases do Markdown
 revisao=$(sed -n '/^## Revisão de código$/,/^## Antes de mesclar$/p' $base/skills/github-mesclar-pr/SKILL.md)
 # shellcheck disable=SC2016 # crases do Markdown
-for frase in '**Em livro,** PR que muda `.qmd`, `referencias.bib` ou figura' '(`verificador-de-fatos`, `verificador-de-matematica`, `revisor-de-texto`)' '("Verificação do texto do livro") antes do `revisor-de-codigo`' 'não vale nem como verificação nem como dispensa'; do
+for frase in '**Em livro,** PR que muda `.qmd`, `referencias.bib` ou figura' '(`verificador-de-fatos`, `verificador-de-matematica`, `revisor-de-texto`)' '("Verificação do texto do livro") antes do `revisor-de-codigo`' 'não vale nem como verificação nem como dispensa' 'passando a cada agente o commit que ele leu'; do
   printf '%s\n' "$revisao" | grep -qF -- "$frase" || faltou="$faltou (github-mesclar-pr: $frase)"
 done
+grep -qF 'Termine dizendo até que commit você leu' $base/agents/revisor-de-texto.md || faltou="$faltou (commit lido no revisor-de-texto)"
 antigas=$(git grep -nE 'previst.*#243|#243.*previst' -- "$base" documentacoes/diagramas README.md || true)
 [ -z "$antigas" ] || faltou="$faltou (ainda previsto em $antigas)"
 if [ -z "$faltou" ]; then ok "o fluxo de livro chama os três agentes na ordem e cria as tarefas do volume"; else falha "fluxo de livro:$faltou"; fi

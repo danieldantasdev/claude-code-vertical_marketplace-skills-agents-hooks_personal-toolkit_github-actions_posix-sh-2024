@@ -121,5 +121,45 @@ for shell in sh zsh; do
   confere "$(grep -cE 'X (PUT|DELETE)' "$REGISTRO")" 0 "$shell: sem o commit conferido, nem mescla nem apaga"
 done
 
+# A branch que o GitHub já apagou: o DELETE falha, e o bloco só segue com o PR mesclado
+cat >"$tmp/bin/gh" <<'FIM'
+#!/bin/sh
+printf '%s\n' "$*" >>"$REGISTRO"
+case "$*" in
+  *"-X DELETE"*) exit 1 ;;
+  *"--jq .merged"*) echo "$MESCLADO" ;;
+  *) echo ramo ;;
+esac
+FIM
+export MESCLADO
+{ echo "pr=7; dono_repo=dono/repo; conferido=abc"; cat "$tmp/merge.sh"; } >"$tmp/rodar.sh"
+for shell in sh zsh; do
+  command -v "$shell" >/dev/null 2>&1 || continue
+  for situacao in "true 0" "false 1"; do
+    MESCLADO=${situacao% *}
+    : >"$REGISTRO"
+    if "$shell" "$tmp/rodar.sh" >/dev/null 2>&1; then saiu=0; else saiu=1; fi
+    confere "$saiu$(grep -c -- '--jq .merged' "$REGISTRO")" "${situacao#* }1" "$shell: DELETE que falha, com merged=$MESCLADO"
+  done
+done
+
+# A limpeza, num clone de verdade, com a branch remota já apagada: termina sem erro e apaga a local
+sed -n '/^## Mesclar e limpar$/,/^## Tarefa e Project$/p' "$skill" |
+  awk '/^```sh$/ { n++; dentro = 1; next } /^```$/ { dentro = 0 } dentro && n == 2' >"$tmp/limpar.sh"
+git init -q --bare -b main "$tmp/da-limpeza.git"
+git clone -q "$tmp/da-limpeza.git" "$tmp/clone-da-limpeza" 2>/dev/null
+(
+  cd "$tmp/clone-da-limpeza" || exit 1
+  git -c user.email=a@b -c user.name=a commit -q --allow-empty -m inicio
+  git push -q origin HEAD:refs/heads/main 2>/dev/null
+  git switch -q -c tarefa
+) || true
+for shell in sh zsh; do
+  command -v "$shell" >/dev/null 2>&1 || continue
+  git -C "$tmp/clone-da-limpeza" branch -q -f tarefa main 2>/dev/null || true
+  if (cd "$tmp/clone-da-limpeza" && branch=tarefa "$shell" "$tmp/limpar.sh") >/dev/null 2>&1; then saiu=0; else saiu=1; fi
+  confere "$saiu$(git -C "$tmp/clone-da-limpeza" branch --list tarefa | grep -c .)" 00 "$shell: a limpeza com a branch remota já apagada"
+done
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

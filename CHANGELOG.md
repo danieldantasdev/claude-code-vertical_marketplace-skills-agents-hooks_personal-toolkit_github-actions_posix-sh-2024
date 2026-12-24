@@ -40,6 +40,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 - A skill `github-mesclar-pr` não marca como concluída a tarefa de um PR que só faz parte dela.
 
 ### Corrigido
+- A verificação do texto do livro tem critério de parada: uma segunda leitura só para quem pediu correção, e o que sobrar vai ao usuário. O `revisor-de-texto` diz o commit que leu.
+- A limpeza depois do merge funciona no repositório que já apaga a branch e com a sessão na `main`.
 - O comando `checagens-conferir` não acusa mais falha num PR verde quando duas execuções do mesmo workflow nascem no mesmo segundo (dois rótulos postos de uma vez): a mais recente passa a ser a que começou por último, e não a de maior id.
 - A skill `github-mesclar-pr` reconhece o último PR da milestone quando ele fecha também a issue-mãe, e não trata mais como último o PR que só faz parte da única tarefa aberta, o que publicaria a versão antes da hora.
 
