@@ -4,7 +4,7 @@
 - **Tipo:** processo
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `codigos-fontes/plugins/base/skills/github-adotar-repositorio/`, `codigos-fontes/plugins/base/skills/github-criar-repositorio/montar-kit.sh`, `codigos-fontes/plugins/base/agents/diagnosticador-de-repositorio.md`
-- **Última conferência:** 2026-12-22
+- **Última conferência:** 2026-12-24
 
 O caminho do repositório novo está em [do repositório vazio à primeira tarefa](do-repositorio-vazio-a-primeira-tarefa.md).
 

@@ -23,7 +23,7 @@ printf '%s\n' "Passos 1 e 2 da ${bt}github-criar-pr${bt}." >"$tmp/defeito-plural
 printf '%s\n' "Veja o passo 6 da skill github-criar-pr." >"$tmp/defeito-skill.md"
 printf '%s\n' "Veja o passo 4 do comando milestone-conferir." >"$tmp/defeito-comando.md"
 printf '%s\n' "Veja a etapa 3 da ${bt}github-criar-pr${bt}." "O passo 6 do fluxo." >"$tmp/limite.md"
-printf '%s\n' "A revisão é o passo Revisão opcional da ${bt}github-criar-pr${bt}." >"$tmp/acerto-nome.md"
+printf '%s\n' "A revisão é o passo Revisão de código da ${bt}github-criar-pr${bt}." >"$tmp/acerto-nome.md"
 printf '%s\n' "Preenchida no passo 3, com um item por tarefa." "O passo 7 de \"Antes de mesclar\" fecha a versão." "Veja o passo 1 do script abaixo." >"$tmp/acerto-interno.md"
 : >"$tmp/vazio.md"
 

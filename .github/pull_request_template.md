@@ -10,6 +10,10 @@ Closes #
 
 -
 
+## Revisão
+
+- (revisão de código até o commit `...`: o que foi corrigido e, do que não foi, o porquê; ou "dispensada", com o motivo; ou "ainda não feita", e o mantenedor a faz antes do merge)
+
 ## Porta sem volta
 
 - (o que um revert não desfaz, pelos tipos da skill `github-planejar-qa` e os exemplos do `PADROES.md`; com algo aqui, rótulo `revisão: porta sem volta`; apagar a seção se não houver)

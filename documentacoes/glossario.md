@@ -36,6 +36,8 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Sessão da saga | Conversa do Claude Code que coordena uma saga: escolhe o próximo volume com o Daniel, cuida das fronteiras entre volumes e abre as sessões dos volumes; não escreve capítulo (ADR014) | sessão centralizadora |
 | Sessão do volume | Conversa do Claude Code que planeja e escreve um volume, dentro do repositório dele, e devolve o andamento à sessão da saga (ADR014) | sessão do livro |
 | Leitura final | Última tarefa da milestone de um livro: o Daniel lê o livro completo e aprova a versão que vai a release | revisão final |
+| Revisão de código | Leitura de tudo o que a branch muda, texto inclusive, pelo agente `revisor-de-codigo`, em contexto novo e antes de abrir o PR; obrigatória, salvo em mudança mínima | revisão opcional |
+| Mudança mínima | A que só acerta a escrita, sem mudar o que o texto afirma nem o que alguém executa; dispensa as revisões, com o motivo escrito no PR (skill `github-criar-pr`) | mudança pequena, mudança trivial |
 | Verificação de fatos | Conferência de datas, nomes, números e citações de um capítulo pronto, na fonte e em contexto novo; não é a conferência de texto, que só olha a forma | checagem, fact-checking |
 | Verificação de matemática | Conferência das contas e das demonstrações de um texto pronto, refeitas em contexto novo; não compara com fonte, que é a verificação de fatos | revisão matemática |
 | Entrevista | Conversa em que o agente pergunta, uma questão por vez e com resposta recomendada, até não sobrar decisão aberta (skill `alinhamento-entrevistar-mudanca`) | grill |

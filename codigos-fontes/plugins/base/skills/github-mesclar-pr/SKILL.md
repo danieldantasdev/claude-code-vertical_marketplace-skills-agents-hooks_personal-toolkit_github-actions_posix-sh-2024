@@ -7,7 +7,7 @@ description: Mescla um Pull Request no padrão do Daniel e fecha o ciclo - apaga
 
 Só rodar com pedido explícito do usuário para mesclar aquele PR. "Ficou bom" não é pedido de merge: perguntar.
 
-## Antes de mesclar
+## Preparar
 
 Todo o fluxo usa a API REST (`gh api`), nunca `gh pr view`, `gh pr checks`, `gh pr merge` nem `gh pr edit`: esses comandos usam o GraphQL, cujo limite de requisições estoura e bloqueia o merge (ocorreu em 18/12/2026).
 
@@ -15,9 +15,33 @@ Todo o fluxo usa a API REST (`gh api`), nunca `gh pr view`, `gh pr checks`, `gh 
 dono_repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
 ```
 
+## Revisão de código
+
+Vem primeiro, porque pode gerar commit, e o CI só vale para o último. Ler a seção "Revisão" do PR (`gh api "repos/$dono_repo/pulls/$pr" --jq .body`), que traz uma destas coisas:
+
+- **o commit revisado e o destino dos achados:** ver o que entrou depois dele. O `range-diff` compara as mudanças, e não os códigos dos commits, e por isso serve também depois de um rebase ou de juntar a base na branch:
+  ```sh
+  revisado=   # o commit escrito na seção "Revisão"
+  base=$(gh api "repos/$dono_repo/pulls/$pr" --jq .base.ref)
+  git fetch -q origin "+refs/heads/${base}:refs/remotes/origin/${base}" "+refs/pull/${pr}/head:refs/remotes/pr/${pr}"
+  git range-diff "origin/$base" "${revisado:?falta o commit revisado}" "pr/$pr"
+  git log --merges --remerge-diff "$revisado..pr/$pr" --not "origin/$base"
+  git rev-parse "pr/$pr"   # o commit conferido, que o merge exige
+  ```
+  No `range-diff`, `=` é commit já revisado (figura ou outro arquivo binário trocado num commit reescrito também sai como `=`: conferir com `git diff --stat "$revisado" "pr/$pr"`); `>` é novo e `!` mudou: ler cada um com `git show`, porque o título não diz tudo. `<` é commit revisado que saiu da branch: ver o que se perdeu, que pode ser a correção de um achado. No segundo comando, só o merge que mostra diff, por conflito resolvido à mão, conta como novo. Sem revisão só passam a correção de um achado e o fechamento da versão. Commit revisado que o git não encontra: a revisão não vale.
+- **a dispensa com o motivo:** conferir contra o diff se é mudança mínima (skill `github-criar-pr`, "Revisão de código") ou se foi o usuário que dispensou.
+
+**Rodar o agente `revisor-de-codigo` agora**, com a branch do PR em uso, em todo PR de quem não é o usuário (a seção escrita pelo autor de fora não vale como revisão nem como dispensa) e, nos demais, quando a seção faltar, estiver com o texto do modelo ou disser "ainda não feita" (PR do loop autônomo, do Dependabot ou de quem contribui de fora), quando a dispensa não couber ou quando houver commit sem revisão. Tratar os achados como na `github-criar-pr`, enviar as correções e escrever a seção. Na branch de outra pessoa, mostrar os achados ao usuário em vez de corrigir. Achado que bloqueia, sem correção nem o sim do usuário, impede o merge.
+
+O PR do loop autônomo está em rascunho à espera desta revisão: com ela feita e os achados tratados, `gh pr ready "$pr"` (só existe no GraphQL).
+
+Commit novo na branch em qualquer passo abaixo, fora o que fecha a versão, volta para esta seção e depois para o CI.
+
+## Antes de mesclar
+
 1. Conferir o PR: `gh api "repos/$dono_repo/pulls/$pr" --jq '{state, draft, mergeable, base: .base.ref, head: .head.ref, sha: .head.sha, milestone: .milestone.title}'`.
    - `state` igual a `open`, `draft` falso, `mergeable` verdadeiro;
-   - `base` é a branch padrão.
+   - `base` é a branch padrão. Guardar a branch do PR: `branch=$(gh api "repos/$dono_repo/pulls/$pr" --jq .head.ref)`.
 2. CI verde: repetir o comando abaixo a cada 30 segundos enquanto ele sair com 3; com 0 seguir; com 1 ou 2 parar. Ele olha só a execução **mais recente** de cada checagem, por nome: o workflow `changelog` cancela a execução anterior a cada rótulo posto no PR, então os `check-runs` do commit trazem `cancelled` antigos junto dos `success` novos, e esses não contam.
    ```sh
    checagens-conferir --pr "$pr"
@@ -72,10 +96,11 @@ dono_repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
 
 ```sh
 branch=$(gh api "repos/$dono_repo/pulls/$pr" --jq .head.ref)
-gh api -X PUT "repos/$dono_repo/pulls/$pr/merge" -f merge_method=merge
-gh api -X DELETE "repos/$dono_repo/git/refs/heads/$branch"
+gh api -X PUT "repos/$dono_repo/pulls/$pr/merge" -f merge_method=merge -f sha="${conferido:?falta o commit conferido}" &&
+  gh api -X DELETE "repos/$dono_repo/git/refs/heads/$branch"
 ```
 
+- `conferido` é o código completo do último commit que passou pela "Revisão de código" ou, se a versão foi fechada, o do commit que a fecha. Se a branch andou depois disso, a API recusa o merge e a branch fica: não rodar o resto e voltar à "Revisão de código".
 - `merge_method=merge` mantém os commits do padrão `{tipo}({escopo}): mensagem` no histórico da main.
 - A API não apaga a branch sozinha: o `DELETE` a apaga no GitHub, e a limpeza abaixo apaga a local e deixa o clone na main atualizada:
 
@@ -121,7 +146,7 @@ Depois de fechar a milestone, sugerir ao usuário a skill `github-fazer-retrospe
 
 ## Regras
 
-- Nunca mesclar sem pedido explícito, com CI vermelho, em rascunho ou com checklist da tarefa ou do PR sem conferir, nem com o CHANGELOG sem a mudança (salvo rótulo `sem changelog`).
+- Nunca mesclar sem pedido explícito, com CI vermelho, em rascunho ou com checklist da tarefa ou do PR sem conferir, sem a revisão de código ou a dispensa escrita no PR, nem com o CHANGELOG sem a mudança (salvo rótulo `sem changelog`).
 - Nunca enviar direto para a main nem usar `--admin` para pular regras.
 - Versões seguem SemVer: `vMAIOR.MENOR.CORREÇÃO`. Mudança que quebra quem usa os workflows ou o plugin sobe a MAIOR.
 - Devolver ao usuário: link do PR mesclado, confirmação de que a branch foi apagada (remota e local) e, se houve, a tag e o link do release criados pelo workflow `publicar` e, no repositório central, o resultado do `plugin-atualizar`.
