@@ -13,6 +13,11 @@ Toda branch nasce de uma tarefa. A tarefa é uma issue do repositório, sempre c
 - Project: cada repositório tem o seu, ligado a ele; o número também está no `CLAUDE.md` (linha `GitHub Project: <número>`). O `projeto-atualizar-tarefa` encontra o Project pelo vínculo com o repositório, sem precisar de `--projeto`. Se o repositório não tiver Project (`gh repo view --json projectsV2`), criar um com `projeto-criar --repo <dono/repositorio>` e anotar o número no `CLAUDE.md`.
 - Rótulos padrão no repositório. Se faltarem (`gh label list` sem os rótulos `situação: ...` e `área: ...`), aplicar com `sh "${CLAUDE_PLUGIN_ROOT}/skills/github-criar-repositorio/aplicar-rotulos.sh" <dono/repositorio> <conjunto>`, em que o conjunto é o modelo do repositório (`backend/dotnet`, `frontend/node`, `livro/quarto`, `sem-tipo` (repositório criado sem `--tipo`) ou `repositorio-central`).
 
+## Antes de montar
+
+- **Pedido vago, ou maior que uma mudança pequena:** começar pela skill `alinhamento-entrevistar-mudanca`, que fecha as decisões e volta para cá ou segue para a `github-criar-spec`. Não repetir a entrevista quando o pedido já vem decidido (dela, de uma spec, de uma retrospectiva ou da própria conversa) nem quando o usuário a dispensar.
+- **Erro (`bugfix` ou `hotfix`):** antes de criar a tarefa, fazer a parte "Reproduzir" da skill `codigo-diagnosticar-erro` e pôr a reprodução no corpo; o teste, a causa e a correção vêm depois, na branch. Não deu para reproduzir: a tarefa leva o relato, e o primeiro item de "O que fazer" é a reprodução. Erro só de escrita, sem nada para rodar, dispensa.
+
 ## Tipos
 
 O tipo define o prefixo do título, o tipo de issue e o primeiro trecho da branch:

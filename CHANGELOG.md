@@ -9,8 +9,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 - Diagrama `quem-chama-cada-skill-e-agente`: que skill ou regra chama cada skill e cada agente do plugin, e quais ainda ninguém chama.
 - Pasta `documentacoes/especificacoes/`, com a spec da produção de livros em escala como primeiro arquivo.
 - Campos de issue "Modelo sugerido" e "Esforço de raciocínio": as skills `github-criar-tarefa` e `github-criar-spec` propõem os dois, com o motivo, por uma tabela de critério, e o `issue-definir-campos` (`--modelo-sugerido`, `--raciocinio` e `--motivo`) os grava no campo e na primeira linha do descritivo. A primeira tarefa de um repositório novo já sai com eles. É sugestão: o GitHub não troca o modelo da sessão.
+- Comando `usos-contar`: diz quantas vezes cada skill e cada agente do plugin foi chamado entre duas versões, pelas conversas guardadas na máquina, sem copiar o conteúdo delas. A `github-fazer-retrospectiva` o usa para apontar o que devia ter entrado e não entrou.
+- Regra de arquitetura que reprova o PR com skill ou agente que ninguém chama (`conferir-chamadas.sh`).
 
 ### Alterado
+- Cada skill e cada agente passa a ter um ponto do fluxo que o chama: a `github-criar-tarefa` manda o pedido vago ou grande para a entrevista e o erro para o diagnóstico; a `git-criar-branch` oferece o `implementador` em tarefa `execução: autônoma` e começa o erro pela reprodução; a entrevista oferece o protótipo; a spec e o PR passam o termo novo pelo glossário; e o `CLAUDE.md` global manda oferecer a passagem de contexto em conversa longa. Falta o `revisor-de-texto`, que tem a sua tarefa.
+- A `github-mesclar-pr` não mescla PR que muda comportamento sem o plano de QA executado ou a dispensa do usuário, escrita com o motivo.
 - O modelo sugerido e o esforço de raciocínio da tarefa passam a valer: a `git-criar-branch` põe a sessão neles antes da primeira edição, ou diz o que escolher em `/model` e `/effort` quando não consegue trocar. O comando novo `tarefa-ler-sugestao` lê a sugestão.
 - O `tarefas-executar` escolhe a tarefa da volta por Prioridade e número, antes de abrir o container, e abre o Claude Code com o modelo de linguagem e o esforço de raciocínio que ela sugere. Volta que falha não trava mais a fila: a tarefa é anotada e o loop segue para a próxima.
 - O agente `implementador` deixa de rodar sempre no Sonnet e recebe o que a tarefa sugere; o `revisor-de-codigo` passa a rodar sempre no Opus com esforço de raciocínio alto.

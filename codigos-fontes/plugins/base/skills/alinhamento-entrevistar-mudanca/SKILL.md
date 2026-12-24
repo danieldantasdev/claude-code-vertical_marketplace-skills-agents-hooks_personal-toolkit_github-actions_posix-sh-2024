@@ -18,7 +18,8 @@ Quem decide o que ninguém escreveu é quem implementa, e o agente decide mal se
 - Uma pergunta por mensagem, numerada, com a **resposta recomendada** e o motivo em uma frase. O usuário pode só dizer "sim".
 - Seguir a árvore de decisões: uma resposta pode abrir perguntas novas; uma pergunta que deixou de importar sai.
 - Casos de borda, o que fica fora e o que não tem volta (licença, visibilidade, migração, publicação) entram nas perguntas.
-- Se a resposta depender de outra pessoa, de pesquisa ou de um protótipo, anotar como pergunta aberta e seguir com as outras.
+- Pergunta que só vendo ou rodando dá para decidir (uma tela, um layout, uma capa, o comportamento de uma API): oferecer a skill `alinhamento-criar-prototipo`, seguir com as outras e voltar a ela com a variante escolhida. Oferta recusada: a pergunta fica aberta.
+- Se a resposta depender de outra pessoa ou de pesquisa, anotar como pergunta aberta e seguir com as outras.
 - O usuário conduz: pode parar, pular ou pedir para ir direto ao código.
 
 ## Enquanto pergunta
@@ -39,6 +40,6 @@ A mesma entrevista vale para um capítulo ou uma seção: público e pré-requis
 
 ## Regras
 
-- Nenhum plano, código ou texto final antes de o usuário dizer que a entrevista acabou.
+- Nenhum plano, código ou texto final antes de o usuário dizer que a entrevista acabou. O protótipo que ele aceitou é a exceção: é descartável e só serve para responder à pergunta.
 - Nunca inventar a resposta de uma pergunta aberta: ela fica aberta no resumo.
 - Tudo em português.

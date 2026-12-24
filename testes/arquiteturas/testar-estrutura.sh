@@ -638,5 +638,35 @@ frente $base/agents/implementador.md | grep -qE '^(model|effort):' && faltou="$f
 [ "$(frente $base/agents/revisor-de-codigo.md | grep -cE '^(model: opus|effort: high)$')" -eq 2 ] || faltou="$faltou (modelo e esforço do revisor-de-codigo)"
 if [ -z "$faltou" ]; then ok "a sugestão de modelo da tarefa é aplicada ao começar"; else falha "aplicação do modelo sugerido:$faltou"; fi
 
+# 45. Nenhuma skill e nenhum agente fica solto: a tabela do quem-chama-cada-skill-e-agente bate com o plugin (conferir-chamadas.sh, com teste próprio), e a chamada está no passo em que é seguida, e não só citada
+faltou=""
+chamadas=$(sh codigos-fontes/workflows/conferir-chamadas.sh . 2>&1) || faltou="$faltou (tabela: $chamadas)"
+[ -f testes/unitarios/testar-conferir-chamadas.sh ] || faltou="$faltou (teste do conferir-chamadas.sh)"
+[ -f testes/unitarios/testar-usos-contar.sh ] || faltou="$faltou (teste do usos-contar)"
+trecho() { sed -n "/$2/,/$3/p" "$base/skills/$1/SKILL.md"; }
+exige() { # skill, começo e fim do trecho e a frase que ele precisa ter
+  trecho "$1" "$2" "$3" | grep -qF -- "$4" || faltou="$faltou ($1: $4)"
+}
+# shellcheck disable=SC2016 # crases do Markdown
+{
+  exige git-criar-branch '^7\. ' '^8\. ' '`execução: autônoma`: oferecer ao usuário o agente `implementador`'
+  exige git-criar-branch '^9\. ' '^## ' 'Tarefa `bugfix` ou `hotfix`: seguir a skill `codigo-diagnosticar-erro`'
+  exige github-criar-tarefa '^## Antes de montar' '^## Tipos' 'começar pela skill `alinhamento-entrevistar-mudanca`'
+  exige github-criar-tarefa '^## Antes de montar' '^## Tipos' 'fazer a parte "Reproduzir" da skill `codigo-diagnosticar-erro`'
+  exige alinhamento-entrevistar-mudanca '^## Como perguntar' '^## Enquanto pergunta' 'oferecer a skill `alinhamento-criar-prototipo`'
+  exige github-criar-spec '^## 1\. ' '^## 2\. ' 'passa pela skill `documentacao-manter-glossario` agora, antes de existir tarefa que o repita'
+  exige github-criar-pr '^5\. ' '^6\. ' 'usar a skill `documentacao-manter-glossario`'
+  exige github-criar-pr '^8\. ' '^## ' 'já escrita pela skill `github-planejar-qa` se o PR muda comportamento'
+  exige github-mesclar-pr '^3\. Conversas' '^4\. ' 'Faltando, **não seguir**'
+  exige github-mesclar-pr '^3\. Conversas' '^4\. ' 'Só ele dispensa o plano, e a dispensa vai para a seção antes do merge, com o motivo'
+  exige github-mesclar-pr '^## Regras' '^não há$' 'sem o plano de QA executado ou a dispensa escrita em PR que muda comportamento'
+  exige github-fazer-retrospectiva '^## 2\. Contar os usos' '^## 3\. ' 'usos-contar --versao "${milestone%% *}"'
+  exige github-fazer-retrospectiva '^## 2\. Contar os usos' '^## 3\. ' 'não concluir nada dos zeros'
+  sed -n '/^## Fluxo de trabalho/,/^## O que nunca/p' codigos-fontes/claude-md/CLAUDE.md | grep -qF 'oferecer a skill `sessao-criar-passagem`' || faltou="$faltou (passagem no CLAUDE.md global)"
+}
+antigas=$(git grep -lE 'previst[oa],? (em )?#249' -- "$base" documentacoes README.md PADROES.md || true)
+[ -z "$antigas" ] || faltou="$faltou (marca antiga em $antigas)"
+if [ -z "$faltou" ]; then ok "cada skill e cada agente tem quem o chame, ou a tarefa que o liga"; else falha "skill ou agente solto:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

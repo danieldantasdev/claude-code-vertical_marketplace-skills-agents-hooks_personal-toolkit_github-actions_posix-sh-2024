@@ -9,7 +9,7 @@ Só rodar com pedido explícito do usuário para mesclar aquele PR. "Ficou bom" 
 
 ## Preparar
 
-Todo o fluxo usa a API REST (`gh api`), nunca `gh pr view`, `gh pr checks`, `gh pr merge` nem `gh pr edit`: esses comandos usam o GraphQL, cujo limite de requisições estoura e bloqueia o merge (ocorreu em 18/12/2026).
+Todo o fluxo usa a API REST (`gh api`), nunca `gh pr view`, `gh pr checks`, `gh pr merge` nem `gh pr edit`: esses comandos usam o GraphQL, cujo limite de requisições estoura e bloqueia o merge (ocorreu em 18/12/2026). A exceção é ler `closingIssuesReferences`, que a REST não tem.
 
 ```sh
 dono_repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
@@ -51,7 +51,7 @@ Commit novo na branch em qualquer passo abaixo, fora o que fecha a versão, volt
    - saída 1: alguma terminou de outro jeito (`failure`, `cancelled`, `timed_out`...); parar e avisar, mostrando as linhas que o comando imprimiu. Se a mais recente de uma checagem está `cancelled` porque um rótulo recém-posto a substituiu e a nova execução ainda não apareceu, repetir o comando uma vez depois de uns 30 segundos antes de avisar;
    - saída 2: o comando não conseguiu ler as checagens (sem `gh` ou `jq`, API fora do ar); não tratar como verde, avisar o usuário. Enquanto o comando não está no PATH: `sh codigos-fontes/plugins/base/bin/checagens-conferir --pr "$pr"` num clone do repositório central.
 3. Conversas de revisão resolvidas e descrição do PR atualizada com tudo o que entrou. PR com o rótulo `revisão: porta sem volta`: confirmar com o Daniel que ele leu a seção "Porta sem volta" antes de mesclar.
-   PR que muda comportamento: ler a seção "Como testar" (`gh api "repos/$dono_repo/pulls/$pr" --jq .body`). Ela diz o que o ensaio ou o teste manual **mostrou**; só teste automatizado, ou um plano ainda não executado, não vale. Faltando, avisar o usuário antes de mesclar e oferecer o ensaio ou o plano da skill `github-planejar-qa`; mesclar assim só com o sim dele, e com o motivo escrito no PR. Repositório de ensaio no GitHub é criado e apagado com a confirmação dele.
+   PR que muda comportamento: ler a seção "Como testar" (`gh api "repos/$dono_repo/pulls/$pr" --jq .body`). Ela traz o plano da skill `github-planejar-qa` (cenários com o resultado esperado e critério de aceite) e diz o que o ensaio ou o teste manual **mostrou**; só teste automatizado, ou um plano ainda não executado, não vale. Faltando, **não seguir**: avisar o usuário antes de mesclar, escrever o plano com a skill, executá-lo e completar a seção; o que só o usuário consegue testar, pedir a ele. Só ele dispensa o plano, e a dispensa vai para a seção antes do merge, com o motivo (`Plano de QA dispensado: motivo`). Repositório de ensaio no GitHub é criado e apagado com a confirmação dele.
 4. **O que o PR fecha**: `gh pr view "$pr" --json closingIssuesReferences --jq '[.closingIssuesReferences[].number]'`. Com a tarefa ainda incompleta (itens do checklist sem fazer, PR que é só uma parte) e ela na lista, desligar a branch (skill `git-criar-branch`, "PR que só faz parte da tarefa") antes de mesclar; senão o merge fecha a tarefa.
 5. **Checklists marcados, sempre**: na descrição da tarefa (`O que fazer`) e na do PR, todo item feito fica `- [x]`. Ler os itens e conferir cada um contra o que entrou no PR:
    - item feito: marcar;
@@ -146,7 +146,7 @@ Depois de fechar a milestone, sugerir ao usuário a skill `github-fazer-retrospe
 
 ## Regras
 
-- Nunca mesclar sem pedido explícito, com CI vermelho, em rascunho ou com checklist da tarefa ou do PR sem conferir, sem a revisão de código ou a dispensa escrita no PR, nem com o CHANGELOG sem a mudança (salvo rótulo `sem changelog`).
+- Nunca mesclar sem pedido explícito, com CI vermelho, em rascunho ou com checklist da tarefa ou do PR sem conferir, sem a revisão de código ou a dispensa escrita no PR, sem o plano de QA executado ou a dispensa escrita em PR que muda comportamento, nem com o CHANGELOG sem a mudança (salvo rótulo `sem changelog`).
 - Nunca enviar direto para a main nem usar `--admin` para pular regras.
 - Versões seguem SemVer: `vMAIOR.MENOR.CORREÇÃO`. Mudança que quebra quem usa os workflows ou o plugin sobe a MAIOR.
 - Devolver ao usuário: link do PR mesclado, confirmação de que a branch foi apagada (remota e local) e, se houve, a tag e o link do release criados pelo workflow `publicar` e, no repositório central, o resultado do `plugin-atualizar`.
