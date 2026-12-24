@@ -36,7 +36,7 @@ Livro sem matemática: escrever "Sem matemática" e apagar o resto da seção e,
 
 ## Partes e capítulos
 
-Um bloco por capítulo, na ordem de leitura. Nas fontes, dar a chave do `referencias.bib` ou o endereço e dizer o que cada uma sustenta e se foi lida; a não lida fica marcada como "não li".
+Um bloco por capítulo, na ordem de leitura. Nas fontes, dar a chave do `referencias.bib` ou o endereço e dizer o que cada uma sustenta e se foi lida; a lida em parte diz qual parte, e a não lida fica marcada como "não li". O agente `pesquisador-de-fontes` faz esse levantamento.
 
 ### Parte: (preencher)
 
