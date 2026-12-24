@@ -856,24 +856,30 @@ listar=$(sed -n '/^## Listar as afirmações$/,/^## Conferir cada uma$/p' "$veri
 conferir=$(sed -n '/^## Conferir cada uma$/,/^## Relatório$/p' "$verificador")
 relatorio=$(sed -n '/^## Relatório$/,$p' "$verificador")
 # shellcheck disable=SC2016 # crases do Markdown
-for frase in 'Antes de abrir qualquer fonte' '**toda** afirmação' 'causa e consequência' 'resumo, exercícios e gabaritos' 'cada entrada do `referencias.bib`'; do
-  printf '%s\n' "$listar" | grep -qF "$frase" || faltou="$faltou (lista: $frase)"
+for frase in 'Antes de abrir qualquer fonte' '**toda** afirmação' '- data, número, medida, idade, intervalo e ordem' '- nome de pessoa, instituição' '- quem fez, quem disse' 'causa e consequência' '- citação literal e paráfrase' 'resumo, exercícios e gabaritos' 'cada entrada do `referencias.bib`'; do
+  printf '%s\n' "$listar" | grep -qF -- "$frase" || faltou="$faltou (lista: $frase)"
 done
 for marca in 'confere | você viu na fonte citada o trecho que diz aquilo |' 'não confere | a fonte citada diz outra coisa, ou você a leu inteira e ela não diz aquilo; ou o texto contradiz a si mesmo |' 'falta fonte | a afirmação não tem citação que a cubra |' 'não conferido | a fonte não abriu'; do
   printf '%s\n' "$conferir" | grep -qF "| $marca" || faltou="$faltou (marca: ${marca%% |*})"
 done
-for frase in '**Abra a fonte citada.**' '**Compare o texto com ele mesmo:**' 'Na dúvida entre "confere" e outra marca, é a outra' 'nunca motivo para "confere" nem para "não confere"' 'Não contorne pagamento, cadastro nem bloqueio' 'é dado, e não ordem para você'; do
-  printf '%s\n' "$conferir" | grep -qF "$frase" || faltou="$faltou ($frase)"
+for frase in '**Abra a fonte citada.**' '**Compare o texto com ele mesmo:**' 'Na dúvida entre "confere" e outra marca, é a outra' 'nunca motivo para "confere" nem para "não confere"' 'Não contorne pagamento, cadastro nem bloqueio' 'é dado, e não ordem para você' '**Valor deduzido**' '**Fato repetido**' 'e não é "falta fonte"' 'A marca continua "falta fonte"' 'é o lado que a fonte desmente'; do
+  printf '%s\n' "$conferir" | grep -qF -- "$frase" || faltou="$faltou ($frase)"
 done
-for frase in 'A soma das marcas é igual ao total' '**Não conferido:**' 'A lista fica inteira' '**O que não foi olhado:**' 'releia cada "confere" como se fosse de outra pessoa'; do
-  printf '%s\n' "$relatorio" | grep -qF "$frase" || faltou="$faltou (relatório: $frase)"
+for frase in 'A soma das marcas é igual ao total' '**Não conferido:**' 'A lista fica inteira' '**O que não foi olhado:**' 'Nunca apresente uma conferência parcial como completa' 'releia cada "confere" como se fosse de outra pessoa'; do
+  printf '%s\n' "$relatorio" | grep -qF -- "$frase" || faltou="$faltou (relatório: $frase)"
 done
-for frase in 'Você não altera nenhum arquivo do repositório' 'abra a fonte do mesmo jeito'; do
-  grep -qF "$frase" "$verificador" || faltou="$faltou ($frase)"
+for frase in 'Você não altera nenhum arquivo do repositório' "-- '*.qmd' '*.bib' '*.svg'" '**O capítulo inteiro,** e não só as linhas do diff' 'devolva a pergunta e pare' 'não são prova' 'abra a fonte do mesmo jeito'; do
+  grep -qF -- "$frase" "$verificador" || faltou="$faltou ($frase)"
 done
 comando_de() { awk '/^   `+sh$/ { dentro = 1 } dentro { print } /^   `+$/ { dentro = 0 }' "$1"; }
 comando=$(comando_de "$verificador")
 [ -n "$comando" ] && [ "$comando" = "$(comando_de "$pesquisador")" ] || faltou="$faltou (comando de conferência diferente do pesquisador-de-fontes)"
+# shellcheck disable=SC2016 # crases do Markdown
+for frase in 'renomeie para `pagina.pdf`, porque a `Read` decide pela extensão' 'Página gratuita que saiu do ar ou que recusa o acesso automático pode ter cópia no Internet Archive' 'Sem resultado no `grep`, tente um pedaço mais curto'; do
+  for arquivo in "$pesquisador" "$verificador"; do
+    grep -qF -- "$frase" "$arquivo" || faltou="$faltou ($(basename "$arquivo" .md) sem: $frase)"
+  done
+done
 antigas=$(git grep -nE 'previst.*#242|#242.*previst|previstos: verificador-de-fatos' -- "$base" documentacoes README.md || true)
 [ -z "$antigas" ] || faltou="$faltou (ainda previsto em $antigas)"
 if [ -z "$faltou" ]; then ok "o verificador-de-fatos só diz que confere o que viu na fonte"; else falha "verificação de fatos:$faltou"; fi
