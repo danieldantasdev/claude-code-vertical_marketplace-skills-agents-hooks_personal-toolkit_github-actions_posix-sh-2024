@@ -562,5 +562,28 @@ for arquivo in $base/skills/github-criar-pr/SKILL.md .github/pull_request_templa
 done
 if [ -z "$faltou" ]; then ok "a spec é um arquivo versionado, lido e conferido pelas skills, agentes e modelos"; else falha "specs versionadas (ADR015):$faltou"; fi
 
+# 42. Toda tarefa sugere o modelo de linguagem e o esforço de raciocínio: a tabela de critério fica só na github-criar-tarefa, com opções que a conta tem, e a github-criar-spec a cita
+faltou=""
+tarefa=$base/skills/github-criar-tarefa/SKILL.md
+spec=$base/skills/github-criar-spec/SKILL.md
+criterio=$(sed -n '/^## Modelo sugerido e esforço de raciocínio/,/^## Passos/p' "$tarefa")
+linhas=$(printf '%s\n' "$criterio" | grep '^| ' | sed '1,2d')
+[ -n "$linhas" ] || faltou="$faltou (tabela de critério)"
+printf '%s\n' "$linhas" | grep -vqE '\| (Fable|Opus|Sonnet|Haiku) \| (Baixo|Médio|Alto|Extra|Máximo) \|$' && faltou="$faltou (linha da tabela com valor que a conta não tem)"
+printf '%s\n' "$criterio" | grep -qF 'o GitHub não troca o modelo da sessão' || faltou="$faltou (aviso de que é sugestão)"
+passos=$(sed -n '/^## Passos/,/^## Regras/p' "$tarefa")
+printf '%s\n' "$passos" | grep -qF 'com o modelo sugerido, o esforço de raciocínio e o motivo, e esperar a confirmação' || faltou="$faltou (confirmação na github-criar-tarefa)"
+# shellcheck disable=SC2016 # variáveis do comando documentado, não deste script
+printf '%s\n' "$passos" | grep -qF -- '--modelo-sugerido "$modelo" --raciocinio "$raciocinio" --motivo "$motivo"' || faltou="$faltou (comando na github-criar-tarefa)"
+propor=$(sed -n '/^## 3\. Propor as tarefas/,/^## 4\. /p' "$spec")
+# shellcheck disable=SC2016 # crases do Markdown
+printf '%s\n' "$propor" | grep -qF 'pela tabela de "Modelo sugerido e esforço de raciocínio" da skill `github-criar-tarefa`' || faltou="$faltou (citação da tabela na github-criar-spec)"
+criar=$(sed -n '/^## 4\. Criar as tarefas/,/^## Num livro/p' "$spec")
+printf '%s\n' "$criar" | grep -qF 'o modelo sugerido e o esforço de raciocínio confirmados na lista (no campo e no descritivo)' || faltou="$faltou (gravação na github-criar-spec)"
+printf '%s\n' "$criar" | grep -qF 'Partir do corpo que está no GitHub' || faltou="$faltou (corpo da issue-mãe na github-criar-spec)"
+outras=$(grep -rlE '\| (Fable|Opus|Sonnet|Haiku) \| (Baixo|Médio|Alto|Extra|Máximo) \|$' $base README.md documentacoes | grep -vxF "$tarefa" || true)
+[ -z "$outras" ] || faltou="$faltou (critério repetido em $outras)"
+if [ -z "$faltou" ]; then ok "as skills de tarefa e de spec sugerem modelo de linguagem e esforço de raciocínio"; else falha "sugestão de modelo nas tarefas:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

@@ -64,3 +64,7 @@ campo Effort "Esforço" "Esforço relativo para concluir a tarefa" SINGLE_SELECT
 campo "Start date" "Data de início" "Data em que o trabalho começa" DATE ""
 campo "Target date" "Data de entrega" "Data prevista para concluir a tarefa" DATE ""
 campo "" "Estimativa (horas)" "Horas previstas para concluir a tarefa" NUMBER ""
+campo "" "Modelo sugerido" "Família do modelo de linguagem que vale a pena usar na tarefa, sem a versão" SINGLE_SELECT \
+  '{name:"Fable",color:PURPLE,priority:1},{name:"Opus",color:BLUE,priority:2},{name:"Sonnet",color:GREEN,priority:3},{name:"Haiku",color:GRAY,priority:4}'
+campo "" "Esforço de raciocínio" "Quanto o modelo de linguagem deve pensar; o tamanho do trabalho fica no Esforço" SINGLE_SELECT \
+  '{name:"Máximo",color:PINK,priority:1},{name:"Extra",color:RED,priority:2},{name:"Alto",color:ORANGE,priority:3},{name:"Médio",color:YELLOW,priority:4},{name:"Baixo",color:GREEN,priority:5}'

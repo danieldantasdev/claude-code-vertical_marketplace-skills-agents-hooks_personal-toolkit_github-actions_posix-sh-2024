@@ -34,18 +34,36 @@ O tipo de issue Tarefa fica para trabalho que não vira código nem documento, c
 | Item | Regra |
 | --- | --- |
 | Título | `{tipo}: resumo no presente, 3ª pessoa`, por exemplo `docs: escreve o capítulo 3 sobre ponteiros` |
-| Corpo | Seções `## Objetivo`, `## O que fazer` (lista de `- [ ]`), `## Critério de pronto` e, se houver, `## Referências` |
+| Corpo | Seções `## Objetivo`, `## O que fazer` (lista de `- [ ]`), `## Critério de pronto` e, se houver, `## Referências`. A linha do modelo sugerido, acima delas, é o comando `issue-definir-campos` que escreve: não a pôr no arquivo do corpo |
 | Responsável | Sempre o Daniel: `--assignee @me` |
 | Tipo de issue | Pela tabela acima |
-| Campos de issue | Prioridade (Urgente, Alta, Média, Baixa), Esforço (Alto, Médio, Baixo), Data de início, Data de entrega e Estimativa (horas). São campos da conta e aparecem em todos os repositórios |
+| Campos de issue | Prioridade (Urgente, Alta, Média, Baixa), Esforço (Alto, Médio, Baixo), Data de início, Data de entrega, Estimativa (horas), Modelo sugerido e Esforço de raciocínio (os dois pela tabela de "Modelo sugerido e esforço de raciocínio"). São campos da conta e aparecem em todos os repositórios |
 | Rótulos | Pelo menos um de **área** (o que a tarefa toca; `gh label list --search "área:"` mostra os do repositório, por exemplo `área: capítulo` ou `área: hooks`). Quando se aplicar: `situação: bloqueada`, `situação: precisa de decisão`, `origem: leitor`, `origem: revisão-técnica`, `acessibilidade` e, em tarefa saída de uma spec, `execução: autônoma` ou `execução: com humano`. `situação: bloqueada` é para dependência de algo de fora do repositório; quando uma tarefa espera outra, usar a ligação "bloqueada por" (skill `github-criar-spec`). Nunca rótulo de tipo ou prioridade |
 | Milestone | A milestone aberta a que a tarefa pertence (`gh api repos/{dono}/{repo}/milestones --jq '.[].title'`). Se não houver uma adequada, propor criar (título `vX.Y.Z · Tema`, descrição e data de entrega); o número da versão nova parte da última tag (`git tag --sort=-v:refname \| head -1`), nunca da memória, e bugfix sobe a CORREÇÃO dessa tag |
-| Project | Status `A fazer`. Prioridade, Esforço, datas e estimativa aparecem no Project sozinhos, porque são campos de issue; o tipo de issue também |
+| Project | Status `A fazer`. Prioridade, Esforço, datas, estimativa, modelo sugerido e esforço de raciocínio aparecem no Project sozinhos, porque são campos de issue; o tipo de issue também |
+
+## Modelo sugerido e esforço de raciocínio
+
+Toda tarefa sugere com que modelo de linguagem e com que esforço de raciocínio executá-la, para que a sessão certa seja aberta sem depender da conversa de hoje. É só sugestão: o GitHub não troca o modelo da sessão; quem abre a sessão escolhe, e o loop autônomo e o agente `implementador` não leem o campo. O campo guarda a família do modelo, sem a versão, para a tarefa antiga continuar certa.
+
+| Trabalho | Modelo sugerido | Esforço de raciocínio |
+| --- | --- | --- |
+| Repetitivo e fácil de conferir: renomear, aplicar rótulo, atualizar uma lista | Haiku | Médio |
+| Bem delimitado, com um exemplo a seguir: erro de causa conhecida, arquivo de modelo de repositório, documento curto | Sonnet | Médio |
+| Várias partes que precisam combinar: script, skill ou regra que vale em outros repositórios | Opus | Médio |
+| Escolha que custa caro trocar depois, peça nova sem exemplo, erro sem causa conhecida, conferência que não pode deixar passar | Opus | Alto |
+| Muito material para ler e ligar de uma vez, ou trabalho de horas numa sessão só | Fable | Alto |
+
+- Baixo é para pedido curto que não precisa de conferência. Extra e Máximo, só quando o Alto já foi tentado e ficou aquém; o motivo diz isso.
+- Na dúvida entre dois modelos de linguagem ou dois níveis, o menor. Quando o erro custa caro ou passa despercebido, o maior.
+- Na sessão, os níveis são `low` (Baixo), `medium` (Médio), `high` (Alto), `xhigh` (Extra) e `max` (Máximo).
+- Os modelos de linguagem mudam: conferir a tabela com a [escolha do modelo](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model) e com o [esforço](https://platform.claude.com/docs/en/build-with-claude/effort) na documentação da Anthropic quando sair uma família nova.
+- O Esforço (Alto, Médio, Baixo) é outra coisa: mede o tamanho do trabalho. Tarefa longa e mecânica tem Esforço Alto e Esforço de raciocínio Médio.
 
 ## Passos
 
-1. Montar tudo o que está na tabela acima. Perguntar o que não der para deduzir (prioridade, esforço, estimativa, datas, milestone).
-2. **Mostrar ao usuário** título, corpo, tipo, rótulos, milestone e campos, e esperar a confirmação.
+1. Montar tudo o que está na tabela de "O que montar". Perguntar o que não der para deduzir (prioridade, esforço, estimativa, datas, milestone). O modelo sugerido e o esforço de raciocínio não são perguntados: propor os dois, com o motivo em uma frase.
+2. **Mostrar ao usuário** título, corpo, tipo, rótulos, milestone e campos, com o modelo sugerido, o esforço de raciocínio e o motivo, e esperar a confirmação.
 3. Se precisar de milestone nova:
    ```sh
    gh api "repos/$repo/milestones" -f title="$milestone" -f description="$descricao_milestone" -f due_on="${entrega}T23:59:59Z"
@@ -56,10 +74,11 @@ O tipo de issue Tarefa fica para trabalho que não vira código nem documento, c
      --assignee @me --milestone "$milestone")
    gh issue edit "$url" --add-label "$rotulos"   # área e, se houver, situação ou origem
    ```
-5. Definir o tipo e os campos de issue (comando no `bin/` do plugin):
+5. Definir o tipo e os campos de issue (comando no `bin/` do plugin). O modelo sugerido, o esforço de raciocínio e o motivo vão sempre juntos: o comando os escreve também na primeira linha do descritivo, iguais aos campos. Motivo com crases ou `$` vai entre aspas simples. Com o aviso de que a conta não tem o campo, o resto foi gravado: avisar o usuário, porque falta rodar o `configurar-conta.sh`:
    ```sh
    issue-definir-campos --issue "$url" --tipo "$tipo_issue" --prioridade "$prioridade" \
-     --esforco "$esforco" --inicio "$inicio" --entrega "$entrega" --estimativa "$horas"
+     --esforco "$esforco" --inicio "$inicio" --entrega "$entrega" --estimativa "$horas" \
+     --modelo-sugerido "$modelo" --raciocinio "$raciocinio" --motivo "$motivo"
    ```
 6. Pôr no Project com Status "A fazer":
    ```sh
@@ -72,6 +91,7 @@ O tipo de issue Tarefa fica para trabalho que não vira código nem documento, c
 - Nunca inventar número de tarefa. Se a issue não existe, criar antes.
 - Nunca criar tarefa sem milestone: se não houver uma aberta adequada, propor criar a milestone antes. Tarefa que nasceu sem, anexar uma com `gh api -X PATCH "repos/{dono}/{repo}/issues/N" -F milestone=<número da milestone>`.
 - Uma tarefa, um tipo. Trabalho de tipos diferentes vira tarefas diferentes; se forem partes de uma entrega maior, usar a skill `github-criar-spec`, que grava a spec em arquivo e cria a issue-mãe, as sub-issues e os bloqueios pela API REST.
+- Mudou o modelo sugerido ou o esforço de raciocínio: rodar de novo o `issue-definir-campos` com os três valores, e não editar só o campo ou só o descritivo.
 - Tudo em português: título, corpo, tipo, milestone, campos e rótulos.
 - Os tipos e campos de issue da conta são criados e traduzidos por `codigos-fontes/conta/configurar-conta.sh` no repositório central.
 - Não fechar issue manualmente: ela fecha no merge do PR, pelo `Closes #N` (skill `github-criar-pr`).

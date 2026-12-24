@@ -181,6 +181,10 @@ case "$*" in
   "auth status"*) exit 0 ;;
   "api user"*) echo teste-dono; exit 0 ;;
   "repo view"*) exit 1 ;;
+  *setIssueFieldValue*) printf '%s\n' "$*" >"$FAKE_CORPO.campos"; exit 0 ;;
+  *"issueFields(first"*) echo '{"data":{"repository":{"issue":{"id":"I_1"},"issueFields":{"nodes":[{"id":"C_p","name":"Prioridade","options":[{"id":"p","name":"Média"}]},{"id":"C_e","name":"Esforço","options":[{"id":"e","name":"Baixo"}]},{"id":"C_i","name":"Data de início"},{"id":"C_f","name":"Data de entrega"},{"id":"C_h","name":"Estimativa (horas)"},{"id":"C_m","name":"Modelo sugerido","options":[{"id":"sonnet","name":"Sonnet"}]},{"id":"C_r","name":"Esforço de raciocínio","options":[{"id":"medio","name":"Médio"}]}]}}}}'; exit 0 ;;
+  "api repos/teste-dono/teste/issues/1 --jq "*) cat "$FAKE_CORPO"; exit 0 ;;
+  "api -X PATCH repos/teste-dono/teste/issues/1 "*) cp "${6#body=@}" "$FAKE_CORPO.final"; exit 0 ;;
 esac
 if [ "$1 $2" = "issue create" ]; then
   [ "${GH_FALHA:-}" != tarefa ] || exit 1
@@ -208,6 +212,8 @@ for tipo in comum backend/dotnet frontend/node livro/quarto; do
   confere "$(grep -c '^Visibilidade do livro: ' "$saida/real-$arquivo.out" || true)" "$aviso_esperado" "$tipo: o fim da criação mostra o aviso de visibilidade só no livro"
   confere "$(grep -cE 'v[0-9]+\.[0-9]+' "$corpo" || true)" 0 "$tipo: a tarefa inicial não escreve número de versão"
   confere "$(grep -c 'Conferir que nenhum' "$corpo")" 1 "$tipo: a tarefa inicial pede a conferência de que nada ficou por preencher"
+  confere "$(grep -c 'C_p.*C_m",singleSelectOptionId:"sonnet"},{fieldId:"C_r",singleSelectOptionId:"medio"' "$corpo.campos")" 1 "$tipo: a tarefa inicial tem os campos preenchidos, com o modelo sugerido e o esforço de raciocínio"
+  confere "$(head -1 "$corpo.final" | grep -c '^\*\*Modelo sugerido:\*\* Sonnet, esforço de raciocínio médio\. Motivo: ')" 1 "$tipo: e a mesma sugestão na primeira linha do descritivo"
   # shellcheck disable=SC2086
   sh "$script" --nome "teste_lista_$arquivo" --descricao teste $opcao_tipo --destino "$saida/lista-$arquivo" --visibilidade privado --simular >"$saida/lista-$arquivo.out" 2>&1
   confere "$(grep -c '^  - ' "$saida/lista-$arquivo.out")" "$esperado" "$tipo: a simulação mostra a lista do que mudar"

@@ -6,15 +6,20 @@
 # Uso: issue-definir-campos --issue NUMERO|URL [--repo dono/nome] [--tipo NOME]
 #        [--prioridade NOME] [--esforco NOME] [--inicio AAAA-MM-DD] [--entrega AAAA-MM-DD]
 #        [--estimativa HORAS]
+#        [--modelo-sugerido NOME --raciocinio NOME --motivo TEXTO]
+#
+# --modelo-sugerido, --raciocinio e --motivo vão juntos: preenchem os campos Modelo sugerido e
+# Esforço de raciocínio e escrevem a mesma sugestão na primeira linha do descritivo, trocando a que já existir.
 #
 # Nomes na conta do Daniel: tipos Funcionalidade, Erro, Tarefa, Documentação, Manutenção,
-# Refatoração, Testes; Prioridade (Urgente, Alta, Média, Baixa); Esforço (Alto, Médio, Baixo).
+# Refatoração, Testes; Prioridade (Urgente, Alta, Média, Baixa); Esforço (Alto, Médio, Baixo);
+# Modelo sugerido (Fable, Opus, Sonnet, Haiku); Esforço de raciocínio (Baixo, Médio, Alto, Extra, Máximo).
 
 set -eu
 
 erro() { printf 'erro: %s\n' "$1" >&2; exit 1; }
 
-issue="" repo="" tipo="" prioridade="" esforco="" inicio="" entrega="" estimativa=""
+issue="" repo="" tipo="" prioridade="" esforco="" inicio="" entrega="" estimativa="" modelo="" raciocinio="" motivo=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --issue) issue=${2-}; shift 2 ;;
@@ -25,10 +30,16 @@ while [ $# -gt 0 ]; do
     --inicio) inicio=${2-}; shift 2 ;;
     --entrega) entrega=${2-}; shift 2 ;;
     --estimativa) estimativa=${2-}; shift 2 ;;
+    --modelo-sugerido) modelo=${2-}; shift 2 ;;
+    --raciocinio) raciocinio=${2-}; shift 2 ;;
+    --motivo) motivo=${2-}; shift 2 ;;
     *) erro "opção desconhecida: $1" ;;
   esac
 done
 [ -n "$issue" ] || erro "--issue é obrigatório"
+if [ -n "$modelo$raciocinio$motivo" ]; then
+  { [ -n "$modelo" ] && [ -n "$raciocinio" ] && [ -n "$motivo" ]; } || erro "--modelo-sugerido, --raciocinio e --motivo vão juntos"
+fi
 command -v jq >/dev/null 2>&1 || erro "jq não encontrado"
 
 case "$issue" in
@@ -44,7 +55,7 @@ if [ -n "$tipo" ]; then
   printf 'Tipo: %s\n' "$tipo"
 fi
 
-[ -n "$prioridade$esforco$inicio$entrega$estimativa" ] || exit 0
+[ -n "$prioridade$esforco$inicio$entrega$estimativa$modelo" ] || exit 0
 
 dados=$(gh api graphql -f query="{repository(owner:\"$dono\",name:\"$nome\"){issue(number:$issue){id} issueFields(first:50){nodes{__typename ... on IssueFieldSingleSelect{id name options{id name}} ... on IssueFieldDate{id name} ... on IssueFieldNumber{id name} ... on IssueFieldText{id name}}}}}")
 issue_id=$(printf '%s' "$dados" | jq -r .data.repository.issue.id)
@@ -79,5 +90,36 @@ opcao "Esforço" "$esforco"
 data "Data de início" "$inicio"
 data "Data de entrega" "$entrega"
 numero "Estimativa (horas)" "$estimativa"
+sugestao() {
+  [ -n "$2" ] || return 0
+  if [ -n "$(campo_id "$1")" ]; then opcao "$1" "$2"; else
+    printf 'aviso: a conta não tem o campo de issue %s; os outros são gravados (rode o configurar-conta.sh do repositório central)\n' "$1" >&2
+  fi
+}
+sugestao "Modelo sugerido" "$modelo"
+sugestao "Esforço de raciocínio" "$raciocinio"
 
-gh api graphql -f query="mutation{setIssueFieldValue(input:{issueId:\"$issue_id\",issueFields:[$valores]}){clientMutationId}}" >/dev/null
+if [ -n "$modelo" ]; then
+  corpo=$(mktemp); novo=$(mktemp)
+  trap 'rm -f "$corpo" "$novo"' EXIT
+  gh api "repos/$repo/issues/$issue" --jq '.body // "" | rtrimstr("\n")' >"$corpo" || erro "não consegui ler o descritivo da issue $issue"
+  nivel=$(printf '%s' "$raciocinio" | tr '[:upper:]' '[:lower:]')
+  linha="**Modelo sugerido:** $modelo, esforço de raciocínio $nivel. Motivo: $(printf '%s' "$motivo" | tr '\n' ' ')"
+  LINHA=$linha awk '
+    comecou { print; next }
+    /^[[:space:]]*$/ { next }
+    { comecou = 1; print ENVIRON["LINHA"] }
+    index($0, "**Modelo sugerido:**") == 1 { next }
+    { print ""; print }
+    END { if (!comecou) print ENVIRON["LINHA"] }
+  ' "$corpo" >"$novo" || erro "não consegui montar o descritivo da issue $issue"
+fi
+
+[ -z "$valores" ] ||
+  gh api graphql -f query="mutation{setIssueFieldValue(input:{issueId:\"$issue_id\",issueFields:[$valores]}){clientMutationId}}" >/dev/null
+
+if [ -n "$modelo" ]; then
+  cmp -s "$corpo" "$novo" || gh api -X PATCH "repos/$repo/issues/$issue" -F body=@"$novo" >/dev/null ||
+    erro "os campos foram preenchidos, mas não consegui escrever a sugestão no descritivo da issue $issue"
+  printf 'Descritivo: %s\n' "$linha"
+fi

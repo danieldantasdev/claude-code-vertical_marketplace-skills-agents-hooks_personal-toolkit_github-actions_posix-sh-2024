@@ -273,7 +273,9 @@ FIM
     --assignee @me --milestone "$milestone" --label "área: documentação")
   rm -f "$corpo"
   sh "$base_dir/../../bin/issue-definir-campos" --issue "$url_tarefa" --tipo "Manutenção" \
-    --prioridade "Média" --esforco "Baixo" --inicio "$hoje" --entrega "$entrega" --estimativa 1 >/dev/null || \
+    --prioridade "Média" --esforco "Baixo" --inicio "$hoje" --entrega "$entrega" --estimativa 1 \
+    --modelo-sugerido "Sonnet" --raciocinio "Médio" \
+    --motivo "o que mudar já está listado, e cada item é curto e fácil de conferir." >/dev/null || \
     printf 'aviso: não consegui definir o tipo e os campos da tarefa inicial\n' >&2
   if [ -n "$projeto" ]; then
     sh "$base_dir/../../bin/projeto-atualizar-tarefa" --projeto "$projeto" --dono "$dono" --issue "$url_tarefa" \

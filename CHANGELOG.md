@@ -8,8 +8,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 - Arquitetura da produção de livros por saga (ADR014): os diagramas `producao-de-livros`, `do-tema-as-tarefas-do-livro` e `do-capitulo-ao-livro`, e nove termos novos no glossário. Os diagramas mostram também as peças previstas para a matemática, para a revisão do livro inteiro e para levar ao modelo as regras dos livros já feitos. Os diagramas do fluxo de trabalho mostram por onde um livro novo entra.
 - Diagrama `quem-chama-cada-skill-e-agente`: que skill ou regra chama cada skill e cada agente do plugin, e quais ainda ninguém chama.
 - Pasta `documentacoes/especificacoes/`, com a spec da produção de livros em escala como primeiro arquivo.
+- Campos de issue "Modelo sugerido" e "Esforço de raciocínio": as skills `github-criar-tarefa` e `github-criar-spec` propõem os dois, com o motivo, por uma tabela de critério, e o `issue-definir-campos` (`--modelo-sugerido`, `--raciocinio` e `--motivo`) os grava no campo e na primeira linha do descritivo. A primeira tarefa de um repositório novo já sai com eles. É sugestão: o GitHub não troca o modelo da sessão.
 
 ### Alterado
+- O `projeto-criar-visualizacoes` põe no Project as colunas dos campos de issue da conta que faltarem, o que atualiza um Project que já existe.
 - A skill `github-criar-spec` grava a spec num arquivo de `documentacoes/especificacoes/`, num PR próprio, e a issue-mãe só aponta para ele (ADR015). O PR que muda o comportamento descrito atualiza a spec: a `github-criar-pr`, a `github-mesclar-pr`, o `revisor-de-codigo`, o modelo de PR e o `PADROES.md` dos repositórios novos passam a conferir isso. O `implementador` e o loop autônomo leem a spec no arquivo.
 - A skill `github-mesclar-pr` não marca como concluída a tarefa de um PR que só faz parte dela.
 

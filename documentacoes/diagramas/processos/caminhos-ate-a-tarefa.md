@@ -4,7 +4,7 @@
 - **Tipo:** processo
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `codigos-fontes/plugins/base/skills/alinhamento-entrevistar-mudanca/`, `codigos-fontes/plugins/base/skills/alinhamento-criar-prototipo/`, `codigos-fontes/plugins/base/skills/github-criar-spec/`, `codigos-fontes/plugins/base/skills/codigo-diagnosticar-erro/`, `codigos-fontes/plugins/base/skills/documentacao-manter-glossario/`, `codigos-fontes/plugins/base/skills/github-criar-tarefa/`, `codigos-fontes/plugins/base/agents/diagnosticador-de-repositorio.md`
-- **Última conferência:** 2026-12-23
+- **Última conferência:** 2026-12-24
 
 O primeiro desenho do [fluxo de ponta a ponta](fluxo-de-ponta-a-ponta.md) resume tudo isto numa caixa só.
 
