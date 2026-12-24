@@ -180,7 +180,7 @@ while [ "$volta" -le "$voltas" ]; do
 
   tarefa=$(sed -n 's/.*<tarefa>\([0-9][0-9]*\)<\/tarefa>.*/\1/p' "$registro" | tail -1)
   situacao=$(cat "$trabalho/situacao" 2>/dev/null || echo 1)
-  if [ -z "$tarefa" ] && [ "$situacao" = 0 ]; then
+  if [ -z "$tarefa" ] && [ "$situacao" = 0 ] && ! grep -q '<pergunta>' "$registro"; then
     aviso "a volta da tarefa #$da_vez terminou sem dizer que a fez; nada foi enviado (registro em $registro)"
     anotar "#$da_vez sem resposta final"
     fim_da_volta

@@ -62,7 +62,8 @@ GH
 
 # docker simulado: faz o papel do container (loop/volta.sh). FALSO_MODO diz o que o agente faz:
 # commit, outra (commit noutra branch), coautor, token, pergunta, falha (commit e erro 3), mudo
-# (erro 3 sem dizer a tarefa), calado (sem erro e sem dizer a tarefa) ou nada.
+# (erro 3 sem dizer a tarefa), calado (commit, sem erro e sem dizer a tarefa),
+# pergunta-calada (pergunta sem dizer a tarefa) ou nada.
 cat >"$falsos/docker" <<'DOCKER'
 #!/bin/sh
 echo "$*" >>"$FALSO_DIR/docker.log"
@@ -82,15 +83,15 @@ case "$1" in
     jq -r ".[].number" "$contexto/fila.json" >>"$FALSO_DIR/ordem"
     situacao=0
     case "${FALSO_MODO:-commit}" in
-      commit | falha | mudo) echo exemplo >exemplo.txt; git add exemplo.txt; git commit -q -m "feature(exemplo): adiciona o exemplo" ;;
+      commit | falha | mudo | calado) echo exemplo >exemplo.txt; git add exemplo.txt; git commit -q -m "feature(exemplo): adiciona o exemplo" ;;
       outra) git checkout -q -b outra; echo exemplo >exemplo.txt; git add exemplo.txt; git commit -q -m "feature(exemplo): adiciona o exemplo" ;;
       coautor) echo exemplo >exemplo.txt; git add exemplo.txt; git commit -q -m "feature(exemplo): adiciona o exemplo" -m "Co-Authored-By: Alguém <a@b.c>" ;;
       token) echo "$CLAUDE_CODE_OAUTH_TOKEN" >exemplo.txt; git add exemplo.txt; git commit -q -m "feature(exemplo): adiciona o exemplo" ;;
-      pergunta) echo "<pergunta>Qual formato usar?"; echo "Recomendo JSON.</pergunta>" ;;
+      pergunta | pergunta-calada) echo "<pergunta>Qual formato usar?"; echo "Recomendo JSON.</pergunta>" ;;
     esac
     case "${FALSO_MODO:-commit}" in falha | mudo) situacao=3 ;; esac
     git bundle create "$contexto/volta.bundle" refs/heads/loop/volta >/dev/null 2>&1
-    case "${FALSO_MODO:-commit}" in mudo | calado) ;; *) echo "pronto <tarefa>7</tarefa>" ;; esac
+    case "${FALSO_MODO:-commit}" in mudo | calado | pergunta-calada) ;; *) echo "pronto <tarefa>7</tarefa>" ;; esac
     exit "$situacao" ;;
 esac
 DOCKER
@@ -252,6 +253,9 @@ for modo in mudo calado; do
   confere "$(grep -c '#7' "$caso/repo/.git/tarefas-executar/progresso.md")" 1 "modo $modo: anota a tarefa que falhou"
   confere "$(grep -c 'pr create' "$caso/registro/gh.log")" 0 "modo $modo: não abre PR"
 done
+preparar pergunta-calada
+(FALSO_MODO=pergunta-calada && export FALSO_MODO && rodar --voltas 1)
+confere "$(grep -c 'issue comment 7' "$caso/registro/gh.log")$(grep -c 'Recomendo JSON' "$caso/registro/comentario.md")" 11 "pergunta sem dizer a tarefa vai para a tarefa da vez"
 preparar outra-tarefa
 (FALSO_FILA=duas FALSO_SEIS=Urgente && export FALSO_FILA FALSO_SEIS && rodar --voltas 5)
 confere "$(voltas_rodadas)$(grep -c 'indicou a tarefa #7, e não a #6' "$caso/saida.txt")$(grep -c 'pr create' "$caso/registro/gh.log")" 110 "agente que fez outra tarefa: para sem abrir PR"
