@@ -28,7 +28,7 @@ Vem primeiro, porque pode gerar commit, e o CI só vale para o último. Ler a se
   git log --merges --remerge-diff "$revisado..pr/$pr" --not "origin/$base"
   git rev-parse "pr/$pr"   # o commit conferido, que o merge exige
   ```
-  No `range-diff`, `=` é commit já revisado; `>` é novo e `!` mudou: ler cada um com `git show`, porque o título não diz tudo. `<` é commit revisado que saiu da branch: ver o que se perdeu, que pode ser a correção de um achado. No segundo comando, só o merge que mostra diff, por conflito resolvido à mão, conta como novo. Sem revisão só passam a correção de um achado e o fechamento da versão. Commit revisado que o git não encontra: a revisão não vale.
+  No `range-diff`, `=` é commit já revisado (figura ou outro arquivo binário trocado num commit reescrito também sai como `=`: conferir com `git diff --stat "$revisado" "pr/$pr"`); `>` é novo e `!` mudou: ler cada um com `git show`, porque o título não diz tudo. `<` é commit revisado que saiu da branch: ver o que se perdeu, que pode ser a correção de um achado. No segundo comando, só o merge que mostra diff, por conflito resolvido à mão, conta como novo. Sem revisão só passam a correção de um achado e o fechamento da versão. Commit revisado que o git não encontra: a revisão não vale.
 - **a dispensa com o motivo:** conferir contra o diff se é mudança mínima (skill `github-criar-pr`, "Revisão de código") ou se foi o usuário que dispensou.
 
 **Rodar o agente `revisor-de-codigo` agora**, com a branch do PR em uso, em todo PR de quem não é o usuário (a seção escrita pelo autor de fora não vale como revisão nem como dispensa) e, nos demais, quando a seção faltar, estiver com o texto do modelo ou disser "ainda não feita" (PR do loop autônomo, do Dependabot ou de quem contribui de fora), quando a dispensa não couber ou quando houver commit sem revisão. Tratar os achados como na `github-criar-pr`, enviar as correções e escrever a seção. Na branch de outra pessoa, mostrar os achados ao usuário em vez de corrigir. Achado que bloqueia, sem correção nem o sim do usuário, impede o merge.
@@ -96,11 +96,11 @@ Commit novo na branch em qualquer passo abaixo, fora o que fecha a versão, volt
 
 ```sh
 branch=$(gh api "repos/$dono_repo/pulls/$pr" --jq .head.ref)
-gh api -X PUT "repos/$dono_repo/pulls/$pr/merge" -f merge_method=merge -f sha="$conferido"
-gh api -X DELETE "repos/$dono_repo/git/refs/heads/$branch"
+gh api -X PUT "repos/$dono_repo/pulls/$pr/merge" -f merge_method=merge -f sha="${conferido:?falta o commit conferido}" &&
+  gh api -X DELETE "repos/$dono_repo/git/refs/heads/$branch"
 ```
 
-- `conferido` é o código completo do último commit que passou pela "Revisão de código" ou, se a versão foi fechada, o do commit que a fecha. Se a branch andou depois disso, a API recusa o merge: voltar à "Revisão de código".
+- `conferido` é o código completo do último commit que passou pela "Revisão de código" ou, se a versão foi fechada, o do commit que a fecha. Se a branch andou depois disso, a API recusa o merge e a branch fica: não rodar o resto e voltar à "Revisão de código".
 - `merge_method=merge` mantém os commits do padrão `{tipo}({escopo}): mensagem` no histórico da main.
 - A API não apaga a branch sozinha: o `DELETE` a apaga no GitHub, e a limpeza abaixo apaga a local e deixa o clone na main atualizada:
 

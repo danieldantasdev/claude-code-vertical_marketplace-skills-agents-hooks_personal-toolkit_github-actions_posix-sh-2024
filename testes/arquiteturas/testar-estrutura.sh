@@ -602,6 +602,7 @@ for frase in 'git range-diff "origin/$base" "${revisado:?falta o commit revisado
 done
 grep -q '^| Mudança mínima | ' documentacoes/glossario.md || faltou="$faltou (Mudança mínima no glossário)"
 grep -qF 'git rev-parse --short HEAD' $base/agents/revisor-de-codigo.md || faltou="$faltou (commit revisado no agente)"
+grep -qF -- '--merges --remerge-diff <commit>..HEAD' $base/agents/revisor-de-codigo.md || faltou="$faltou (conflito resolvido à mão no agente)"
 for arquivo in CONTRIBUTING.md $base/modelos/comum/CONTRIBUTING.md; do
   grep -q 'Todo PR passa por uma revisão de código' "$arquivo" || faltou="$faltou ($arquivo)"
 done
@@ -613,10 +614,10 @@ for arquivo in PADROES.md $base/modelos/comum/PADROES.md; do
   # shellcheck disable=SC2016 # crases do Markdown
   grep -q '^- Todo PR passa pelo .*`revisor-de-codigo` antes de abrir (.*antes do merge), salvo mudança mínima' "$arquivo" || faltou="$faltou ($arquivo)"
 done
-modificador=$(git grep -nE '\$[A-Za-z_][A-Za-z0-9_]*:[a-z&]' -- "$base/skills/*.md" "$base/agents/*.md" || true)
+modificador=$(git grep -nE '\$[A-Za-z_][A-Za-z0-9_]*:[a-z&]' -- '*.md' ':!PADROES.md' || true)
 [ -z "$modificador" ] || faltou="$faltou (\$var:letra é modificador no zsh: $modificador)"
 # shellcheck disable=SC2016 # variável do comando documentado
-grep -qF 'pulls/$pr/merge" -f merge_method=merge -f sha="$conferido"' "$mesclar" || faltou="$faltou (o merge não exige o commit conferido)"
+grep -qF 'pulls/$pr/merge" -f merge_method=merge -f sha="${conferido:?falta o commit conferido}" &&' "$mesclar" || faltou="$faltou (o merge não exige o commit conferido)"
 grep -qF 'em todo PR de quem não é o usuário' "$mesclar" || faltou="$faltou (PR de fora aceito com a seção do autor)"
 antigas=$(git grep -lE 'Revisão opcional|obrigatóri[oa] previst[oa], #248' -- "$base" documentacoes README.md PADROES.md || true)
 [ -z "$antigas" ] || faltou="$faltou (texto antigo em $antigas)"

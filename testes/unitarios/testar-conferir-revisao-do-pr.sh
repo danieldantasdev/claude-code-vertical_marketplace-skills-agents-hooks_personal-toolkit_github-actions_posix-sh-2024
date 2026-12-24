@@ -1,6 +1,6 @@
 #!/bin/sh
 # Testa o comando da seção "Revisão de código" da skill github-mesclar-pr, que mostra o que entrou depois do commit revisado:
-# extrai o bloco da skill e o roda num repositório temporário, com um gh falso.
+# extrai o bloco da skill e o roda num repositório temporário, com um gh falso. Testa também que o merge recusado não apaga a branch.
 # Uso: sh testes/unitarios/testar-conferir-revisao-do-pr.sh
 set -eu
 raiz=$(cd "$(dirname "$0")/../.." && pwd)
@@ -90,6 +90,36 @@ rodar sh || true
 confere "$(sinais)" "" "commit que não existe não aparece como revisado"
 confere "$(grep -c '^fatal' "$tmp/erro" | sed 's/[1-9][0-9]*/erro/')" erro "commit que não existe dá erro visível"
 revisado=$certo
+
+# O merge: recusado pela API, a branch fica; aceito, a branch é apagada
+# shellcheck disable=SC2016 # crases do Markdown
+sed -n '/^## Mesclar e limpar$/,$p' "$skill" | sed -n '/^```sh$/,/^```$/p' | sed '/^```$/,$d; /^```sh$/d' >"$tmp/merge.sh"
+confere "$(grep -c 'pulls/.*/merge' "$tmp/merge.sh")" 1 "o primeiro bloco de Mesclar e limpar é o do merge"
+cat >"$tmp/bin/gh" <<'FIM'
+#!/bin/sh
+printf '%s\n' "$*" >>"$REGISTRO"
+case "$*" in
+  *"-X PUT"*) exit "$SITUACAO" ;;
+  *) echo ramo ;;
+esac
+FIM
+REGISTRO="$tmp/registro"
+export REGISTRO SITUACAO
+mesclar() { # shell, situação do PUT e commit conferido
+  : >"$REGISTRO"
+  SITUACAO=$2
+  { echo "pr=7; dono_repo=dono/repo; conferido=$3"; cat "$tmp/merge.sh"; } >"$tmp/rodar.sh"
+  "$1" "$tmp/rodar.sh" >/dev/null 2>&1 || true
+}
+for shell in sh zsh; do
+  command -v "$shell" >/dev/null 2>&1 || continue
+  mesclar "$shell" 1 abc
+  confere "$(grep -c 'X PUT.*sha=abc' "$REGISTRO")$(grep -c 'X DELETE' "$REGISTRO")" 10 "$shell: merge recusado não apaga a branch"
+  mesclar "$shell" 0 abc
+  confere "$(grep -c 'X DELETE.*heads/ramo' "$REGISTRO")" 1 "$shell: merge aceito apaga a branch"
+  mesclar "$shell" 0 ""
+  confere "$(grep -cE 'X (PUT|DELETE)' "$REGISTRO")" 0 "$shell: sem o commit conferido, nem mescla nem apaga"
+done
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
