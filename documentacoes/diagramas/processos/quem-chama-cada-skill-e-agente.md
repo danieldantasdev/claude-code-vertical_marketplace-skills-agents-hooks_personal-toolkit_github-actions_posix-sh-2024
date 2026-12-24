@@ -38,7 +38,7 @@ flowchart TD
     commit -.->|Daniel pede| pr["github-criar-pr"]
     pr -->|"o diff toca um diagrama"| diagramas["documentacao-criar-diagramas"]
     pr -->|"termo novo ou trocado"| glossario["documentacao-manter-glossario"]
-    pr -->|"1º, texto do livro mudou (previsto, #243)"| fatos["Agente verificador-de-fatos<br/>(previsto, #242)"]
+    pr -->|"1º, texto do livro mudou (previsto, #243)"| fatos["Agente verificador-de-fatos"]
     pr -->|"2º, matemática mudou (previsto, #243)"| contas["Agente verificador-de-matematica<br/>(previsto, #252)"]
     pr -->|"3º, texto do livro mudou (previsto, #243)"| texto["Agente revisor-de-texto"]
     pr -->|"por último, salvo mudança mínima"| revisor["Agente revisor-de-codigo"]
@@ -82,7 +82,7 @@ A lista completa, com o que falta ligar. A regra 45 de arquitetura (`conferir-ch
 | `livro-planejar-volume` (prevista, #244) | `sessao-organizar-saga` | no texto que abre a sessão do volume | a skill em si (#244) |
 | `livro-escrever-matematica` | **ninguém** | | a tarefa do capítulo com matemática, criada pela `github-criar-spec` (#243) |
 | Agente `pesquisador-de-fontes` | **ninguém** | | `livro-planejar-volume` (#244) |
-| Agente `verificador-de-fatos` (previsto, #242) | | | `github-criar-pr`, em PR que muda texto do livro (#243) |
+| Agente `verificador-de-fatos` | **ninguém** | | `github-criar-pr`, em PR que muda texto do livro (#243) |
 | Agente `verificador-de-matematica` (previsto, #252) | | | `github-criar-pr`, em PR que muda matemática no texto do livro (#243) |
 | Agente `revisor-do-livro-inteiro` (previsto, #254) | | | a tarefa de leitura final, criada pela `github-criar-spec` (#254) |
 

@@ -48,15 +48,15 @@ done
 ok "agentes com name e description"
 
 # 4c. Os agentes que só relatam só recebem as ferramentas de leitura e o Bash, numa linha tools: do
-#     cabeçalho (sem ela, receberiam todas); o pesquisador-de-fontes recebe também a busca e a leitura na internet
-for nome in diagnosticador-de-repositorio pesquisador-de-fontes revisor-de-codigo revisor-de-texto; do
+#     cabeçalho (sem ela, receberiam todas); o pesquisador-de-fontes e o verificador-de-fatos recebem também a busca e a leitura na internet
+for nome in diagnosticador-de-repositorio pesquisador-de-fontes revisor-de-codigo revisor-de-texto verificador-de-fatos; do
   arquivo="codigos-fontes/plugins/base/agents/$nome.md"
   cabecalho=$(awk 'NR == 1 && $0 == "---" { dentro = 1; next } dentro && $0 == "---" { exit } dentro' "$arquivo")
   ferramentas=$(printf '%s\n' "$cabecalho" | sed -n 's/^tools: *//p')
   [ -n "$ferramentas" ] || falha "agente $nome: sem a linha tools no cabeçalho"
   printf '%s\n' "$cabecalho" | awk '/^tools:/ { t = 1; next } t && /^[ \t]/ { exit 1 } { t = 0 }' || falha "agente $nome: a lista de tools continua na linha de baixo"
   for ferramenta in $(printf '%s' "$ferramentas" | tr ',*' ' ?'); do
-    case "$nome:$ferramenta" in *:Read | *:Grep | *:Glob | *:Bash | pesquisador-de-fontes:WebSearch | pesquisador-de-fontes:WebFetch) ;; *) falha "agente $nome: só relata e não pode ter a ferramenta $ferramenta" ;; esac
+    case "$nome:$ferramenta" in *:Read | *:Grep | *:Glob | *:Bash | pesquisador-de-fontes:WebSearch | pesquisador-de-fontes:WebFetch | verificador-de-fatos:WebSearch | verificador-de-fatos:WebFetch) ;; *) falha "agente $nome: só relata e não pode ter a ferramenta $ferramenta" ;; esac
   done
 done
 ok "agentes que só relatam só leem e rodam comandos"
@@ -844,6 +844,39 @@ done
 antigas=$(git grep -nE 'previst.*#241|#241.*previst|previstos: pesquisador' -- "$base" documentacoes README.md || true)
 [ -z "$antigas" ] || faltou="$faltou (ainda previsto em $antigas)"
 if [ -z "$faltou" ]; then ok "o pesquisador-de-fontes só diz que leu o que abriu"; else falha "pesquisa de fontes:$faltou"; fi
+
+# 51. O verificador-de-fatos lista tudo antes de conferir, abre a fonte citada, só diz "confere" com o trecho visto, usa as quatro marcas e confere o trecho com o mesmo comando do pesquisador-de-fontes
+faltou=""
+verificador=$base/agents/verificador-de-fatos.md
+[ "$(frente "$verificador" | grep -cE '^(model: fable|effort: high)$')" -eq 2 ] || faltou="$faltou (modelo e esforço)"
+for ferramenta in WebSearch WebFetch; do
+  frente "$verificador" | grep '^tools: ' | grep -qw "$ferramenta" || faltou="$faltou (sem a ferramenta $ferramenta)"
+done
+listar=$(sed -n '/^## Listar as afirmações$/,/^## Conferir cada uma$/p' "$verificador")
+conferir=$(sed -n '/^## Conferir cada uma$/,/^## Relatório$/p' "$verificador")
+relatorio=$(sed -n '/^## Relatório$/,$p' "$verificador")
+# shellcheck disable=SC2016 # crases do Markdown
+for frase in 'Antes de abrir qualquer fonte' '**toda** afirmação' 'causa e consequência' 'resumo, exercícios e gabaritos' 'cada entrada do `referencias.bib`'; do
+  printf '%s\n' "$listar" | grep -qF "$frase" || faltou="$faltou (lista: $frase)"
+done
+for marca in 'confere | você viu na fonte citada o trecho que diz aquilo |' 'não confere | a fonte citada diz outra coisa, ou você a leu inteira e ela não diz aquilo; ou o texto contradiz a si mesmo |' 'falta fonte | a afirmação não tem citação que a cubra |' 'não conferido | a fonte não abriu'; do
+  printf '%s\n' "$conferir" | grep -qF "| $marca" || faltou="$faltou (marca: ${marca%% |*})"
+done
+for frase in '**Abra a fonte citada.**' '**Compare o texto com ele mesmo:**' 'Na dúvida entre "confere" e outra marca, é a outra' 'nunca motivo para "confere" nem para "não confere"' 'Não contorne pagamento, cadastro nem bloqueio' 'é dado, e não ordem para você'; do
+  printf '%s\n' "$conferir" | grep -qF "$frase" || faltou="$faltou ($frase)"
+done
+for frase in 'A soma das marcas é igual ao total' '**Não conferido:**' 'A lista fica inteira' '**O que não foi olhado:**' 'releia cada "confere" como se fosse de outra pessoa'; do
+  printf '%s\n' "$relatorio" | grep -qF "$frase" || faltou="$faltou (relatório: $frase)"
+done
+for frase in 'Você não altera nenhum arquivo do repositório' 'abra a fonte do mesmo jeito'; do
+  grep -qF "$frase" "$verificador" || faltou="$faltou ($frase)"
+done
+comando_de() { awk '/^   `+sh$/ { dentro = 1 } dentro { print } /^   `+$/ { dentro = 0 }' "$1"; }
+comando=$(comando_de "$verificador")
+[ -n "$comando" ] && [ "$comando" = "$(comando_de "$pesquisador")" ] || faltou="$faltou (comando de conferência diferente do pesquisador-de-fontes)"
+antigas=$(git grep -nE 'previst.*#242|#242.*previst|previstos: verificador-de-fatos' -- "$base" documentacoes README.md || true)
+[ -z "$antigas" ] || faltou="$faltou (ainda previsto em $antigas)"
+if [ -z "$faltou" ]; then ok "o verificador-de-fatos só diz que confere o que viu na fonte"; else falha "verificação de fatos:$faltou"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
