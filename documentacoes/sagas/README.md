@@ -21,22 +21,22 @@ A lista dos livros planejados, por saga, com o que fica em cada volume e os term
 
 ## Fronteiras
 
-O que cada volume conta e o que só cita. Assunto que dois volumes disputam ganha uma linha aqui antes de qualquer um dos dois o escrever.
+O que cada volume conta e o que só cita. Assunto que dois volumes disputam ganha uma linha aqui antes de qualquer um dos dois o escrever. Cada volume é citado pelo número e pelo tema, para a conferência (`conferir-sagas.sh`) acusar a fronteira que ficou para trás quando a lista mudar de ordem.
 
 | Assunto | Um volume trata de | O outro trata de |
 | --- | --- | --- |
-| Nuvem | Saga 1, vol. 22: a ideia de sistema distribuído | Saga 3, vol. 19: os fornecedores e os seus serviços |
-| Dados | Saga 1, vol. 17: modelos e bancos de dados | Saga 2, vol. 15: a linguagem SQL |
-| Compiladores | Saga 1, vol. 12: como se traduz um programa | Saga 2: cada linguagem só cita o seu |
-| Redes e web | Saga 1, vols. 18 e 20: protocolos e internet | Saga 3, vol. 7: o navegador como plataforma |
-| Máquinas | Saga 1, vols. 7 e 8: arquitetura e processador | Saga 3, vols. 1 e 4: System/360 e IBM PC |
-| Sistemas | Saga 1, vol. 14: como um sistema operacional funciona | Saga 3, vols. 2, 5 e 8: Unix, Windows e Linux |
-| Inteligência artificial | Saga 1, vol. 13: a área | Saga 3, vol. 29: o TensorFlow |
-| Interface | Saga 1, vols. 15 e 16: gráficos e interação | Saga 3, vols. 3 e 16: MVC e Unity |
-| Java | Saga 2, vol. 29: a linguagem | Saga 3, vol. 10: a plataforma |
-| C# e .NET | Saga 2, vol. 33: a linguagem | Saga 3, vol. 12: a plataforma |
-| Roslyn | Saga 2, vol. 33: o compilador por dentro | Saga 3, vol. 12: só como marco da abertura do .NET |
-| CLR e DLR | Saga 3, vol. 12: como funcionam | Saga 2, vol. 33: só remissão |
+| Nuvem | Saga 1, vol. 22 (Sistemas distribuídos e nuvem): a ideia de sistema distribuído | Saga 3, vol. 19 (Plataformas de nuvem): os fornecedores e os seus serviços |
+| Dados | Saga 1, vol. 17 (Bancos de dados): modelos e bancos de dados | Saga 2, vol. 15 (SQL): a linguagem SQL |
+| Compiladores | Saga 1, vol. 12 (Compiladores): como se traduz um programa | Saga 2: cada linguagem só cita o seu |
+| Redes e web | Saga 1, vol. 18 (Redes) e vol. 20 (A internet): protocolos e internet | Saga 3, vol. 7 (A plataforma web): o navegador como plataforma |
+| Máquinas | Saga 1, vol. 7 (Arquitetura de computadores) e vol. 8 (Do transistor ao microprocessador): arquitetura e processador | Saga 3, vol. 1 (System/360) e vol. 4 (IBM PC): System/360 e IBM PC |
+| Sistemas | Saga 1, vol. 14 (Sistemas operacionais): como um sistema operacional funciona | Saga 3, vol. 2 (Unix), vol. 5 (Windows) e vol. 8 (Linux): Unix, Windows e Linux |
+| Inteligência artificial | Saga 1, vol. 13 (Inteligência artificial): a área | Saga 3, vol. 29 (TensorFlow): o TensorFlow |
+| Interface | Saga 1, vol. 15 (Computação gráfica) e vol. 16 (Interação humano-computador): gráficos e interação | Saga 3, vol. 3 (MVC) e vol. 16 (Unity): MVC e Unity |
+| Java | Saga 2, vol. 29 (Java): a linguagem | Saga 3, vol. 10 (Plataforma Java): a plataforma |
+| C# e .NET | Saga 2, vol. 33 (C#): a linguagem | Saga 3, vol. 12 (.NET): a plataforma |
+| Roslyn | Saga 2, vol. 33 (C#): o compilador por dentro | Saga 3, vol. 12 (.NET): só como marco da abertura do .NET |
+| CLR e DLR | Saga 3, vol. 12 (.NET): como funcionam | Saga 2, vol. 33 (C#): só remissão |
 
 ## Termos
 
