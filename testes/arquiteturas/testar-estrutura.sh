@@ -972,13 +972,18 @@ perguntas=$(trecho livro-planejar-volume '^## Entrevistar' '^## Levantar' | sed 
   exige sessao-organizar-saga '^## Texto de abertura' '^## Receber' 'as linhas da tabela que o citam, copiadas inteiras'
   exige sessao-organizar-saga '^- \*\*Livro terminado' '^## Encerrar' 'Faltando algo, a situação não muda'
   exige livro-planejar-volume '^2\. Com o PR da especificação aberto' '^3\. ' 'É antes do merge'
+  exige livro-planejar-volume '^3\. Pedir a cada um' '^4\. ' 'copiá-lo na hora para `documentacoes/especificacoes/relatorios-de-fontes/capitulo-N.md`'
+  exige livro-planejar-volume '^3\. O merge' '^4\. ' 'não mesclar: mostrar ao usuário'
+  exige livro-planejar-volume '^3\. \*\*Saga' '^4\. ' 'O que a tabela traz como "A decidir" é do usuário'
+  exige sessao-organizar-saga '^2\. Com o sim do usuário' '^3\. ' 'não trocar por `use_worktree` falso'
   exige alinhamento-entrevistar-mudanca '^## Num livro' '^## Regras' 'usar a skill `livro-planejar-volume`'
 }
 # os campos que a skill manda gravar existem no modelo de especificação
 especificacao=$base/modelos/livro/quarto/documentacoes/especificacoes/especificacao-do-livro.md
-for campo in '## Público' '## O que o leitor aprende' '## Fora do escopo' '## Nível de matemática' '## Partes e capítulos' '## Decisões' '## Perguntas abertas' '- **Título e subtítulo:** (preencher' '- **Recorte:** (preencher' '- **Issue-mãe:** (preencher' '- **Aprovada pelo autor em:** (preencher'; do
+for campo in '## Público' '## O que o leitor aprende' '## Fora do escopo' '## Nível de matemática' '## Partes e capítulos' '## Decisões' '## Perguntas abertas' '- **Título e subtítulo:** (preencher' '- **Recorte:** (preencher' '- **Termos:** (preencher' '- **O que o livro mostra:** (preencher' '- **Issue-mãe:** (preencher' '- **Aprovada pelo autor em:** (preencher'; do
   grep -qF -- "$campo" "$especificacao" || faltou="$faltou (o modelo de especificação não tem: $campo)"
 done
+grep -qxF 'documentacoes/especificacoes/relatorios-de-fontes/' "$base/modelos/livro/quarto/gitignore.extra" || faltou="$faltou (o livro não ignora os relatórios das fontes)"
 antigas=$(git grep -nE 'previst.*#244|#244.*previst' -- "$base" documentacoes README.md || true)
 [ -z "$antigas" ] || faltou="$faltou (ainda prevista em $antigas)"
 if [ -z "$faltou" ]; then ok "a livro-planejar-volume só cria tarefas depois da especificação aprovada"; else falha "planejamento de volume:$faltou"; fi

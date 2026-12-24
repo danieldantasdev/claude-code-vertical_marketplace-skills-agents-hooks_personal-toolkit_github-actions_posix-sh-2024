@@ -36,7 +36,7 @@ Resumir em uma lista: o problema, as decisões tomadas, o que fica fora e as per
 
 ## Num livro
 
-A mesma entrevista vale para um capítulo ou uma seção: público e pré-requisitos, objetivos de aprendizagem, o exemplo que vem antes da teoria, o que fica para outro capítulo, os termos (e a tradução de cada termo em inglês) e os pontos que precisam de verificação técnica. Para planejar um livro inteiro, usar a skill `livro-planejar-volume`, que faz esta entrevista na ordem da especificação do livro.
+A mesma entrevista vale para um capítulo ou uma seção: público e pré-requisitos, objetivos de aprendizagem, o exemplo que vem antes da teoria, o que fica para outro capítulo, os termos (e a tradução de cada termo em inglês) e os pontos que precisam de verificação técnica. Para planejar um livro inteiro, usar a skill `livro-planejar-volume`, que faz esta entrevista e preenche a especificação do livro.
 
 ## Regras
 

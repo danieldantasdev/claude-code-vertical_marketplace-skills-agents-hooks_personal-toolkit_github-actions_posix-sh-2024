@@ -27,6 +27,7 @@ O que fica de fora, e o que só é citado porque outro volume da saga o conta.
 
 Livro sem matemática: escrever "Sem matemática" e apagar o resto da seção e, em cada capítulo, a linha "Matemática" e a tabela que vem abaixo dela. As regras de como escrevê-la estão na seção "Matemática" do [PADROES.md](../../PADROES.md).
 
+- **O que o livro mostra:** (preencher: só resultados com exemplo, com a fonte da demonstração, ou também demonstrações)
 - **O que o leitor já precisa saber:** (preencher)
 - **Notação da época:** (preencher: qual aparece ao lado da moderna)
 
@@ -57,6 +58,7 @@ O que foi decidido sobre título, ordem, recorte e termos, e o que foi descartad
 
 - **Título e subtítulo:** (preencher)
 - **Recorte:** (preencher: onde a história começa, onde termina e o fio que liga os capítulos)
+- **Termos:** (preencher: os que os títulos, os objetivos e as tabelas de conceitos usam; a definição fica no [glossário](../glossario.md))
 
 ## Perguntas abertas
 

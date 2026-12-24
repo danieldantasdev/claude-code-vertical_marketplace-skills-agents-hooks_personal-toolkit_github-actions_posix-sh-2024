@@ -14,16 +14,17 @@ Vale para o livro novo, que nasce com `documentacoes/especificacoes/especificaca
 ## Antes de perguntar
 
 1. **Sessão.** O modelo de linguagem e o esforço do cabeçalho desta skill duram um turno, e a entrevista dura muitos: quem os garante é a sessão, que fica em Opus com esforço alto. Conferir e, abaixo disso, ajustar como em "Usar o modelo sugerido" da skill `git-criar-branch`.
-2. **Onde parou.** Ler a especificação e seguir do ponto certo:
+2. **Onde parou.** Ler a especificação e o `documentacoes/sumario.md` e seguir do ponto certo:
 
    | Como ela está | Seguir em |
    | --- | --- |
-   | Com campos "(preencher" além de "Issue-mãe" e "Aprovada pelo autor em" | A entrevista, só com o que falta; com os capítulos já fixados, as fontes |
+   | Falta a resposta de alguma das oito perguntas, contando os termos (em "Decisões") e as entregas (no sumário) | "Entrevistar", na primeira que falta |
+   | As oito respondidas, com capítulo sem fontes | "Levantar as fontes", só nos capítulos sem relatório |
    | Preenchida, sem a data de aprovação | "Conferir e pedir a aprovação" |
    | Com a data, sem issue-mãe ou sem tarefas | "Criar as tarefas" |
    | Com as tarefas criadas | Nada a planejar: dizer qual é a próxima tarefa |
 
-3. **Saga.** Ler a lista das sagas na `main` do repositório central, com o comando do texto que abriu a sessão ou, sem ele, o de "Ler a lista" da skill `sessao-organizar-saga`: o `README.md` e o arquivo da saga. Guardar as linhas de "Fronteiras" que citam este volume, os volumes vizinhos e a tabela "Termos". Nos volumes "Escrito" ou "Publicado", ler também o `documentacoes/glossario.md` do repositório que a lista traz: termo que outro livro já fixou é usado igual aqui. Sem conseguir ler, parar e avisar: o livro invadiria o assunto de outro. Livro fora das sagas não tem fronteira a ler; confirmar com o usuário que é o caso.
+3. **Saga.** Ler a lista das sagas na `main` do repositório central, com o comando do texto que abriu a sessão ou, sem ele, o de "Ler a lista" da skill `sessao-organizar-saga`: o `README.md` e o arquivo da saga. Guardar as linhas de "Fronteiras" que citam este volume, os volumes vizinhos e a tabela "Termos". Nos volumes "Escrito" ou "Publicado", ler também o `documentacoes/glossario.md` do repositório que a lista traz: termo que outro livro já fixou é usado igual aqui. O que a tabela traz como "A decidir" é do usuário: avisar a sessão da saga, que leva a decisão a ele, e deixar o termo em "Perguntas abertas" até a resposta. Sem conseguir ler, parar e avisar: o livro invadiria o assunto de outro. Livro fora das sagas não tem fronteira a ler; confirmar com o usuário que é o caso.
 4. **Livro.** Ler o `PADROES.md` (as seções "Matemática", "Estrutura do capítulo", "Fontes e afirmações" e "Figuras") e o `documentacoes/glossario.md`.
 
 ## Entrevistar
@@ -35,10 +36,10 @@ Nesta ordem, porque cada resposta limita a seguinte. Resposta que muda uma anter
 1. **Público:** quem lê, o que quer resolver e o que já sabe.
 2. **O que o leitor aprende:** de quatro a oito itens, cada um com um verbo que dê para conferir ("explicar", "calcular", "comparar").
 3. **Recorte:** onde a história começa e termina, o fio que liga os capítulos e o que fica de fora. As fronteiras da saga entram já respondidas, com o volume que conta cada assunto.
-4. **Nível de matemática:** nenhuma; resultados mostrados com exemplo, com a fonte da demonstração; ou também demonstrações. Havendo matemática: o que o leitor já precisa saber e que notação da época aparece. Contagem ou conta de apoio, sem fórmula nem definição, não faz o livro ter matemática.
+4. **Nível de matemática:** nenhuma; resultados mostrados com exemplo, com a fonte da demonstração; ou também demonstrações. A escolha vai para "O que o livro mostra". Havendo matemática: o que o leitor já precisa saber e que notação da época aparece. Contagem ou conta de apoio, sem fórmula nem definição, não faz o livro ter matemática.
 5. **Título e subtítulo:** duas ou três opções, com uma recomendada. O número do volume não entra neles. Se o escolhido for diferente do nome com que o livro nasceu, o PR da especificação o troca no `codigos-fontes/_quarto.yml` e no `README.md`.
 6. **Partes e capítulos:** propor a lista inteira, na ordem de leitura, com uma frase de objetivo em cada um, e ajustar até o autor concordar. Livro curto pode não ter partes, com o motivo em "Decisões". Com a lista fechada, uma mensagem por parte (ou uma só, sem partes) com o exemplo ou a figura de cada capítulo e, no que tem matemática, o que é demonstrado, o que é só mostrado com exemplo e cada conceito com o tipo de imagem e o que o leitor precisa saber antes.
-7. **Termos:** os que os títulos, os objetivos e as tabelas de conceitos usam, juntos numa tabela, pela skill `documentacao-manter-glossario`. Termo novo que outros volumes também vão usar é avisado à sessão da saga.
+7. **Termos:** os que os títulos, os objetivos e as tabelas de conceitos usam, juntos numa tabela, pela skill `documentacao-manter-glossario`, com a lista em "Termos", nas "Decisões". Termo novo que outros volumes também vão usar é avisado à sessão da saga.
 8. **Entregas:** que capítulos saem em cada milestone e até quando. A última é a da leitura final. Capa e publicação ficam no `documentacoes/plano-de-lancamento.md`, fora destas.
 
 Cada resposta vai para o arquivo na hora, no campo dela: conversa interrompida não perde decisão. Até a aprovação, o arquivo muda na pasta de trabalho, sem branch nem commit. O que o autor não soube responder vai para "Perguntas abertas", e nunca é preenchido por conta própria.
@@ -51,7 +52,7 @@ Só com a lista de capítulos fixada e gravada, porque o agente a lê no arquivo
 
 1. Dizer ao usuário quantos capítulos são: é uma execução do agente `pesquisador-de-fontes` para cada um, em Opus com esforço alto.
 2. Chamar o agente, um por capítulo e até três ao mesmo tempo. O pedido traz o título e o objetivo do capítulo, o que ele deve afirmar (datas, nomes, números, causas, quem fez primeiro), a notação da época e a demonstração que fica de fora, se houver, e o que é de outro volume.
-3. Pedir a cada um que grave o relatório inteiro num arquivo temporário: ele vai para a issue-mãe depois da aprovação. Página que uma permissão barrou fica "não li", com o motivo; não tentar outro caminho, e avisar o usuário.
+3. Pedir a cada um que grave o relatório inteiro num arquivo temporário, porque ele não cria nada no repositório, e copiá-lo na hora para `documentacoes/especificacoes/relatorios-de-fontes/capitulo-N.md`. A pasta fica fora do git (o `.gitignore` do livro a ignora; faltando a linha, acrescentá-la) e guarda o relatório até ele ir para a issue-mãe: é onde a retomada o procura. Relatório que sumiu: passar o agente de novo naquele capítulo, avisando o usuário. Página que uma permissão barrou fica "não li", com o motivo; não tentar outro caminho, e avisar o usuário.
 4. Passar para "Fontes" do capítulo as que sustentam o que ele afirma, até umas oito, cada uma com a situação (lida, lida em parte ou "não li") e o que ela sustenta; as outras ficam no relatório. O que o relatório não prova não entra como certo.
 5. Levar ao autor, um capítulo por vez, o que muda o plano:
 
@@ -72,7 +73,7 @@ Capítulo que mudou de assunto passa de novo pelo agente; mudança só na redaç
    - cada item de "O que o leitor aprende" tem pelo menos um capítulo que o cumpre, e cada capítulo cumpre algum;
    - nenhum capítulo depende de conceito que só um posterior explica;
    - o capítulo que tem matemática aparece na tabela do nível de matemática e traz a tabela de conceitos com o tipo de imagem; no livro sem matemática, as duas saíram, como o arquivo manda;
-   - as instruções do modelo já cumpridas, como a de livro sem matemática, saíram do texto;
+   - as instruções do modelo de especificação já cumpridas, como a de livro sem matemática, saíram do texto;
    - nenhum capítulo conta o que a fronteira dá a outro volume;
    - os termos seguem a tabela da saga e o glossário;
    - o `documentacoes/sumario.md` está preenchido, e todo capítulo cabe em uma milestone.
@@ -89,11 +90,12 @@ Capítulo que mudou de assunto passa de novo pelo agente; mudança só na redaç
 
 Seguir "Num livro" da skill `github-criar-spec`, que não pede a aprovação de novo. O que esta skill acrescenta:
 
-1. Com a issue-mãe criada, pôr nela um comentário por capítulo com o relatório das fontes, dividido em dois se passar de 60 mil caracteres (o GitHub recusa acima de 65.536). O corpo da tarefa do capítulo aponta para o comentário dele. Repositório público: antes, conferir com o usuário se algo do relatório não pode ficar visível.
+1. Com a issue-mãe criada, pôr nela um comentário por capítulo com o relatório das fontes, dividido em dois se passar de 60 mil caracteres (o GitHub recusa acima de 65.536). O corpo da tarefa do capítulo aponta para o comentário dele. Repositório público: antes, conferir com o usuário se algo do relatório não pode ficar visível. Os relatórios estão em `documentacoes/especificacoes/relatorios-de-fontes/`; apagar a pasta só depois de conferir que cada comentário está inteiro.
 2. Com o PR da especificação aberto, devolver à sessão da saga, com `SendMessage` e em até dez linhas: "Spec aprovada", o link do PR, os capítulos numa linha e as fronteiras ou os termos que mudaram. É antes do merge, para a invasão de outro volume aparecer antes das tarefas. Sem sessão da saga, entregar o texto ao usuário.
-3. O merge é com pedido do usuário, e as tarefas nascem depois dele, com a lista confirmada.
+3. O merge é com pedido do usuário. Ao falar dele, dizer o que a saga respondeu ou que a resposta ainda não chegou; ele decide se espera. Se ela apontar invasão ou termo trocado, não mesclar: mostrar ao usuário e, se o conteúdo mudar, corrigir na branch do mesmo PR, voltar a data a "(preencher a data)", pedir a aprovação de novo e só com o sim gravar a data nova.
+4. As tarefas nascem depois do merge, com a lista confirmada.
 
-Ao fim, devolver o link da issue-mãe, a lista das tarefas e qual começa. Cada capítulo sugere o próprio modelo de linguagem, que a `git-criar-branch` aplica.
+Ao fim, devolver o link da issue-mãe, a lista das tarefas e qual começa. A tarefa de cada capítulo sugere o próprio modelo de linguagem, que a `git-criar-branch` aplica.
 
 ## Regras
 
