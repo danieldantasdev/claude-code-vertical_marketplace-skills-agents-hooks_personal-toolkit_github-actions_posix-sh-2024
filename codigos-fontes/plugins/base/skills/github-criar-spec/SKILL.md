@@ -34,7 +34,7 @@ Mostrar a spec ao usuário e esperar a aprovação antes de criar qualquer coisa
 
 ## 2. Gravar a spec e criar a issue-mãe
 
-1. **Issue-mãe**, pela skill `github-criar-tarefa` em tudo (responsável, tipo de issue, campos, milestone, Status), com o título na mesma regra das tarefas, por exemplo `feature: exporta o livro em EPUB`. O corpo não repete a spec:
+1. **Issue-mãe**, pela skill `github-criar-tarefa` em tudo (responsável, tipo de issue, campos, milestone, Status; o modelo sugerido e o esforço de raciocínio são os de cortar a spec em tarefas), com o título na mesma regra das tarefas, por exemplo `feature: exporta o livro em EPUB`. O corpo não repete a spec:
    - `## Objetivo`: uma frase e o link do arquivo na branch padrão (`https://github.com/dono/repositorio/blob/main/documentacoes/especificacoes/{resumo}.md`), que abre depois do merge;
    - `## O que fazer`: preenchida em "Criar as tarefas", com um `- [ ] #N` por tarefa;
    - `## Critério de pronto`: todas as sub-issues fechadas e o critério de pronto da solução.
@@ -52,6 +52,7 @@ Para cada tarefa, propor:
 | --- | --- |
 | Título | `{tipo}: resumo no presente, 3ª pessoa` |
 | Execução | `execução: autônoma` (um agente termina sem perguntar) ou `execução: com humano` (precisa de decisão ou conferência no meio) |
+| Modelo sugerido e esforço de raciocínio | Os dois valores e o motivo em uma frase, pela tabela de "Modelo sugerido e esforço de raciocínio" da skill `github-criar-tarefa` |
 | Corpo | Objetivo; histórias da spec que cobre; decisões já tomadas; fora do escopo; "O que fazer" em `- [ ]`; critério de pronto com o teste que prova; bloqueada por |
 
 Mostrar a lista inteira ao usuário, com a ordem e os bloqueios, e esperar a confirmação.
@@ -65,7 +66,7 @@ repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
 mae=<número da issue-mãe>; numero=<número da tarefa>; bloqueadora=<número da tarefa que a bloqueia>
 ```
 
-1. Criar cada tarefa pela skill `github-criar-tarefa`, com o rótulo de execução, a mesma milestone da spec e Status "A fazer".
+1. Criar cada tarefa pela skill `github-criar-tarefa`, com o rótulo de execução, o modelo sugerido e o esforço de raciocínio confirmados na lista (no campo e no descritivo), a mesma milestone da spec e Status "A fazer".
 2. Ligar à issue-mãe como sub-issue:
    ```sh
    id=$(gh api "repos/$repo/issues/$numero" --jq .id)
@@ -77,9 +78,9 @@ mae=<número da issue-mãe>; numero=<número da tarefa>; bloqueadora=<número da
    gh api -X POST "repos/$repo/issues/$numero/dependencies/blocked_by" -F issue_id="$id_bloqueadora" >/dev/null
    ```
 
-4. Pôr na seção `## O que fazer` da issue-mãe um `- [ ] #N` por tarefa (`gh issue edit "$mae" --body-file ...`).
+4. Pôr na seção `## O que fazer` da issue-mãe um `- [ ] #N` por tarefa. Partir do corpo que está no GitHub, e não do rascunho, que não tem a linha do modelo sugerido: baixar com `gh api "repos/$repo/issues/$mae" --jq .body`, mudar só a seção e devolver com `gh issue edit "$mae" --body-file ...`.
 
-Devolver a lista com número, título, execução e bloqueios. As tarefas sem bloqueio são as que podem começar já.
+Devolver a lista com número, título, execução, modelo sugerido, esforço de raciocínio e bloqueios. As tarefas sem bloqueio são as que podem começar já.
 
 ## Num livro
 

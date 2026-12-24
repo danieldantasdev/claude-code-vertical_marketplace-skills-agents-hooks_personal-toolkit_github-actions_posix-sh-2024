@@ -1,7 +1,8 @@
 #!/bin/sh
 # Deixa um GitHub Project com as três visualizações padrão, com nomes em português:
 # Tabela, Quadro (por Status) e Linha do tempo (Data de início → Data de entrega).
-# Pode rodar de novo: renomeia a tabela inicial e só cria o que faltar.
+# Antes, põe como colunas do Project os campos de issue da conta que faltarem.
+# Pode rodar de novo: renomeia a tabela inicial, só cria o que faltar e volta as colunas da Tabela e do Quadro ao padrão.
 # Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
 # POSIX sh. Requer gh (escopo project) e jq.
 #
@@ -29,13 +30,29 @@ dados=$(gh api graphql -f query="{user(login:\"$dono\"){projectV2(number:$projet
 projeto_id=$(printf '%s' "$dados" | jq -r .id)
 visao() { printf '%s' "$dados" | jq -r --arg n "$1" '.views.nodes[] | select(.name == $n) | .id' | head -n 1; }
 
-campos=$(gh project field-list "$projeto" --owner "$dono" --format json)
+campos=$(gh project field-list "$projeto" --owner "$dono" --limit 100 --format json)
+
+campos_conta=$(gh api graphql -f query='{viewer{issueFields(first:50){nodes{... on IssueFieldSingleSelect{id name} ... on IssueFieldDate{id name} ... on IssueFieldNumber{id name} ... on IssueFieldText{id name}}}}}') ||
+  { aviso "não consegui ler os campos de issue da conta"; campos_conta='{}'; }
+faltam=$(printf '%s' "$campos_conta" | jq -r --argjson p "$campos" \
+  '[$p.fields[].name] as $tem | .data.viewer.issueFields.nodes[]? | select(.id) | select(.name as $n | $tem | index($n) | not) | "\(.id) \(.name)"')
+if [ -n "$faltam" ]; then
+  printf '%s\n' "$faltam" | while read -r id nome_campo; do
+    adicionar="mutation{createProjectV2IssueField(input:{projectId:\"$projeto_id\",issueFieldId:\"$id\"}){clientMutationId}}"
+    gh api graphql -f query="$adicionar" >/dev/null 2>&1 ||
+      { sleep 3; gh api graphql -f query="$adicionar" >/dev/null 2>&1; } ||
+      { aviso "não consegui adicionar o campo de issue $nome_campo ao Project"; continue; }
+    printf 'Coluna: %s\n' "$nome_campo"
+  done
+  campos=$(gh project field-list "$projeto" --owner "$dono" --limit 100 --format json)
+fi
+
 ids_campos() {
   for nome_campo in "$@"; do
     printf '%s' "$campos" | jq -r --arg n "$nome_campo" '.fields[] | select(.name == $n) | .id'
   done | jq -R . | jq -sc 'map(select(length > 0))'
 }
-colunas_tabela=$(ids_campos "Title" "Assignees" "Status" "Prioridade" "Esforço" "Data de início" "Data de entrega" \
+colunas_tabela=$(ids_campos "Title" "Assignees" "Status" "Prioridade" "Esforço" "Modelo sugerido" "Esforço de raciocínio" "Data de início" "Data de entrega" \
   "Estimativa (horas)" "Milestone" "Labels" "Linked pull requests")
 colunas_quadro=$(ids_campos "Assignees" "Prioridade" "Data de entrega" "Milestone" "Labels")
 

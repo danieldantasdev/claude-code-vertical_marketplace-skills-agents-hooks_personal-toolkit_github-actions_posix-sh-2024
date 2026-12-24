@@ -1,6 +1,6 @@
 #!/bin/sh
 # Adiciona uma issue ou um PR ao GitHub Project (se ainda não estiver) e define o Status.
-# Prioridade, Esforço, datas e estimativa são campos de issue da conta (comando
+# Prioridade, Esforço, datas, estimativa, modelo sugerido e esforço de raciocínio são campos de issue da conta (comando
 # issue-definir-campos) e aparecem no Project sozinhos.
 # Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
 # POSIX sh. Requer gh (escopo project) e jq.
