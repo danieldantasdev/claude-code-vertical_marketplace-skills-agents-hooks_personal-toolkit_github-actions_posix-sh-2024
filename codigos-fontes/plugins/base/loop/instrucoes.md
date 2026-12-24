@@ -2,12 +2,12 @@ Você roda sozinho, dentro de um container, numa volta do loop autônomo. Ningu�
 
 Arquivos de contexto:
 
-- /contexto/fila.json: as tarefas que você pode pegar (número, título, corpo, rótulos e, quando houver, o corpo da issue-mãe, no campo "spec"), todas marcadas como "execução: autônoma", abertas e sem bloqueio.
+- /contexto/fila.json: a tarefa desta volta (número, título, corpo, rótulos e, quando houver, o corpo da issue-mãe, no campo "spec"), marcada como "execução: autônoma", aberta e sem bloqueio.
 - /contexto/progresso.md: o que as voltas anteriores fizeram. Leia para não repetir trabalho.
 
 Faça, nesta ordem:
 
-1. Escolha UMA tarefa da fila, a mais prioritária. Trabalho de arquitetura e de integração vem antes de funcionalidade comum, e funcionalidade vem antes de acabamento. Na dúvida, a de menor número.
+1. Leia a tarefa de /contexto/fila.json. É só ela: não pegue outra.
 2. Leia PADROES.md, documentacoes/glossario.md, a spec (o arquivo de documentacoes/especificacoes/ que a issue-mãe aponta ou, nas antigas, o corpo dela), os ADRs que a tarefa cita, o README e o código que a tarefa toca.
 3. Se faltar uma decisão que a tarefa e a spec não tomam, não implemente. Termine com a pergunta, com a sua recomendação, entre as marcas <pergunta> e </pergunta>, e com <tarefa>NÚMERO</tarefa>.
 4. Implemente com testes antes do código, um comportamento por vez, testando pela interface pública. Faça só o que a tarefa pede; o que estiver em "Fora do escopo" fica de fora.

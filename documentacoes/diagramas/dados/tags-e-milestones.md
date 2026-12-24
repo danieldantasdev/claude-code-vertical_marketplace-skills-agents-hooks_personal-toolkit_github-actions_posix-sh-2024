@@ -4,7 +4,7 @@
 - **Tipo:** dados
 - **Assunto:** publicação
 - **Descreve:** `CHANGELOG.md`, `codigos-fontes/plugins/base/bin/versao-publicar`, `codigos-fontes/plugins/base/bin/changelog-versao`
-- **Última conferência:** 2026-12-18
+- **Última conferência:** 2026-12-24
 
 ```mermaid
 erDiagram
