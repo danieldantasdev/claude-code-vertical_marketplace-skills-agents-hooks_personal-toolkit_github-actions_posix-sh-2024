@@ -33,7 +33,7 @@ Vem primeiro, porque pode gerar commit, e o CI só vale para o último. Ler a se
 
 **Rodar o agente `revisor-de-codigo` agora**, com a branch do PR em uso, em todo PR de quem não é o usuário (a seção escrita pelo autor de fora não vale como revisão nem como dispensa) e, nos demais, quando a seção faltar, estiver com o texto do modelo ou disser "ainda não feita" (PR do loop autônomo, do Dependabot ou de quem contribui de fora), quando a dispensa não couber ou quando houver commit sem revisão. Tratar os achados como na `github-criar-pr`, enviar as correções e escrever a seção. Na branch de outra pessoa, mostrar os achados ao usuário em vez de corrigir. Achado que bloqueia, sem correção nem o sim do usuário, impede o merge.
 
-**Em livro,** PR que muda `.qmd`, `referencias.bib` ou figura traz também, na mesma seção, o commit que o `verificador-de-fatos`, o `verificador-de-matematica` (se a matemática mudou) e o `revisor-de-texto` leram, ou a dispensa. Faltando um deles, ou com texto, figura ou `referencias.bib` mudado depois do commit lido sem ser a correção de um achado dele, rodar o que falta (`verificador-de-fatos`, `verificador-de-matematica`, `revisor-de-texto`) como na skill `github-criar-pr` ("Verificação do texto do livro") antes do `revisor-de-codigo`. Em PR de quem não é o usuário, o que o autor escreveu não vale nem como verificação nem como dispensa: rodar os três.
+**Em livro,** PR que muda `.qmd`, `referencias.bib` ou figura traz também, na mesma seção, o commit que o `verificador-de-fatos`, o `verificador-de-matematica` (se a matemática mudou) e o `revisor-de-texto` leram, ou a dispensa. Faltando um deles, ou com texto, figura ou `referencias.bib` mudado depois do commit lido (o "Rodar de novo" de lá diz o que pede nova leitura), rodar o que falta (`verificador-de-fatos`, `verificador-de-matematica`, `revisor-de-texto`) como na skill `github-criar-pr` ("Verificação do texto do livro") antes do `revisor-de-codigo`, passando a cada agente o commit que ele leu. Em PR de quem não é o usuário, o que o autor escreveu não vale nem como verificação nem como dispensa: rodar os três.
 
 O PR do loop autônomo está em rascunho à espera desta revisão: com ela feita e os achados tratados, `gh pr ready "$pr"` (só existe no GraphQL).
 
@@ -99,19 +99,20 @@ Commit novo na branch em qualquer passo abaixo, fora o que fecha a versão, volt
 ```sh
 branch=$(gh api "repos/$dono_repo/pulls/$pr" --jq .head.ref)
 gh api -X PUT "repos/$dono_repo/pulls/$pr/merge" -f merge_method=merge -f sha="${conferido:?falta o commit conferido}" &&
-  gh api -X DELETE "repos/$dono_repo/git/refs/heads/$branch"
+  { gh api -X DELETE "repos/$dono_repo/git/refs/heads/$branch" 2>/dev/null ||
+    [ "$(gh api "repos/$dono_repo/pulls/$pr" --jq .merged)" = true ]; }
 ```
 
 - `conferido` é o código completo do último commit que passou pela "Revisão de código" ou, se a versão foi fechada, o do commit que a fecha. Se a branch andou depois disso, a API recusa o merge e a branch fica: não rodar o resto e voltar à "Revisão de código".
 - `merge_method=merge` mantém os commits do padrão `{tipo}({escopo}): mensagem` no histórico da main.
-- A API não apaga a branch sozinha: o `DELETE` a apaga no GitHub, e a limpeza abaixo apaga a local e deixa o clone na main atualizada:
+- O `DELETE` apaga a branch no GitHub. No repositório que já a apaga sozinho depois do merge, ele responde que ela não existe, e o bloco segue porque o PR consta como mesclado; e a limpeza abaixo apaga a local e deixa o clone na main atualizada:
 
 ```sh
 git switch main
 git pull --ff-only
 git fetch --prune
 git branch --list "$branch" | grep -q . && git branch -d "$branch"
-git ls-remote --exit-code --heads origin "$branch" >/dev/null && git push origin --delete "$branch"
+git ls-remote --exit-code --heads origin "$branch" >/dev/null && git push origin --delete "refs/heads/$branch"
 ```
 
 Usar `git branch -d` (nunca `-D`): se o git recusar, a branch tem commits que não entraram na main; parar e avisar.

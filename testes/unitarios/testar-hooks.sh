@@ -186,6 +186,12 @@ caso 0 bloquear-push-na-main.sh 'git push origin bugfix/main-menu/3'
 caso 0 bloquear-push-na-main.sh 'git log origin/main --oneline'
 caso 0 bloquear-push-na-main.sh 'git fetch origin main'
 # O push à main em qualquer forma de comando
+# A limpeza da github-mesclar-pr, como a skill a escreve, passa com a sessão na main
+git init -q -b main "$temp/na-main"
+limpeza=$(grep 'push origin --delete' "$raiz/codigos-fontes/plugins/base/skills/github-mesclar-pr/SKILL.md")
+caso 0 bloquear-push-na-main.sh "$limpeza" "$temp/na-main"
+# shellcheck disable=SC2016 # o comando como estava na skill, sem expandir
+caso 2 bloquear-push-na-main.sh 'git push origin --delete "$branch"' "$temp/na-main"
 caso 2 bloquear-push-na-main.sh 'env X=1 git push origin main'
 caso 2 bloquear-push-na-main.sh 'if true; then git push origin main; fi'
 caso 2 bloquear-push-na-main.sh 'sh -c "git push origin main"'

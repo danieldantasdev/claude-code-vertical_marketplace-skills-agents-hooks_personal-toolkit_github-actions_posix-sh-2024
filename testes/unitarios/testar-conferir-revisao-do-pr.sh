@@ -121,5 +121,22 @@ for shell in sh zsh; do
   confere "$(grep -cE 'X (PUT|DELETE)' "$REGISTRO")" 0 "$shell: sem o commit conferido, nem mescla nem apaga"
 done
 
+# A branch que o GitHub já apagou: o DELETE falha, e o bloco só segue com o PR mesclado
+cat >"$tmp/bin/gh" <<'FIM'
+#!/bin/sh
+case "$*" in
+  *"-X DELETE"*) exit 1 ;;
+  *"--jq .merged"*) echo "$MESCLADO" ;;
+  *) echo ramo ;;
+esac
+FIM
+export MESCLADO
+{ echo "pr=7; dono_repo=dono/repo; conferido=abc"; cat "$tmp/merge.sh"; } >"$tmp/rodar.sh"
+for caso in "true 0" "false 1"; do
+  MESCLADO=${caso% *}
+  if sh "$tmp/rodar.sh" >/dev/null 2>&1; then saiu=0; else saiu=1; fi
+  confere "$saiu" "${caso#* }" "DELETE que falha, com merged=$MESCLADO"
+done
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
