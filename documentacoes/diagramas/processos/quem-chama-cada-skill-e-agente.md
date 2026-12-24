@@ -19,6 +19,7 @@ flowchart TD
     entrevista -->|cabe numa tarefa| tarefa
     spec -->|cada tarefa da spec| tarefa
     spec -->|falta decisão| entrevista
+    spec -->|"termo novo (previsto, #249)"| glossario
     tarefa -.->|Daniel pede| branch["git-criar-branch"]
     tarefa -->|"bugfix ou hotfix (previsto, #249)"| erro["codigo-diagnosticar-erro"]
     branch -->|"bugfix ou hotfix (previsto, #249)"| erro
@@ -59,7 +60,7 @@ A lista completa, com o que falta ligar:
 | Agente `diagnosticador-de-repositorio` | `github-adotar-repositorio` | oferece no fim | |
 | `alinhamento-entrevistar-mudanca` | `github-criar-spec` | se faltar decisão | `github-criar-tarefa`, em pedido vago ou grande (#249) |
 | `alinhamento-criar-prototipo` | **ninguém** | | `alinhamento-entrevistar-mudanca` oferece (#249) |
-| `documentacao-manter-glossario` | `alinhamento-entrevistar-mudanca`, `alinhamento-criar-prototipo`, `github-fazer-retrospectiva` | se houver termo | `github-criar-pr` (#249) |
+| `documentacao-manter-glossario` | `alinhamento-entrevistar-mudanca`, `alinhamento-criar-prototipo`, `github-fazer-retrospectiva` | se houver termo | `github-criar-spec` e `github-criar-pr` (#249) |
 | `github-criar-spec` | `alinhamento-entrevistar-mudanca`, `github-criar-tarefa`, `git-criar-branch` | se não couber numa tarefa ou num PR | |
 | `codigo-diagnosticar-erro` | **ninguém** | | `github-criar-tarefa` e `git-criar-branch`, em `bugfix` e `hotfix` (#249) |
 | `github-criar-tarefa` | `CLAUDE.md` global e as skills que geram trabalho | regra | |

@@ -24,6 +24,7 @@ flowchart TD
     entrevista -->|cabe numa tarefa| tarefa
     entrevista -->|maior| spec
     entrevista -->|termo fixado| glossario["documentacao-manter-glossario"]
+    spec -->|"termo novo (previsto, #249)"| glossario
     entrevista -.->|decisão difícil de reverter| adr["Propõe um ADR"]
     spec --> tarefa
 ```
