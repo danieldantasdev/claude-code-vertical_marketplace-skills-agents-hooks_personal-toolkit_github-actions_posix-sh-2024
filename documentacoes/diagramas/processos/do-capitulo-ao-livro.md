@@ -10,10 +10,11 @@
 
 ```mermaid
 flowchart TD
-    tarefa(["Tarefa do capítulo"]) --> texto["Escrita do capítulo<br/>na sessão do volume"]
+    tarefa(["Tarefa do capítulo"]) --> texto["Escrita do capítulo na sessão do volume<br/>com matemática: livro-escrever-matematica (prevista, #251)"]
     texto --> forma["Testes de livro na máquina<br/>executar-todos.sh"]
     forma --> fatos["Fatos contra as fontes<br/>verificador-de-fatos (previsto, #242)"]
-    fatos --> clareza["Texto, padrões e tarefa<br/>revisor-de-texto (obrigatório previsto, #243)<br/>revisor-de-codigo (obrigatório previsto, #248)"]
+    fatos --> contas["Contas e demonstrações, se houver<br/>verificador-de-matematica (previsto, #252)"]
+    contas --> clareza["Texto, padrões e tarefa<br/>revisor-de-texto (obrigatório previsto, #243)<br/>revisor-de-codigo (obrigatório previsto, #248)"]
     clareza --> pendente{"Algo a corrigir?"}
     pendente -->|sim| texto
     pendente -->|não| pr["Pull request e CI do livro<br/>github-criar-pr"]
@@ -30,4 +31,4 @@ flowchart TD
     class merge,final,kdp humano
 ```
 
-**Legenda:** hexágono tracejado é o ponto em que só o Daniel decide; losango é decisão da sessão. "Previsto", com o número da tarefa, marca o que ainda não existe; a tarefa que o faz tira a marca. As revisões valem para todo PR que muda texto do livro (`.qmd`), não só o de capítulo; mudança mínima, como corrigir uma palavra, as dispensa. O verificador trabalha em contexto novo e não é quem levantou as fontes; o que ele não consegue abrir sai no relatório como "não conferido" e fica com o Daniel. A leitura final é uma tarefa própria, a última da milestone: a versão é fechada na branch dela e o merge dispara o release, de modo que o livro não sai antes de o Daniel lê-lo. A retrospectiva cria cada correção no repositório certo, o do livro ou o central.
+**Legenda:** hexágono tracejado é o ponto em que só o Daniel decide; losango é decisão da sessão. "Previsto", com o número da tarefa, marca o que ainda não existe; a tarefa que o faz tira a marca. As revisões valem para todo PR que muda texto do livro (`.qmd`), não só o de capítulo; mudança mínima, como corrigir uma palavra, as dispensa, mas mudança em fórmula, conta ou demonstração nunca é mínima. O verificador de fatos trabalha em contexto novo e não é quem levantou as fontes; o que ele não consegue abrir sai no relatório como "não conferido" e fica com o Daniel. O verificador de matemática só entra quando o PR muda matemática: refaz as contas e segue as demonstrações, porque conta errada não aparece em fonte. A leitura final é uma tarefa própria, a última da milestone: a versão é fechada na branch dela e o merge dispara o release, de modo que o livro não sai antes de o Daniel lê-lo. A retrospectiva cria cada correção no repositório certo, o do livro ou o central.

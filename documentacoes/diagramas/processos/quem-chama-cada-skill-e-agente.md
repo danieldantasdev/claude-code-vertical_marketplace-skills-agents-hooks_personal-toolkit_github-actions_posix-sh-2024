@@ -37,9 +37,10 @@ flowchart TD
     commit -.->|Daniel pede| pr["github-criar-pr"]
     pr -->|"o diff toca um diagrama"| diagramas["documentacao-criar-diagramas"]
     pr -->|"termo novo ou trocado (previsto, #249)"| glossario["documentacao-manter-glossario"]
-    pr -->|"texto do livro mudou (previsto, #243)"| fatos["Agente verificador-de-fatos<br/>(previsto, #242)"]
-    fatos -->|"depois (previsto, #243)"| texto["Agente revisor-de-texto"]
-    pr -.->|"oferece (obrigatório previsto, #248)"| revisor["Agente revisor-de-codigo"]
+    pr -->|"1º, texto do livro mudou (previsto, #243)"| fatos["Agente verificador-de-fatos<br/>(previsto, #242)"]
+    pr -->|"2º, matemática mudou (previsto, #243)"| contas["Agente verificador-de-matematica<br/>(previsto, #252)"]
+    pr -->|"3º, texto do livro mudou (previsto, #243)"| texto["Agente revisor-de-texto"]
+    pr -.->|"por último, oferece (obrigatório previsto, #248)"| revisor["Agente revisor-de-codigo"]
     pr -->|muda comportamento| qa["github-planejar-qa"]
     pr -.->|Daniel pede| mesclar["github-mesclar-pr"]
     mesclar -.->|"oferece se falta o plano<br/>(obrigatório previsto, #249)"| qa
@@ -75,9 +76,11 @@ A lista completa, com o que falta ligar:
 | `github-planejar-qa` | `github-criar-pr`, `github-mesclar-pr` | se muda comportamento | `github-mesclar-pr`, que hoje avisa e oferece, não segue sem o plano ou a dispensa (#249) |
 | `github-mesclar-pr` | `CLAUDE.md` global | regra, com pedido do Daniel | |
 | `github-fazer-retrospectiva` | `github-mesclar-pr` | sugere ao fechar a milestone | |
-| `sessao-organizar-saga` (prevista, #239) | | | o Daniel, ao escolher o volume |
-| `livro-planejar-volume` (prevista, #244) | | | a sessão do volume, aberta pela `sessao-organizar-saga` |
+| `sessao-organizar-saga` (prevista, #239) | | | `CLAUDE.md` global, quando o Daniel escolhe o volume (#239) |
+| `livro-planejar-volume` (prevista, #244) | | | `sessao-organizar-saga`, no texto que abre a sessão do volume (#239) |
+| `livro-escrever-matematica` (prevista, #251) | | | a tarefa do capítulo com matemática, criada pela `github-criar-spec` (#243) |
 | Agente `pesquisador-de-fontes` (previsto, #241) | | | `livro-planejar-volume` (#244) |
 | Agente `verificador-de-fatos` (previsto, #242) | | | `github-criar-pr`, em PR que muda texto do livro (#243) |
+| Agente `verificador-de-matematica` (previsto, #252) | | | `github-criar-pr`, em PR que muda matemática no texto do livro (#243) |
 
-**Legenda:** Seta cheia: o texto da skill ou da regra manda usar. Seta pontilhada: só oferece ou sugere, ou é o Daniel que pede (o rótulo diz qual). Branch, commit, PR e merge têm as duas coisas: o `CLAUDE.md` global diz que skill usar, e o Daniel dá a partida. O hexágono tracejado é o ponto de partida. "Previsto", com o número da tarefa, marca a skill, o agente ou a ligação que ainda não existe. "Ninguém" quer dizer que nenhuma skill, agente ou regra manda usar a skill ou o agente: hoje só entra se o Daniel pedir ou se o Claude Code escolher pela descrição. Tudo na lista também pode ser pedido diretamente. Estão só na tabela, e não nos desenhos: criar e adotar repositório, o diagnóstico, a passagem de contexto, o planejamento de livro e a `github-criar-spec` chamada para dividir uma tarefa ou uma branch grande demais. Citação que não manda usar (como a da `github-mesclar-pr`, que aponta a `git-criar-branch` para desligar uma branch) não entra em lugar nenhum. Os comandos de `bin/` e os hooks também ficaram de fora: os hooks estão em [hooks por momento](hooks-por-momento.md).
+**Legenda:** Seta cheia: o texto da skill ou da regra manda usar. Seta pontilhada: só oferece ou sugere, ou é o Daniel que pede (o rótulo diz qual). Branch, commit, PR e merge têm as duas coisas: o `CLAUDE.md` global diz que skill usar, e o Daniel dá a partida. O hexágono tracejado é o ponto de partida. "Previsto", com o número da tarefa, marca a skill, o agente ou a ligação que ainda não existe. "Ninguém" quer dizer que nenhuma skill, agente ou regra manda usar a skill ou o agente: hoje só entra se o Daniel pedir ou se o Claude Code escolher pela descrição. Tudo na lista também pode ser pedido diretamente. Estão só na tabela, e não nos desenhos: criar e adotar repositório, o diagnóstico, a passagem de contexto, o planejamento de livro, a escrita de matemática e a `github-criar-spec` chamada para dividir uma tarefa ou uma branch grande demais. Citação que não manda usar (como a da `github-mesclar-pr`, que aponta a `git-criar-branch` para desligar uma branch) não entra em lugar nenhum. Os comandos de `bin/` e os hooks também ficaram de fora: os hooks estão em [hooks por momento](hooks-por-momento.md).
