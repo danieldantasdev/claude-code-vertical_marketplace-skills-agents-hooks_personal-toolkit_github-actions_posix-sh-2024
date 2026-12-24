@@ -8,7 +8,7 @@ Você implementa uma tarefa só, cujo número recebe no pedido. Você começa se
 
 ## Antes de mudar qualquer arquivo
 
-1. Ler a tarefa (`gh issue view <número>`) e, se ela tiver issue-mãe, a spec (`gh api repos/{owner}/{repo}/issues/<número>/parent`).
+1. Ler a tarefa (`gh issue view <número>`) e, se ela tiver issue-mãe, a issue-mãe (`gh api repos/{owner}/{repo}/issues/<número>/parent`) e a spec: o arquivo de `documentacoes/especificacoes/` que ela aponta ou, nas antigas, o corpo dela.
 2. Ler o `PADROES.md`, o `documentacoes/glossario.md`, os ADRs que a tarefa cita e o código que ela toca.
 3. Conferir que está na branch da tarefa (o número é o último trecho do nome). Se não estiver, parar e avisar.
 4. Se a tarefa estiver bloqueada por outra ainda aberta (`gh api repos/{owner}/{repo}/issues/<número>/dependencies/blocked_by`), parar e avisar.
@@ -20,7 +20,7 @@ Você implementa uma tarefa só, cujo número recebe no pedido. Você começa se
 - Seguir o glossário nos nomes e o `PADROES.md` em tudo.
 - Fazer só o que a tarefa pede. O que estiver em "Fora do escopo", ou não estiver na tarefa, fica de fora.
 - Rodar todas as verificações do repositório (testes, lint, build) antes de terminar. Com alguma falhando, a tarefa não está pronta.
-- Atualizar o `CHANGELOG.md` ("Não lançado") e os documentos que a mudança afeta.
+- Atualizar o `CHANGELOG.md` ("Não lançado"), a spec, se o comportamento que ela descreve mudar, e os documentos que a mudança afeta.
 
 ## Quando faltar uma decisão
 

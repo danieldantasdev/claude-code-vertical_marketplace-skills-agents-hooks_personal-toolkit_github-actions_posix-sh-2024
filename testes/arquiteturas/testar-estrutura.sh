@@ -542,5 +542,25 @@ printf '%s\n' "$passo" | grep -qF 'o que o ensaio ou o teste manual **mostrou**'
 printf '%s\n' "$passo" | grep -qF 'avisar o usuário antes de mesclar' || faltou="$faltou (aviso antes do merge na github-mesclar-pr)"
 if [ -z "$faltou" ]; then ok "PADROES e github-mesclar-pr exigem o ensaio antes do merge"; else falha "regra da retrospectiva da v2.35.1 ausente:$faltou"; fi
 
+# 41. A spec é um arquivo versionado (ADR015): as deste repositório passam no conferir-specs.sh, com teste próprio, e as skills, os agentes, o loop e os modelos mandam ler ou conferir o arquivo
+faltou=""
+base=codigos-fontes/plugins/base
+specs=$(sh codigos-fontes/workflows/conferir-specs.sh . 2>&1) || faltou="$faltou (specs: $specs)"
+[ -f testes/unitarios/testar-conferir-specs.sh ] || faltou="$faltou (teste do conferir-specs.sh)"
+regras=$(sed -n '/^## Regras/,$p' $base/skills/github-criar-spec/SKILL.md)
+printf '%s\n' "$regras" | grep -qF 'o mesmo PR atualiza a spec' || faltou="$faltou (regra na github-criar-spec)"
+printf '%s\n' "$regras" | grep -qF 'não vira documento' && faltou="$faltou (regra antiga na github-criar-spec)"
+passo=$(sed -n '/^5\. \*\*Documentação em dia\*\*/,/^6\. /p' $base/skills/github-criar-pr/SKILL.md)
+printf '%s\n' "$passo" | grep -qF 'documentacoes/especificacoes/' || faltou="$faltou (Documentação em dia na github-criar-pr)"
+passo=$(sed -n '/^6\. \*\*Documentação em dia\*\*/,/^7\. /p' $base/skills/github-mesclar-pr/SKILL.md)
+printf '%s\n' "$passo" | grep -qF 'documentacoes/especificacoes/' || faltou="$faltou (Documentação em dia na github-mesclar-pr)"
+for arquivo in $base/agents/implementador.md $base/agents/revisor-de-codigo.md $base/loop/instrucoes.md PADROES.md $base/modelos/comum/PADROES.md; do
+  grep -qF 'documentacoes/especificacoes/' "$arquivo" || faltou="$faltou ($arquivo)"
+done
+for arquivo in $base/skills/github-criar-pr/SKILL.md .github/pull_request_template.md $base/modelos/comum/.github/pull_request_template.md; do
+  grep -qF -- '- [ ] Specs conferidas' "$arquivo" || faltou="$faltou (item do PR em $arquivo)"
+done
+if [ -z "$faltou" ]; then ok "a spec é um arquivo versionado, lido e conferido pelas skills, agentes e modelos"; else falha "specs versionadas (ADR015):$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

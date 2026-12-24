@@ -21,13 +21,13 @@ flowchart TD
     tipo -->|pequeno e claro| tarefa["github-criar-tarefa"]
     diag -->|se não houver tarefa| tarefa
     entrevista -.->|"só vendo se decide (oferta prevista, #249)"| prototipo["alinhamento-criar-prototipo<br/>branch descartável"]
-    prototipo -.->|escolha registrada| spec["github-criar-spec<br/>issue-mãe e tarefas verticais"]
+    prototipo -.->|escolha registrada| spec["github-criar-spec<br/>arquivo da spec, issue-mãe e tarefas verticais"]
     entrevista -->|cabe numa tarefa| tarefa
     entrevista -->|maior| spec
     entrevista -->|termo fixado| glossario["documentacao-manter-glossario"]
     spec -->|"termo novo (previsto, #249)"| glossario
     entrevista -.->|decisão difícil de reverter| adr["Propõe um ADR"]
-    spec --> tarefa
+    spec -->|depois do merge do arquivo| tarefa
 ```
 
-**Legenda:** Seta cheia: o texto da skill manda seguir. Seta pontilhada: a skill só sugere, ou é o Daniel que pede (o rótulo diz qual); saindo de "Que pedido é?", é o Claude Code que escolhe pela descrição da skill. Borda tracejada: o Daniel decide ou pede. Barras laterais: automático, sem ninguém chamar. "Prevista", com o número da tarefa, marca a peça que ainda não existe. O caminho do livro está em [do tema às tarefas do livro](do-tema-as-tarefas-do-livro.md). Hoje a spec vive na issue-mãe; a tarefa #245 passa a gravá-la num arquivo versionado, em `documentacoes/especificacoes/`, para o qual a issue-mãe aponta. A tarefa #249 faz a `github-criar-tarefa` mandar para a entrevista e para o diagnóstico de erro, e a entrevista oferecer o protótipo. Quem chama cada skill e cada agente está em [quem chama cada skill e cada agente](quem-chama-cada-skill-e-agente.md). O protótipo nunca é mesclado. A spec volta à entrevista quando falta uma decisão. No erro, a skill propõe uma regra no `PADROES.md` quando ela faltava.
+**Legenda:** Seta cheia: o texto da skill manda seguir. Seta pontilhada: a skill só sugere, ou é o Daniel que pede (o rótulo diz qual); saindo de "Que pedido é?", é o Claude Code que escolhe pela descrição da skill. Borda tracejada: o Daniel decide ou pede. Barras laterais: automático, sem ninguém chamar. "Prevista", com o número da tarefa, marca a peça que ainda não existe. O caminho do livro está em [do tema às tarefas do livro](do-tema-as-tarefas-do-livro.md). A spec é um arquivo versionado, em `documentacoes/especificacoes/`, para o qual a issue-mãe aponta (ADR015); ele entra num PR próprio. A tarefa #249 faz a `github-criar-tarefa` mandar para a entrevista e para o diagnóstico de erro, e a entrevista oferecer o protótipo. Quem chama cada skill e cada agente está em [quem chama cada skill e cada agente](quem-chama-cada-skill-e-agente.md). O protótipo nunca é mesclado. A spec volta à entrevista quando falta uma decisão. No erro, a skill propõe uma regra no `PADROES.md` quando ela faltava.

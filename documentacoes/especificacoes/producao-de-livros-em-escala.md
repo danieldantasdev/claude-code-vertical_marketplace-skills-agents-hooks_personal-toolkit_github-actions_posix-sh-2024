@@ -1,0 +1,42 @@
+# Produção de livros em escala
+
+- **Issue-mãe:** [#237](https://github.com/danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024/issues/237)
+- **Situação:** em andamento
+- **Descreve:** `codigos-fontes/plugins/base/skills/sessao-organizar-saga/`, `codigos-fontes/plugins/base/skills/livro-planejar-volume/`, `codigos-fontes/plugins/base/skills/livro-escrever-matematica/`, `codigos-fontes/plugins/base/agents/pesquisador-de-fontes.md`, `codigos-fontes/plugins/base/agents/verificador-de-fatos.md`, `codigos-fontes/plugins/base/agents/verificador-de-matematica.md`, `codigos-fontes/plugins/base/agents/revisor-do-livro-inteiro.md`, `codigos-fontes/plugins/base/modelos/livro/quarto/`
+
+O desenho está no diagrama [produção de livros por dentro](../diagramas/conteineres/producao-de-livros.md), e a decisão, no [ADR014](../registros-de-decisao-de-arquitetura/ADR014-producao-de-livros-por-saga.md).
+
+## Problema
+Planejar, pesquisar, escrever e conferir um livro depende hoje de decisões guardadas em conversas. Com vários livros em sequência, cada sessão nova recomeça do zero e o erro de fato se multiplica.
+
+## Solução
+O plugin `base` passa a trazer o caminho de um livro, do tema ao EPUB: spec do livro aprovada pelo autor, fontes levantadas antes da escrita, uma tarefa por capítulo, verificação de fatos em contexto limpo e sessões organizadas por saga e por volume.
+
+## Histórias de uso
+1. Como autor, quero aprovar a spec do livro antes de qualquer capítulo.
+2. Como autor, quero saber o que cada fonte sustenta e o que ninguém leu.
+3. Como autor, quero uma conferência de fatos feita por quem não escreveu o texto.
+4. Como autor, quero uma sessão por saga que coordene as sessões dos volumes.
+5. Como autor, quero que a matemática siga sempre o mesmo roteiro e que alguém refaça as contas e as demonstrações.
+6. Como autor, quero que alguém leia o livro inteiro antes de mim e aponte contradição e repetição.
+7. Como autor, quero que o livro novo nasça com as regras que os anteriores aprenderam.
+8. Como autor, quero que as regras fiquem versionadas, e não na memória de uma conversa.
+
+## Decisões
+- Skills: `sessao-organizar-saga`, `livro-planejar-volume` e `livro-escrever-matematica`.
+- Agentes: `pesquisador-de-fontes` (`opus`, esforço `high`), `verificador-de-fatos` (`fable`, esforço `high`), `verificador-de-matematica` (`fable`, esforço `high`) e `revisor-do-livro-inteiro` (`fable`, esforço `high`), separados.
+- Tarefas de capítulo são `execução: com humano`, para não irem ao `implementador` (`sonnet`).
+- A matemática tem três partes: o formato e as regras no modelo de livro, o roteiro de escrita na skill e a conferência no agente.
+- As regras gerais dos livros do C# e do .NET vão para o modelo de livro.
+- O autor aprova em dois pontos: a spec do livro e a versão final.
+- A arquitetura é desenhada e aprovada antes da implementação.
+
+## Testes
+Cada peça nova tem as conferências de arquitetura do repositório; o primeiro livro feito por este caminho é o teste de uso, e o que falhar vira tarefa.
+
+## Fora do escopo
+Escrever os livros e criar os repositórios dos volumes.
+
+## Perguntas abertas
+- Onde fica versionada a lista das sagas, já que o repositório central pode ser público.
+- O modelo de linguagem definido numa skill vale quando o próprio Claude a chama.
