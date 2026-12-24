@@ -103,6 +103,7 @@ confere "$(grep -c '(preencher)' "$saida/livro/quarto/documentacoes/publicacao-k
 confere "$modo" executavel "livro/quarto: o ajustar-epub.sh sai com permissão de execução"
 for lista in capitulos-com-aviso termos-ignorados siglas-dispensadas glossario-so-do-projeto; do
   confere "$(existe "$saida/livro/quarto" "codigos-fontes/scripts/$lista.txt")" sim "livro/quarto: traz a lista $lista.txt"
+  [ "$lista" != glossario-so-do-projeto ] || continue
   confere "$(wc -c <"$saida/livro/quarto/codigos-fontes/scripts/$lista.txt" | tr -d ' ')" 0 "livro/quarto: a lista $lista.txt nasce vazia"
 done
 confere "$(grep -c '^/\.quarto/$' "$saida/livro/quarto/codigos-fontes/.gitignore")" 1 "livro/quarto: o .gitignore de codigos-fontes/ já traz o que o Quarto recria"
@@ -114,6 +115,21 @@ confere "$(grep -c '^== conferir-' "$saida/livro-novo.out")" 5 "livro/quarto: as
 for desligada in citacoes status glossario apendices; do
   confere "$(sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$saida/livro/quarto" "$desligada" >/dev/null 2>&1 && echo passa || echo reprova)" reprova "livro/quarto: $desligada ainda não passa no livro novo, e por isso nasce desligada"
 done
+# quem segue à risca o "quando ligar" do PADROES.md vê a conferência passar
+cp -R "$saida/livro/quarto" "$saida/livro-crescido"
+cresce="$saida/livro-crescido"
+printf '@book{x,\n  author = {X},\n  title = {X},\n}\n' >"$cresce/codigos-fontes/referencias.bib"
+printf '\nFato [@x].\n' >>"$cresce/codigos-fontes/index.qmd"
+printf '# Sumário\n\n## Milestones\n\n| Milestone | Descrição |\n| --- | --- |\n| v0.1.0 · Estrutura inicial | começo |\n' >"$cresce/documentacoes/sumario.md"
+printf '\n| Versão | Tema | Situação |\n| --- | --- | --- |\n| v0.1.0 | Estrutura inicial | em andamento |\n' >>"$cresce/README.md"
+printf '| Pêndulo | Peso que oscila | balanço |\n' >>"$cresce/documentacoes/glossario.md"
+printf '# Glossário\n\n**Pêndulo**\n\nPeso que oscila.\n\n## Resumo\n\n- São 1 termos.\n' >"$cresce/codigos-fontes/apendices/c-glossario.qmd"
+for ligavel in citacoes status glossario; do
+  if sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$cresce" "$ligavel" >"$saida/$ligavel.out" 2>&1; then resultado=passa; else resultado=$(cat "$saida/$ligavel.out"); fi
+  confere "$resultado" passa "livro/quarto: $ligavel passa depois do que o PADROES.md pede"
+done
+alheio=$(grep -rnE -e 'C#' -e '\.NET' -e 'dotnet' "$saida/livro/quarto/PADROES.md" "$saida/livro/quarto/CLAUDE.md" "$saida/livro/quarto/README.md" "$saida/livro/quarto/documentacoes" "$saida/livro/quarto/codigos-fontes" || true)
+confere "$alheio" "" "livro/quarto: o livro gerado não cita os livros já feitos"
 # as conferências ligadas pegam um capítulo com defeito, e não só passam em branco
 cp -R "$saida/livro/quarto" "$saida/livro-com-defeito"
 printf '# Teste {#sec-teste}\n\nHoje a API é usada. O *heap* ("monte") cresce.\n' >"$saida/livro-com-defeito/codigos-fontes/capitulos/02-teste.qmd"

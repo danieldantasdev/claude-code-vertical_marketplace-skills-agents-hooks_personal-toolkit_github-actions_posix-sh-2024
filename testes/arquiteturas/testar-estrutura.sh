@@ -356,7 +356,7 @@ printf '%s\n' "$job" | grep -q '^          sh .central/codigos-fontes/testes-de-
 printf '%s\n' "$job" | grep -q '^          # shellcheck disable=SC2086' || ligado=0
 if [ -z "$semteste" ] && [ -f "$conferencias/executar-conferencias.sh" ] && [ "$ligado" -eq 1 ]; then ok "as conferências do livro têm teste unitário, o executor existe e o workflow liga o job conferencias"; else falha "conferências do livro sem teste ou sem ligação:${semteste} (executor, entrada com default vazio, e job conferencias com o if no cabeçalho, o env CONFERENCIAS e o executor rodando com os nomes, no modelo-testes-livro.yml)"; fi
 
-# 27. O modelo livro/quarto nasce com as quatro listas das conferências (vazias), a pasta de apêndices, o .gitignore do Quarto em codigos-fontes/ e as cinco conferências que passam num livro vazio ligadas no livro.yml
+# 27. O modelo livro/quarto nasce com as quatro listas das conferências, a pasta de apêndices, o .gitignore do Quarto em codigos-fontes/ e as cinco conferências que passam num livro vazio ligadas no livro.yml
 livro=$modelo/livro/quarto
 faltou=""
 for lista in capitulos-com-aviso termos-ignorados siglas-dispensadas glossario-so-do-projeto; do
@@ -752,12 +752,16 @@ for conferencia in codigos-fontes/testes-de-livro/conferir/conferir-*.sh; do
   situacao=$(printf '%s\n' "$tabela" | grep "^| .*\`$nome\`.* | " | sed 's/^| [^|]* | //')
   case " $ligadas " in
     *" $nome "*) case "$situacao" in 'Ligadas desde o começo |') ;; *) faltou="$faltou ($nome ligada no livro.yml e não na tabela)" ;; esac ;;
-    *) case "$situacao" in 'Ligar no PR que '*) ;; *) faltou="$faltou ($nome desligada e sem dizer quando ligar)" ;; esac ;;
+    *) case "$situacao" in 'Ligar no PR que '* | 'Não ligar ainda: '*) ;; *) faltou="$faltou ($nome desligada e sem dizer quando ligar)" ;; esac ;;
   esac
 done
-alheio=$(grep -rniE -e 'C#' -e 'csharp' -e '\.net([^a-z]|$)' -e 'dotnet' -e 'langversion' -e 'xunit' -e 'ADR00[1-4] d' "$extra" "$livro/CLAUDE.md" "$livro/codigos-fontes" "$livro/documentacoes" "$livro/.github" | cut -c1-120 || true)
+alheio=$(grep -rniE -e 'C#' -e 'csharp' -e '\.net([^a-z]|$)' -e 'dotnet' -e 'langversion' -e 'xunit' -e 'ADR00[1-4] d' "$extra" "$livro/glossario.extra" "$livro/CLAUDE.md" "$livro/codigos-fontes" "$livro/documentacoes" "$livro/.github" | cut -c1-120 || true)
 [ -z "$alheio" ] || faltou="$faltou (cita um livro só: $alheio)"
-grep -q '^figure.quarto-float-fig { text-align: center;' "$livro/codigos-fontes/templates/epub.css" && grep -q '^figure img { width: 100% !important;' "$livro/codigos-fontes/templates/epub.css" || faltou="$faltou (epub.css sem a figura centralizada e na largura da tela)"
+grep -q '^figure.quarto-float-fig { text-align: center; margin-left: 0; margin-right: 0; }$' "$livro/codigos-fontes/templates/epub.css" && grep -q '^figure img { width: 100% !important;' "$livro/codigos-fontes/templates/epub.css" || faltou="$faltou (epub.css sem a figura centralizada e na largura da tela)"
+grep -q '^## Gabarito dos exercícios' "$livro/codigos-fontes/capitulos/01-introducao.qmd" || faltou="$faltou (gabarito no capítulo de exemplo)"
+# shellcheck disable=SC2016 # crases do Markdown
+grep -q '^Ligar no `livro.yml` as conferências' codigos-fontes/plugins/base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt || faltou="$faltou (lista do que mudar)"
+[ "$(sed -n 's/^| \([^|]*\) | .*/\1/p' "$livro/glossario.extra")" = "$(cat "$livro/codigos-fontes/scripts/glossario-so-do-projeto.txt")" ] || faltou="$faltou (glossario-so-do-projeto.txt diferente dos termos do glossario.extra)"
 construir=$(sed -n '/^  construir:/,/^  testes:/p' "$livro/.github/workflows/livro.yml")
 for entrada in referencia citacao; do
   printf '%s\n' "$construir" | grep -q "^      $entrada-nao-resolvida-reprova: true\$" || faltou="$faltou ($entrada-nao-resolvida-reprova no job construir)"
