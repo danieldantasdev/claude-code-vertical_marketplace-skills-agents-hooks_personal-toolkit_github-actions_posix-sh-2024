@@ -5,7 +5,7 @@ description: Cria, atualiza e confere os diagramas de arquitetura do repositóri
 
 # Criar diagramas de arquitetura
 
-Os diagramas documentam o **projeto** (CI, testes, publicação, o papel de cada repositório), em Mermaid, dentro de `documentacoes/diagramas/`. As figuras do miolo de um livro não são diagramas de arquitetura: seguem o ADR002 do livro do .NET e ficam fora desta skill. A decisão está no ADR012 do repositório central.
+Os diagramas documentam o **projeto** (CI, testes, publicação, o papel de cada repositório), em Mermaid, dentro de `documentacoes/diagramas/`. As figuras do miolo de um livro não são diagramas de arquitetura: seguem a seção "Estilo das figuras" do `PADROES.md` do livro (ou o registro de decisão dele, nos livros mais antigos) e ficam fora desta skill. A decisão está no ADR012 do repositório central.
 
 ## Antes de desenhar
 

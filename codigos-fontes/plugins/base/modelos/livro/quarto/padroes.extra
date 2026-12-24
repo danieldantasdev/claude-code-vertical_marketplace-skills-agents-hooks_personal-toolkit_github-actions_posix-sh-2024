@@ -1,4 +1,103 @@
 
+## Regras do texto do livro
+
+As seções "Código do livro" a "Termos e língua" e "Referências cruzadas do livro" valem para os capítulos, os apêndices e o prefácio, e o `revisor-de-texto` confere o diff contra elas. A coluna "Como conferir" cita os `conferir-*.sh` do repositório central, que o job `conferencias` do `livro.yml` roda em cada PR. O script confere a forma; se a fonte sustenta a frase, só a leitura diz. As conferências ligadas e quando ligar as outras estão na tabela "Conferências de texto".
+
+## Conferências de texto
+
+| Conferência | Situação no livro novo |
+| --- | --- |
+| `termos`, `aspas`, `siglas`, `versoes` e `fontes` | Ligadas desde o começo |
+| `citacoes` | Ligar no PR que traz a primeira entrada do `codigos-fontes/referencias.bib` |
+| `status` | Ligar no PR que cria o `documentacoes/sumario.md`, com a seção "Milestones", e a tabela de versões do `README.md` |
+| `glossario` | Ligar no PR que cria o glossário para o leitor, `codigos-fontes/apendices/c-glossario.qmd` |
+| `apendices` | Ligar no PR que completa a linha do tempo (`a-linha-do-tempo.qmd`) e a lista de fontes (`d-fontes.qmd`), em `codigos-fontes/apendices/` |
+
+Para ligar, acrescentar o nome à entrada `conferencias` do `.github/workflows/livro.yml`; com as nove, trocar a lista por `todas`.
+
+## Código do livro
+
+| Regra | Como conferir |
+| --- | --- |
+| Todo exemplo de `codigos-fontes/codigo/` tem um teste em `testes/integracoes/` que o executa e confere a saída que o capítulo mostra; o que o CI não consegue rodar entra em `testes/exemplos-sem-teste.txt`, com o motivo | A regra 4 de arquitetura do repositório central confere que o teste existe; se ele cobre a saída, só a leitura diz |
+| O bloco que o capítulo mostra é igual ao arquivo executado, salvo os comentários; o que mostra só uma parte é anunciado como "trecho", com as linhas na mesma ordem e sem alteração | Comparar o bloco com o arquivo, linha a linha |
+| Nome de função, tipo ou variável citado no texto é igual ao do código do capítulo | Procurar no arquivo do exemplo cada nome citado |
+
+## Fontes e afirmações
+
+| Regra | Como conferir |
+| --- | --- |
+| Toda afirmação sobre o que aconteceu (data, número, nome, causa) tem fonte consultada e citada com `[@chave]`; fonte que não foi consultada não entra no `referencias.bib` | A regra 2 de arquitetura do repositório central confere que a chave existe; revisão do diff do `.bib` |
+| A citação cobre só o que a fonte diz: a fala vai para quem falou, o que a fonte permite concluir mas não afirma é escrito como interpretação ("a leitura do livro é que..."), e datas diferentes em dois documentos aparecem como a data de cada um | Para cada `[@chave]`, ler o trecho da fonte que sustenta a frase |
+| Frase com duas ou mais chaves deixa cada uma junto da parte que ela sustenta | Ler cada fonte contra a sua parte da frase |
+| Fonte consultada só em parte só sustenta o que está na parte consultada | Para cada fato, achar o trecho consultado |
+| Fonte consultada por subagente volta com o trecho que apoia cada fato, o autor e a data tirados da página; fato sem trecho não entra no capítulo | Pedir o trecho junto com o fato |
+| Toda entrada do `.bib` tem autor (`author`, `editor` ou `organization`), chave única e endereço que não se repete em outra chave, é citada em algum texto e, se for `@online`, tem `urldate` | `conferir-fontes.sh` |
+| Fonte consultada numa cópia do Internet Archive tem o `url` da cópia, e não o do site original, que sai do ar | `conferir-fontes.sh`, quando a `note` diz que a leitura foi na cópia; abrir o endereço antes de incluir a entrada |
+| O campo `note` descreve a fonte (tipo, idioma, o que a página não traz), e não como ela foi consultada | Ler os `note` |
+| Quando nenhuma fonte documenta um fato, ou a fonte não foi consultada, o texto diz isso ao leitor numa frase direta ("Nenhuma fonte do capítulo documenta X."). O livro "consultou" a fonte, e não a "leu", e não traz marca de processo ("a verificar", "fonte lida", "subagente", "prompt"); o relato da busca vai no PR | `grep -rniE -e "a verificar" -e "fontes? lidas?" -e subagente -e prompt codigos-fontes/capitulos codigos-fontes/apendices codigos-fontes/index.qmd` volta vazio, salvo quando a palavra é o assunto do texto |
+| Citação literal só na língua original, com `[@chave]`, no máximo uma por capítulo e com até 15 palavras; tradução e paráfrase vão sem aspas. Aspas continuam permitidas em frase discutida num exemplo ou exercício, em título de obra e em termo mencionado | `conferir-aspas.sh` acusa a segunda citação e a tradução entre aspas; o tamanho, só a leitura confere |
+| Tradução de texto jurídico ou de especificação não solta o advérbio nem o modal do original ("may", "must", "reasonably") e não amplia o alcance | Reler a paráfrase ao lado do original |
+| Fonte da própria empresa que fala do número de usuários, da adoção ou do mérito do seu produto é dita assim na primeira citação ("os números são da própria empresa"); documentação de versão e de data não precisa da ressalva | Ler cada citação de página de empresa que traga número de adoção ou elogio |
+| Página sem autor, texto consultado em cópia de terceiros e documento sem data própria são ditos assim ao leitor na primeira menção (no último caso, com a data da consulta) | Ler a primeira menção de cada uma dessas fontes |
+| Palavra de tempo relativo ("hoje", "atualmente", "recente") traz a data da consulta ("em dezembro de 2026"), também em título, objetivo e resumo | `conferir-versoes.sh` acusa a palavra sem ano na mesma frase; se a data é a da consulta, só a leitura diz |
+| Data de acervo, de catálogo ou de arquivo não vale como data de lançamento, e um intervalo de versões não é a data de um recurso: o texto diz o que a data é e data o recurso pela versão em que ele entrou | Ler cada data tirada de catálogo e cada intervalo de versões |
+| Título de seção só afirma o que a fonte sustenta; a causa entre dois fatos vai no corpo, como interpretação | Ler cada título contra a fonte do primeiro parágrafo |
+| Prefácio, descrição de venda e divulgação só afirmam o que está nos capítulos | Procurar cada afirmação nos capítulos |
+| Fato corrigido (data, número, nome) muda junto em capítulos, resumos, objetivos, tabelas, figuras, exercícios, gabaritos e apêndices | `grep -rn "<valor antigo>" codigos-fontes` só acha o que não trata do fato |
+
+## Figuras
+
+| Regra | Como conferir |
+| --- | --- |
+| Toda figura do miolo segue a seção "Estilo das figuras" | Abrir cada figura e vê-la também em escala de cinza |
+| Toda figura tem legenda com a fonte, texto alternativo em português (`fig-alt`) e referência `@fig-...` no texto, e só redesenha o que o capítulo já afirma | A regra 6 de arquitetura do repositório central confere que a imagem existe, que tem `fig-alt` e que toda figura citada foi definida; figura que nenhum texto cita, a fonte e os fatos são leitura |
+| O `fig-alt` descreve só o que o desenho mostra (os rótulos, as formas e a ordem), sem dado nem relação a mais | Ler o `fig-alt` ao lado da figura |
+| Figura e tabela vizinhas não repetem o mesmo conteúdo: a tabela só fica se trouxer dado que a figura não traz; ao tirá-la, as citações dela vão para a legenda, e nenhuma frase continua apontando para ela | Ler a tabela do trecho antes de pôr a figura; `grep -rni -e "tabela acima" -e "tabela abaixo" -e "tabela anterior" codigos-fontes/capitulos codigos-fontes/apendices codigos-fontes/index.qmd` só acha tabela que existe |
+| A figura tem até uns 12 elementos, contados com os rótulos; passou disso, vira duas. Termo estrangeiro fica como o capítulo o escreve, sem itálico | Contar os elementos |
+| O nome do arquivo, que vira a referência `@fig-...`, não leva termo da coluna "Evitar" do glossário | `conferir-termos.sh` |
+
+## Estilo das figuras
+
+| O que | Como é |
+| --- | --- |
+| Forma | Diagrama ou fluxo geométrico, sem personagem nem enfeite |
+| Cores | Fundo branco; `#5B3BB0` nos traços, nas datas e nos rótulos de destaque; `#B794F6` só como apoio, em formas e nunca em texto; texto em `#1F1535` |
+| Escala de cinza | Nada depende só da cor: o destaque usa tamanho, preenchimento e negrito |
+| Letra | Inter (licença OFL 1.1), em 34 px numa figura de 1000 px de largura |
+| Arquivos | O SVG em `codigos-fontes/figuras/` é a fonte, e o PNG gerado dele, com a mesma largura, é o que o livro usa, porque o SVG isolado não leva a letra; largura e altura pares |
+| Gráfico de dados | Só de barras, horizontais ou agrupadas: eixo começando em zero, valor escrito em cada barra e, com duas séries, uma preenchida e outra só com contorno; sem pizza nem dispersão |
+| No EPUB | O `codigos-fontes/templates/epub.css` centraliza a figura e a legenda e usa a largura toda da tela, para a letra ser legível no celular; o `width` escrito no capítulo vale só no PDF |
+
+Mudar o estilo depois de publicar um volume obriga a refazer as figuras publicadas.
+
+## Estrutura do capítulo
+
+| Regra | Como conferir |
+| --- | --- |
+| O capítulo traz, nesta ordem, objetivos, conteúdo, exemplos, resumo e exercícios com gabarito; no conteúdo, um caso concreto vem antes da teoria formal. Os apêndices dispensam exemplos e exercícios | `grep -L "^## Resumo" codigos-fontes/capitulos/*.qmd` volta vazio; leitura do capítulo |
+| Cada objetivo corresponde a uma seção ou a um exemplo que o capítulo entrega e tem um item no resumo | Ler os objetivos contra as seções e o resumo |
+| Todo exemplo resolvido traz a resposta, que responde a tudo o que o enunciado pergunta, e todo exercício tem gabarito; resposta que é um fato cita a fonte | Contar os exemplos e os exercícios contra as respostas |
+| Número anunciado no texto ou no enunciado ("seis lições", "três termos") confere com os itens, a tabela, o código e o gabarito | Contar os itens |
+| O capítulo tem pelo menos um exercício de aplicar o que ensinou, e nenhum repete a pergunta de um exemplo | Marcar o exercício de aplicar |
+| O exercício cobra o conteúdo: não pergunta como o autor pesquisou, conferiu ou testou, e o gabarito não traz resultado de teste do autor | `conferir-versoes.sh` acusa "teste automatizado" nos exercícios e no gabarito; o resto é leitura |
+| O parágrafo tem uma ideia principal e até três chaves `[@chave]`; legenda de figura, lista e resposta de exercício ficam fora da contagem | `conferir-citacoes.sh`; ler os parágrafos com mais de cinco linhas |
+| O título do apêndice é numerado pelo Quarto: sem "Apêndice A" digitado e sem `.unnumbered` | `grep -n "^# " codigos-fontes/apendices/*.qmd` |
+| O glossário para o leitor traz os termos do `documentacoes/glossario.md` com a mesma definição, sem instrução de quem escreve; os termos que são só do projeto ficam em `codigos-fontes/scripts/glossario-so-do-projeto.txt` | `conferir-glossario.sh` confere os nomes; as definições, só a leitura |
+| Outro volume da saga só aparece como remissão ("fica para o volume sobre X"), sem dizer o que ele contém nem se já foi publicado | Ler cada menção a outro volume |
+
+## Termos e língua
+
+| Regra | Como conferir |
+| --- | --- |
+| Português do Brasil, norma culta, sem anglicismo desnecessário | Leitura do capítulo |
+| Os termos seguem o [glossário](documentacoes/glossario.md): termo novo entra primeiro nele, e termo da coluna "Evitar" não aparece no texto; o nome antigo de um termo, citado de propósito, vai em itálico | `conferir-termos.sh`; termo a evitar com condição entre parênteses se confere na leitura |
+| Sigla vem com a expansão na primeira ocorrência em texto corrido de cada capítulo, apêndice e prefácio, mesmo que um capítulo anterior já a tenha explicado; nome próprio de produto não leva expansão | `conferir-siglas.sh` confere a forma da expansão; se ela está certa, só a leitura diz |
+| Termo em inglês vai em itálico, com a tradução na primeira ocorrência, salvo nome próprio | Leitura do capítulo |
+| Remissão a tabela leva artigo feminino ("A @tbl-..."), porque o Quarto escreve "Tabela N"; o mês de maio não se abrevia | `grep -rnwi -e "o @tbl" -e "um @tbl" -e "do @tbl" -e "no @tbl" -e "ao @tbl" -e "pelo @tbl" codigos-fontes --include="*.qmd"` volta vazio |
+| Há uma linha em branco entre a frase que apresenta uma tabela e a tabela, porque sem ela o Quarto não resolve a remissão | O job `construir` do CI falha com referência não resolvida (`referencia-nao-resolvida-reprova: true` no `livro.yml`) |
+| Tabela de capítulo tem até quatro colunas, para caber na tela do leitor | Contar as colunas |
+
 ## Diagramas do livro
 
 Valem as regras da seção "Diagramas" acima, com estas a mais para o livro.
@@ -13,4 +112,5 @@ Valem as regras da seção "Diagramas" acima, com estas a mais para o livro.
 | Regra | Como conferir |
 | --- | --- |
 | Capítulo se cita pela referência cruzada, com o hífen (`capítulo [-@sec-...]`), e nunca com o número digitado: o número muda quando a ordem muda | Releitura; o número digitado à mão nenhuma conferência pega |
-| Depois de capítulo, apêndice, seção, tabela ou figura, a referência leva o hífen: o Quarto já escreve a palavra, e sem o hífen o livro sai com "capítulo Capítulo 6" | `codigos-fontes/testes-de-livro/conferir/conferir-citacoes.sh` do repositório central, no job `conferencias`, quando a entrada inclui `citacoes` (o modelo liga só `termos`) |
+| Depois de capítulo, apêndice, seção, tabela ou figura, a referência leva o hífen: o Quarto já escreve a palavra, e sem o hífen o livro sai com "capítulo Capítulo 6" | `codigos-fontes/testes-de-livro/conferir/conferir-citacoes.sh` do repositório central, no job `conferencias`, quando a entrada inclui `citacoes` |
+| Título não leva referência a capítulo, seção, tabela nem figura, porque os marcadores do PDF perdem o número; a remissão vai numa frase abaixo dele | `grep -rn -e "^#.*@sec-" -e "^#.*@tbl-" -e "^#.*@fig-" codigos-fontes --include="*.qmd"` volta vazio |

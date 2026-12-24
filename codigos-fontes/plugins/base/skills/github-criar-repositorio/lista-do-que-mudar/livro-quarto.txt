@@ -1,4 +1,5 @@
 Trocar o título do livro em `codigos-fontes/_quarto.yml` (hoje é o nome do repositório) e escrever o prefácio em `codigos-fontes/index.qmd`
 Pôr a capa em `codigos-fontes/capa/` e descomentar a entrada `capa-do-epub` no `livro.yml` e no `publicar.yml`
 Reescrever o primeiro capítulo (`codigos-fontes/capitulos/01-introducao.qmd`) e as fontes em `codigos-fontes/referencias.bib`
+Ligar no `livro.yml` as conferências `citacoes`, `status`, `glossario` e `apendices` à medida que o livro ganha o arquivo que cada uma pede (seção "Conferências de texto" do `PADROES.md`)
 Preencher as tabelas de `documentacoes/publicacao-kdp.md` com as decisões da publicação (sem nota do painel nem ASIN)

@@ -2,6 +2,7 @@
 body { line-height: 1.5; }
 pre, code { font-family: monospace; font-size: 0.9em; }
 pre { white-space: pre-wrap; }
-figure img { max-width: 100%; height: auto; }
+figure img { width: 100% !important; max-width: 100%; height: auto; }
+figure.quarto-float-fig { text-align: center; margin-left: 0; margin-right: 0; }
 table { border-collapse: collapse; }
 th, td { border: 1px solid #999; padding: 0.2em 0.4em; }

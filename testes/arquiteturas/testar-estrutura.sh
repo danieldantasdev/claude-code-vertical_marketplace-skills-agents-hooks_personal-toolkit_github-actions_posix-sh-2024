@@ -356,7 +356,7 @@ printf '%s\n' "$job" | grep -q '^          sh .central/codigos-fontes/testes-de-
 printf '%s\n' "$job" | grep -q '^          # shellcheck disable=SC2086' || ligado=0
 if [ -z "$semteste" ] && [ -f "$conferencias/executar-conferencias.sh" ] && [ "$ligado" -eq 1 ]; then ok "as conferências do livro têm teste unitário, o executor existe e o workflow liga o job conferencias"; else falha "conferências do livro sem teste ou sem ligação:${semteste} (executor, entrada com default vazio, e job conferencias com o if no cabeçalho, o env CONFERENCIAS e o executor rodando com os nomes, no modelo-testes-livro.yml)"; fi
 
-# 27. O modelo livro/quarto nasce com as quatro listas das conferências (vazias), a pasta de apêndices, o .gitignore do Quarto em codigos-fontes/ e a conferência dos termos ligada no livro.yml
+# 27. O modelo livro/quarto nasce com as quatro listas das conferências (vazias), a pasta de apêndices, o .gitignore do Quarto em codigos-fontes/ e as cinco conferências que passam num livro vazio ligadas no livro.yml
 livro=$modelo/livro/quarto
 faltou=""
 for lista in capitulos-com-aviso termos-ignorados siglas-dispensadas glossario-so-do-projeto; do
@@ -365,8 +365,8 @@ done
 [ -d "$livro/codigos-fontes/apendices" ] || faltou="$faltou apendices/"
 { [ -f "$livro/codigos-fontes/.gitignore" ] && grep -q '^/\.quarto/$' "$livro/codigos-fontes/.gitignore" && grep -q '^\*\*/\*\.quarto_ipynb$' "$livro/codigos-fontes/.gitignore"; } || faltou="$faltou codigos-fontes/.gitignore(/.quarto/ e **/*.quarto_ipynb)"
 grep -q '^\*\*/\*\.quarto_ipynb$' "$livro/gitignore.extra" || faltou="$faltou gitignore.extra(**/*.quarto_ipynb)"
-sed -n '/^  testes:/,$p' "$livro/.github/workflows/livro.yml" | grep -q '^      conferencias: termos$' || faltou="$faltou livro.yml(conferencias: termos no job testes)"
-if [ -z "$faltou" ]; then ok "o modelo livro/quarto traz as listas das conferências, a pasta de apêndices, o .gitignore do Quarto e a conferência dos termos ligada"; else falha "modelo livro/quarto sem:$faltou"; fi
+sed -n '/^  testes:/,$p' "$livro/.github/workflows/livro.yml" | grep -q '^      conferencias: termos aspas siglas versoes fontes$' || faltou="$faltou livro.yml(as cinco conferências no job testes)"
+if [ -z "$faltou" ]; then ok "o modelo livro/quarto traz as listas das conferências, a pasta de apêndices, o .gitignore do Quarto e as cinco conferências ligadas"; else falha "modelo livro/quarto sem:$faltou"; fi
 
 # 28. O modelo livro/quarto traz o ajustar-epub.sh igual ao do central, ligado por post-render no _quarto.yml, a capa-do-epub comentada nos dois workflows e o publicacao-kdp.md com a regra do que não se escreve num repositório público
 livro=$modelo/livro/quarto
@@ -731,6 +731,38 @@ defeitos=$(sh codigos-fontes/workflows/conferir-sagas.sh . 2>&1) || faltou="$fal
   exige sessao-organizar-saga '^## Regras' '^não há$' 'Nenhum repositório, sessão ou volume aberto sem o sim do usuário'
 }
 if [ -z "$faltou" ]; then ok "a lista das sagas é coerente e a sessao-organizar-saga diz como usá-la"; else falha "sagas:$faltou"; fi
+
+# 48. O PADROES.md do modelo livro/quarto traz as regras gerais dos livros já feitos, com regra e conferência em toda linha, sem citar nada de um livro só, e diz a situação de cada conferência de texto
+livro=$modelo/livro/quarto
+extra=$livro/padroes.extra
+faltou=""
+for secao in 'Regras do texto do livro' 'Conferências de texto' 'Código do livro' 'Fontes e afirmações' 'Figuras' 'Estilo das figuras' 'Estrutura do capítulo' 'Termos e língua' 'Diagramas do livro' 'Referências cruzadas do livro'; do
+  [ "$(grep -cx "## $secao" "$extra")" -eq 1 ] || faltou="$faltou (seção \"$secao\")"
+done
+for secao in 'Código do livro' 'Fontes e afirmações' 'Figuras' 'Estilo das figuras' 'Estrutura do capítulo' 'Termos e língua' 'Referências cruzadas do livro'; do
+  linhas=$(awk -v s="## $secao" '$0 == s { dentro = 1; next } /^## / { dentro = 0 } dentro && /^\| / && !/^\| (Regra|O que) \|/ && !/^\| ---/ { n++ } END { print n + 0 }' "$extra")
+  [ "$linhas" -ge 3 ] || faltou="$faltou (\"$secao\" com $linhas regra(s))"
+done
+tortas=$(awk '/^\|/ && !/^\| [^|]*[^| ] \| [^|]*[^| ] \|$/ { printf " %d", FNR }' "$extra")
+[ -z "$tortas" ] || faltou="$faltou (linha sem as duas colunas preenchidas:$tortas)"
+tabela=$(sed -n '/^## Conferências de texto$/,/^## Código do livro$/p' "$extra")
+ligadas=$(sed -n 's/^      conferencias: //p' "$livro/.github/workflows/livro.yml")
+for conferencia in codigos-fontes/testes-de-livro/conferir/conferir-*.sh; do
+  nome=$(basename "$conferencia" .sh); nome=${nome#conferir-}
+  situacao=$(printf '%s\n' "$tabela" | grep "^| .*\`$nome\`.* | " | sed 's/^| [^|]* | //')
+  case " $ligadas " in
+    *" $nome "*) case "$situacao" in 'Ligadas desde o começo |') ;; *) faltou="$faltou ($nome ligada no livro.yml e não na tabela)" ;; esac ;;
+    *) case "$situacao" in 'Ligar no PR que '*) ;; *) faltou="$faltou ($nome desligada e sem dizer quando ligar)" ;; esac ;;
+  esac
+done
+alheio=$(grep -rniE -e 'C#' -e 'csharp' -e '\.net([^a-z]|$)' -e 'dotnet' -e 'langversion' -e 'xunit' -e 'ADR00[1-4] d' "$extra" "$livro/CLAUDE.md" "$livro/codigos-fontes" "$livro/documentacoes" "$livro/.github" | cut -c1-120 || true)
+[ -z "$alheio" ] || faltou="$faltou (cita um livro só: $alheio)"
+grep -q '^figure.quarto-float-fig { text-align: center;' "$livro/codigos-fontes/templates/epub.css" && grep -q '^figure img { width: 100% !important;' "$livro/codigos-fontes/templates/epub.css" || faltou="$faltou (epub.css sem a figura centralizada e na largura da tela)"
+construir=$(sed -n '/^  construir:/,/^  testes:/p' "$livro/.github/workflows/livro.yml")
+for entrada in referencia citacao; do
+  printf '%s\n' "$construir" | grep -q "^      $entrada-nao-resolvida-reprova: true\$" || faltou="$faltou ($entrada-nao-resolvida-reprova no job construir)"
+done
+if [ -z "$faltou" ]; then ok "o modelo livro/quarto traz as regras gerais dos livros já feitos, sem citar nenhum deles"; else falha "regras do modelo livro/quarto:$faltou"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
