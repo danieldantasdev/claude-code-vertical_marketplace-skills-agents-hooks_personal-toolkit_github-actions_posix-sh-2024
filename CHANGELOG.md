@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.36.1] · Revisão das sagas - 2026-12-25
+
 ### Adicionado
 - Listas das sagas: dois volumes novos, "Computação no Brasil" (saga 1) e "Git e GitHub" (saga 3), com 99 volumes no total. Cada volume com ano traz o marco que ele representa e a fonte em que foi conferido; só o ano de Objective-C ficou sem confirmação.
 - Seção "Assuntos sem volume próprio" no README das sagas: diz em que livro entram análise de sistemas, computação em nuvem, IA generativa, software livre e MacApp. O `conferir-sagas.sh` acusa a linha que não diz o volume ou aponta para o errado, e as skills `sessao-organizar-saga` e `livro-planejar-volume` a levam à sessão do volume.
