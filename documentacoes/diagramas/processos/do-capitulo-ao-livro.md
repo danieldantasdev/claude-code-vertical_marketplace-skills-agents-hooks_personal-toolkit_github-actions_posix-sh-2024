@@ -24,9 +24,9 @@ flowchart TD
     pr --> merge{{"Daniel pede o merge"}}
     merge --> ultimo{"Falta capítulo?"}
     ultimo -->|sim| tarefa
-    ultimo -->|"não: começa a tarefa de leitura final"| inteiro["Livro completo, um capítulo contra o outro<br/>revisor-do-livro-inteiro (previsto, #254)"]
-    inteiro -->|o que achou vira tarefa| tarefa
-    inteiro -->|nada a corrigir| final{{"Daniel lê a versão final<br/>última tarefa da milestone"}}
+    ultimo -->|"não: começa a tarefa de leitura final"| inteiro["Livro completo, um capítulo contra o outro<br/>revisor-do-livro-inteiro"]
+    inteiro -->|"1ª leitura: o que achou vira tarefa"| tarefa
+    inteiro -->|"nada a corrigir, ou 2ª leitura feita"| final{{"Daniel lê a versão final<br/>última tarefa da milestone"}}
     final -->|pede correção| texto
     final -->|aprova e pede o merge| publica["Release com EPUB e PDF"]
     publica --> kdp{{"Daniel envia à KDP"}}
@@ -36,4 +36,4 @@ flowchart TD
     class decide,merge,final,kdp humano
 ```
 
-**Legenda:** hexágono tracejado é o ponto em que só o Daniel decide; losango é decisão da sessão. "Previsto", com o número da tarefa, marca o que ainda não existe; a tarefa que o faz tira a marca. As revisões valem para todo PR que muda o texto (`.qmd`), uma figura ou o `referencias.bib` do livro, não só o de capítulo; mudança mínima, que só acerta a escrita sem mudar o que o texto afirma, as dispensa, mas mudança em fórmula, conta ou demonstração nunca é mínima. O verificador de fatos trabalha em contexto novo e não é quem levantou as fontes; o que ele não consegue abrir sai no relatório como "não conferido" e fica com o Daniel. O verificador de matemática só entra quando o PR muda matemática: refaz as contas e segue as demonstrações, porque conta errada não aparece em fonte. A leitura final é uma tarefa própria, a última da milestone. O primeiro item dela chama o `revisor-do-livro-inteiro`, que compara os capítulos entre si e aponta contradição, repetição e promessa não cumprida. Cada achado vira tarefa e PR próprios, e depois o agente confere só o que mudou. Com isso resolvido, o Daniel lê: a versão é fechada na branch dela e o merge dispara o release, de modo que o livro não sai antes de o Daniel lê-lo. A retrospectiva cria cada correção no repositório certo, o do livro ou o central.
+**Legenda:** hexágono tracejado é o ponto em que só o Daniel decide; losango é decisão da sessão. As revisões valem para todo PR que muda o texto (`.qmd`), uma figura ou o `referencias.bib` do livro, não só o de capítulo; mudança mínima, que só acerta a escrita sem mudar o que o texto afirma, as dispensa, mas mudança em fórmula, conta ou demonstração nunca é mínima. O verificador de fatos trabalha em contexto novo e não é quem levantou as fontes; o que ele não consegue abrir sai no relatório como "não conferido" e fica com o Daniel. O verificador de matemática só entra quando o PR muda matemática: refaz as contas e segue as demonstrações, porque conta errada não aparece em fonte. A leitura final é uma tarefa própria, a última da milestone. O primeiro item dela chama o `revisor-do-livro-inteiro`, que compara os capítulos entre si e aponta contradição, repetição e promessa não cumprida. O que impede a publicação ou deveria ser corrigido vira tarefa e PR próprios, e depois o agente confere, uma vez, só o que mudou; o que ainda sobrar vai ao Daniel, que decide. Com isso resolvido, o Daniel lê: a versão é fechada na branch dela e o merge dispara o release, de modo que o livro não sai antes de o Daniel lê-lo. A retrospectiva cria cada correção no repositório certo, o do livro ou o central.
