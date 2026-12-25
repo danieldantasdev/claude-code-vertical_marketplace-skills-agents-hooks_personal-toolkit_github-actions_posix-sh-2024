@@ -4,6 +4,9 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+- A `github-criar-pr` cobra, no passo "Testes em dia" e antes da revisão de código, pelo menos uma mudança tentada em cópia para cada condição, filtro e saída de erro do que foi mudado, com a lista no PR; antes, a regra só estava no `PADROES.md`.
+
 ### Corrigido
 - O `conferir-termos.sh` dos livros acha o termo da coluna "Evitar" que o glossário traz entre aspas; antes, as aspas contavam como parte do termo e ele passava sem aviso. O ponto colado antes do termo conta como parte da palavra, e ".NET Standard" não é acusado como "NET Standard". Os livros que escrevem os termos entre aspas podem ter achados novos.
 
