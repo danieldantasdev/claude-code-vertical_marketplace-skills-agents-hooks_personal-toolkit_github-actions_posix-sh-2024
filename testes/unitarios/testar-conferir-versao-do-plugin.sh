@@ -48,6 +48,9 @@ montar; trocar "$loja" 'del(.metadata.version)'
 caso 1 "(metadata): versão null" "metadata sem versão"
 montar; trocar "$manifesto" '.version = "1.3.0"'
 caso 1 "versão 1.3.0" "plugin adiantado, sem a versão fechada"
+externo='.plugins = [{"name": "outro", "source": {"source": "github", "repo": "dono/outro"}, "version": "9.9.9"}] + .plugins'
+montar; trocar "$loja" "$externo"
+confere "$(sh "$cmd" "$repo" 2>&1; echo $?)" 0 "plugin de outro repositório fica de fora"
 montar; rm "$manifesto"
 caso 2 "não foi possível ler" "plugin.json ausente"
 montar; echo '{' >"$loja"
@@ -63,20 +66,30 @@ caso 2 "nenhuma versão fechada" "CHANGELOG sem versão fechada"
 sed -n '/^7\. \*\*Fechar a versão no último PR/,/^## /p' "$skill" |
   awk '/^ *```sh$/ { dentro = 1; bloco = ""; next } /^ *```$/ { if (dentro && bloco ~ /marketplace\.json/) { printf "%s", bloco; exit } dentro = 0 } dentro { bloco = bloco $0 "\n" }' >"$tmp/bloco.sh"
 if [ -s "$tmp/bloco.sh" ]; then
-  fechar() { (cd "$repo" && sh "$raiz/codigos-fontes/plugins/base/bin/changelog-versao" --fechar v1.3.0 --tema Novo >/dev/null && versao=v1.3.0 sh "$tmp/bloco.sh"); }
+  fechar() { (cd "$repo" && sh "$raiz/codigos-fontes/plugins/base/bin/changelog-versao" --fechar "$1" --tema Novo >/dev/null && sh "$tmp/bloco.sh"); }
   montar; cp "$loja" "$tmp/loja"; cp "$manifesto" "$tmp/manifesto"
-  fechar >/dev/null 2>&1; confere $? 0 "bloco da skill: status"
+  fechar v1.3.0 >/dev/null 2>&1; confere $? 0 "bloco da skill: status"
   caso 0 "" "bloco da skill: o plugin fica na versão fechada"
   sed 's/"version": "1\.2\.0"/"version": "1.3.0"/' "$tmp/loja" | cmp -s - "$loja"; confere $? 0 "bloco da skill: só o número muda no marketplace.json"
   sed 's/"version": "1\.2\.0"/"version": "1.3.0"/' "$tmp/manifesto" | cmp -s - "$manifesto"; confere $? 0 "bloco da skill: só o número muda no plugin.json"
   montar; trocar "$loja" 'del(.metadata)'
-  fechar >/dev/null 2>&1
+  fechar v1.3.0 >/dev/null 2>&1
   confere "$(jq -c .metadata "$loja")" null "bloco da skill: não cria o campo que não existe"
   montar; echo '{' >"$manifesto"
-  fechar >/dev/null 2>&1
+  saida=$(fechar v1.3.0 2>&1); confere $? 1 "bloco da skill: arquivo que o jq não lê para com erro"
+  case "$saida" in *"não foi atualizado em ./plugins/base/"*) confere 1 1 "bloco da skill: diz qual arquivo falhou" ;; *) confere "$saida" aviso "bloco da skill: diz qual arquivo falhou" ;; esac
   confere "$(cat "$manifesto")" "{" "bloco da skill: arquivo que o jq não lê fica como estava"
+  montar; trocar "$loja" "$externo"
+  fechar v1.3.0 >/dev/null 2>&1
+  confere "$(jq -r '[.plugins[].version] | join(" ")' "$loja")" "9.9.9 1.3.0" "bloco da skill: não muda o plugin de outro repositório"
+  caso 0 "" "bloco da skill: atualiza o plugin do repositório que vem depois do de outro"
+  montar
+  fechar v1.1.5 >/dev/null 2>&1; confere $? 0 "bloco da skill: versão menor que a última: status"
+  caso 0 "" "bloco da skill: versão menor que a última não rebaixa o plugin"
+  montar; echo '## [Não lançado]' >"$repo/CHANGELOG.md"; cp "$loja" "$tmp/loja"
+  (cd "$repo" && sh "$tmp/bloco.sh") >/dev/null 2>&1; confere "$([ $? -ne 0 ] && cmp -s "$tmp/loja" "$loja" && echo parou)" parou "bloco da skill: sem versão fechada, para sem mudar nada"
   montar; rm -r "$repo/.claude-plugin"
-  confere "$(fechar 2>&1; echo $?)" 0 "bloco da skill: repositório sem plugin não muda nem falha"
+  confere "$(fechar v1.3.0 2>&1; echo $?)" 0 "bloco da skill: repositório sem plugin não muda nem falha"
 else
   confere vazio bloco "a github-mesclar-pr atualiza o número do plugin ao fechar a versão"
 fi

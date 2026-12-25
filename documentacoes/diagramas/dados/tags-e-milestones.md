@@ -33,4 +33,4 @@ erDiagram
     }
 ```
 
-**Legenda:** uma milestone `vX.Y.Z · Tema` agrupa as tarefas e, quando a última fecha, vira a seção fechada do CHANGELOG, que recebe a tag e gera o release; no fim, o `versao-publicar` fecha a milestone. No repositório que publica um plugin, o número dele é o da última versão fechada, e o CI confere. A tag principal (`v2`) é a que os livros chamam e a única que se move. Nos livros, o release também leva o EPUB e o PDF. Fica de fora o repositório de cada livro, que tem as próprias milestones e tags, sem tag principal.
+**Legenda:** uma milestone `vX.Y.Z · Tema` agrupa as tarefas e, quando a última fecha, vira a seção fechada do CHANGELOG, que recebe a tag e gera o release; no fim, o `versao-publicar` fecha a milestone. No repositório que publica um plugin, o número dele é o da última versão fechada; no central, o CI confere. A tag principal (`v2`) é a que os livros chamam e a única que se move. Nos livros, o release também leva o EPUB e o PDF. Fica de fora o repositório de cada livro, que tem as próprias milestones e tags, sem tag principal.

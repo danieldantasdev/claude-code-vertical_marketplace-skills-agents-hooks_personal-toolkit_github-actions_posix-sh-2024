@@ -1,7 +1,8 @@
 #!/bin/sh
 # Confere se o número do plugin é o da última versão fechada no CHANGELOG.md: o version de cada
 # plugin.json e, no marketplace.json, o de cada plugin e o de metadata. A última versão é a primeira
-# seção "## [X.Y.Z]", a mesma que o versao-publicar lê.
+# seção "## [X.Y.Z]", a mesma que o versao-publicar lê. O plugin que vem de outro repositório (source em
+# objeto) tem número próprio e fica de fora.
 # Status: 0 sem defeito, 1 com algum (um por linha) e 2 se não conseguiu ler os arquivos.
 # POSIX sh. Requer jq.
 #
@@ -16,9 +17,9 @@ loja=.claude-plugin/marketplace.json
 [ -r CHANGELOG.md ] || erro "não foi possível ler CHANGELOG.md"
 fechada=$(sed -n 's/^## \[\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)\].*/\1/p' CHANGELOG.md | head -n 1)
 [ -n "$fechada" ] || erro "nenhuma versão fechada em CHANGELOG.md"
-fontes=$(jq -r '.plugins[].source' "$loja") || erro "não foi possível ler $loja"
-[ -n "$fontes" ] || erro "nenhum plugin em $loja"
-numeros=$(jq -r '(.plugins[] | "\(.version) plugin \(.name)"), "\(.metadata.version) metadata"' "$loja") || erro "não foi possível ler $loja"
+fontes=$(jq -r '.plugins[].source | strings' "$loja") || erro "não foi possível ler $loja"
+[ -n "$fontes" ] || erro "nenhum plugin deste repositório em $loja"
+numeros=$(jq -r '(.plugins[] | select(.source | type == "string") | "\(.version) plugin \(.name)"), "\(.metadata.version) metadata"' "$loja") || erro "não foi possível ler $loja"
 
 defeitos=0
 confere() { # número e onde ele está

@@ -5,7 +5,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 ## [Não lançado]
 
 ### Corrigido
-- Fechar uma versão atualiza também o número do plugin: a `github-mesclar-pr` o põe no `plugin.json` e no `marketplace.json`, no repositório que publica um plugin. O CI reprova o PR em que ele não é o da última versão fechada no CHANGELOG (`conferir-versao-do-plugin.sh`); antes, só conferia se os números do plugin eram iguais entre si.
+- Fechar uma versão atualiza também o número do plugin: a `github-mesclar-pr` o põe no `plugin.json` e no `marketplace.json`, no repositório que tem os dois. O CI deste repositório reprova o PR em que ele não é o da última versão fechada no CHANGELOG (`conferir-versao-do-plugin.sh`); antes, só conferia se os números do plugin eram iguais entre si.
 
 ## [2.36.1] · Revisão das sagas - 2026-12-25
 
