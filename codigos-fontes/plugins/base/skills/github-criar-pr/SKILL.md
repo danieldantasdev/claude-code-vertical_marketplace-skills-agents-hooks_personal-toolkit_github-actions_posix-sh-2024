@@ -40,14 +40,14 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
    O que faltar entra na branch antes do PR. O workflow `changelog` dos repositórios bloqueia PR sem mudança no `CHANGELOG.md` (salvo com o rótulo `sem changelog`).
 7. **Testes em dia**, antes de abrir o PR (e a cada novo commit nele): rodar o que o `validar` do CI roda, e não só a pasta do que a branch tocou. Quem roda só os unitários e a arquitetura descobre no CI o que `integracoes/` já acusaria. Neste padrão de repositório (testes em `testes/unitarios/`, `testes/integracoes/` e `testes/arquiteturas/`):
    ```sh
-   sh <<'EOF'
+   sh -c '
    falhou=""
    for t in testes/unitarios/*.sh testes/integracoes/*.sh testes/arquiteturas/*.sh; do
      [ -f "$t" ] || continue
      sh "$t" </dev/null >/dev/null 2>&1 || { echo "FALHOU $t"; falhou=1; }
    done
    [ -z "$falhou" ]
-   EOF
+   '
    ```
    Teste de correção ou de regra nova roda o comando como está documentado e se prova contra o código antigo: falha antes da correção e passa depois (`git show HEAD:arquivo` numa cópia); o PR diz o que cada caso mostrou. Conferência ou filtro novo leva também o caso parecido que não pode pegar.
    Com arquivo novo na branch, rodar `git add -A` antes: várias regras de arquitetura (como a regra 20, dos testes que gravam argumento com `echo`) listam os arquivos com `git ls-files`, e o arquivo ainda não rastreado passa na máquina e cai no CI (PR 188). Para cada "FALHOU", rodar o script de novo sem suprimir a saída e corrigir antes do PR. Script de shell roda também com o dash no lugar do `sh`: `d=$(mktemp -d); ln -s /bin/dash "$d/sh"; PATH="$d:$PATH" dash "$t"`. Repositório com outra estrutura de teste ou sem testes automatizados: rodar o que o CI roda, ou conferir o conteúdo do jeito que o `PADROES.md` diz.

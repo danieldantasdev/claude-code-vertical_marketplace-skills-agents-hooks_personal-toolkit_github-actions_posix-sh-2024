@@ -1171,7 +1171,7 @@ if [ -z "$faltou" ]; then ok "a codigo-diagnosticar-erro cobre o erro em instru�
 # 64. Em texto, as mudanças tentadas saem das condições da instrução, e não das frases que o teste procura: o PADROES.md (Testes) e a github-criar-pr (Testes em dia) dizem isso. A regra confere o texto, e não quais mudanças foram tentadas: isso a lista do PR mostra
 faltou=""
 frase='Em texto que alguém segue (instrução de skill ou de agente, ou regra), as mudanças saem da instrução, e não da lista de frases que o teste procura: cada condição, ressalva e exceção é negada ou retirada numa cópia, mesmo que o teste não a procure.'
-awk '$0 == "## Testes" { d = 1; next } /^## / { d = 0 } d' PADROES.md | grep -F -- 'muda-se numa cópia o que foi mudado' | grep -F -- "$frase" | grep -qF -- 'com as condições do diff e, em texto, com as da instrução' || faltou="$faltou (PADROES.md, regra das mudanças tentadas)"
+awk '$0 == "## Testes" { d = 1; next } /^## / { d = 0 } d' PADROES.md | grep -F -- 'muda-se numa cópia o que foi mudado' | grep -F -- "$frase" | grep -qF -- 'com as condições, os filtros e as saídas de erro do diff, com a opção, o valor ou a frase que um teste confere e, em texto, com as da instrução' || faltou="$faltou (PADROES.md, regra das mudanças tentadas)"
 sed -n '/^[0-9]*\. \*\*Testes em dia\*\*/,/^[0-9]*\. /p' "$base/skills/github-criar-pr/SKILL.md" | grep -F -- '**Mudanças tentadas, antes da revisão de código:**' | grep -qF -- "$frase" || faltou="$faltou (github-criar-pr, parágrafo das mudanças tentadas)"
 if [ -z "$faltou" ]; then ok "em texto, as mudanças tentadas saem da instrução"; else falha "origem das mudanças tentadas em texto ausente:$faltou"; fi
 
@@ -1191,9 +1191,10 @@ faltou=""
 linha=$(sed -n '/^## Antes de mesclar/,/^## Mesclar e limpar/p' "$base/skills/github-mesclar-pr/SKILL.md" | grep -F -- '**Mudanças tentadas, antes de mesclar:**') || linha=""
 # shellcheck disable=SC2016 # crases do Markdown
 for frase in \
-  'em todo PR, comparar a lista de "Como testar" com as condições do diff e, em texto que alguém segue, com as condições, ressalvas e exceções da instrução.' \
-  'Faltando a lista ou a mudança para alguma delas, tentar agora, como na `github-criar-pr` ("Testes em dia"), e completar a seção antes de mesclar.' \
-  'O PR que diz não ter o que tentar só passa se o diff confirmar.'; do
+  'em todo PR, comparar a lista de "Como testar" com as condições, os filtros e as saídas de erro do diff, com a opção, o valor ou a frase que um teste confere e, em texto que alguém segue, com as condições, ressalvas e exceções da instrução.' \
+  'Faltando a lista, ficando o texto do modelo ou faltando a mudança para algum deles, tentar agora, como na `github-criar-pr` ("Testes em dia"), e completar a seção antes de mesclar.' \
+  'O PR que diz não ter o que tentar só passa se o diff confirmar.' \
+  'Na branch de outra pessoa, mostrar ao usuário o que falta, em vez de corrigir.'; do
   printf '%s\n' "$linha" | grep -qF -- "$frase" || faltou="$faltou (github-mesclar-pr: $frase)"
 done
 for modelo in .github/pull_request_template.md "$base/modelos/comum/.github/pull_request_template.md"; do
