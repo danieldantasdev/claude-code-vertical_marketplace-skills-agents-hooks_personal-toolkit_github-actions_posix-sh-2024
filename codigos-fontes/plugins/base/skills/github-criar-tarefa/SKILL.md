@@ -68,28 +68,61 @@ Toda tarefa sugere com que modelo de linguagem e com que esforço de raciocínio
 ## Passos
 
 1. Montar tudo o que está na tabela de "O que montar". Perguntar o que não der para deduzir (prioridade, esforço, estimativa, datas, milestone). O modelo sugerido e o esforço de raciocínio não são perguntados: propor os dois, com o motivo em uma frase.
-2. **Mostrar ao usuário** título, corpo, tipo, rótulos, milestone e campos, com o modelo sugerido, o esforço de raciocínio e o motivo, e esperar a confirmação.
-3. Se precisar de milestone nova:
+2. **Procurar a issue-mãe** aberta, com a milestone escolhida:
+   ```sh
+   repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
+   numeros=$(gh api "repos/$repo/milestones?per_page=100" --jq '.[] | [.number, .title] | @tsv') &&
+     numero_milestone=$(printf '%s\n' "$numeros" | awk -F '\t' -v t="$milestone" '$2 == t { print $1 }') &&
+     candidatas=$(gh api --paginate "repos/$repo/issues?milestone=${numero_milestone:?milestone não encontrada}&state=all&per_page=100" --jq '
+       .[] | select(has("pull_request") | not) |
+       (select((.sub_issues_summary.total // 0) > 0) | .number),
+       (.parent_issue_url // empty | select(contains("/repos/'"$repo"'/")) | split("/") | last)') &&
+     maes=$(for n in $(printf '%s\n' "$candidatas" | sort -un); do
+       gh api "repos/$repo/issues/$n" --jq 'select(.state == "open") | "#\(.number) \(.title)"' || exit 1
+     done) && printf '%s\n' "${maes:-nenhuma issue-mãe aberta}" || echo "consulta falhou"
+   ```
+   A lista traz a issue-mãe da milestone e a de outra milestone que tem sub-issue nesta (num livro, ela fica na última). Havendo uma, perguntar se a tarefa nova é sub-issue dela, com a resposta recomendada: é, se a entrega da issue-mãe só está pronta com ela. A milestone igual não basta, e só o usuário responde. Havendo mais de uma, perguntar de qual. "consulta falhou" não vale como "nenhuma": repetir ou perguntar. Milestone que ainda vai ser criada não tem issue-mãe, e a issue-mãe e as tarefas criadas pela `github-criar-spec` pulam este passo, porque ela mesma as liga.
+3. **Mostrar ao usuário** título, corpo, tipo, rótulos, milestone e campos, com o modelo sugerido, o esforço de raciocínio e o motivo, e esperar a confirmação. Com issue-mãe aberta, vai junto a resposta sobre a issue-mãe, ou a pergunta, se ainda não foi feita.
+4. Se precisar de milestone nova:
    ```sh
    gh api "repos/$repo/milestones" -f title="$milestone" -f description="$descricao_milestone" -f due_on="${entrega}T23:59:59Z"
    ```
-4. Criar a issue:
+5. Criar a issue:
    ```sh
    url=$(gh issue create --title "$titulo" --body-file "$arquivo_corpo" \
      --assignee @me --milestone "$milestone")
    gh issue edit "$url" --add-label "$rotulos"   # área e, se houver, situação ou origem
    ```
-5. Definir o tipo e os campos de issue (comando no `bin/` do plugin). O modelo sugerido, o esforço de raciocínio e o motivo vão sempre juntos: o comando os escreve também na primeira linha do descritivo, iguais aos campos. Motivo com crases ou `$` vai entre aspas simples. Com o aviso de que a conta não tem o campo, o resto foi gravado: avisar o usuário, porque falta rodar o `configurar-conta.sh`:
+6. Definir o tipo e os campos de issue (comando no `bin/` do plugin). O modelo sugerido, o esforço de raciocínio e o motivo vão sempre juntos: o comando os escreve também na primeira linha do descritivo, iguais aos campos. Motivo com crases ou `$` vai entre aspas simples. Com o aviso de que a conta não tem o campo, o resto foi gravado: avisar o usuário, porque falta rodar o `configurar-conta.sh`:
    ```sh
    issue-definir-campos --issue "$url" --tipo "$tipo_issue" --prioridade "$prioridade" \
      --esforco "$esforco" --inicio "$inicio" --entrega "$entrega" --estimativa "$horas" \
      --modelo-sugerido "$modelo" --raciocinio "$raciocinio" --motivo "$motivo"
    ```
-6. Pôr no Project com Status "A fazer":
+7. Pôr no Project com Status "A fazer":
    ```sh
    projeto-atualizar-tarefa --issue "$url" --status "A fazer"
    ```
-7. Devolver o número e o link. O número vai no final do nome da branch (skill `git-criar-branch`).
+8. **Ligar à issue-mãe**, só com o sim do usuário no passo "Procurar a issue-mãe": a tarefa vira sub-issue e entra no fim do "O que fazer" da issue-mãe, a partir do corpo que está no GitHub.
+   ```sh
+   # mae=<número da issue-mãe>; numero=<número da tarefa nova>
+   id=$(gh api "repos/$repo/issues/$numero" --jq .id) &&
+     gh api -X POST "repos/$repo/issues/$mae/sub_issues" -F sub_issue_id="$id" >/dev/null
+   corpo=$(mktemp); novo=$(mktemp)
+   gh api "repos/$repo/issues/$mae" --jq '.body // "" | rtrimstr("\n")' >"$corpo" && tr -d '\r' <"$corpo" | awk -v n="$numero" '
+     { linha[NR] = $0 }
+     /^## / { dentro = /^## O que fazer/; if (dentro) fim = NR }
+     dentro && /^[[:space:]]*- \[[ xX]\]/ { fim = NR }
+     dentro && $0 ~ ("^[[:space:]]*- \\[[ xX]\\] #" n "([^0-9]|$)") { tem = 1 }
+     END {
+       for (i = 1; i <= NR; i++) { print linha[i]; if (i == fim && !tem) print "- [ ] #" n }
+       if (!fim) print "\n## O que fazer\n- [ ] #" n
+     }' >"$novo" && gh api -X PATCH "repos/$repo/issues/$mae" -F body=@"$novo" >/dev/null
+   rm -f "$corpo" "$novo"
+   gh api "repos/$repo/issues/$numero/parent" --jq .number   # tem de ser o número da issue-mãe
+   ```
+   PR aberto que já leva `Closes #<mãe>` fecharia a issue-mãe antes desta tarefa: avisar o usuário e tirar a linha dele.
+9. Devolver o número e o link, com a issue-mãe, se houver. O número vai no final do nome da branch (skill `git-criar-branch`).
 
 ## Regras
 

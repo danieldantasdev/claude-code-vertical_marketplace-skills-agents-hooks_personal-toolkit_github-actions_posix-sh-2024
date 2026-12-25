@@ -63,7 +63,7 @@ Skills:
 
 | Skill | Faz |
 | --- | --- |
-| `github-criar-tarefa` | Cria a issue e a coloca no GitHub Project do próprio repositório |
+| `github-criar-tarefa` | Cria a issue e a coloca no GitHub Project do próprio repositório; havendo issue-mãe aberta, pergunta se a tarefa é sub-issue dela e liga as duas |
 | `git-criar-branch` | Cria `{tipo}/{resumo}/{número-da-issue}` com `gh issue develop`, move a tarefa para "Em andamento", oferece o `implementador` em tarefa `execução: autônoma` e manda o erro para a `codigo-diagnosticar-erro` |
 | `git-criar-commit` | Commit `{tipo}({escopo}): mensagem no presente, 3ª pessoa`, corpo em lista |
 | `github-criar-pr` | PR com `Closes #N`, sem rodapé de atribuição; antes de abrir, confere cada item da tarefa contra o diff e diz no PR o que foi resolvido sem mudar arquivo; em livro, roda antes os verificadores de fatos e de matemática e o revisor de texto |
