@@ -12,6 +12,7 @@ Correção feita a partir de um palpite costuma tratar o sintoma. Aqui a ordem �
 - Juntar o relato: o que foi feito, o que aconteceu, o que era esperado, versão, sistema e a mensagem de erro inteira.
 - Rodar até ver a falha acontecer. Sem reprodução, não há correção: pedir ao usuário o que falta (passos, arquivo de entrada, saída completa).
 - Reduzir ao menor caso que ainda falha.
+- **Erro em instrução de agente ou de skill:** a reprodução é um ensaio. Rodar o agente ou a skill com o texto antigo, antes de corrigir, num caso que leve ao erro, e guardar o que foi feito. Sem como ensaiar, o PR diz por que não foi possível, e só nesse caso se corrige sem reprodução.
 
 ## 2. Transformar em teste
 
@@ -27,6 +28,7 @@ Escrever um teste automatizado, na pasta certa de `testes/`, que reproduz a falh
 
 - A menor mudança que resolve a causa, com o teste novo passando e os antigos também.
 - Procurar o mesmo erro em outros lugares (`grep`) e cobrir com teste o que encontrar.
+- **Erro em instrução:** conferir o texto novo contra o caso reproduzido em cada arquivo mudado. A mesma regra escrita de outro jeito num deles pode não cobrir o caso (PR 297).
 - Sem comentário explicando a correção no código: o motivo vai no commit e no PR.
 
 ## 5. Registrar

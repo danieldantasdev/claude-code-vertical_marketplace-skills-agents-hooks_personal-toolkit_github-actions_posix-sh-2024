@@ -5,6 +5,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 ## [Não lançado]
 
 ### Alterado
+- A `codigo-diagnosticar-erro` diz como reproduzir o erro que está no texto de um agente ou de uma skill: ensaiar com o texto antigo antes de corrigir, ou dizer no PR por que não foi possível, e conferir o texto novo contra esse caso em cada arquivo mudado.
 - A `github-criar-pr` cobra, no passo "Testes em dia" e antes da revisão de código, pelo menos uma mudança tentada em cópia para cada condição, filtro e saída de erro do que foi mudado, com a lista no PR; antes, a regra só estava no `PADROES.md`.
 
 ### Corrigido

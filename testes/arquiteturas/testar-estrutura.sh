@@ -1150,5 +1150,19 @@ done
 sed -n '/^## Descrição/,/^## Criar/p' "$criar" | sed -n '/^## Como testar/,/^## Revisão/p' | grep -qF -- '- mudanças tentadas numa cópia e o que cada uma mostrou (ou que o diff não tem condição, filtro, saída de erro nem nada que um teste confira)' || faltou="$faltou (modelo da descrição)"
 if [ -z "$faltou" ]; then ok "a github-criar-pr cobra as mudanças tentadas antes da revisão"; else falha "mudanças tentadas ausentes da github-criar-pr:$faltou"; fi
 
+# 63. A codigo-diagnosticar-erro cobre o erro em instrução de agente ou de skill: ensaio com o texto antigo na parte Reproduzir e conferência de cada arquivo mudado na parte Corrigir. A regra confere o texto, e não se o ensaio foi feito: isso o PR conta
+faltou=""
+diag=$base/skills/codigo-diagnosticar-erro/SKILL.md
+reproduzir=$(sed -n '/^## 1\. Reproduzir/,/^## /p' "$diag")
+corrigir=$(sed -n '/^## 4\. Corrigir/,/^## /p' "$diag")
+for frase in \
+  '**Erro em instrução de agente ou de skill:** a reprodução é um ensaio' \
+  'com o texto antigo, antes de corrigir, num caso que leve ao erro' \
+  'Sem como ensaiar, o PR diz por que não foi possível'; do
+  printf '%s\n' "$reproduzir" | grep -qF -- "$frase" || faltou="$faltou (Reproduzir: $frase)"
+done
+printf '%s\n' "$corrigir" | grep -qF -- 'conferir o texto novo contra o caso reproduzido em cada arquivo mudado' || faltou="$faltou (Corrigir: cada arquivo mudado)"
+if [ -z "$faltou" ]; then ok "a codigo-diagnosticar-erro cobre o erro em instrução de agente ou de skill"; else falha "erro em instrução ausente da codigo-diagnosticar-erro:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
