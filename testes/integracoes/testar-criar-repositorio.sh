@@ -26,8 +26,8 @@ for tipo in comum backend/dotnet frontend/node livro/quarto; do
   destino="$saida/$tipo"
   if [ "$tipo" = comum ]; then opcao_tipo=""; else opcao_tipo="--tipo $tipo"; fi
   # shellcheck disable=SC2086 # opcao_tipo vazio some de propósito
-  sh "$script" --nome "teste_$(printf %s "$tipo" | tr / -)" --descricao "teste" $opcao_tipo --destino "$destino" --visibilidade privado --simular >/dev/null 2>&1
-  confere $? 0 "$tipo: simulação roda"
+  sh "$script" --nome "teste_$(printf %s "$tipo" | tr / -)" --descricao "teste" $opcao_tipo --destino "$destino" --visibilidade privado --simular >/dev/null 2>&1 && s=0 || s=$?
+  confere "$s" 0 "$tipo: simulação roda"
 
   for item in codigos-fontes documentacoes/registros-de-decisao-de-arquitetura/README.md \
     documentacoes/glossario.md PADROES.md \
@@ -159,8 +159,10 @@ for regra in 02-chaves 03-capitulos 06-figuras; do
   confere "$(sh "$raiz/codigos-fontes/testes-de-livro/regra-$regra.sh" "$saida/livro/quarto" >/dev/null 2>&1 && echo passa || echo falha)" passa "livro/quarto: a regra $regra passa com o capítulo de exemplo"
 done
 # livro novo e vazio: as conferências que o livro.yml liga passam, e cada uma das outras quatro ainda não
+s=0
 # shellcheck disable=SC2086 # os nomes vêm separados por espaço, como no workflow
-confere "$(sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$saida/livro/quarto" $ligadas >"$saida/livro-novo.out" 2>&1; echo $?)" 0 "livro/quarto: as conferências ligadas passam no livro novo"
+sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$saida/livro/quarto" $ligadas >"$saida/livro-novo.out" 2>&1 || s=$?
+confere "$s" 0 "livro/quarto: as conferências ligadas passam no livro novo"
 confere "$(grep -c '^== conferir-' "$saida/livro-novo.out")" 6 "livro/quarto: as seis conferências ligadas rodaram de fato"
 for desligada in citacoes status glossario apendices; do
   confere "$(sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$saida/livro/quarto" "$desligada" >/dev/null 2>&1 && echo passa || echo reprova)" reprova "livro/quarto: $desligada ainda não passa no livro novo, e por isso nasce desligada"
@@ -176,7 +178,8 @@ printf '#!/bin/sh\nwhile [ $# -gt 1 ]; do case $1 in -o) s=$2; shift ;; esac; sh
 printf '#!/bin/sh\nwhile [ $# -gt 0 ]; do case $1 in --out) cp "$e" "$2"; shift ;; -c) shift 2 ;; *) e=$1 ;; esac; shift; done\n' >"$saida/falsos/sips"
 }
 chmod +x "$saida/falsos/qlmanage" "$saida/falsos/sips"
-confere "$(PATH="$saida/falsos:$PATH" sh "$raiz/codigos-fontes/testes-de-livro/gerar-figura.sh" "$saida/livro-figura/codigos-fontes/figuras" busca-binaria >/dev/null 2>&1; echo $?)" 0 "livro/quarto: a figura de exemplo é aceita pelo gerar-figura.sh do central"
+s=0; PATH="$saida/falsos:$PATH" sh "$raiz/codigos-fontes/testes-de-livro/gerar-figura.sh" "$saida/livro-figura/codigos-fontes/figuras" busca-binaria >/dev/null 2>&1 || s=$?
+confere "$s" 0 "livro/quarto: a figura de exemplo é aceita pelo gerar-figura.sh do central"
 # quem segue à risca o "quando ligar" do PADROES.md vê a conferência passar
 cp -R "$saida/livro/quarto" "$saida/livro-crescido"
 cresce="$saida/livro-crescido"
@@ -298,8 +301,8 @@ for tipo in comum backend/dotnet frontend/node livro/quarto; do
   corpo="$saida/corpo-$arquivo.md"
   # shellcheck disable=SC2086 # opcao_tipo vazio some de propósito
   FAKE_CORPO="$corpo" PATH="$fake:$PATH" sh "$script" --nome "teste_real_$arquivo" --descricao teste $opcao_tipo --projeto 1 \
-    --destino "$saida/real-$arquivo" --visibilidade privado >"$saida/real-$arquivo.out" 2>&1
-  confere $? 0 "$tipo: criação com gh simulado roda"
+    --destino "$saida/real-$arquivo" --visibilidade privado >"$saida/real-$arquivo.out" 2>&1 && s=0 || s=$?
+  confere "$s" 0 "$tipo: criação com gh simulado roda"
   confere "$(grep -c '^- \[ \] ' "$corpo")" "$esperado" "$tipo: a tarefa inicial traz a lista do que mudar (comum, tipo e conferência final)"
   confere "$(grep -c '^  - ' "$saida/real-$arquivo.out")" "$esperado" "$tipo: o fim da criação mostra a mesma lista"
   if [ "$arquivo" = livro-quarto ]; then aviso_esperado=1; else aviso_esperado=0; fi
@@ -350,8 +353,8 @@ printf '# subpasta\n' >"$saida/conteudo com espaço/so-em-subpasta/docs/README.m
 mkdir -p "$saida/conteudo com espaço/readme-minusculo"; printf '# minúsculo\n' >"$saida/conteudo com espaço/readme-minusculo/readme.md"
 for caso in com-readme readme-minusculo sem-readme so-em-subpasta; do
   FAKE_CORPO="$saida/corpo-$caso.md" PATH="$fake:$PATH" sh "$script" --nome "teste_conteudo_$caso" --descricao teste --projeto 1 \
-    --conteudo "$saida/conteudo com espaço/$caso" --destino "$saida/conteudo-$caso" --visibilidade privado >"$saida/conteudo-$caso.out" 2>&1
-  confere $? 0 "conteúdo $caso: criação roda"
+    --conteudo "$saida/conteudo com espaço/$caso" --destino "$saida/conteudo-$caso" --visibilidade privado >"$saida/conteudo-$caso.out" 2>&1 && s=0 || s=$?
+  confere "$s" 0 "conteúdo $caso: criação roda"
 done
 confere "$(grep -c 'aviso: o README.md do conteúdo ficou dentro de codigos-fontes/' "$saida/conteudo-com-readme.out")" 1 "conteúdo com README.md: o script avisa onde ele caiu"
 confere "$(grep -c 'aviso: o README.md do conteúdo ficou dentro de codigos-fontes/' "$saida/conteudo-readme-minusculo.out")" 1 "conteúdo com readme.md em minúsculas: o script avisa"
@@ -368,8 +371,8 @@ if command -v zip >/dev/null 2>&1; then
   (cd "$zips/a" && zip -q -r "$zips/com-pasta.zip" proj); (cd "$zips/b" && zip -q -r "$zips/sem-readme.zip" proj); (cd "$zips/c" && zip -q -r "$zips/na-raiz.zip" README.md)
   for caso in com-pasta sem-readme na-raiz; do
     FAKE_CORPO="$saida/corpo-zip-$caso.md" PATH="$fake:$PATH" sh "$script" --nome "teste_zip_$caso" --descricao teste --projeto 1 \
-      --conteudo "$zips/$caso.zip" --destino "$saida/zip-$caso" --visibilidade privado >"$saida/zip-$caso.out" 2>&1
-    confere $? 0 "conteúdo .zip $caso: criação roda"
+      --conteudo "$zips/$caso.zip" --destino "$saida/zip-$caso" --visibilidade privado >"$saida/zip-$caso.out" 2>&1 && s=0 || s=$?
+    confere "$s" 0 "conteúdo .zip $caso: criação roda"
   done
   for caso in com-pasta na-raiz; do
     confere "$(grep -c 'aviso: o README.md do conteúdo ficou dentro de codigos-fontes/' "$saida/zip-$caso.out")$(grep -c 'Decidir qual .README.md. fica na raiz' "$saida/corpo-zip-$caso.md")" 11 "conteúdo .zip $caso: aviso e item na tarefa"

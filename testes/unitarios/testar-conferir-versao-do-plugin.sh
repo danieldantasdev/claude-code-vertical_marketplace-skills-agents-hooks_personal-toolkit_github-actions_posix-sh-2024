@@ -63,7 +63,7 @@ montar; echo '## [Não lançado]' >"$repo/CHANGELOG.md"
 caso 2 "nenhuma versão fechada" "CHANGELOG sem versão fechada"
 
 # o bloco sh da skill que atualiza o número, rodado depois do changelog-versao, como a skill manda
-sed -n '/^7\. \*\*Fechar a versão no último PR/,/^## /p' "$skill" |
+sed -n '/^[0-9]*\. \*\*Fechar a versão no último PR/,/^## /p' "$skill" |
   awk '/^ *```sh$/ { dentro = 1; bloco = ""; next } /^ *```$/ { if (dentro && bloco ~ /marketplace\.json/) { printf "%s", bloco; exit } dentro = 0 } dentro { bloco = bloco $0 "\n" }' >"$tmp/bloco.sh"
 if [ -s "$tmp/bloco.sh" ]; then
   fechar() { (cd "$repo" && sh "$raiz/codigos-fontes/plugins/base/bin/changelog-versao" --fechar "$1" --tema Novo >/dev/null && sh "$tmp/bloco.sh"); }

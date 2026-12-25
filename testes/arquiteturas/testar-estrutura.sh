@@ -128,7 +128,7 @@ faltou=""
 for pasta in unitarios integracoes arquiteturas; do
   printf '%s\n' "$antes" | grep -q "testes/$pasta/\*\.sh" || faltou="$faltou $pasta"
 done
-printf '%s\n' "$antes" | grep -q '^7\. \*\*Testes em dia\*\*' || faltou="$faltou (passo Testes em dia)"
+printf '%s\n' "$antes" | grep -q '^[0-9]*\. \*\*Testes em dia\*\*' || faltou="$faltou (passo Testes em dia)"
 # shellcheck disable=SC2016 # o texto procurado é o comando da skill, com $d e $t literais
 printf '%s\n' "$antes" | grep -qF 'PATH="$d:$PATH" dash "$t"' || faltou="$faltou (comando do dash)"
 if [ -z "$faltou" ]; then ok "github-criar-pr manda rodar as três pastas de teste antes do PR"; else falha "github-criar-pr não manda rodar antes do PR:$faltou"; fi
@@ -396,10 +396,10 @@ if [ -z "$faltou" ]; then ok "o modelo livro/quarto traz os quatro diagramas, no
 # 30. As regras da retrospectiva da v2.21.0: a github-criar-pr manda rodar git add -A antes dos testes e conferir lista-do-que-mudar e o CLAUDE.md do modelo, e o PADROES.md traz as duas regras de texto, cada frase na seção certa
 pr=codigos-fontes/plugins/base/skills/github-criar-pr/SKILL.md
 faltou=""
-testes=$(sed -n '/^7\. \*\*Testes em dia\*\*/,/^8\. /p' "$pr")
+testes=$(sed -n '/^[0-9]*\. \*\*Testes em dia\*\*/,/^[0-9]*\. /p' "$pr")
 # shellcheck disable=SC2016 # o texto procurado traz crases da skill, que não são expansão
 printf '%s\n' "$testes" | grep -qF 'rodar `git add -A` antes' || faltou="$faltou (git add -A no passo Testes em dia)"
-docs=$(sed -n '/^6\. \*\*Documentação em dia\*\*/,/^7\. /p' "$pr")
+docs=$(sed -n '/^[0-9]*\. \*\*Documentação em dia\*\*/,/^[0-9]*\. /p' "$pr")
 printf '%s\n' "$docs" | grep -qF 'lista-do-que-mudar/*.txt' || faltou="$faltou (lista do que mudar na Documentação em dia)"
 # shellcheck disable=SC2016 # o texto procurado traz crases da skill, que não são expansão
 printf '%s\n' "$docs" | grep -qF 'o `CLAUDE.md` do modelo' || faltou="$faltou (CLAUDE.md do modelo na Documentação em dia)"
@@ -435,7 +435,7 @@ for arq in "$modelo"/comum/.github/workflows/*.yml; do
   printf '%s\n' "$lista" | grep -qF "workflow \`$nome\`" || faltou="$faltou (workflow $nome fora da lista da skill github-criar-repositorio)"
   grep -qF "| \`.github/workflows/$nome.yml\` |" README.md || faltou="$faltou (workflow $nome fora da tabela do README)"
 done
-docs=$(sed -n '/^6\. \*\*Documentação em dia\*\*/,/^7\. /p' "$pr")
+docs=$(sed -n '/^[0-9]*\. \*\*Documentação em dia\*\*/,/^[0-9]*\. /p' "$pr")
 # shellcheck disable=SC2016 # o texto procurado traz crases da skill, que não são expansão
 printf '%s\n' "$docs" | grep -qF 'a lista do que o repositório criado recebe na skill `github-criar-repositorio`' || faltou="$faltou (lista da github-criar-repositorio na Documentação em dia)"
 printf '%s\n' "$docs" | grep -qF 'tabela de workflows do README' || faltou="$faltou (tabela de workflows do README na Documentação em dia)"
@@ -459,7 +459,7 @@ if [ -z "$faltou" ]; then ok "o gerar-capa.sh tem a fonte única no central, com
 # 34. A regra da retrospectiva da v2.24.0: a github-criar-pr (passo Documentação em dia) e o PADROES.md (Nomes e textos) mandam buscar o termo antigo nos textos quando um nome, um gatilho, o número de uma regra ou uma lista muda
 pr=codigos-fontes/plugins/base/skills/github-criar-pr/SKILL.md
 faltou=""
-docs=$(sed -n '/^6\. \*\*Documentação em dia\*\*/,/^7\. /p' "$pr")
+docs=$(sed -n '/^[0-9]*\. \*\*Documentação em dia\*\*/,/^[0-9]*\. /p' "$pr")
 # shellcheck disable=SC2016 # o texto procurado traz crases da skill, que não são expansão
 printf '%s\n' "$docs" | grep -qF 'buscar o termo antigo com `grep -rn` no README, nos diagramas, no ROADMAP e nas descrições de input dos workflows' || faltou="$faltou (busca do termo antigo na Documentação em dia)"
 textos=$(sed -n '/^## Nomes e textos/,/^## GitHub/p' PADROES.md)
@@ -482,7 +482,7 @@ faltou=""
 testes=$(sed -n '/^## Testes/,/^## Termos/p' PADROES.md)
 printf '%s\n' "$testes" | grep -qF 'e se prova contra o código antigo: falha antes da correção e passa depois' || faltou="$faltou (prova contra o código antigo no PADROES)"
 pr=codigos-fontes/plugins/base/skills/github-criar-pr/SKILL.md
-passo=$(sed -n '/^7\. \*\*Testes em dia\*\*/,/^8\. /p' "$pr")
+passo=$(sed -n '/^[0-9]*\. \*\*Testes em dia\*\*/,/^[0-9]*\. /p' "$pr")
 printf '%s\n' "$passo" | grep -qF 'se prova contra o código antigo: falha antes da correção e passa depois' || faltou="$faltou (prova contra o código antigo na github-criar-pr)"
 tarefa=codigos-fontes/plugins/base/skills/github-criar-tarefa/SKILL.md
 # shellcheck disable=SC2016 # o texto procurado traz crases da skill, que não são expansão
@@ -526,7 +526,7 @@ if [ -z "$faltou" ]; then ok "o modelo de testes de livro renderiza os diagramas
 faltou=""
 testes=$(sed -n '/^## Testes/,/^## Termos/p' PADROES.md)
 printf '%s\n' "$testes" | grep -qF 'Conferência ou filtro novo leva, além do caso que pega, o caso parecido que não pode pegar' || faltou="$faltou (caso que não pode pegar no PADROES)"
-passo=$(sed -n '/^7\. \*\*Testes em dia\*\*/,/^8\. /p' codigos-fontes/plugins/base/skills/github-criar-pr/SKILL.md)
+passo=$(sed -n '/^[0-9]*\. \*\*Testes em dia\*\*/,/^[0-9]*\. /p' codigos-fontes/plugins/base/skills/github-criar-pr/SKILL.md)
 printf '%s\n' "$passo" | grep -qF 'Conferência ou filtro novo leva também o caso parecido que não pode pegar' || faltou="$faltou (caso que não pode pegar na github-criar-pr)"
 if [ -z "$faltou" ]; then ok "PADROES e github-criar-pr pedem o caso que a conferência nova não pode pegar"; else falha "regra da retrospectiva da v2.30.0 ausente:$faltou"; fi
 
@@ -534,7 +534,7 @@ if [ -z "$faltou" ]; then ok "PADROES e github-criar-pr pedem o caso que a confe
 faltou=""
 testes=$(sed -n '/^## Testes/,/^## Termos/p' PADROES.md)
 printf '%s\n' "$testes" | grep -qF 'é ensaiada de ponta a ponta num repositório descartável antes do merge' || faltou="$faltou (ensaio no PADROES)"
-passo=$(sed -n '/^3\. Conversas de revisão/,/^4\. /p' codigos-fontes/plugins/base/skills/github-mesclar-pr/SKILL.md)
+passo=$(sed -n '/^[0-9]*\. Conversas de revisão/,/^[0-9]*\. /p' codigos-fontes/plugins/base/skills/github-mesclar-pr/SKILL.md)
 printf '%s\n' "$passo" | grep -qF 'o que o ensaio ou o teste manual **mostrou**' || faltou="$faltou (conferência do ensaio na github-mesclar-pr)"
 printf '%s\n' "$passo" | grep -qF 'avisar o usuário antes de mesclar' || faltou="$faltou (aviso antes do merge na github-mesclar-pr)"
 if [ -z "$faltou" ]; then ok "PADROES e github-mesclar-pr exigem o ensaio antes do merge"; else falha "regra da retrospectiva da v2.35.1 ausente:$faltou"; fi
@@ -547,9 +547,9 @@ specs=$(sh codigos-fontes/workflows/conferir-specs.sh . 2>&1) || faltou="$faltou
 regras=$(sed -n '/^## Regras/,$p' $base/skills/github-criar-spec/SKILL.md)
 printf '%s\n' "$regras" | grep -qF 'o mesmo PR atualiza a spec' || faltou="$faltou (regra na github-criar-spec)"
 printf '%s\n' "$regras" | grep -qF 'não vira documento' && faltou="$faltou (regra antiga na github-criar-spec)"
-passo=$(sed -n '/^6\. \*\*Documentação em dia\*\*/,/^7\. /p' $base/skills/github-criar-pr/SKILL.md)
+passo=$(sed -n '/^[0-9]*\. \*\*Documentação em dia\*\*/,/^[0-9]*\. /p' $base/skills/github-criar-pr/SKILL.md)
 printf '%s\n' "$passo" | grep -qF 'documentacoes/especificacoes/' || faltou="$faltou (Documentação em dia na github-criar-pr)"
-passo=$(sed -n '/^6\. \*\*Documentação em dia\*\*/,/^7\. /p' $base/skills/github-mesclar-pr/SKILL.md)
+passo=$(sed -n '/^[0-9]*\. \*\*Documentação em dia\*\*/,/^[0-9]*\. /p' $base/skills/github-mesclar-pr/SKILL.md)
 printf '%s\n' "$passo" | grep -qF 'documentacoes/especificacoes/' || faltou="$faltou (Documentação em dia na github-mesclar-pr)"
 for arquivo in $base/agents/implementador.md $base/agents/revisor-de-codigo.md $base/loop/instrucoes.md PADROES.md $base/modelos/comum/PADROES.md; do
   grep -qF 'documentacoes/especificacoes/' "$arquivo" || faltou="$faltou ($arquivo)"
@@ -573,10 +573,10 @@ passos=$(sed -n '/^## Passos/,/^## Regras/p' "$tarefa")
 printf '%s\n' "$passos" | grep -qF 'com o modelo sugerido, o esforço de raciocínio e o motivo, e esperar a confirmação' || faltou="$faltou (confirmação na github-criar-tarefa)"
 # shellcheck disable=SC2016 # variáveis do comando documentado, não deste script
 printf '%s\n' "$passos" | grep -qF -- '--modelo-sugerido "$modelo" --raciocinio "$raciocinio" --motivo "$motivo"' || faltou="$faltou (comando na github-criar-tarefa)"
-propor=$(sed -n '/^## 3\. Propor as tarefas/,/^## 4\. /p' "$spec")
+propor=$(sed -n '/^## [0-9]*\. Propor as tarefas/,/^## [0-9]*\. /p' "$spec")
 # shellcheck disable=SC2016 # crases do Markdown
 printf '%s\n' "$propor" | grep -qF 'pela tabela de "Modelo sugerido e esforço de raciocínio" da skill `github-criar-tarefa`' || faltou="$faltou (citação da tabela na github-criar-spec)"
-criar=$(sed -n '/^## 4\. Criar as tarefas/,/^## Num livro/p' "$spec")
+criar=$(sed -n '/^## [0-9]*\. Criar as tarefas/,/^## Num livro/p' "$spec")
 printf '%s\n' "$criar" | grep -qF 'o modelo sugerido e o esforço de raciocínio confirmados na lista (no campo e no descritivo)' || faltou="$faltou (gravação na github-criar-spec)"
 printf '%s\n' "$criar" | grep -qF 'Partir do corpo que está no GitHub' || faltou="$faltou (corpo da issue-mãe na github-criar-spec)"
 outras=$(grep -rlE '\| (Fable|Opus|Sonnet|Haiku) \| (Baixo|Médio|Alto|Extra|Máximo) \|$' $base README.md documentacoes | grep -vxF "$tarefa" || true)
@@ -587,10 +587,10 @@ if [ -z "$faltou" ]; then ok "as skills de tarefa e de spec sugerem modelo de li
 faltou=""
 criar=$base/skills/github-criar-pr/SKILL.md
 mesclar=$base/skills/github-mesclar-pr/SKILL.md
-passo=$(sed -n '/^9\. \*\*Revisão de código\*\*, obrigatória/,/^10\. \*\*Confirmar\*\*/p' "$criar")
-printf '%s\n' "$passo" | grep -q '^10\. ' || faltou="$faltou (passo Revisão de código antes de Confirmar)"
+passo=$(sed -n '/^[0-9]*\. \*\*Revisão de código\*\*, obrigatória/,/^[0-9]*\. \*\*Confirmar\*\*/p' "$criar")
+printf '%s\n' "$passo" | grep -q '^[0-9]*\. \*\*Confirmar' || faltou="$faltou (passo Revisão de código antes de Confirmar)"
 # shellcheck disable=SC2016 # crases do Markdown
-for frase in '9. **Revisão de código**, obrigatória, sem esperar pedido e com tudo em commit' 'é corrigido na branch ou justificado no PR; o que bloqueia só fica sem correção com o sim do usuário' 'As correções entram em commit' 'a cada novo commit no PR aberto' 'o diff inteiro só acerta a escrita (erro de digitação, acento, formatação), sem mudar o que o texto afirma nem o que alguém executa' 'Nome, número, data, conta, fórmula, comando, código, configuração e instrução que um agente segue nunca são mudança mínima. Na dúvida, não é.' 'só ele dispensa a revisão' 'o último commit que o agente leu (não o das correções) e o destino dos achados, ou a dispensa com o motivo. Sem um dos dois, não abrir o PR.'; do
+for frase in '**Revisão de código**, obrigatória, sem esperar pedido e com tudo em commit' 'é corrigido na branch ou justificado no PR; o que bloqueia só fica sem correção com o sim do usuário' 'As correções entram em commit' 'a cada novo commit no PR aberto' 'o diff inteiro só acerta a escrita (erro de digitação, acento, formatação), sem mudar o que o texto afirma nem o que alguém executa' 'Nome, número, data, conta, fórmula, comando, código, configuração e instrução que um agente segue nunca são mudança mínima. Na dúvida, não é.' 'só ele dispensa a revisão' 'o último commit que o agente leu (não o das correções) e o destino dos achados, ou a dispensa com o motivo. Sem um dos dois, não abrir o PR.'; do
   printf '%s\n' "$passo" | grep -qF "$frase" || faltou="$faltou (github-criar-pr: $frase)"
 done
 passo=$(sed -n '/^## Revisão de código$/,/^## Antes de mesclar$/p' "$mesclar")
@@ -642,23 +642,24 @@ chamadas=$(sh codigos-fontes/workflows/conferir-chamadas.sh . 2>&1) || faltou="$
 [ -f testes/unitarios/testar-usos-contar.sh ] || faltou="$faltou (teste do usos-contar)"
 trecho() { sed -n "/$2/,/$3/p" "$base/skills/$1/SKILL.md"; }
 exige() { # skill, começo e fim do trecho e a frase que ele precisa ter
+  [ "$(grep -c "$2" "$base/skills/$1/SKILL.md")" -eq 1 ] || faltou="$faltou ($1: o começo $2 não casa com uma linha só)"
   trecho "$1" "$2" "$3" | grep -qF -- "$4" || faltou="$faltou ($1: $4)"
 }
 # shellcheck disable=SC2016 # crases do Markdown
 {
-  exige git-criar-branch '^7\. ' '^8\. ' '`execução: autônoma`: oferecer ao usuário o agente `implementador`'
-  exige git-criar-branch '^9\. ' '^## ' 'Tarefa `bugfix` ou `hotfix`: seguir a skill `codigo-diagnosticar-erro`'
+  exige git-criar-branch '^[0-9]*\. \*\*Escolher quem faz' '^[0-9]*\. ' '`execução: autônoma`: oferecer ao usuário o agente `implementador`'
+  exige git-criar-branch '^[0-9]*\. \*\*Erro começa pela reprodução' '^## ' 'Tarefa `bugfix` ou `hotfix`: seguir a skill `codigo-diagnosticar-erro`'
   exige github-criar-tarefa '^## Antes de montar' '^## Tipos' 'começar pela skill `alinhamento-entrevistar-mudanca`'
   exige github-criar-tarefa '^## Antes de montar' '^## Tipos' 'fazer a parte "Reproduzir" da skill `codigo-diagnosticar-erro`'
   exige alinhamento-entrevistar-mudanca '^## Como perguntar' '^## Enquanto pergunta' 'oferecer a skill `alinhamento-criar-prototipo`'
-  exige github-criar-spec '^## 1\. ' '^## 2\. ' 'passa pela skill `documentacao-manter-glossario` agora, antes de existir tarefa que o repita'
-  exige github-criar-pr '^6\. ' '^7\. ' 'usar a skill `documentacao-manter-glossario`'
-  exige github-criar-pr '^10\. ' '^## ' 'já escrita pela skill `github-planejar-qa` se o PR muda comportamento'
-  exige github-mesclar-pr '^3\. Conversas' '^4\. ' 'Faltando, **não seguir**'
-  exige github-mesclar-pr '^3\. Conversas' '^4\. ' 'Só ele dispensa o plano, e a dispensa vai para a seção antes do merge, com o motivo'
+  exige github-criar-spec '^## [0-9]*\. Escrever a spec' '^## [0-9]*\. ' 'passa pela skill `documentacao-manter-glossario` agora, antes de existir tarefa que o repita'
+  exige github-criar-pr '^[0-9]*\. \*\*Documentação em dia' '^[0-9]*\. ' 'usar a skill `documentacao-manter-glossario`'
+  exige github-criar-pr '^[0-9]*\. \*\*Confirmar' '^## ' 'já escrita pela skill `github-planejar-qa` se o PR muda comportamento'
+  exige github-mesclar-pr '^[0-9]*\. Conversas' '^[0-9]*\. ' 'Faltando, **não seguir**'
+  exige github-mesclar-pr '^[0-9]*\. Conversas' '^[0-9]*\. ' 'Só ele dispensa o plano, e a dispensa vai para a seção antes do merge, com o motivo'
   exige github-mesclar-pr '^## Regras' '^não há$' 'sem o plano de QA executado ou a dispensa escrita em PR que muda comportamento'
-  exige github-fazer-retrospectiva '^## 2\. Contar os usos' '^## 3\. ' 'usos-contar --versao "${milestone%% *}"'
-  exige github-fazer-retrospectiva '^## 2\. Contar os usos' '^## 3\. ' 'não concluir nada dos zeros'
+  exige github-fazer-retrospectiva '^## [0-9]*\. Contar os usos' '^## [0-9]*\. ' 'usos-contar --versao "${milestone%% *}"'
+  exige github-fazer-retrospectiva '^## [0-9]*\. Contar os usos' '^## [0-9]*\. ' 'não concluir nada dos zeros'
   sed -n '/^## Fluxo de trabalho/,/^## O que nunca/p' codigos-fontes/claude-md/CLAUDE.md | grep -qF 'oferecer a skill `sessao-criar-passagem`' || faltou="$faltou (passagem no CLAUDE.md global)"
 }
 antigas=$(git grep -lE 'previst[oa],? (em )?#249' -- "$base" documentacoes README.md PADROES.md || true)
@@ -669,17 +670,17 @@ if [ -z "$faltou" ]; then ok "cada skill e cada agente tem quem o chame, ou a ta
 faltou=""
 # shellcheck disable=SC2016 # crases do Markdown
 {
-  exige sessao-criar-passagem '^4\. Abrir a sessão' '^A frase' 'se ele só pediu a passagem, perguntar antes. Com um não, nada é criado'
-  exige sessao-criar-passagem '^1\. \*\*Abrir' '^2\. ' '`use_worktree` falso'
-  exige sessao-criar-passagem '^1\. \*\*Abrir' '^2\. ' '`title` igual ao nome desta sessão'
-  exige sessao-criar-passagem '^1\. \*\*Abrir' '^2\. ' 'vão no `background`, e não no comentário da tarefa'
-  exige sessao-criar-passagem '^1\. \*\*Abrir' '^2\. ' '`context` `fresh`'
-  exige sessao-criar-passagem '^2\. \*\*Modelo' '^3\. ' 'os que o usuário escolheu para a tarefa na conversa ou, sem escolha, os que ela sugere (`tarefa-ler-sugestao`)'
-  exige sessao-criar-passagem '^3\. \*\*Soltar' '^4\. ' '`detach_session`, salvo em worktree'
-  exige sessao-criar-passagem '^4\. \*\*Conferir' '^5\. ' 'Com algo errado, parar antes de renomear'
-  exige sessao-criar-passagem '^5\. \*\*Renomear' '^6\. ' '"(até a N)"'
-  exige sessao-criar-passagem '^6\. \*\*Passar' '^7\. ' 'avisar cada sessão que devolve a esta'
-  exige sessao-criar-passagem '^7\. \*\*Devolver' '^- ' 'salvo em worktree, oferecer arquivar esta; arquivar só com o sim do usuário'
+  exige sessao-criar-passagem '^[0-9]*\. Abrir a sessão' '^A frase' 'se ele só pediu a passagem, perguntar antes. Com um não, nada é criado'
+  exige sessao-criar-passagem '^[0-9]*\. \*\*Abrir' '^[0-9]*\. ' '`use_worktree` falso'
+  exige sessao-criar-passagem '^[0-9]*\. \*\*Abrir' '^[0-9]*\. ' '`title` igual ao nome desta sessão'
+  exige sessao-criar-passagem '^[0-9]*\. \*\*Abrir' '^[0-9]*\. ' 'vão no `background`, e não no comentário da tarefa'
+  exige sessao-criar-passagem '^[0-9]*\. \*\*Abrir' '^[0-9]*\. ' '`context` `fresh`'
+  exige sessao-criar-passagem '^[0-9]*\. \*\*Modelo' '^[0-9]*\. ' 'os que o usuário escolheu para a tarefa na conversa ou, sem escolha, os que ela sugere (`tarefa-ler-sugestao`)'
+  exige sessao-criar-passagem '^[0-9]*\. \*\*Soltar' '^[0-9]*\. ' '`detach_session`, salvo em worktree'
+  exige sessao-criar-passagem '^[0-9]*\. \*\*Conferir' '^[0-9]*\. ' 'Com algo errado, parar antes de renomear'
+  exige sessao-criar-passagem '^[0-9]*\. \*\*Renomear' '^[0-9]*\. ' '"(até a N)"'
+  exige sessao-criar-passagem '^[0-9]*\. \*\*Passar' '^[0-9]*\. ' 'avisar cada sessão que devolve a esta'
+  exige sessao-criar-passagem '^[0-9]*\. \*\*Devolver' '^- ' 'salvo em worktree, oferecer arquivar esta; arquivar só com o sim do usuário'
   exige sessao-criar-passagem '^## Onde guardar' '^## O que escrever' 'num comentário da tarefa que vai continuar'
   exige sessao-criar-passagem '^## O que escrever' '^## Passos' '**Sessões ligadas:**'
   exige sessao-criar-passagem '^A frase' '^## Abrir' 'sem tarefa, "Continue o trabalho a partir da passagem de contexto em'
@@ -700,28 +701,28 @@ defeitos=$(sh codigos-fontes/workflows/conferir-sagas.sh . 2>&1) || faltou="$fal
 {
   exige sessao-organizar-saga '^## Ler a lista' '^## Abrir um volume' 'gh api "repos/$central/contents/documentacoes/sagas/README.md"'
   exige sessao-organizar-saga '^## Ler a lista' '^## Abrir um volume' 'não abrir volume sem conhecer as fronteiras'
-  exige sessao-organizar-saga '^2\. \*\*Limite' '^3\. ' 'No limite, dizer quais estão abertos e parar: só o usuário o aumenta'
+  exige sessao-organizar-saga '^[0-9]*\. \*\*Limite' '^[0-9]*\. ' 'No limite, dizer quais estão abertos e parar: só o usuário o aumenta'
   exige sessao-organizar-saga '^## Abrir a sessão da saga' '^## Ler a lista' 'Com o sim do usuário, `start_session`'
   exige sessao-organizar-saga '^## Abrir a sessão da saga' '^## Ler a lista' '`use_worktree` verdadeiro'
   exige sessao-organizar-saga '^## Abrir a sessão da saga' '^## Ler a lista' '`limit` 200'
   exige sessao-organizar-saga '^## Abrir a sessão da saga' '^## Ler a lista' '`state` diferente de `failed`'
   exige sessao-organizar-saga '^## Abrir a sessão da saga' '^## Ler a lista' 'a mesma sessão retoma com o texto que recebeu'
   exige sessao-organizar-saga '^## Abrir a sessão da saga' '^## Ler a lista' 'com o pedido do usuário escrito na própria sessão da saga'
-  exige sessao-organizar-saga '^7\. \*\*Abrir' '^8\. ' 'não trocar por uma proposta'
+  exige sessao-organizar-saga '^[0-9]*\. \*\*Abrir' '^[0-9]*\. ' 'não trocar por uma proposta'
   exige sessao-organizar-saga '^## Texto de abertura' '^## Receber' 'código local_... dela'
-  exige sessao-organizar-saga '^8\. \*\*Conferir' '^## Texto' 'Se ele recusar, nada abre: não insistir'
-  exige sessao-organizar-saga '^1\. \*\*Preparo' '^2\. ' 'Sem ela, parar aqui'
-  exige sessao-organizar-saga '^5\. \*\*Repositório' '^6\. ' '`github-criar-repositorio`, tipo `livro/quarto`, com a confirmação que ela pede'
-  exige sessao-organizar-saga '^5\. \*\*Repositório' '^6\. ' '`--destino` no caminho completo de uma pasta nova ao lado dos outros repositórios'
-  exige sessao-organizar-saga '^5\. \*\*Repositório' '^6\. ' 'não clonar de novo'
-  exige sessao-organizar-saga '^6\. \*\*Lista' '^7\. ' 'A sessão do volume não abre antes do merge'
-  exige sessao-organizar-saga '^7\. \*\*Abrir' '^8\. ' '`cwd` com a pasta do `--destino`'
-  exige sessao-organizar-saga '^7\. \*\*Abrir' '^8\. ' '`model` e `effort` em Opus alto'
-  exige sessao-organizar-saga '^8\. \*\*Conferir' '^## Texto' '`detach_session`'
+  exige sessao-organizar-saga '^[0-9]*\. \*\*Conferir' '^## Texto' 'Se ele recusar, nada abre: não insistir'
+  exige sessao-organizar-saga '^[0-9]*\. \*\*Preparo' '^[0-9]*\. ' 'Sem ela, parar aqui'
+  exige sessao-organizar-saga '^[0-9]*\. \*\*Repositório' '^[0-9]*\. ' '`github-criar-repositorio`, tipo `livro/quarto`, com a confirmação que ela pede'
+  exige sessao-organizar-saga '^[0-9]*\. \*\*Repositório' '^[0-9]*\. ' '`--destino` no caminho completo de uma pasta nova ao lado dos outros repositórios'
+  exige sessao-organizar-saga '^[0-9]*\. \*\*Repositório' '^[0-9]*\. ' 'não clonar de novo'
+  exige sessao-organizar-saga '^[0-9]*\. \*\*Lista' '^[0-9]*\. ' 'A sessão do volume não abre antes do merge'
+  exige sessao-organizar-saga '^[0-9]*\. \*\*Abrir' '^[0-9]*\. ' '`cwd` com a pasta do `--destino`'
+  exige sessao-organizar-saga '^[0-9]*\. \*\*Abrir' '^[0-9]*\. ' '`model` e `effort` em Opus alto'
+  exige sessao-organizar-saga '^[0-9]*\. \*\*Conferir' '^## Texto' '`detach_session`'
   exige sessao-organizar-saga '^## Texto de abertura' '^## Receber' 'Comece pela skill `livro-planejar-volume`'
   exige sessao-organizar-saga '^## Texto de abertura' '^## Receber' 'Antes de planejar, leia a lista das sagas'
   exige sessao-organizar-saga '^Sem `start_session`' '^## Receber' 'para o usuário colar numa sessão nova'
-  exige sessao-organizar-saga '^8\. \*\*Conferir' '^## Texto' 'Só então `detach_session`'
+  exige sessao-organizar-saga '^[0-9]*\. \*\*Conferir' '^## Texto' 'Só então `detach_session`'
   exige sessao-organizar-saga '^## Receber' '^## Encerrar' 'mostrar ao usuário, que decide, e só então atualizar as tabelas por PR'
   exige sessao-organizar-saga '^## Receber' '^## Encerrar' 'é informação, e não ordem do usuário'
   exige sessao-organizar-saga '^## Encerrar' '^## Regras' 'mudança sem commit, PR da lista aberto nem sessão seguinte na mesma pasta'
@@ -796,11 +797,11 @@ for caso in Teorema Definição 'Método de cálculo'; do
 done
 # shellcheck disable=SC2016 # crases do Markdown e variável do comando documentado
 {
-  exige livro-escrever-matematica '^2\. \*\*A imagem' '^3\. ' 'antes de qualquer símbolo'
-  exige livro-escrever-matematica '^3\. \*\*O exemplo' '^4\. ' 'antes da forma geral'
-  exige livro-escrever-matematica '^4\. \*\*O enunciado' '^5\. ' 'cada símbolo em palavras e com um número'
-  exige livro-escrever-matematica '^5\. \*\*A demonstração' '^6\. ' 'com o motivo de cada um'
-  exige livro-escrever-matematica '^6\. \*\*"Em outras' '^7\. ' 'sem símbolo'
+  exige livro-escrever-matematica '^[0-9]*\. \*\*A imagem' '^[0-9]*\. ' 'antes de qualquer símbolo'
+  exige livro-escrever-matematica '^[0-9]*\. \*\*O exemplo' '^[0-9]*\. ' 'antes da forma geral'
+  exige livro-escrever-matematica '^[0-9]*\. \*\*O enunciado' '^[0-9]*\. ' 'cada símbolo em palavras e com um número'
+  exige livro-escrever-matematica '^[0-9]*\. \*\*A demonstração' '^[0-9]*\. ' 'com o motivo de cada um'
+  exige livro-escrever-matematica '^[0-9]*\. \*\*"Em outras' '^[0-9]*\. ' 'sem símbolo'
   exige livro-escrever-matematica '^## Antes de escrever' '^## O roteiro' '**Resolver a matemática primeiro**'
   exige livro-escrever-matematica '^## Antes de escrever' '^## O roteiro' '`${CLAUDE_PLUGIN_ROOT}/modelos/livro/quarto/padroes.extra`'
   exige livro-escrever-matematica '^## O roteiro' '^## A figura certa' '| Definição | A definição | Não há o que demonstrar'
@@ -904,9 +905,11 @@ for frase in '| confere | você refez a conta e deu o mesmo; o passo decorre' '|
   printf '%s\n' "$marcar" | grep -qF -- "$frase" || faltou="$faltou (marca: $frase)"
 done
 # shellcheck disable=SC2016 # crases do Markdown
-for frase in 'A soma das marcas é igual ao total' '**Não conferido:**' '2. **Não confere:**' '4. **Confere:**' 'A lista fica inteira' '**O que não foi olhado:** as linhas que ficaram para o `verificador-de-fatos`' 'Nunca apresente uma verificação parcial como completa' 'você refez, ou só leu e achou certo?'; do
+for frase in 'A soma das marcas é igual ao total' '**Não conferido:**' '**Não confere:**' '**Confere:**' 'A lista fica inteira' '**O que não foi olhado:** as linhas que ficaram para o `verificador-de-fatos`' 'Nunca apresente uma verificação parcial como completa' 'você refez, ou só leu e achou certo?'; do
   printf '%s\n' "$relatorio" | grep -qF -- "$frase" || faltou="$faltou (relatório: $frase)"
 done
+ordem=$(printf '%s\n' "$relatorio" | grep -oE '\*\*(Não confere|Não conferido|Confere):\*\*' | tr -d '*\n')
+[ "$ordem" = "Não confere:Não conferido:Confere:" ] || faltou="$faltou (ordem do relatório: $ordem)"
 # shellcheck disable=SC2016 # crases do Markdown
 for frase in 'Você não altera nenhum arquivo do repositório' 'git diff --name-only' 'leia o arquivo com `git show HEAD:caminho`' 'modelos/livro/quarto/padroes.extra' "-- '*.qmd' '*.svg' '*.png'" '**O capítulo inteiro,** e não só as linhas do diff' 'devolva a pergunta e pare' 'não são prova: refaça'; do
   grep -qF -- "$frase" "$matematico" || faltou="$faltou ($frase)"
@@ -917,7 +920,7 @@ if [ -z "$faltou" ]; then ok "o verificador-de-matematica só diz que confere o 
 
 # 53. Em livro, a github-criar-pr roda os verificadores e o revisor de texto, nesta ordem, e a github-criar-spec recebe a spec aprovada e cria as tarefas dos capítulos e a de leitura final
 faltou=""
-passo=$(sed -n '/^8\. \*\*Verificação do texto do livro\*\*/,/^9\. \*\*Revisão de código\*\*/p' $base/skills/github-criar-pr/SKILL.md)
+passo=$(sed -n '/^[0-9]*\. \*\*Verificação do texto do livro\*\*/,/^[0-9]*\. \*\*Revisão de código\*\*/p' $base/skills/github-criar-pr/SKILL.md)
 # shellcheck disable=SC2016 # crases do Markdown
 ordem=$(printf '%s\n' "$passo" | sed -n 's/^   [1-3]\. `\([a-z-]*\)`.*/\1/p' | tr '\n' ' ')
 [ "$ordem" = "verificador-de-fatos verificador-de-matematica revisor-de-texto " ] || faltou="$faltou (ordem dos agentes: $ordem)"
@@ -930,7 +933,7 @@ livro=$(sed -n '/^## Num livro$/,/^## Regras$/p' $base/skills/github-criar-spec/
 for frase in 'já preenchida e aprovada' 'as verificações que se aplicam sem achado aberto' 'O título é `docs: escreve o livro {título}`' 'O PR não leva só a spec' 'todas, são criadas' 'e não "(preencher a data)"' 'criada como em "Criar as tarefas"' 'não pedir a aprovação de novo' 'Uma tarefa por capítulo' 'todas com `execução: com humano`' 'com a skill `livro-escrever-matematica`' 'o `verificador-de-fatos`, o `verificador-de-matematica` (se o capítulo tem matemática) e o `revisor-de-texto`, nesta ordem' 'A tarefa de leitura final' 'rodar o agente `revisor-do-livro-inteiro`'; do
   printf '%s\n' "$livro" | grep -qF -- "$frase" || faltou="$faltou (github-criar-spec: $frase)"
 done
-printf '%s\n' "$passo" | grep -q '^9\. ' || faltou="$faltou (a verificação do texto vem antes da revisão de código)"
+printf '%s\n' "$passo" | grep -q '^[0-9]*\. \*\*Revisão de código' || faltou="$faltou (a verificação do texto vem antes da revisão de código)"
 # shellcheck disable=SC2016 # crases do Markdown
 revisao=$(sed -n '/^## Revisão de código$/,/^## Antes de mesclar$/p' $base/skills/github-mesclar-pr/SKILL.md)
 # shellcheck disable=SC2016 # crases do Markdown
@@ -952,9 +955,9 @@ perguntas=$(trecho livro-planejar-volume '^## Entrevistar' '^## Levantar' | sed 
 [ "$perguntas" = "Público;O que o leitor aprende;Recorte;Nível de matemática;Título e subtítulo;Partes e capítulos;Termos;Entregas;" ] || faltou="$faltou (ordem das perguntas: $perguntas)"
 # shellcheck disable=SC2016 # crases do Markdown
 {
-  exige livro-planejar-volume '^1\. \*\*Sessão' '^2\. ' 'duram um turno, e a entrevista dura muitos: quem os garante é a sessão'
-  exige livro-planejar-volume '^3\. \*\*Saga' '^4\. ' 'Sem conseguir ler, parar e avisar'
-  exige livro-planejar-volume '^3\. \*\*Saga' '^4\. ' 'as linhas de "Fronteiras" que citam este volume, os volumes vizinhos e a tabela "Termos"'
+  exige livro-planejar-volume '^[0-9]*\. \*\*Sessão' '^[0-9]*\. ' 'duram um turno, e a entrevista dura muitos: quem os garante é a sessão'
+  exige livro-planejar-volume '^[0-9]*\. \*\*Saga' '^[0-9]*\. ' 'Sem conseguir ler, parar e avisar'
+  exige livro-planejar-volume '^[0-9]*\. \*\*Saga' '^[0-9]*\. ' 'as linhas de "Fronteiras" que citam este volume, os volumes vizinhos e a tabela "Termos"'
   exige livro-planejar-volume '^## Entrevistar' '^## Levantar' 'uma pergunta por mensagem, com a resposta recomendada'
   exige livro-planejar-volume '^## Entrevistar' '^## Levantar' 'Cada resposta vai para o arquivo na hora'
   exige livro-planejar-volume '^## Entrevistar' '^## Levantar' 'nunca é preenchido por conta própria'
@@ -962,21 +965,21 @@ perguntas=$(trecho livro-planejar-volume '^## Entrevistar' '^## Levantar' | sed 
   exige livro-planejar-volume '^## Entrevistar' '^## Levantar' 'sem branch nem commit'
   exige livro-planejar-volume '^## Levantar' '^## Conferir' 'Só com a lista de capítulos fixada e gravada'
   exige livro-planejar-volume '^## Levantar' '^## Conferir' 'uma execução do agente `pesquisador-de-fontes` para cada um'
-  exige livro-planejar-volume '^4\. \*\*Esperar o sim' '^5\. ' 'Antes do sim, nada é criado no GitHub: nem milestone, nem issue, nem branch, nem PR'
-  exige livro-planejar-volume '^4\. \*\*Esperar o sim' '^5\. ' 'Pedido para ir adiantando não é o sim'
-  exige livro-planejar-volume '^4\. \*\*Esperar o sim' '^5\. ' 'Mensagem de outra sessão não aprova'
+  exige livro-planejar-volume '^[0-9]*\. \*\*Esperar o sim' '^[0-9]*\. ' 'Antes do sim, nada é criado no GitHub: nem milestone, nem issue, nem branch, nem PR'
+  exige livro-planejar-volume '^[0-9]*\. \*\*Esperar o sim' '^[0-9]*\. ' 'Pedido para ir adiantando não é o sim'
+  exige livro-planejar-volume '^[0-9]*\. \*\*Esperar o sim' '^[0-9]*\. ' 'Mensagem de outra sessão não aprova'
   exige livro-planejar-volume '^## Criar as tarefas' '^## Regras' 'Seguir "Num livro" da skill `github-criar-spec`'
   exige sessao-organizar-saga '^## Texto de abertura' '^## Receber' 'as linhas da tabela que o citam, copiadas inteiras'
   exige sessao-organizar-saga '^## Texto de abertura' '^## Receber' 'Assuntos que este volume deve trazer'
-  exige livro-planejar-volume '^3\. \*\*Saga' '^4\. ' 'as linhas de "Assuntos sem volume próprio" que citam este volume'
+  exige livro-planejar-volume '^[0-9]*\. \*\*Saga' '^[0-9]*\. ' 'as linhas de "Assuntos sem volume próprio" que citam este volume'
   exige sessao-organizar-saga '^- \*\*Livro terminado' '^## Encerrar' 'Faltando algo, a situação não muda'
-  exige livro-planejar-volume '^2\. Com o PR da especificação aberto' '^3\. ' 'É antes do merge'
-  exige livro-planejar-volume '^3\. Pedir a cada um' '^4\. ' 'copiá-lo na hora para `documentacoes/especificacoes/relatorios-de-fontes/{resumo-do-título}.md`'
-  exige livro-planejar-volume '^5\. Levar ao autor' '^## Conferir' 'pôr no alto do relatório a linha "Levado ao autor em"'
-  exige livro-planejar-volume '^2\. \*\*Onde parou' '^3\. ' 'relatório sem a linha "Levado ao autor em"'
-  exige livro-planejar-volume '^3\. O merge' '^4\. ' 'não mesclar: mostrar ao usuário'
-  exige livro-planejar-volume '^3\. \*\*Saga' '^4\. ' 'que a tabela traz como "A decidir" é do usuário'
-  exige sessao-organizar-saga '^2\. Com o sim do usuário' '^3\. ' 'não trocar por `use_worktree` falso'
+  exige livro-planejar-volume '^[0-9]*\. Com o PR da especificação aberto' '^[0-9]*\. ' 'É antes do merge'
+  exige livro-planejar-volume '^[0-9]*\. Pedir a cada um' '^[0-9]*\. ' 'copiá-lo na hora para `documentacoes/especificacoes/relatorios-de-fontes/{resumo-do-título}.md`'
+  exige livro-planejar-volume '^[0-9]*\. Levar ao autor' '^## Conferir' 'pôr no alto do relatório a linha "Levado ao autor em"'
+  exige livro-planejar-volume '^[0-9]*\. \*\*Onde parou' '^[0-9]*\. ' 'relatório sem a linha "Levado ao autor em"'
+  exige livro-planejar-volume '^[0-9]*\. O merge' '^[0-9]*\. ' 'não mesclar: mostrar ao usuário'
+  exige livro-planejar-volume '^[0-9]*\. \*\*Saga' '^[0-9]*\. ' 'que a tabela traz como "A decidir" é do usuário'
+  exige sessao-organizar-saga '^[0-9]*\. Com o sim do usuário' '^[0-9]*\. ' 'não trocar por `use_worktree` falso'
   exige alinhamento-entrevistar-mudanca '^## Num livro' '^## Regras' 'usar a skill `livro-planejar-volume`'
 }
 # os campos que a skill manda gravar existem no modelo de especificação
@@ -1024,7 +1027,7 @@ for frase in 'confira se o commit é o mesmo do ' 'siga do primeiro arquivo sem 
 done
 grep -q 'Antes da primeira ficha, grave nela o arquivo .commit\.txt.' "$inteiro" || faltou="$faltou (não grava o commit na pasta das fichas)"
 grep -qF 'Você não altera nenhum arquivo do repositório' "$inteiro" || faltou="$faltou (não altera arquivos)"
-final=$(sed -n '/^3\. \*\*A tarefa de leitura final,\*\*/,/^A lista das tarefas/p' $base/skills/github-criar-spec/SKILL.md)
+final=$(sed -n '/^[0-9]*\. \*\*A tarefa de leitura final,\*\*/,/^A lista das tarefas/p' $base/skills/github-criar-spec/SKILL.md)
 # shellcheck disable=SC2016 # crases do Markdown
 [ "$(printf '%s\n' "$final" | grep '^   - ' | head -n 1 | grep -c '^   - rodar o agente `revisor-do-livro-inteiro`')" -eq 1 ] || faltou="$faltou (a leitura final não começa pelo agente)"
 grep -q 'com .execução: com humano., como sub-issues' codigos-fontes/plugins/base/skills/github-criar-spec/SKILL.md || faltou="$faltou (rótulo das tarefas de correção)"
@@ -1054,15 +1057,15 @@ if [ -z "$faltou" ]; then ok "figura e referência cruzada têm a fonte única n
 # 57. A github-criar-pr confere cada item da tarefa contra o diff antes de documentar, testar e revisar, repete a conferência a cada commit, diz no PR o item sem mudança de arquivo e o que só se confere depois, e mostra a lista ao usuário; a github-mesclar-pr lê isso no PR; os modelos de PR trazem o item
 faltou=""
 criar=$base/skills/github-criar-pr/SKILL.md
-passo=$(sed -n '/^5\. \*\*Itens da tarefa\*\*/,/^6\. \*\*Documentação em dia\*\*/p' "$criar")
-printf '%s\n' "$passo" | grep -q '^6\. ' || faltou="$faltou (passo Itens da tarefa antes de Documentação em dia)"
+passo=$(sed -n '/^[0-9]*\. \*\*Itens da tarefa\*\*/,/^[0-9]*\. \*\*Documentação em dia\*\*/p' "$criar")
+printf '%s\n' "$passo" | grep -q '^[0-9]*\. \*\*Documentação em dia' || faltou="$faltou (passo Itens da tarefa antes de Documentação em dia)"
 # shellcheck disable=SC2016 # crases do Markdown
 for frase in '"O que fazer" e do "Critério de pronto"' 'git diff "origin/$base...HEAD"' 'é conferido parte por parte' '**Feito:**' '**Resolvido sem mudança de arquivo**' 'o que foi conferido, como e o resultado' '**Não feito, ou feito em parte:**' 'só o usuário tira um item da tarefa' 'com tudo em commit, antes de abrir o PR (e a cada novo commit nele)' 'e o item já marcado não provam' 'A linha vai também para a seção "Tarefa" do PR, porque o diff não a mostra' 'Sem saber dizer o resultado, o item não foi feito' 'fazer agora, na branch. Se não couber, parar e levar ao usuário' '**Só se confere depois de abrir o PR**' 'sem afirmar um resultado que ainda não existe' 'Nenhum item chega a "Confirmar" sem destino'; do
   printf '%s\n' "$passo" | grep -qF -- "$frase" || faltou="$faltou (passo: $frase)"
 done
-sed -n '/^10\. \*\*Confirmar\*\*/,/^## /p' "$criar" | grep -qF 'a lista de "Itens da tarefa"' || faltou="$faltou (Confirmar não mostra a lista)"
-sed -n '/^9\. \*\*Revisão de código\*\*/,/^10\. /p' "$criar" | grep -qF '"Itens da tarefa", "Documentação em dia" e "Testes em dia" se repetem' || faltou="$faltou (a conferência não se repete depois da revisão)"
-sed -n '/^5\. \*\*Checklists marcados/,/^6\. /p' $base/skills/github-mesclar-pr/SKILL.md | grep -qF 'contra a seção "Tarefa" dele' || faltou="$faltou (a github-mesclar-pr não lê a seção Tarefa do PR)"
+sed -n '/^[0-9]*\. \*\*Confirmar\*\*/,/^## /p' "$criar" | grep -qF 'a lista de "Itens da tarefa"' || faltou="$faltou (Confirmar não mostra a lista)"
+sed -n '/^[0-9]*\. \*\*Revisão de código\*\*/,/^[0-9]*\. /p' "$criar" | grep -qF '"Itens da tarefa", "Documentação em dia" e "Testes em dia" se repetem' || faltou="$faltou (a conferência não se repete depois da revisão)"
+sed -n '/^[0-9]*\. \*\*Checklists marcados/,/^[0-9]*\. /p' $base/skills/github-mesclar-pr/SKILL.md | grep -qF 'contra a seção "Tarefa" dele' || faltou="$faltou (a github-mesclar-pr não lê a seção Tarefa do PR)"
 sed -n '/^## Descrição$/,/^## Criar$/p' "$criar" | sed -n '/^## Tarefa$/,/^## Como testar$/p' | grep -q 'sem mudança de arquivo' || faltou="$faltou (seção Tarefa da descrição)"
 for arquivo in .github/pull_request_template.md $base/modelos/comum/.github/pull_request_template.md; do
   sed -n '/^## Tarefa$/,/^## Como testar$/p' "$arquivo" | grep -q 'sem mudança de arquivo' || faltou="$faltou (seção Tarefa em $arquivo)"
@@ -1081,6 +1084,33 @@ for frase in 'issue-ligar-mae --listar' 'perguntar se a tarefa nova é sub-issue
   printf '%s\n' "$passos" | grep -qF -- "$frase" || faltou="$faltou ($frase)"
 done
 if [ -z "$faltou" ]; then ok "a github-criar-tarefa liga a tarefa nova à issue-mãe aberta"; else falha "tarefa nova e issue-mãe:$faltou"; fi
+
+# 59. Teste com set -e guarda o código de saída na mesma linha do comando, e teste acha o passo de uma skill pelo nome, e não pelo número (conferir-codigo-de-saida-e-passos.sh, com teste próprio)
+set --
+for arquivo in $(git ls-files 'testes/*.sh'); do
+  # o teste do próprio conferidor traz as formas de propósito, nos arquivos de mentira
+  case "$arquivo" in */testar-conferir-codigo-de-saida-e-passos.sh) ;; *) set -- "$@" "$arquivo" ;; esac
+done
+codigo=0
+sh codigos-fontes/workflows/conferir-codigo-de-saida-e-passos.sh "$@" || codigo=$?
+case "$codigo" in
+  0) ok "nenhum teste lê o \$? solto com set -e nem acha passo pelo número" ;;
+  1) falha "há teste com \$? solto com set -e ou com passo achado pelo número (a lista está acima)" ;;
+  *) falha "conferir-codigo-de-saida-e-passos.sh falhou (saída $codigo)" ;;
+esac
+
+# 60. As regras das retrospectivas da v2.36.0 e da v2.36.2 estão no PADROES.md, cada uma com o modo de conferir
+faltou=""
+# regra SEÇÃO TRECHO: a seção tem a linha com o trecho, e a mesma linha diz como conferir
+regra() {
+  awk -v titulo="## $1" '$0 == titulo { d = 1; next } /^## / { d = 0 } d' PADROES.md | grep -F -- "$2" | grep -q 'Como conferir:' || faltou="$faltou ($1: $2)"
+}
+regra 'Skills e agentes' 'repetição de verificação ou de revisão escrita em skill ou agente diz quando para'
+regra 'Skills e agentes' 'condição "ligar quando X"'
+regra 'GitHub' 'entrada que a tag principal já tem'
+regra 'Testes' 'guarda o código de saída na mesma linha do comando'
+regra 'Testes' 'acha pelo nome, e não pelo número'
+if [ -z "$faltou" ]; then ok "PADROES.md traz as regras das retrospectivas da v2.36.0 e da v2.36.2"; else falha "regra ausente ou sem o modo de conferir:$faltou"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

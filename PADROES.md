@@ -36,7 +36,13 @@ As regras que o código deste repositório segue. O agente lê este arquivo ante
 
 - Tarefa e PR sempre têm milestone `vX.Y.Z · Tema`. O CI confere (`modelo-changelog.yml`, job `milestone`): neste repositório a falta é erro; nos repositórios gerados, aviso, até a regra apertar.
 - Mudança grande tem a spec num arquivo de `documentacoes/especificacoes/` (skill `github-criar-spec`), para o qual a issue-mãe aponta. Mudou o comportamento que uma spec descreve: o mesmo PR atualiza a spec. A regra 41 de arquitetura (`conferir-specs.sh`) confere o cabeçalho e as seções e, na spec `em vigor`, se cada caminho de "Descreve" existe; se o texto ainda é verdade, só a leitura diz.
+- O modelo de repositório só passa a um workflow do central uma entrada que a tag principal já tem: o GitHub recusa a entrada desconhecida, e o CI do repositório novo não arranca (PRs 266 e 276). Se a entrada é nova, o PR diz que o repositório novo espera a versão. Como conferir: `git fetch -f --tags origin` e procurar a entrada em `git show v2:.github/workflows/<workflow>.yml`, com a tag principal atual no lugar de `v2`.
 - Todo PR passa pelo `revisor-de-codigo` antes de abrir (o do loop autônomo, o do Dependabot e o de quem contribui de fora, antes do merge), salvo mudança mínima, e a seção "Revisão" diz o commit revisado e o destino dos achados, ou a dispensa e o motivo (skill `github-criar-pr`, "Revisão de código"). A revisão do PR 247 achou contradições que os testes e o CI não pegam.
+
+## Skills e agentes
+
+- Toda repetição de verificação ou de revisão escrita em skill ou agente diz quando para: quantas leituras são feitas e quem decide o que sobrar. Sem isso, um capítulo de duas páginas pediu 16 rodadas de agentes (PR 278). Como conferir: o `revisor-de-codigo` lê, em cada "de novo", "outra vez" ou "repetir" do diff, o limite e quem decide.
+- Toda condição "ligar quando X", em modelo de repositório, skill ou `PADROES.md` de modelo, tem um teste que cria X e mostra a conferência passando: condição escrita sem o teste reprovava quem a seguia (PR 265). Como conferir: o caso de `testes/integracoes/testar-criar-repositorio.sh` que segue o "quando ligar" ao pé da letra, e o mesmo para condição nova.
 
 ## Testes
 
@@ -55,6 +61,8 @@ As regras que o código deste repositório segue. O agente lê este arquivo ante
 - Teste de estrutura que confere uma linha ou frase limita a busca à seção do arquivo que a deve conter (por `sed -n` entre dois títulos), e não ao arquivo inteiro. As mudanças tentadas (a regra da cópia mudada, acima) incluem a linha em outra tabela, a coluna vazia e a frase revertida; sem elas o teste passa com a linha no lugar errado, como nos PRs 163 e 168.
 - Script que monta texto com `$(...)` confere os insumos (arquivos lidos, ferramentas) antes de criar qualquer coisa, e a falha de leitura não vira texto vazio. O caso de falha de uma ferramenta simulada prova a causa (a ferramenta foi chamada e nada de sucesso foi impresso), e não só o código de saída.
 - Skill que muda repositório (arquivos, histórico ou configurações do GitHub), quando é nova ou muda o que faz, é ensaiada de ponta a ponta num repositório descartável antes do merge, e o PR diz em "Como testar" o que o ensaio mostrou. Teste com ferramenta simulada não substitui o ensaio: a adoção passou nos testes (PR 224) e o ensaio achou cinco falhas depois do merge. Mudança só de texto, sem efeito no que a skill faz, dispensa o ensaio, com o motivo no PR.
+- Teste com `set -e` guarda o código de saída na mesma linha do comando (`s=0; comando || s=$?`, ou `comando && s=0 || s=$?`): com `$?` na linha seguinte, ou depois de `;`, o comando que falha derruba o teste antes de ele dizer o que falhou (PR 290). Como conferir: a regra 59 de arquitetura (`conferir-codigo-de-saida-e-passos.sh`) reprova o `$?` fora de `|| nome=$?` com `set -e` ativo; o que ela não vê está no cabeçalho do script.
+- Teste que lê um passo de skill o acha pelo nome, e não pelo número (`sed -n '/^[0-9]*\. \*\*Nome\*\*/,/^[0-9]*\. /p'`): um passo novo no meio renumera os seguintes e obrigou a mudar 15 linhas de teste (PR 291). O nome tem de ser único na skill. Como conferir: a mesma regra 59 reprova o passo achado pelo número, com o mesmo limite; a função `exige` do teste de arquitetura reprova o nome que casa com mais de uma linha; o trecho lido direto com `sed` não passa por ela, e ali quem confere é a leitura.
 
 ## Termos
 
