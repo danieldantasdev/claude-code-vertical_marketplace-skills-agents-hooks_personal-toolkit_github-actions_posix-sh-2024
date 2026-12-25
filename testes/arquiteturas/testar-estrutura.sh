@@ -1144,10 +1144,10 @@ for frase in \
   'A cada novo commit, tentam-se só as do que ele mudou' \
   'O que não derruba nenhum teste é caso que falta, e entra na branch antes da revisão' \
   'O PR lista em "Como testar" as mudanças tentadas e o que cada uma mostrou' \
-  'Diff sem condição, filtro, saída de erro nem nada que um teste confira: o PR diz isso no lugar da lista'; do
+  'Diff sem condição, ressalva, exceção, filtro, saída de erro nem nada que um teste confira: o PR diz isso no lugar da lista'; do
   printf '%s\n' "$passo" | grep -qF -- "$frase" || faltou="$faltou (Testes em dia: $frase)"
 done
-sed -n '/^## Descrição/,/^## Criar/p' "$criar" | sed -n '/^## Como testar/,/^## Revisão/p' | grep -qF -- '- mudanças tentadas numa cópia e o que cada uma mostrou (ou que o diff não tem condição, filtro, saída de erro nem nada que um teste confira)' || faltou="$faltou (modelo da descrição)"
+sed -n '/^## Descrição/,/^## Criar/p' "$criar" | sed -n '/^## Como testar/,/^## Revisão/p' | grep -qF -- '- mudanças tentadas numa cópia e o que cada uma mostrou (ou que o diff não tem condição, ressalva, exceção, filtro, saída de erro nem nada que um teste confira)' || faltou="$faltou (modelo da descrição)"
 if [ -z "$faltou" ]; then ok "a github-criar-pr cobra as mudanças tentadas antes da revisão"; else falha "mudanças tentadas ausentes da github-criar-pr:$faltou"; fi
 
 # 63. A codigo-diagnosticar-erro cobre o erro em instrução de agente ou de skill: ensaio com o texto antigo na parte Reproduzir e conferência de cada arquivo mudado na parte Corrigir. A regra confere o texto, e não se o ensaio foi feito: isso o PR conta
@@ -1170,9 +1170,9 @@ if [ -z "$faltou" ]; then ok "a codigo-diagnosticar-erro cobre o erro em instru�
 
 # 64. Em texto, as mudanças tentadas saem das condições da instrução, e não das frases que o teste procura: o PADROES.md (Testes) e a github-criar-pr (Testes em dia) dizem isso. A regra confere o texto, e não quais mudanças foram tentadas: isso a lista do PR mostra
 faltou=""
-frase='Em texto (instrução de skill ou de agente, regra ou documento), as mudanças saem da instrução, e não da lista de frases que o teste procura: cada condição, ressalva e exceção é negada ou retirada numa cópia, mesmo que o teste não a procure.'
-awk '$0 == "## Testes" { d = 1; next } /^## / { d = 0 } d' PADROES.md | grep -qF -- "$frase" || faltou="$faltou (PADROES.md, Testes)"
-sed -n '/^[0-9]*\. \*\*Testes em dia\*\*/,/^[0-9]*\. /p' "$base/skills/github-criar-pr/SKILL.md" | sed '$d' | grep -qF -- "$frase" || faltou="$faltou (github-criar-pr, Testes em dia)"
+frase='Em texto que alguém segue (instrução de skill ou de agente, ou regra), as mudanças saem da instrução, e não da lista de frases que o teste procura: cada condição, ressalva e exceção é negada ou retirada numa cópia, mesmo que o teste não a procure.'
+awk '$0 == "## Testes" { d = 1; next } /^## / { d = 0 } d' PADROES.md | grep -F -- 'muda-se numa cópia o que foi mudado' | grep -F -- "$frase" | grep -qF -- 'com as condições do diff e, em texto, com as da instrução' || faltou="$faltou (PADROES.md, regra das mudanças tentadas)"
+sed -n '/^[0-9]*\. \*\*Testes em dia\*\*/,/^[0-9]*\. /p' "$base/skills/github-criar-pr/SKILL.md" | grep -F -- '**Mudanças tentadas, antes da revisão de código:**' | grep -qF -- "$frase" || faltou="$faltou (github-criar-pr, parágrafo das mudanças tentadas)"
 if [ -z "$faltou" ]; then ok "em texto, as mudanças tentadas saem da instrução"; else falha "origem das mudanças tentadas em texto ausente:$faltou"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
