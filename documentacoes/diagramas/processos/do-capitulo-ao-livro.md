@@ -4,7 +4,7 @@
 - **Tipo:** processo
 - **Assunto:** produção de livros
 - **Descreve:** `codigos-fontes/plugins/base/skills/github-criar-pr/`, `codigos-fontes/plugins/base/skills/github-mesclar-pr/`, `codigos-fontes/plugins/base/skills/livro-escrever-matematica/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/testes-de-livro/`
-- **Última conferência:** 2026-12-24
+- **Última conferência:** 2026-12-25
 
 É a segunda metade do caminho; a primeira está em [do tema às tarefas do livro](do-tema-as-tarefas-do-livro.md). Tudo acontece na sessão do volume. O ciclo de cada tarefa (branch, commit, PR e merge) está em [da tarefa ao release](da-tarefa-ao-release.md) e aqui aparece resumido.
 

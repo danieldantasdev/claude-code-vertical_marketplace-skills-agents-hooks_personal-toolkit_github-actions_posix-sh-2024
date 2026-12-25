@@ -7,6 +7,7 @@
 Closes #
 
 - (item da tarefa resolvido sem mudança de arquivo: o que foi conferido, como e o resultado; apagar se não houver)
+- (item da tarefa que só se confere depois de abrir o PR: o que falta, quando e por quem; apagar se não houver)
 
 ## Como testar
 

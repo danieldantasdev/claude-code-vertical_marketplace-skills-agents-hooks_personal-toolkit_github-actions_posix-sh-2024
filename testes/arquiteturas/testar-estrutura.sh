@@ -1051,16 +1051,18 @@ copias=$(find "$modelo/livro/quarto" -name gerar-figura.sh -o -name conferir-ref
 [ -z "$copias" ] || faltou="$faltou (cópia no modelo: $copias)"
 if [ -z "$faltou" ]; then ok "figura e referência cruzada têm a fonte única no central e o livro novo as usa"; else falha "scripts de figura e de referência:$faltou"; fi
 
-# 57. A github-criar-pr confere cada item da tarefa contra o diff antes de documentar, testar e revisar, diz no PR o item resolvido sem mudança de arquivo e mostra a lista ao usuário; os modelos de PR trazem o item
+# 57. A github-criar-pr confere cada item da tarefa contra o diff antes de documentar, testar e revisar, repete a conferência a cada commit, diz no PR o item sem mudança de arquivo e o que só se confere depois, e mostra a lista ao usuário; a github-mesclar-pr lê isso no PR; os modelos de PR trazem o item
 faltou=""
 criar=$base/skills/github-criar-pr/SKILL.md
 passo=$(sed -n '/^5\. \*\*Itens da tarefa\*\*/,/^6\. \*\*Documentação em dia\*\*/p' "$criar")
 printf '%s\n' "$passo" | grep -q '^6\. ' || faltou="$faltou (passo Itens da tarefa antes de Documentação em dia)"
 # shellcheck disable=SC2016 # crases do Markdown
-for frase in '"O que fazer" e do "Critério de pronto"' 'git diff "origin/$base...HEAD"' 'é conferido parte por parte' '**Feito:**' '**Resolvido sem mudança de arquivo**' 'o que foi conferido, como e o resultado' '**Não feito, ou feito em parte:**' 'só o usuário tira um item da tarefa'; do
+for frase in '"O que fazer" e do "Critério de pronto"' 'git diff "origin/$base...HEAD"' 'é conferido parte por parte' '**Feito:**' '**Resolvido sem mudança de arquivo**' 'o que foi conferido, como e o resultado' '**Não feito, ou feito em parte:**' 'só o usuário tira um item da tarefa' 'com tudo em commit, antes de abrir o PR (e a cada novo commit nele)' 'e o item já marcado não provam' 'A linha vai também para a seção "Tarefa" do PR, porque o diff não a mostra' 'Sem saber dizer o resultado, o item não foi feito' 'fazer agora, na branch. Se não couber, parar e levar ao usuário' '**Só se confere depois de abrir o PR**' 'sem afirmar um resultado que ainda não existe' 'Nenhum item chega a "Confirmar" sem destino'; do
   printf '%s\n' "$passo" | grep -qF -- "$frase" || faltou="$faltou (passo: $frase)"
 done
 sed -n '/^10\. \*\*Confirmar\*\*/,/^## /p' "$criar" | grep -qF 'a lista de "Itens da tarefa"' || faltou="$faltou (Confirmar não mostra a lista)"
+sed -n '/^9\. \*\*Revisão de código\*\*/,/^10\. /p' "$criar" | grep -qF '"Itens da tarefa", "Documentação em dia" e "Testes em dia" se repetem' || faltou="$faltou (a conferência não se repete depois da revisão)"
+sed -n '/^5\. \*\*Checklists marcados/,/^6\. /p' $base/skills/github-mesclar-pr/SKILL.md | grep -qF 'contra a seção "Tarefa" dele' || faltou="$faltou (a github-mesclar-pr não lê a seção Tarefa do PR)"
 sed -n '/^## Descrição$/,/^## Criar$/p' "$criar" | sed -n '/^## Tarefa$/,/^## Como testar$/p' | grep -q 'sem mudança de arquivo' || faltou="$faltou (seção Tarefa da descrição)"
 for arquivo in .github/pull_request_template.md $base/modelos/comum/.github/pull_request_template.md; do
   sed -n '/^## Tarefa$/,/^## Como testar$/p' "$arquivo" | grep -q 'sem mudança de arquivo' || faltou="$faltou (seção Tarefa em $arquivo)"

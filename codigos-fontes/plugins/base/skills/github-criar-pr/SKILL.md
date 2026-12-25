@@ -18,10 +18,11 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
    ```sh
    gh api -X PATCH "repos/{dono}/{repo}/issues/$issue" -F milestone="$numero_da_milestone"
    ```
-5. **Itens da tarefa**, com o que a branch já traz: ler cada item do "O que fazer" e do "Critério de pronto" (`gh issue view "$issue" --json body --jq .body`; tarefa sem essas seções, o objetivo dela) e procurar no diff (`git diff "origin/$base...HEAD"`) o que o cumpre. Item que pede várias coisas ("CHANGELOG, README e diagramas") é conferido parte por parte. Escrever uma linha por item, com um destes destinos:
+5. **Itens da tarefa**, com tudo em commit, antes de abrir o PR (e a cada novo commit nele): ler cada item do "O que fazer" e do "Critério de pronto" (`gh issue view "$issue" --json body --jq .body`; tarefa sem essas seções, o objetivo dela) e procurar no diff (`git diff "origin/$base...HEAD"`) o que o cumpre. Item que pede várias coisas ("CHANGELOG, README e diagramas") é conferido parte por parte. Escrever uma linha por item, com um destes destinos:
    - **Feito:** o arquivo e o trecho que o cumprem, vistos no diff. O título do commit, a lembrança da conversa e o item já marcado não provam.
    - **Resolvido sem mudança de arquivo** (uma conferência, uma comparação, um ensaio): o que foi conferido, como e o resultado. A linha vai também para a seção "Tarefa" do PR, porque o diff não a mostra. Sem saber dizer o resultado, o item não foi feito.
    - **Não feito, ou feito em parte:** fazer agora, na branch. Se não couber, parar e levar ao usuário: só o usuário tira um item da tarefa, que então vira outra tarefa (skill `github-criar-tarefa`), ou aceita um PR parcial (`Refs #N`).
+   - **Só se confere depois de abrir o PR** ("o CI passa", o plano de QA executado, a versão publicada, a leitura do usuário): o que falta conferir, quando e por quem. A linha vai também para a seção "Tarefa" do PR, sem afirmar um resultado que ainda não existe.
 
    Documentação, testes e revisão têm passo próprio, abaixo: a linha do item que depende deles é fechada lá. Nenhum item chega a "Confirmar" sem destino. Os checklists da tarefa não são marcados aqui: quem marca é a skill `github-mesclar-pr`.
 6. **Documentação em dia**, antes de abrir o PR (e a cada novo commit nele): ver o que a branch mudou (`git diff --stat origin/$base...HEAD`) e conferir:
@@ -59,7 +60,7 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
    - **Agente que falhou ou não está instalado:** avisar o usuário. Só ele dispensa, e o motivo é dele.
    - **Registrar na seção "Revisão" do PR,** de cada agente, o commit que leu e o destino dos achados, ou a dispensa com o motivo. Sem isso, não abrir o PR.
 9. **Revisão de código**, obrigatória, sem esperar pedido e com tudo em commit (o agente lê `origin/<base>...HEAD`): rodar o agente `revisor-de-codigo`, sem lhe contar o que se espera que ele ache.
-   - **Achados:** o que "bloqueia o PR" e o que "deveria corrigir" é corrigido na branch ou justificado no PR; o que bloqueia só fica sem correção com o sim do usuário. Sugestão recusada não precisa de justificativa. As correções entram em commit (skill `git-criar-commit`), e "Documentação em dia" e "Testes em dia" se repetem.
+   - **Achados:** o que "bloqueia o PR" e o que "deveria corrigir" é corrigido na branch ou justificado no PR; o que bloqueia só fica sem correção com o sim do usuário. Sugestão recusada não precisa de justificativa. As correções entram em commit (skill `git-criar-commit`), e "Itens da tarefa", "Documentação em dia" e "Testes em dia" se repetem.
    - **Rodar de novo**, passando ao agente o último commit revisado para ele ler só o que veio depois, quando a correção for além do achado e a cada novo commit no PR aberto que não seja só a correção de um achado.
    - **Mudança mínima dispensa a revisão:** o diff inteiro só acerta a escrita (erro de digitação, acento, formatação), sem mudar o que o texto afirma nem o que alguém executa. Nome, número, data, conta, fórmula, comando, código, configuração e instrução que um agente segue nunca são mudança mínima. Na dúvida, não é.
    - **Agente que falhou ou não está instalado:** avisar o usuário. Nesse caso, só ele dispensa a revisão, e o motivo é dele.
@@ -83,7 +84,8 @@ Mesmo formato do commit, resumindo a branch inteira:
 
 ## Tarefa
 Closes #12
-- "item da tarefa": sem mudança de arquivo; o que foi conferido, como e o resultado (omitir se todo item mudou algum arquivo)
+- "item da tarefa": sem mudança de arquivo; o que foi conferido, como e o resultado (omitir se não houver)
+- "item da tarefa": só se confere depois de abrir o PR; o que falta, quando e por quem (omitir se não houver)
 
 ## Como testar
 - passo 1
