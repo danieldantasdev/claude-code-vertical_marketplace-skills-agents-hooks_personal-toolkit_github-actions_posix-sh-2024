@@ -17,7 +17,7 @@ flowchart TB
         skills["Skills<br/>sessao-organizar-saga<br/>livro-planejar-volume<br/>livro-escrever-matematica<br/>github-criar-spec<br/>e as demais"]
         agentes["Agentes<br/>pesquisador-de-fontes<br/>verificador-de-fatos<br/>verificador-de-matematica<br/>revisor-de-texto<br/>revisor-do-livro-inteiro"]
         modelo["Modelo de repositório livro/quarto<br/>com as regras gerais de texto, de figuras<br/>e de matemática, o formato da fórmula<br/>o modelo de especificação<br/>e os planos de figuras e de lançamento"]
-        lista["Lista das sagas<br/>volumes, fronteiras e termos<br/>documentacoes/sagas/"]
+        lista["Lista das sagas<br/>volumes, fronteiras, termos<br/>e assuntos sem volume próprio<br/>documentacoes/sagas/"]
         testes["Testes de livro<br/>estrutura, termos e citações<br/>e fórmulas do EPUB"]
     end
 

@@ -75,6 +75,7 @@ Capítulo que mudou de assunto passa de novo pelo agente; mudança só na redaç
    - o capítulo que tem matemática aparece na tabela do nível de matemática e traz a tabela de conceitos com o tipo de imagem; no livro sem matemática, as duas saíram, como o arquivo manda;
    - as instruções do modelo de especificação já cumpridas, como a de livro sem matemática, saíram do texto;
    - nenhum capítulo conta o que a fronteira dá a outro volume;
+   - cada assunto que a saga dá a este volume, em "Assuntos sem volume próprio", tem capítulo ou trecho;
    - os termos seguem a tabela da saga e o glossário;
    - o `documentacoes/sumario.md` está preenchido, e todo capítulo cabe em uma milestone.
 2. Rodar, na raiz do livro:

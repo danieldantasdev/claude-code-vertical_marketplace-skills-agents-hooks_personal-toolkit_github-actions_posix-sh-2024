@@ -3,7 +3,7 @@
 - **Saga:** 1
 - **Público:** Leitor curioso e estudantes; nos volumes técnicos, quem já programa
 
-A ordem segue a primeira versão ou publicação documentada do assunto, com o mês como desempate; sem mês conhecido, o volume vai para o fim do ano. A coluna "Marco" diz o que o ano representa e onde ele foi conferido, em 25/12/2026. As situações, as fronteiras e os termos estão no [README](README.md).
+A ordem segue a primeira versão ou publicação documentada do assunto, com o mês como desempate. A coluna "Marco" diz o que o ano representa e onde ele foi conferido, em 25/12/2026. As situações, as fronteiras e os termos estão no [README](README.md).
 
 Exceções à regra e escolhas de marco:
 

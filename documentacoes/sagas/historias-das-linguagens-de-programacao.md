@@ -13,6 +13,7 @@ Exceções à regra e escolhas de marco:
 - **C++:** o ano é o da primeira versão comercial. O "C with Classes", de 1979, o poria antes de Ada.
 - **MATLAB:** o ano é o da versão comercial, a primeira que era uma linguagem de programação. A calculadora de matrizes usada em aula em 1979 o poria antes de Ada.
 - **F#:** o marco é a primeira versão pública, a 0.1, e não a 1.0, de 2005, que o poria depois de Scala.
+- **Erlang:** o mês de 1987 não é conhecido. Ela fica antes de Perl, de 18 de dezembro, porque o trabalho já vinha de 1986.
 - **Elixir:** o ano é o da versão 0.5.0, a reescrita que deu na linguagem atual. A 0.3.0, de abril de 2011, a poria antes de Kotlin.
 - **Objective-C:** nenhuma fonte aberta confirmou o ano de 1984. Ela vem antes de MATLAB porque ele só saiu em dezembro. Até haver fonte, os números 18 a 20 são provisórios.
 

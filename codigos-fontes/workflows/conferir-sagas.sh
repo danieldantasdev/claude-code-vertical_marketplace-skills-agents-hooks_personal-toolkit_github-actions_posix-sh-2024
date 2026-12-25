@@ -21,21 +21,21 @@ done
 [ $# -gt 0 ] || { echo "conferir-sagas: nenhum arquivo de saga em $pasta" >&2; exit 2; }
 
 defeitos=$(awk -F' *[|] *' '
-  function fronteira(celula,   saga, resto, numero, volume) {
+  function fronteira(celula, tabela,   saga, resto, numero, volume) {
     if (celula !~ /^Saga [0-9]+(, vol\. [0-9]+ \([^)]+\)((, | e )vol\. [0-9]+ \([^)]+\))*)?: ./) {
-      print "fronteira fora do formato \"Saga N, vol. N (Tema): ...\": " celula
+      print tabela " fora do formato \"Saga N, vol. N (Tema): ...\": " celula
       return
     }
     saga = celula; sub(/^Saga /, "", saga); sub(/[^0-9].*/, "", saga)
-    if (!(saga in total)) { print "fronteira cita saga que não existe: " saga; return }
+    if (!(saga in total)) { print tabela " cita saga que não existe: " saga; return }
     resto = celula
     while (match(resto, /vol\. [0-9]+ \([^)]+\)/)) {
       volume = substr(resto, RSTART + 5, RLENGTH - 5); resto = substr(resto, RSTART + RLENGTH)
       numero = volume; sub(/ .*/, "", numero)
       sub(/^[0-9]+ \(/, "", volume); sub(/\)$/, "", volume)
-      if (tema[saga, numero] != volume) print "fronteira: o vol. " numero " da saga " saga " não é \"" volume "\""
+      if (tema[saga, numero] != volume) print tabela ": o vol. " numero " da saga " saga " não é \"" volume "\""
     }
-    if (resto ~ /[Vv]ol(s\.|\.|ume)/) print "fronteira cita volume depois dos dois-pontos: " celula
+    if (resto ~ /[Vv]ol(s\.|\.|ume)/) print tabela " cita volume depois dos dois-pontos: " celula
   }
   FNR == 1 { arquivo = FILENAME; sub(/.*\//, "", arquivo); saga = ""; ultimo = 0; secao = "" }
   /^## / { secao = $0 }
@@ -55,13 +55,15 @@ defeitos=$(awk -F' *[|] *' '
     if (de[alvo] != $2) print "README: a saga " $2 " aponta para " alvo ", que não é dela"
     else if (total[$2] != $4) print "README: a saga " $2 " diz " $4 " volumes, e a lista tem " total[$2]
   }
-  secao == "## Fronteiras" && /^\|/ && $2 != "Assunto" && $2 !~ /^-+$/ { fronteira($3); fronteira($4) }
+  secao == "## Fronteiras" && /^\|/ && $2 != "Assunto" && $2 !~ /^-+$/ { fronteira($3, "fronteira"); fronteira($4, "fronteira") }
+  arquivo == "README.md" && $0 == "## Assuntos sem volume próprio" { assuntos = 1 }
   secao == "## Assuntos sem volume próprio" && /^\|/ && $2 != "Assunto" && $2 !~ /^-+$/ {
-    if ($3 ~ /^Saga [0-9]+, vol\. /) fronteira($3)
+    if ($3 ~ /^Saga [0-9]+, vol\. /) fronteira($3, "assunto sem volume próprio")
     else print "assunto sem volume próprio sem dizer o volume: " $2
   }
   END {
     if (listadas != arquivos) print "README lista " listadas + 0 " sagas, e há " arquivos + 0 " arquivos"
+    if (!assuntos) print "README sem a seção \"Assuntos sem volume próprio\""
     if (!limite) print "README sem o limite de volumes abertos"
     else if (abertos > limite) print abertos " volumes abertos, acima do limite de " limite
   }' "$@" ./README.md)

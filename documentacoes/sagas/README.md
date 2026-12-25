@@ -3,8 +3,8 @@
 A lista dos livros planejados, por saga, com o que fica em cada volume e os termos que valem em todos. Cada volume é escrito numa sessão separada, que não sabe o que a outra decidiu: por isso a sessão do volume lê esta pasta antes de planejar, e a sessão da saga a atualiza por PR com o que os volumes devolvem (skill `sessao-organizar-saga`).
 
 - **Volumes abertos ao mesmo tempo:** no máximo 2, somando as sagas. O gargalo é a revisão do Daniel, e só ele muda esse número.
-- **Ordem dos volumes:** a da primeira versão ou publicação documentada do assunto, com o mês como desempate. Cada volume traz o marco e a fonte, salvo a introdução da saga 2, e cada exceção é explicada no arquivo da saga. Volume novo entra com o marco já conferido.
-- **Número do volume:** os anos foram conferidos em 25/12/2026, mas um volume novo ainda pode deslocar os seguintes. O número só vai para capa ou painel com o sim do Daniel.
+- **Ordem dos volumes:** a da primeira versão ou publicação documentada do assunto, com o mês como desempate; sem mês conhecido, o volume vai para o fim do ano. Cada volume traz o marco e a fonte, salvo a introdução da saga 2 e o de Objective-C, ainda sem fonte para o ano, e cada exceção é explicada no arquivo da saga. Volume novo entra com o marco já conferido.
+- **Número do volume:** os anos foram conferidos em 25/12/2026, menos o de Objective-C, que deixa provisórios os números 18 a 20 da saga 2. Um volume novo ainda pode deslocar os seguintes. O número só vai para capa ou painel com o sim do Daniel.
 
 | Saga | Nome | Volumes |
 | --- | --- | --- |

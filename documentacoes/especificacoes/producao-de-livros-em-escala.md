@@ -35,7 +35,7 @@ O plugin `base` passa a trazer o caminho de um livro, do tema ao EPUB: spec do l
 - Tarefas de capítulo são `execução: com humano`, para não irem ao `implementador`, que não conhece a conversa do volume.
 - A matemática tem três partes: o formato e as regras no modelo de livro, o roteiro de escrita na skill e a conferência no agente. A fórmula sai como texto, e todo conceito se escreve em duas leituras (ADR016). O roteiro tem oito passos, da pergunta ao exercício com resolução, e diz que figura serve a cada caso e quando ela engana.
 - O modelo de linguagem definido numa skill só vale quando o usuário a chama pelo nome; quando o próprio Claude a chama, muda só o esforço de raciocínio. Os dois duram um turno: no seguinte, voltam os da sessão (documentação do Claude Code e teste na versão 2.1.352, dezembro de 2026). Por isso, quem garante o modelo de linguagem é a sugestão da tarefa, que a `git-criar-branch` aplica.
-- A lista das sagas, com as fronteiras e os termos comuns, fica em `documentacoes/sagas/` do repositório central, e no máximo 2 volumes ficam abertos ao mesmo tempo.
+- A lista das sagas, com o marco de cada volume, as fronteiras, os assuntos sem volume próprio e os termos comuns, fica em `documentacoes/sagas/` do repositório central, e no máximo 2 volumes ficam abertos ao mesmo tempo.
 - As regras gerais dos livros do C# e do .NET vão para o modelo de livro.
 - O autor aprova em dois pontos: a spec do livro e a versão final.
 - A arquitetura é desenhada e aprovada antes da implementação.
