@@ -1168,5 +1168,12 @@ sed -n '/^## 2\. Transformar em teste/,/^## /p' "$diag" | grep -qF -- 'o teste c
 grep -qF -- 'Sem como ensaiar uma instrução, dizer que ficou sem conferir' "$diag" || faltou="$faltou (Regras: sem ensaio, sem conferir)"
 if [ -z "$faltou" ]; then ok "a codigo-diagnosticar-erro cobre o erro em instrução de agente ou de skill"; else falha "erro em instrução ausente da codigo-diagnosticar-erro:$faltou"; fi
 
+# 64. Em texto, as mudanças tentadas saem das condições da instrução, e não das frases que o teste procura: o PADROES.md (Testes) e a github-criar-pr (Testes em dia) dizem isso. A regra confere o texto, e não quais mudanças foram tentadas: isso a lista do PR mostra
+faltou=""
+frase='Em texto (instrução de skill ou de agente, regra ou documento), as mudanças saem da instrução, e não da lista de frases que o teste procura: cada condição, ressalva e exceção é negada ou retirada numa cópia, mesmo que o teste não a procure.'
+awk '$0 == "## Testes" { d = 1; next } /^## / { d = 0 } d' PADROES.md | grep -qF -- "$frase" || faltou="$faltou (PADROES.md, Testes)"
+sed -n '/^[0-9]*\. \*\*Testes em dia\*\*/,/^[0-9]*\. /p' "$base/skills/github-criar-pr/SKILL.md" | sed '$d' | grep -qF -- "$frase" || faltou="$faltou (github-criar-pr, Testes em dia)"
+if [ -z "$faltou" ]; then ok "em texto, as mudanças tentadas saem da instrução"; else falha "origem das mudanças tentadas em texto ausente:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
