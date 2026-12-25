@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.36.5] · Regras da retrospectiva da v2.36.4 - 2026-12-25
+
 ### Corrigido
 - O laço de testes da `github-criar-pr` funciona também quando colado no zsh num repositório sem uma das três pastas de teste; antes, ele abortava sem rodar nenhum.
 
