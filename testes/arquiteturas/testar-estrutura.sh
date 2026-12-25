@@ -1157,11 +1157,15 @@ reproduzir=$(sed -n '/^## 1\. Reproduzir/,/^## /p' "$diag")
 corrigir=$(sed -n '/^## 4\. Corrigir/,/^## /p' "$diag")
 for frase in \
   '**Erro em instrução de agente ou de skill:** a reprodução é um ensaio' \
-  'com o texto antigo, antes de corrigir, num caso que leve ao erro' \
-  'Sem como ensaiar, o PR diz por que não foi possível'; do
+  'Rodar o agente ou a skill com o texto antigo, antes de corrigir, num caso que leve ao erro' \
+  'levar o que foi feito à tarefa e ao PR' \
+  'é ensaiado num repositório descartável' \
+  'Sem como ensaiar, o PR diz por que não foi possível, e só nesse caso se corrige sem reprodução'; do
   printf '%s\n' "$reproduzir" | grep -qF -- "$frase" || faltou="$faltou (Reproduzir: $frase)"
 done
-printf '%s\n' "$corrigir" | grep -qF -- 'conferir o texto novo contra o caso reproduzido em cada arquivo mudado' || faltou="$faltou (Corrigir: cada arquivo mudado)"
+printf '%s\n' "$corrigir" | grep -qF -- 'conferir o texto novo contra o caso reproduzido em cada arquivo mudado, ensaiando de novo' || faltou="$faltou (Corrigir: cada arquivo mudado)"
+sed -n '/^## 2\. Transformar em teste/,/^## /p' "$diag" | grep -qF -- 'o teste confere a frase, e não o comportamento' || faltou="$faltou (Transformar em teste: o que o teste confere)"
+grep -qF -- 'Sem como ensaiar uma instrução, dizer que ficou sem conferir' "$diag" || faltou="$faltou (Regras: sem ensaio, sem conferir)"
 if [ -z "$faltou" ]; then ok "a codigo-diagnosticar-erro cobre o erro em instrução de agente ou de skill"; else falha "erro em instrução ausente da codigo-diagnosticar-erro:$faltou"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
