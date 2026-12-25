@@ -4,6 +4,9 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+- O `PADROES.md` passa a pedir pelo menos uma alteração proposital para cada condição, filtro e saída de erro do que foi mudado, também no modelo comum dos repositórios novos, e que o texto que manda conferir por um teste ou script diga o que ele não vê.
+
 ## [2.36.2] · Regras da retrospectiva da v2.36.0 - 2026-12-25
 
 ### Adicionado
