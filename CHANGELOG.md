@@ -5,6 +5,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 ## [Não lançado]
 
 ### Alterado
+- O `PADROES.md` pede que a exceção ou dispensa nova, ou alargada, seja procurada nos outros textos que dizem a mesma regra, e que o texto que ela contradiz seja ajustado no mesmo PR.
 - A `github-criar-pr` diz de onde saem as mudanças tentadas num texto: de cada condição, ressalva e exceção da instrução, negada ou retirada numa cópia, e não da lista de frases que o teste procura.
 
 ## [2.36.4] · Regras da retrospectiva da v2.36.3 - 2026-12-25
