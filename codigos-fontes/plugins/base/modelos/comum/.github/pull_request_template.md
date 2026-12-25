@@ -6,6 +6,8 @@
 
 Closes #
 
+- (item da tarefa resolvido sem mudança de arquivo: o que foi conferido, como e o resultado; apagar se não houver)
+
 ## Como testar
 
 -
@@ -20,6 +22,7 @@ Closes #
 
 ## Checklist
 
+- [ ] Cada item da tarefa conferido contra o diff
 - [ ] A branch segue `{tipo}/{resumo}/{número-da-issue}` e os commits seguem `{tipo}({escopo}): mensagem`
 - [ ] O CI passa
 - [ ] O CHANGELOG.md tem a mudança em "Não lançado" (ou o PR tem o rótulo `sem changelog`)

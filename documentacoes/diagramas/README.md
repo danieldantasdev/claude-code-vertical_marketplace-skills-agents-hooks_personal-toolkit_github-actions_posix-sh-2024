@@ -13,7 +13,7 @@ Os diagramas de arquitetura do repositório, em Mermaid, por tipo de pasta (ADR0
 | Fluxo de trabalho | Processo | [do-repositorio-vazio-a-primeira-tarefa](processos/do-repositorio-vazio-a-primeira-tarefa.md) | O que nasce no GitHub, e em que ordem, quando o Daniel pede um repositório novo, até a primeira tarefa estar pronta? | 2026-12-24 |
 | Fluxo de trabalho | Processo | [hooks-por-momento](processos/hooks-por-momento.md) | Que hook roda em que momento, e o que cada um bloqueia? | 2026-12-20 |
 | Fluxo de trabalho | Processo | [agentes-e-retrospectiva-no-fluxo](processos/agentes-e-retrospectiva-no-fluxo.md) | Em que ponto do fluxo cada agente entra, e onde a retrospectiva muda o sistema? | 2026-12-24 |
-| Fluxo de trabalho | Sequência | [ciclo-de-uma-tarefa-com-hooks-e-agentes](sequencias/ciclo-de-uma-tarefa-com-hooks-e-agentes.md) | Quem fala com quem, e em que ordem, do pedido do Daniel ao merge de uma tarefa, e onde os hooks interrompem? | 2026-12-24 |
+| Fluxo de trabalho | Sequência | [ciclo-de-uma-tarefa-com-hooks-e-agentes](sequencias/ciclo-de-uma-tarefa-com-hooks-e-agentes.md) | Quem fala com quem, e em que ordem, do pedido do Daniel ao merge de uma tarefa, e onde os hooks interrompem? | 2026-12-25 |
 | Fluxo de trabalho | Estados | [status-da-tarefa](estados/status-da-tarefa.md) | Por que estados uma tarefa passa no Project, e qual skill move cada um? | 2026-12-24 |
 | Publicação | Dados | [tags-e-milestones](dados/tags-e-milestones.md) | Como a milestone, a seção do CHANGELOG, a tag e o release se relacionam? | 2026-12-25 |
 | Fluxo de trabalho | Processo | [fluxo-de-ponta-a-ponta](processos/fluxo-de-ponta-a-ponta.md) | Por onde uma mudança entra, em repositório novo ou existente, e que caminho percorre até o release? | 2026-12-24 |
