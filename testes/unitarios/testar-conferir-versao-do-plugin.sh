@@ -87,7 +87,8 @@ if [ -s "$tmp/bloco.sh" ]; then
   fechar v1.1.5 >/dev/null 2>&1; confere $? 0 "bloco da skill: versão menor que a última: status"
   caso 0 "" "bloco da skill: versão menor que a última não rebaixa o plugin"
   montar; echo '## [Não lançado]' >"$repo/CHANGELOG.md"; cp "$loja" "$tmp/loja"
-  (cd "$repo" && sh "$tmp/bloco.sh") >/dev/null 2>&1; confere "$([ $? -ne 0 ] && cmp -s "$tmp/loja" "$loja" && echo parou)" parou "bloco da skill: sem versão fechada, para sem mudar nada"
+  if (cd "$repo" && sh "$tmp/bloco.sh") >/dev/null 2>&1; then situacao=seguiu; elif cmp -s "$tmp/loja" "$loja"; then situacao=parou; else situacao="mudou o arquivo"; fi
+  confere "$situacao" parou "bloco da skill: sem versão fechada, para sem mudar nada"
   montar; rm -r "$repo/.claude-plugin"
   confere "$(fechar v1.3.0 2>&1; echo $?)" 0 "bloco da skill: repositório sem plugin não muda nem falha"
 else
