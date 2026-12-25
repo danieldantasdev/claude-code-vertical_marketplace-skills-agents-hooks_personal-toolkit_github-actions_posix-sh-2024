@@ -1099,7 +1099,7 @@ case "$codigo" in
   *) falha "conferir-codigo-de-saida-e-passos.sh falhou (saída $codigo)" ;;
 esac
 
-# 60. As regras das retrospectivas da v2.36.0 e da v2.36.2 estão no PADROES.md, cada uma com o modo de conferir, e a das alterações propositais está também no modelo comum
+# 60. As regras das retrospectivas da v2.36.0 e da v2.36.2 estão no PADROES.md, cada uma com o modo de conferir, e a das mudanças tentadas está também no modelo comum
 faltou=""
 # regra SEÇÃO TRECHO: a seção tem a linha com o trecho, e a mesma linha diz como conferir
 regra() {
@@ -1110,10 +1110,11 @@ regra 'Skills e agentes' 'condição "ligar quando X"'
 regra 'GitHub' 'entrada que a tag principal já tem'
 regra 'Testes' 'guarda o código de saída na mesma linha do comando'
 regra 'Testes' 'acha pelo nome, e não pelo número'
-regra 'Testes' 'uma alteração para cada condição, filtro e saída de erro do que foi mudado'
-regra 'Testes' 'diz também o que ela não vê'
-awk '$0 == "## Testes" { d = 1; next } /^## / { d = 0 } d' "$base/modelos/comum/PADROES.md" | grep -qF 'uma alteração para cada condição, filtro e saída de erro do que foi mudado' || faltou="$faltou (modelo comum: alterações propositais)"
-if [ -z "$faltou" ]; then ok "PADROES.md traz as regras das retrospectivas da v2.36.0 e da v2.36.2"; else falha "regra ausente ou sem o modo de conferir:$faltou"; fi
+regra 'Testes' 'com pelo menos uma mudança para cada condição, filtro e saída de erro'
+regra 'Testes' 'O PR lista as mudanças tentadas e o que cada uma mostrou'
+regra 'Testes' 'diz também o que essa conferência não vê'
+awk '$0 == "## Testes" { d = 1; next } /^## / { d = 0 } d' "$base/modelos/comum/PADROES.md" | grep -qF 'Há pelo menos uma mudança tentada para cada condição, filtro e saída de erro do que foi mudado' || faltou="$faltou (modelo comum: mudanças tentadas)"
+if [ -z "$faltou" ]; then ok "PADROES.md traz as regras das retrospectivas da v2.36.0 e da v2.36.2, e o modelo comum, a das mudanças tentadas"; else falha "regra ausente ou sem o modo de conferir:$faltou"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
