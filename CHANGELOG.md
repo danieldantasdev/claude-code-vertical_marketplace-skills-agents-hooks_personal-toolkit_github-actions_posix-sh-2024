@@ -4,6 +4,9 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Corrigido
+- O `conferir-termos.sh` dos livros acha o termo da coluna "Evitar" que o glossário traz entre aspas; antes, as aspas contavam como parte do termo e ele passava sem aviso. O ponto colado antes do termo conta como parte da palavra, e ".NET Standard" não é acusado como "NET Standard". Os livros que escrevem os termos entre aspas podem ter achados novos.
+
 ## [2.36.3] · Regras da retrospectiva da v2.36.2 - 2026-12-25
 
 ### Corrigido
