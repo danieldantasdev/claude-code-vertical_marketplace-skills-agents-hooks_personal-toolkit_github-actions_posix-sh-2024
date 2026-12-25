@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.36.0] · Produção de livros em escala - 2026-12-24
+
 ### Adicionado
 - Em livro, o PR que muda o texto, uma figura ou as referências passa, antes da revisão de código, pelo `verificador-de-fatos`, pelo `verificador-de-matematica` (quando a matemática muda) e pelo `revisor-de-texto`, nesta ordem, e a `github-mesclar-pr` não segue sem eles ou a dispensa. A `github-criar-spec` recebe a spec do livro já aprovada e cria a issue-mãe, uma tarefa por capítulo e a de leitura final.
 - O livro novo traz o sumário das milestones, o plano das figuras e o plano de lançamento, em `documentacoes/`, com os campos por preencher. O livro que já existe os recebe ao adotar o padrão, sem sobrescrever o que tiver.
