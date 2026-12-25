@@ -13,7 +13,9 @@ if [ -z "$saida" ]; then
 fi
 # qualquer arquivo movido, criado ou mudado no repositório daqui em diante fica mais novo que a marca,
 # ou deixa a pasta dele mais nova, mesmo que volte ao lugar
-marca=$(mktemp)
+mkdir -p "$saida"
+marca="$saida/marca"
+: >"$marca"
 falhas=0
 confere() {
   if [ "$1" = "$2" ]; then printf 'ok    %s\n' "$3"; else printf 'FALHA %s (esperado %s, obtido %s)\n' "$3" "$2" "$1"; falhas=$((falhas + 1)); fi
@@ -333,8 +335,8 @@ copia="$saida/copia-do-plugin"
 cp -R "$raiz/codigos-fontes/plugins/base" "$copia"
 script_copia="$copia/skills/github-criar-repositorio/criar-repositorio.sh"
 listas_copia="$copia/skills/github-criar-repositorio/lista-do-que-mudar"
-sh "$script_copia" --nome teste_copia --descricao teste --tipo livro/quarto --destino "$saida/com-lista" --visibilidade privado --simular >/dev/null 2>&1
-confere $? 0 "a cópia do plugin, com as listas, roda"
+sh "$script_copia" --nome teste_copia --descricao teste --tipo livro/quarto --destino "$saida/com-lista" --visibilidade privado --simular >/dev/null 2>&1 && saida_copia=0 || saida_copia=$?
+confere "$saida_copia" 0 "a cópia do plugin, com as listas, roda"
 mv "$listas_copia/livro-quarto.txt" "$saida/livro-quarto.txt.guardado"
 sh "$script_copia" --nome teste_sem_lista --descricao teste --tipo livro/quarto --destino "$saida/sem-lista" --visibilidade privado --simular >"$saida/sem-lista.out" 2>&1 && saida_sem=0 || saida_sem=$?
 mv "$saida/livro-quarto.txt.guardado" "$listas_copia/livro-quarto.txt"
@@ -393,10 +395,8 @@ confere "$(grep -c '^## Comandos' "$saida/livro/quarto/CLAUDE.md")" 1 "livro/qua
 confere "$(grep -c 'quarto render --to epub' "$saida/livro/quarto/CLAUDE.md")" 1 "livro/quarto: o CLAUDE.md traz o comando de render do EPUB"
 confere "$(grep -c '(preencher' "$saida/livro/quarto/CLAUDE.md" || true)" 0 "livro/quarto: o CLAUDE.md não deixa nada por preencher"
 
-# os testes de arquitetura rodam ao mesmo tempo e leem os mesmos arquivos
-mudados=$(find "$raiz/codigos-fontes" "$raiz/testes" "$raiz/documentacoes" -newer "$marca")
-rm -f "$marca"
-confere "$mudados" "" "o teste não move nem altera arquivo do repositório"
+mudados=$(find "$raiz" \( -path "$raiz/.git" -o -path "$raiz/.claude/worktrees" \) -prune -o -newer "$marca" -print)
+confere "$mudados" "" "nada mudou no repositório durante o teste, por ele ou por outro processo"
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
