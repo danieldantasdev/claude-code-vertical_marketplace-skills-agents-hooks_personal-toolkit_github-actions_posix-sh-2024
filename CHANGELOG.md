@@ -4,6 +4,14 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Adicionado
+- Listas das sagas: dois volumes novos, "Computação no Brasil" (saga 1) e "Git e GitHub" (saga 3), com 99 volumes no total. Cada volume com ano traz o marco que ele representa e a fonte em que foi conferido; só o ano de Objective-C ficou sem confirmação.
+- Seção "Assuntos sem volume próprio" no README das sagas: diz em que livro entram análise de sistemas, computação em nuvem, IA generativa, software livre e MacApp. O `conferir-sagas.sh` acusa a linha que não diz o volume ou aponta para o errado, e as skills `sessao-organizar-saga` e `livro-planejar-volume` a levam à sessão do volume.
+
+### Alterado
+- A ordem das sagas segue a primeira versão ou publicação documentada, com o mês como desempate e as exceções explicadas. "Macintosh" entra no lugar de "MacApp", e "TensorFlow" passa a "TensorFlow e PyTorch". C# continua o volume 33 da saga 2, e .NET, o 12 da saga 3.
+- Fronteiras entre os volumes: 15 linhas novas, entre elas C e Unix, JavaScript, contêineres e Git. "Redes e web" deu lugar a "ARPANET e internet" e "Invenção da web", e as outras tiveram os números acertados.
+
 ## [2.36.0] · Produção de livros em escala - 2026-12-24
 
 ### Adicionado

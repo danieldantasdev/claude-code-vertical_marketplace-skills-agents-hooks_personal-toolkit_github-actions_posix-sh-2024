@@ -36,7 +36,8 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Plano de lançamento | No livro, o `documentacoes/plano-de-lancamento.md`: o que fazer antes, no dia e depois da publicação, com quem faz e de que decisão depende | plano de marketing |
 | Saga | Coleção de livros sobre um mesmo tema amplo, com volumes em ordem cronológica de assunto | série (essa é a da KDP) |
 | Volume | Um livro de uma saga, com um assunto só e um repositório próprio | tomo, edição |
-| Lista das sagas | A pasta `documentacoes/sagas/` do repositório central: os volumes de cada saga com a situação, as fronteiras, os termos comuns e o limite de volumes abertos; só a sessão da saga a muda, por PR | catálogo, plano das sagas |
+| Lista das sagas | A pasta `documentacoes/sagas/` do repositório central: os volumes de cada saga com o marco e a situação, as fronteiras, os assuntos sem volume próprio, os termos comuns e o limite de volumes abertos; só a sessão da saga a muda, por PR | catálogo, plano das sagas |
+| Marco | O acontecimento que o ano de um volume representa, com a fonte em que foi conferido; define a posição do volume na lista das sagas | milestone (essa é a versão no GitHub) |
 | Fronteira | O limite entre dois volumes que tratam de assuntos próximos: o que um conta e o outro só cita; fica em `documentacoes/sagas/README.md` | divisa, escopo do volume |
 | Sessão da saga | Conversa do Claude Code que coordena uma saga: escolhe o próximo volume com o Daniel, cuida das fronteiras entre volumes e abre as sessões dos volumes; não escreve capítulo (ADR014) | sessão centralizadora |
 | Sessão do volume | Conversa do Claude Code que planeja e escreve um volume, dentro do repositório dele, e devolve o andamento à sessão da saga (ADR014) | sessão do livro |

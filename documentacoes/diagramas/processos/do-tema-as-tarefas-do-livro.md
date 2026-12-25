@@ -4,7 +4,7 @@
 - **Tipo:** processo
 - **Assunto:** produção de livros
 - **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/plugins/base/modelos/livro/quarto/`
-- **Última conferência:** 2026-12-24
+- **Última conferência:** 2026-12-25
 
 É a primeira metade do caminho; a segunda está em [do capítulo ao livro publicado](do-capitulo-ao-livro.md). As peças e o lugar de cada uma estão em [produção de livros por dentro](../conteineres/producao-de-livros.md).
 
