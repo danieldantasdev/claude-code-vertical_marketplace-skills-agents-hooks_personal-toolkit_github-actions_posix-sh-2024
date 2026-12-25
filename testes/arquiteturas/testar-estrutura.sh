@@ -1135,16 +1135,19 @@ if [ -z "$faltou" ]; then ok "todo agente traz a regra da ferramenta que falta";
 # 62. A github-criar-pr manda, no passo Testes em dia, tentar uma mudança por condição antes da revisão de código e listá-las no PR. A regra confere o texto, e não se quem abre o PR o segue: a lista se compara com o diff antes do merge
 faltou=""
 criar=$base/skills/github-criar-pr/SKILL.md
-passo=$(sed -n '/^[0-9]*\. \*\*Testes em dia\*\*/,/^[0-9]*\. \*\*Verificação do texto do livro\*\*/p' "$criar" | sed '$d')
+passo=$(sed -n '/^[0-9]*\. \*\*Testes em dia\*\*/,/^[0-9]*\. /p' "$criar" | sed '$d')
 for frase in \
   '**Mudanças tentadas, antes da revisão de código:**' \
-  'pelo menos uma para cada condição, filtro e saída de erro do que foi mudado' \
+  'numa cópia, estragar de propósito o que a branch mudou, uma coisa por vez' \
+  'e rodar o teste que a cobre' \
+  'pelo menos uma para cada condição, filtro e saída de erro do que foi mudado, e também para a opção, o valor ou a frase que um teste confere' \
+  'A cada novo commit, tentam-se só as do que ele mudou' \
   'O que não derruba nenhum teste é caso que falta, e entra na branch antes da revisão' \
   'O PR lista em "Como testar" as mudanças tentadas e o que cada uma mostrou' \
-  'Sem condição, filtro nem saída de erro no diff, o PR diz isso no lugar da lista'; do
+  'Diff sem condição, filtro, saída de erro nem nada que um teste confira: o PR diz isso no lugar da lista'; do
   printf '%s\n' "$passo" | grep -qF -- "$frase" || faltou="$faltou (Testes em dia: $frase)"
 done
-sed -n '/^## Descrição/,/^## Criar/p' "$criar" | sed -n '/^## Como testar/,/^## Revisão/p' | grep -qF -- '- mudanças tentadas numa cópia e o que cada uma mostrou' || faltou="$faltou (modelo da descrição)"
+sed -n '/^## Descrição/,/^## Criar/p' "$criar" | sed -n '/^## Como testar/,/^## Revisão/p' | grep -qF -- '- mudanças tentadas numa cópia e o que cada uma mostrou (ou que o diff não tem condição, filtro, saída de erro nem nada que um teste confira)' || faltou="$faltou (modelo da descrição)"
 if [ -z "$faltou" ]; then ok "a github-criar-pr cobra as mudanças tentadas antes da revisão"; else falha "mudanças tentadas ausentes da github-criar-pr:$faltou"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
