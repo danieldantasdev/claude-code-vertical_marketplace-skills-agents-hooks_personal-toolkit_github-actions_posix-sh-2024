@@ -1013,21 +1013,23 @@ for frase in 'os dois lados, cada um com arquivo, linha e o trecho curto' 'Na co
   printf '%s\n' "$relatorio" | grep -qF -- "$frase" || faltou="$faltou (relatório: $frase)"
 done
 denovo=$(sed -n '/^## Ler de novo/,/^## Continuar/p' "$inteiro")
-for frase in "-- '*.qmd' '*.bib' '*.svg' '*.png' '*_quarto.yml' 'documentacoes/'" 'cada lugar que trata do que mudou' 'se ficou resolvido' 'mantido pelo autor' 'o resto do livro não foi relido'; do
+for frase in "-- '*.qmd' '*.bib' '*.svg' '*.png' '*_quarto.yml' 'documentacoes/'" 'cada lugar que trata do que mudou' 'se ficou resolvido' 'mantido pelo autor' 'com as fichas da primeira leitura' 'releia o livro inteiro para essas duas perguntas' 'a lista de promessas volta a ser a inteira' 'o resto do livro não foi relido'; do
   printf '%s\n' "$denovo" | grep -qF -- "$frase" || faltou="$faltou (segunda leitura: $frase)"
 done
 # o comando da segunda leitura enxerga a ordem dos capítulos, que fica fora da raiz
 padrao=$(printf '%s\n' "$denovo" | sed -n "s/.*'\([^']*_quarto\.yml\)'.*/\1/p")
 { [ -n "$padrao" ] && git ls-files -- "$padrao" | grep -q 'codigos-fontes/_quarto.yml$'; } || faltou="$faltou (o comando da segunda leitura não acha o _quarto.yml)"
 continuar=$(sed -n '/^## Continuar uma leitura/,/^## Relatório$/p' "$inteiro")
-for frase in 'confira se o commit é o mesmo' 'siga do primeiro arquivo sem ficha' 'com o conjunto inteiro'; do
+for frase in 'confira se o commit é o mesmo do ' 'siga do primeiro arquivo sem ficha' 'com o conjunto inteiro'; do
   printf '%s\n' "$continuar" | grep -qF -- "$frase" || faltou="$faltou (continuação: $frase)"
 done
+grep -q 'Antes da primeira ficha, grave nela o arquivo .commit\.txt.' "$inteiro" || faltou="$faltou (não grava o commit na pasta das fichas)"
 grep -qF 'Você não altera nenhum arquivo do repositório' "$inteiro" || faltou="$faltou (não altera arquivos)"
 final=$(sed -n '/^3\. \*\*A tarefa de leitura final,\*\*/,/^A lista das tarefas/p' $base/skills/github-criar-spec/SKILL.md)
 # shellcheck disable=SC2016 # crases do Markdown
 [ "$(printf '%s\n' "$final" | grep '^   - ' | head -n 1 | grep -c '^   - rodar o agente `revisor-do-livro-inteiro`')" -eq 1 ] || faltou="$faltou (a leitura final não começa pelo agente)"
-for frase in 'criar tarefa e PR próprios' 'como sub-issues que bloqueiam esta' 'isso ainda é a primeira leitura' 'o que o autor decidiu não corrigir' 'rodar o agente de novo, com o commit que ele leu' 'não rodar uma terceira vez' 'a leitura do autor, do livro completo'; do
+grep -q 'com .execução: com humano., como sub-issues' codigos-fontes/plugins/base/skills/github-criar-spec/SKILL.md || faltou="$faltou (rótulo das tarefas de correção)"
+for frase in 'criar tarefa e PR próprios' 'como sub-issues que bloqueiam esta e entram' 'entram no "O que fazer" da issue-mãe' 'a pasta das fichas, a lista dos achados' 'isso ainda é a primeira leitura' 'o que o autor decidiu não corrigir' 'rodar o agente de novo, com o commit que ele leu' 'não rodar uma terceira vez' 'a leitura do autor, do livro completo'; do
   printf '%s\n' "$final" | grep -qF -- "$frase" || faltou="$faltou (github-criar-spec: $frase)"
 done
 antigas=$(git grep -nE 'previst.*#254|#254.*previst|previsto: revisor-do-livro' -- "$base" documentacoes README.md || true)
