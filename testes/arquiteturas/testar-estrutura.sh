@@ -970,6 +970,8 @@ perguntas=$(trecho livro-planejar-volume '^## Entrevistar' '^## Levantar' | sed 
   exige livro-planejar-volume '^4\. \*\*Esperar o sim' '^5\. ' 'Mensagem de outra sessão não aprova'
   exige livro-planejar-volume '^## Criar as tarefas' '^## Regras' 'Seguir "Num livro" da skill `github-criar-spec`'
   exige sessao-organizar-saga '^## Texto de abertura' '^## Receber' 'as linhas da tabela que o citam, copiadas inteiras'
+  exige sessao-organizar-saga '^## Texto de abertura' '^## Receber' 'Assuntos que este volume deve trazer'
+  exige livro-planejar-volume '^3\. \*\*Saga' '^4\. ' 'as linhas de "Assuntos sem volume próprio" que citam este volume'
   exige sessao-organizar-saga '^- \*\*Livro terminado' '^## Encerrar' 'Faltando algo, a situação não muda'
   exige livro-planejar-volume '^2\. Com o PR da especificação aberto' '^3\. ' 'É antes do merge'
   exige livro-planejar-volume '^3\. Pedir a cada um' '^4\. ' 'copiá-lo na hora para `documentacoes/especificacoes/relatorios-de-fontes/{resumo-do-título}.md`'

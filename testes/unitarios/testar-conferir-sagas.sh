@@ -23,7 +23,8 @@ montar() { # lista certa; cada caso estraga uma coisa
   printf '%s\n' '# Sagas' '' '- **Volumes abertos ao mesmo tempo:** no máximo 2, somando.' '' '| Saga | Nome | Volumes |' '| --- | --- | --- |' \
     '| 1 | [Ideias](ideias.md) | 3 |' '| 2 | [Línguas](linguas.md) | 2 |' '' '## Fronteiras' '' '| Assunto | Um | Outro |' '| --- | --- | --- |' \
     '| Rede | Saga 1, vol. 2 (Redes) e vol. 3 (Nuvem): a ideia | Saga 2, vol. 2 (Go): a língua |' \
-    '| Língua | Saga 2: cada uma cita a sua | Saga 1, vol. 1 (Lógica): a base |' '' '## Termos' '' '| Termo | Uso |' '| --- | --- |' '| Saga | livre |' >"$sagas/README.md"
+    '| Língua | Saga 2: cada uma cita a sua | Saga 1, vol. 1 (Lógica): a base |' '' '## Assuntos sem volume próprio' '' '| Assunto | Onde entra |' '| --- | --- |' \
+    '| Fila | Saga 1, vol. 1 (Lógica): um capítulo |' '' '## Termos' '' '| Termo | Uso |' '| --- | --- |' '| Saga | livre |' >"$sagas/README.md"
 }
 trocar() { sed "$2" "$sagas/$1" >"$tmp/t" && cat "$tmp/t" >"$sagas/$1"; }
 caso() { # status, trecho esperado na saída e descrição
@@ -55,6 +56,9 @@ for errada in 'vols. 2 a 3' 'vol. 2' 'volume 2 (Redes)'; do
 done
 montar; trocar README.md 's/| Saga 2, vol. 2/| saga 2, vol. 2/'; caso 1 "fora do formato" "saga em minúscula"
 montar; trocar README.md 's/: a base/: a base do vol. 9/'; caso 1 "depois dos dois-pontos" "volume citado no texto livre"
+montar; trocar README.md 's/vol. 1 (Lógica): um/vol. 3 (Lógica): um/'; caso 1 'o vol. 3 da saga 1 não é "Lógica"' "assunto sem volume próprio aponta para outro volume"
+montar; trocar README.md 's/| Saga 1, vol. 1 (Lógica): um capítulo |/| um capítulo de Lógica |/'; caso 1 "sem dizer o volume: Fila" "assunto sem volume próprio só com texto"
+montar; trocar README.md 's/| Saga 1, vol. 1 (Lógica): um capítulo |/| Saga 1: um capítulo |/'; caso 1 "sem dizer o volume: Fila" "assunto sem volume próprio só com a saga"
 montar; rm "$sagas/README.md"; caso 2 "não foi possível ler" "sem o README"
 montar; rm "$sagas/ideias.md" "$sagas/linguas.md"; caso 2 "nenhum arquivo de saga" "sem nenhuma saga"
 

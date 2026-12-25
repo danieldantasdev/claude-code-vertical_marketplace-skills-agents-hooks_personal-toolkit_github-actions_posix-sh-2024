@@ -3,6 +3,7 @@
 # repositório em todo volume começado, limite de volumes abertos, contagem do README e fronteiras.
 # A fronteira cita o número e o tema do volume, "Saga 1, vol. 12 (Compiladores): ...", e os dois precisam
 # bater: assim, um volume novo no meio da lista não desloca as fronteiras em silêncio.
+# O mesmo vale para a coluna "Onde entra" dos assuntos sem volume próprio.
 # Todo .md da pasta, menos o README.md, é um arquivo de saga.
 # Status: 0 sem defeito, 1 com algum (um por linha) e 2 se não conseguiu ler a pasta.
 # POSIX sh.
@@ -55,6 +56,10 @@ defeitos=$(awk -F' *[|] *' '
     else if (total[$2] != $4) print "README: a saga " $2 " diz " $4 " volumes, e a lista tem " total[$2]
   }
   secao == "## Fronteiras" && /^\|/ && $2 != "Assunto" && $2 !~ /^-+$/ { fronteira($3); fronteira($4) }
+  secao == "## Assuntos sem volume próprio" && /^\|/ && $2 != "Assunto" && $2 !~ /^-+$/ {
+    if ($3 ~ /^Saga [0-9]+, vol\. /) fronteira($3)
+    else print "assunto sem volume próprio sem dizer o volume: " $2
+  }
   END {
     if (listadas != arquivos) print "README lista " listadas + 0 " sagas, e há " arquivos + 0 " arquivos"
     if (!limite) print "README sem o limite de volumes abertos"
