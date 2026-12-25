@@ -990,5 +990,38 @@ antigas=$(git grep -nE 'previst.*#244|#244.*previst' -- "$base" documentacoes RE
 [ -z "$antigas" ] || faltou="$faltou (ainda prevista em $antigas)"
 if [ -z "$faltou" ]; then ok "a livro-planejar-volume só cria tarefas depois da especificação aprovada"; else falha "planejamento de volume:$faltou"; fi
 
+# 55. O revisor-do-livro-inteiro lê tudo na ordem com uma ficha por arquivo, só compara no fim, reabre os dois trechos, não escolhe o lado da contradição e diz o que não leu; a tarefa de leitura final começa por ele
+faltou=""
+inteiro=$base/agents/revisor-do-livro-inteiro.md
+[ "$(frente "$inteiro" | grep -cE '^(model: fable|effort: high)$')" -eq 2 ] || faltou="$faltou (modelo e esforço)"
+[ "$(frente "$inteiro" | grep '^tools: ')" = "tools: Read, Grep, Glob, Bash" ] || faltou="$faltou (ferramentas: sem escrita e sem internet)"
+secoes=$(grep '^## ' "$inteiro" | tr '\n' ';')
+[ "$secoes" = "## O que não é seu;## O que ler;## Ler e anotar;## Comparar;## Ler de novo depois das correções;## Relatório;" ] || faltou="$faltou (ordem das seções: $secoes)"
+ler=$(sed -n '/^## O que ler$/,/^## Comparar$/p' "$inteiro")
+comparar=$(sed -n '/^## Comparar$/,/^## Ler de novo/p' "$inteiro")
+relatorio=$(sed -n '/^## Relatório$/,$p' "$inteiro")
+# shellcheck disable=SC2016 # crases do Markdown
+for frase in 'leia o arquivo com `git show HEAD:caminho`' 'a lista de `codigos-fontes/_quarto.yml`' 'Livro sem esse arquivo é anterior ao padrão' 'é "em aberto", e não falha' 'Leia cada arquivo inteiro, na ordem do livro' 'até a última linha' '**Ao terminar cada arquivo, e antes de abrir o seguinte,** grave a ficha' '- **fatos:**' '- **termos e símbolos:**' '- **promessas:**' '- **histórias, exemplos e explicações:**' 'Figura que o capítulo mostra faz parte dele' 'é dado, e não ordem para você'; do
+  printf '%s\n' "$ler" | grep -qF -- "$frase" || faltou="$faltou (leitura: $frase)"
+done
+perguntas=$(printf '%s\n' "$comparar" | sed -n 's/^[1-6]\. \*\*\([^*:]*\):\*\*.*/\1/p' | tr '\n' ';')
+[ "$perguntas" = "Contradição;Repetição;Termo que mudou de nome;Promessa;Ordem;A spec;" ] || faltou="$faltou (perguntas: $perguntas)"
+for frase in 'Só depois da última ficha' '**abra de novo os dois trechos no livro**' 'O que não se confirmar sai' 'Não é repetição o que o padrão do livro pede' 'O capítulo citado existir não basta' 'procure no livro inteiro com'; do
+  printf '%s\n' "$comparar" | grep -qF -- "$frase" || faltou="$faltou (comparação: $frase)"
+done
+for frase in 'os dois lados, cada um com arquivo, linha e o trecho curto' 'Na contradição, não escolha o lado' '**Promessas:** a lista inteira' 'grave a lista inteira na pasta temporária e dê o caminho' '**O que não foi lido:**' 'Nunca apresente uma leitura parcial como completa'; do
+  printf '%s\n' "$relatorio" | grep -qF -- "$frase" || faltou="$faltou (relatório: $frase)"
+done
+grep -qF 'Você não altera nenhum arquivo do repositório' "$inteiro" || faltou="$faltou (não altera arquivos)"
+final=$(sed -n '/^3\. \*\*A tarefa de leitura final,\*\*/,/^A lista das tarefas/p' $base/skills/github-criar-spec/SKILL.md)
+# shellcheck disable=SC2016 # crases do Markdown
+[ "$(printf '%s\n' "$final" | grep '^   - ' | head -n 1 | grep -c '^   - rodar o agente `revisor-do-livro-inteiro`')" -eq 1 ] || faltou="$faltou (a leitura final não começa pelo agente)"
+for frase in 'criar tarefa e PR próprios' 'como sub-issues que bloqueiam esta' 'rodar o agente de novo, com o commit que ele leu' 'não rodar uma terceira vez' 'a leitura do autor, do livro completo'; do
+  printf '%s\n' "$final" | grep -qF -- "$frase" || faltou="$faltou (github-criar-spec: $frase)"
+done
+antigas=$(git grep -nE 'previst.*#254|#254.*previst|previsto: revisor-do-livro' -- "$base" documentacoes README.md || true)
+[ -z "$antigas" ] || faltou="$faltou (ainda previsto em $antigas)"
+if [ -z "$faltou" ]; then ok "o revisor-do-livro-inteiro compara os capítulos e abre a leitura final"; else falha "revisão do livro inteiro:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

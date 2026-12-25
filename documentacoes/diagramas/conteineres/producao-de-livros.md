@@ -15,7 +15,7 @@ flowchart TB
     subgraph central["Repositório central: regras e ferramentas"]
         direction LR
         skills["Skills<br/>sessao-organizar-saga<br/>livro-planejar-volume<br/>livro-escrever-matematica<br/>github-criar-spec<br/>e as demais"]
-        agentes["Agentes<br/>pesquisador-de-fontes<br/>verificador-de-fatos<br/>verificador-de-matematica<br/>revisor-de-texto<br/>revisor-do-livro-inteiro (previsto, #254)"]
+        agentes["Agentes<br/>pesquisador-de-fontes<br/>verificador-de-fatos<br/>verificador-de-matematica<br/>revisor-de-texto<br/>revisor-do-livro-inteiro"]
         modelo["Modelo de repositório livro/quarto<br/>com as regras gerais de texto, de figuras<br/>e de matemática, o formato da fórmula<br/>o modelo de especificação<br/>e os planos de figuras e de lançamento"]
         lista["Lista das sagas<br/>volumes, fronteiras e termos<br/>documentacoes/sagas/"]
         testes["Testes de livro<br/>estrutura, termos e citações<br/>e fórmulas do EPUB"]
@@ -49,4 +49,4 @@ flowchart TB
     capitulos --> release
 ```
 
-**Legenda:** cada moldura é um lugar: o repositório central guarda o que vale para todos os livros, a sessão é uma conversa do Claude Code e o repositório do volume guarda um livro só. Seta cheia é ação; a pontilhada é a volta de informação para a sessão da saga. "Previsto", com o número da tarefa, marca a peça que ainda não existe; a tarefa que a cria tira a marca. Os agentes não ficam abertos: a sessão do volume os chama, eles devolvem um relatório e terminam. Os testes de livro também conferem siglas, capa e outros pontos, que cada livro liga no `livro.yml`. O que falha num livro por causa de uma ferramenta vira tarefa no repositório central: a correção de skill e de agente chega aos outros livros pela atualização do plugin; a de teste e de workflow, pela tag principal; e a do modelo de repositório vale só para os livros criados depois.
+**Legenda:** cada moldura é um lugar: o repositório central guarda o que vale para todos os livros, a sessão é uma conversa do Claude Code e o repositório do volume guarda um livro só. Seta cheia é ação; a pontilhada é a volta de informação para a sessão da saga. Os agentes não ficam abertos: a sessão do volume os chama, eles devolvem um relatório e terminam. Os testes de livro também conferem siglas, capa e outros pontos, que cada livro liga no `livro.yml`. O que falha num livro por causa de uma ferramenta vira tarefa no repositório central: a correção de skill e de agente chega aos outros livros pela atualização do plugin; a de teste e de workflow, pela tag principal; e a do modelo de repositório vale só para os livros criados depois.
