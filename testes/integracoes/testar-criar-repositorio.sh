@@ -159,8 +159,9 @@ for regra in 02-chaves 03-capitulos 06-figuras; do
   confere "$(sh "$raiz/codigos-fontes/testes-de-livro/regra-$regra.sh" "$saida/livro/quarto" >/dev/null 2>&1 && echo passa || echo falha)" passa "livro/quarto: a regra $regra passa com o capítulo de exemplo"
 done
 # livro novo e vazio: as conferências que o livro.yml liga passam, e cada uma das outras quatro ainda não
+s=0
 # shellcheck disable=SC2086 # os nomes vêm separados por espaço, como no workflow
-s=0; sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$saida/livro/quarto" $ligadas >"$saida/livro-novo.out" 2>&1 || s=$?
+sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$saida/livro/quarto" $ligadas >"$saida/livro-novo.out" 2>&1 || s=$?
 confere "$s" 0 "livro/quarto: as conferências ligadas passam no livro novo"
 confere "$(grep -c '^== conferir-' "$saida/livro-novo.out")" 6 "livro/quarto: as seis conferências ligadas rodaram de fato"
 for desligada in citacoes status glossario apendices; do

@@ -652,14 +652,14 @@ exige() { # skill, começo e fim do trecho e a frase que ele precisa ter
   exige github-criar-tarefa '^## Antes de montar' '^## Tipos' 'começar pela skill `alinhamento-entrevistar-mudanca`'
   exige github-criar-tarefa '^## Antes de montar' '^## Tipos' 'fazer a parte "Reproduzir" da skill `codigo-diagnosticar-erro`'
   exige alinhamento-entrevistar-mudanca '^## Como perguntar' '^## Enquanto pergunta' 'oferecer a skill `alinhamento-criar-prototipo`'
-  exige github-criar-spec '^## 1\. ' '^## 2\. ' 'passa pela skill `documentacao-manter-glossario` agora, antes de existir tarefa que o repita'
+  exige github-criar-spec '^## [0-9]*\. Escrever a spec' '^## [0-9]*\. ' 'passa pela skill `documentacao-manter-glossario` agora, antes de existir tarefa que o repita'
   exige github-criar-pr '^[0-9]*\. \*\*Documentação em dia' '^[0-9]*\. ' 'usar a skill `documentacao-manter-glossario`'
   exige github-criar-pr '^[0-9]*\. \*\*Confirmar' '^## ' 'já escrita pela skill `github-planejar-qa` se o PR muda comportamento'
   exige github-mesclar-pr '^[0-9]*\. Conversas' '^[0-9]*\. ' 'Faltando, **não seguir**'
   exige github-mesclar-pr '^[0-9]*\. Conversas' '^[0-9]*\. ' 'Só ele dispensa o plano, e a dispensa vai para a seção antes do merge, com o motivo'
   exige github-mesclar-pr '^## Regras' '^não há$' 'sem o plano de QA executado ou a dispensa escrita em PR que muda comportamento'
-  exige github-fazer-retrospectiva '^## 2\. Contar os usos' '^## 3\. ' 'usos-contar --versao "${milestone%% *}"'
-  exige github-fazer-retrospectiva '^## 2\. Contar os usos' '^## 3\. ' 'não concluir nada dos zeros'
+  exige github-fazer-retrospectiva '^## [0-9]*\. Contar os usos' '^## [0-9]*\. ' 'usos-contar --versao "${milestone%% *}"'
+  exige github-fazer-retrospectiva '^## [0-9]*\. Contar os usos' '^## [0-9]*\. ' 'não concluir nada dos zeros'
   sed -n '/^## Fluxo de trabalho/,/^## O que nunca/p' codigos-fontes/claude-md/CLAUDE.md | grep -qF 'oferecer a skill `sessao-criar-passagem`' || faltou="$faltou (passagem no CLAUDE.md global)"
 }
 antigas=$(git grep -lE 'previst[oa],? (em )?#249' -- "$base" documentacoes README.md PADROES.md || true)
@@ -908,6 +908,8 @@ done
 for frase in 'A soma das marcas é igual ao total' '**Não conferido:**' '**Não confere:**' '**Confere:**' 'A lista fica inteira' '**O que não foi olhado:** as linhas que ficaram para o `verificador-de-fatos`' 'Nunca apresente uma verificação parcial como completa' 'você refez, ou só leu e achou certo?'; do
   printf '%s\n' "$relatorio" | grep -qF -- "$frase" || faltou="$faltou (relatório: $frase)"
 done
+ordem=$(printf '%s\n' "$relatorio" | grep -oE '\*\*(Não confere|Não conferido|Confere):\*\*' | tr -d '*\n')
+[ "$ordem" = "Não confere:Não conferido:Confere:" ] || faltou="$faltou (ordem do relatório: $ordem)"
 # shellcheck disable=SC2016 # crases do Markdown
 for frase in 'Você não altera nenhum arquivo do repositório' 'git diff --name-only' 'leia o arquivo com `git show HEAD:caminho`' 'modelos/livro/quarto/padroes.extra' "-- '*.qmd' '*.svg' '*.png'" '**O capítulo inteiro,** e não só as linhas do diff' 'devolva a pergunta e pare' 'não são prova: refaça'; do
   grep -qF -- "$frase" "$matematico" || faltou="$faltou ($frase)"
