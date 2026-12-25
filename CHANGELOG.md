@@ -4,6 +4,11 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.36.3] · Regras da retrospectiva da v2.36.2 - 2026-12-25
+
+### Corrigido
+- Os agentes passam a ter a instrução de não baixar nem instalar a ferramenta que falta na máquina: dizem no relatório o que faltou e o que ficou sem conferir. O `implementador` ainda restaura a dependência que o próprio projeto declara.
+
 ### Alterado
 - O `PADROES.md` passa a pedir pelo menos uma mudança tentada em cópia para cada condição, filtro e saída de erro do que foi mudado, também no modelo comum dos repositórios novos, e que o texto que cita uma conferência diga o que ela não vê.
 

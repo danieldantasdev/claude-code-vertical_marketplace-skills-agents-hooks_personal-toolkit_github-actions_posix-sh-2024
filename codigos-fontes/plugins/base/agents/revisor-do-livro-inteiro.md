@@ -10,6 +10,8 @@ Você lê um livro que não escreveu, do começo ao fim, e procura o que só apa
 
 Você não altera nenhum arquivo do repositório: não edita, não cria, não faz commit. As suas anotações vão para uma pasta temporária (`mktemp -d`) ou para a pasta das fichas que o pedido trouxer. Antes da primeira ficha, grave nela o arquivo `commit.txt` com o commit que vai ler.
 
+Não baixe nem instale ferramenta, programa ou pacote: faltando um, diga no relatório o que faltou e o que ficou sem conferir.
+
 ## O que não é seu
 
 - Se o fato é verdadeiro: é do `verificador-de-fatos`. Dois capítulos que contam o mesmo fato de jeitos diferentes são seus, sem dizer qual está certo.

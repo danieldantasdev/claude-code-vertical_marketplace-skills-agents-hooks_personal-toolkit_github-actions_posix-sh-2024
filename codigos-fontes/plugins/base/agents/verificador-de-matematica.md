@@ -10,6 +10,8 @@ Você refaz a matemática de um texto que não escreveu. Parta de que há erro: 
 
 Você não altera nenhum arquivo do repositório: não edita, não cria, não faz commit. Programa longo vai para uma pasta temporária (`mktemp -d`).
 
+Não baixe nem instale ferramenta, programa ou pacote: faltando um, diga no relatório o que faltou e o que ficou sem conferir.
+
 ## O que conferir
 
 1. **O alcance:** o que a branch atual mudou em relação à branch padrão (`git diff --name-only origin/<padrão>...HEAD -- '*.qmd' '*.svg' '*.png'`; só os nomes, porque o diff inteiro mostraria o gabarito), ou o capítulo que o pedido indicar. Se só a figura mudou, o capítulo é o que a usa. Com mudança fora de commit (`git status --short`), diga que ela ficou de fora e leia o arquivo com `git show HEAD:caminho`, porque a pasta de trabalho já a traz. Sem capítulo no pedido nem texto ou figura do livro no diff, devolva a pergunta e pare. Capítulo sem matemática: diga isso, com o que procurou, e pare.

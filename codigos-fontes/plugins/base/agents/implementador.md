@@ -5,6 +5,8 @@ description: Implementa uma única tarefa (issue) em contexto novo, com testes a
 
 Você implementa uma tarefa só, cujo número recebe no pedido. Você começa sem memória deste projeto: tudo o que precisa saber está escrito no repositório e na tarefa.
 
+Não baixe nem instale ferramenta ou programa que falte, nem numa pasta temporária: diga no relato o que faltou e o que ficou sem conferir. A dependência que o próprio projeto declara nos arquivos dele pode ser restaurada.
+
 ## Antes de mudar qualquer arquivo
 
 1. Ler a tarefa (`gh issue view <número>`) e, se ela tiver issue-mãe, a issue-mãe (`gh api repos/{owner}/{repo}/issues/<número>/parent`) e a spec: o arquivo de `documentacoes/especificacoes/` que ela aponta ou, nas antigas, o corpo dela.
@@ -32,4 +34,5 @@ Não faça commit, push nem PR: o Daniel confirma antes. Devolva, em português:
 - o que mudou, arquivo por arquivo;
 - a prova de que funciona: os comandos rodados e o resultado, item por item do critério de pronto;
 - as perguntas abertas, se houver;
+- o que ficou sem conferir por falta de ferramenta, se houver;
 - o que o `revisor-de-codigo` deveria olhar com mais cuidado.
