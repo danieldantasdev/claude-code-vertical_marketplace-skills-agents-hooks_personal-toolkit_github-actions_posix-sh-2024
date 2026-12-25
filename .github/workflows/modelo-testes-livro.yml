@@ -44,7 +44,7 @@ on:
         type: boolean
         default: false
       conferencias:
-        description: "Liga o job conferencias e diz quais conferências de texto rodam: \"todas\" ou os nomes separados por espaço (termos aspas versoes glossario fontes citacoes siglas apendices status). Vazio: o job não roda. Os arquivos do livro têm caminho fixo (codigos-fontes/referencias.bib, capitulos/, apendices/, index.qmd, documentacoes/glossario.md, README.md, CHANGELOG.md e ROADMAP.md) e as listas dele ficam em codigos-fontes/scripts/ (todas opcionais): a entrada pasta não vale para elas"
+        description: "Liga o job conferencias e diz quais conferências de texto rodam: \"todas\" ou os nomes separados por espaço (termos aspas versoes glossario fontes citacoes siglas apendices referencias status). Vazio: o job não roda. Os arquivos do livro têm caminho fixo (codigos-fontes/referencias.bib, capitulos/, apendices/, index.qmd, documentacoes/glossario.md, README.md, CHANGELOG.md e ROADMAP.md) e as listas dele ficam em codigos-fontes/scripts/ (todas opcionais): a entrada pasta não vale para elas"
         type: string
         default: ""
       versao-do-central:

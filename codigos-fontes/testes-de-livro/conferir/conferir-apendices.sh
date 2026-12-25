@@ -14,8 +14,8 @@
 # Não vê a tabela "Entradas citadas por capítulo" do apêndice D (nem qualquer tabela depois da de famílias), nem número ou data
 # escritos à mão em outro lugar, nem se a fonte sustenta o marco da linha: só confere que a chave aparece no capítulo. Todo
 # "N entradas" da prosa do apêndice D (fora de tabela) é comparado com o total, seja qual for a frase; "1 entrada" no singular
-# não é visto. Linha do apêndice A sem número de capítulo
-# na coluna "Cap." é achado. Os tipos do .bib fora dos três acima entram no total, mas não na frase "X páginas...".
+# não é visto. Linha do apêndice A sem referência de capítulo
+# na coluna "Cap." é achado. A coluna traz a referência cruzada ([-@sec-...]), e o capítulo é o arquivo com {#sec-...}. Os tipos do .bib fora dos três acima entram no total, mas não na frase "X páginas...".
 
 bib=${1:-codigos-fontes/referencias.bib}
 ap_a=${2:-codigos-fontes/apendices/a-linha-do-tempo.qmd}
@@ -91,18 +91,16 @@ while IFS= read -r linha; do
   cap=$(printf '%s\n' "$linha" | awk -F'|' '{ print $4 }')
   fonte=$(printf '%s\n' "$linha" | awk -F'|' '{ print $5 }')
   marco=$(printf '%s\n' "$linha" | awk -F'|' '{ gsub(/^ +| +$/, "", $3); print substr($3, 1, 50) }')
-  numeros=$(printf '%s\n' "$cap" | grep -oE '[0-9]+')
-  if [ -z "$numeros" ]; then echo "linha do apêndice A sem número de capítulo: $marco" >>"$achados"; continue; fi
+  ids=$(printf '%s\n' "$cap" | grep -oE 'sec-[A-Za-z0-9-]+')
+  if [ -z "$ids" ]; then echo "linha do apêndice A sem referência de capítulo: $marco" >>"$achados"; continue; fi
   : >"$tmp/citadas"
-  for n in $numeros; do
-    n=$(printf '%s' "$n" | sed 's/^0*//')
-    # shellcheck disable=SC2012,SC2046 # o nome do capítulo é 01-nome.qmd; o número já vem formatado
-    arq=$(ls "$caps"/$(printf '%02d' "$n")-*.qmd 2>/dev/null | head -1)
-    if [ -z "$arq" ]; then echo "linha do apêndice A cita o capítulo $n, que não existe: $marco" >>"$achados"; continue; fi
+  for id in $ids; do
+    arq=$(grep -lF "{#$id}" "$caps"/*.qmd 2>/dev/null | head -1)
+    if [ -z "$arq" ]; then echo "linha do apêndice A cita o capítulo $id, que não existe: $marco" >>"$achados"; continue; fi
     grep -hoE '@[A-Za-z0-9_][A-Za-z0-9_:.+/-]*' "$arq" | sed 's/^@//; s/[.:]*$//' >>"$tmp/citadas"
   done
   for k in $(printf '%s\n' "$fonte" | grep -oE '@[A-Za-z0-9_][A-Za-z0-9_:.+/-]*' | sed 's/^@//; s/[.:]*$//'); do
-    grep -qxF "$k" "$tmp/citadas" || echo "a chave $k da linha \"$marco\" do apêndice A não aparece no capítulo $(printf '%s' "$numeros" | tr '\n' ' ')" >>"$achados"
+    grep -qxF "$k" "$tmp/citadas" || echo "a chave $k da linha \"$marco\" do apêndice A não aparece no capítulo $(printf '%s' "$ids" | tr '\n' ' ')" >>"$achados"
   done
 done <"$tmp/linhas"
 

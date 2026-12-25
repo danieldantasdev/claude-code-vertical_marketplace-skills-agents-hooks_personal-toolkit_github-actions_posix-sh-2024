@@ -7,13 +7,13 @@ As seções "Código do livro" a "Termos e língua" e "Referências cruzadas do 
 
 | Conferência | Situação no livro novo |
 | --- | --- |
-| `termos`, `aspas`, `siglas`, `versoes` e `fontes` | Ligadas desde o começo |
+| `termos`, `aspas`, `siglas`, `versoes`, `fontes` e `referencias` | Ligadas desde o começo |
 | `citacoes` | Ligar no PR que traz a primeira entrada do `codigos-fontes/referencias.bib` |
 | `status` | Ligar no PR que preenche a tabela "Milestones" do `documentacoes/sumario.md` (a primeira coluna traz `vX.Y.Z · Tema`) e cria a tabela de versões do `README.md` (colunas Versão, Tema e Situação); a versão "em andamento" é a que está em "Agora" no `ROADMAP.md` |
 | `glossario` | Ligar no PR que cria o glossário para o leitor, `codigos-fontes/apendices/c-glossario.qmd`, com um verbete em negrito por termo e a linha "- São N termos" no resumo |
-| `apendices` | Não ligar ainda: ela só entende o número de capítulo digitado, e a regra do livro pede a referência cruzada. Depois de o repositório central corrigi-la, ligar com a linha do tempo (`a-linha-do-tempo.qmd`) e a lista de fontes (`d-fontes.qmd`) prontas |
+| `apendices` | Ligar no PR que traz a linha do tempo (`codigos-fontes/apendices/a-linha-do-tempo.qmd`, com a coluna "Cap." em referência cruzada) e a lista de fontes (`d-fontes.qmd`) |
 
-Para ligar, acrescentar o nome à entrada `conferencias` do `.github/workflows/livro.yml`; com as nove ligadas, trocar a lista por `todas`.
+Para ligar, acrescentar o nome à entrada `conferencias` do `.github/workflows/livro.yml`; com as dez ligadas, trocar a lista por `todas`.
 
 ## Código do livro
 
@@ -51,7 +51,7 @@ Para ligar, acrescentar o nome à entrada `conferencias` do `.github/workflows/l
 
 | Regra | Como conferir |
 | --- | --- |
-| Toda figura do miolo segue a seção "Estilo das figuras" | Abrir cada figura e vê-la também em escala de cinza |
+| Toda figura do miolo segue a seção "Estilo das figuras" | Gerar o PNG com o `gerar-figura.sh` do repositório central (`sh <clone-do-central>/codigos-fontes/testes-de-livro/gerar-figura.sh codigos-fontes/figuras nome`), abrir cada figura e vê-la também em escala de cinza |
 | Toda figura tem legenda com a fonte, texto alternativo em português (`fig-alt`) e referência `@fig-...` no texto, e só redesenha o que o capítulo já afirma | A regra 6 de arquitetura do repositório central confere que a imagem existe, que tem `fig-alt` e que toda figura citada foi definida; figura que nenhum texto cita, a fonte e os fatos são leitura |
 | O `fig-alt` descreve só o que o desenho mostra (os rótulos, as formas e a ordem), sem dado nem relação a mais | Ler o `fig-alt` ao lado da figura |
 | Figura e tabela vizinhas não repetem o mesmo conteúdo: a tabela só fica se trouxer dado que a figura não traz; ao tirá-la, as citações dela vão para a legenda, e nenhuma frase continua apontando para ela | Ler a tabela do trecho antes de pôr a figura; `grep -rni -e "tabela acima" -e "tabela abaixo" -e "tabela anterior" codigos-fontes/capitulos codigos-fontes/apendices codigos-fontes/index.qmd` só acha tabela que existe |
@@ -65,7 +65,7 @@ Para ligar, acrescentar o nome à entrada `conferencias` do `.github/workflows/l
 | Forma | Diagrama ou fluxo geométrico, sem personagem nem enfeite |
 | Cores | Fundo branco; `#5B3BB0` nos traços, nas datas e nos rótulos de destaque; `#B794F6` só como apoio, em formas e nunca em texto; texto em `#1F1535` |
 | Escala de cinza | Nada depende só da cor: o destaque usa tamanho, preenchimento e negrito |
-| Letra | Inter (licença OFL 1.1), em 34 px numa figura de 1000 px de largura |
+| Letra | Inter (licença OFL 1.1), em 34 px numa figura de 1000 px de largura; o `Inter.ttf`, baixado de https://rsms.me/inter/, fica em `codigos-fontes/capa/fontes/`, de onde o `gerar-figura.sh` o lê |
 | Arquivos | O SVG em `codigos-fontes/figuras/` é a fonte, e o PNG gerado dele, com a mesma largura, é o que o livro usa, porque o SVG isolado não leva a letra; largura e altura pares |
 | Figura de matemática | Um destes tipos: figura geométrica, reta numérica, gráfico de função (curva para valor contínuo, pontos para valor inteiro, eixos com nome), árvore, grafo ou algoritmo passo a passo, com o estado a cada passo; medida, valor e ordem iguais aos do texto |
 | Gráfico de dados | Vale para número pesquisado (mercado, adoção, desempenho). Só de barras, horizontais ou agrupadas: eixo começando em zero, valor escrito em cada barra e, com duas séries, uma preenchida e outra só com contorno; sem pizza nem dispersão |
@@ -132,6 +132,6 @@ Valem as regras da seção "Diagramas" acima, com estas a mais para o livro.
 
 | Regra | Como conferir |
 | --- | --- |
-| Capítulo se cita pela referência cruzada, com o hífen (`capítulo [-@sec-...]`), e nunca com o número digitado: o número muda quando a ordem muda | Releitura; o número digitado à mão nenhuma conferência pega |
+| Capítulo se cita pela referência cruzada, com o hífen (`capítulo [-@sec-...]`), e nunca com o número digitado: o número muda quando a ordem muda | `conferir-referencias.sh` acusa o número digitado e a letra de apêndice |
 | Depois de capítulo, apêndice, seção, tabela ou figura, a referência leva o hífen: o Quarto já escreve a palavra, e sem o hífen o livro sai com "capítulo Capítulo 6" | `codigos-fontes/testes-de-livro/conferir/conferir-citacoes.sh` do repositório central, no job `conferencias`, quando a entrada inclui `citacoes` |
-| Título não leva referência a capítulo, seção, tabela nem figura, porque os marcadores do PDF perdem o número; a remissão vai numa frase abaixo dele | `grep -rn -e "^#.*@sec-" -e "^#.*@tbl-" -e "^#.*@fig-" codigos-fontes --include="*.qmd"` volta vazio |
+| Título não leva referência a capítulo, seção, tabela nem figura, porque os marcadores do PDF perdem o número; a remissão vai numa frase abaixo dele | `conferir-referencias.sh` |
