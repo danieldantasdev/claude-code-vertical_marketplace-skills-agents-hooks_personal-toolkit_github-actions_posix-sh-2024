@@ -48,6 +48,7 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
    [ -z "$falhou" ]
    ```
    Teste de correção ou de regra nova roda o comando como está documentado e se prova contra o código antigo: falha antes da correção e passa depois (`git show HEAD:arquivo` numa cópia); o PR diz o que cada caso mostrou. Conferência ou filtro novo leva também o caso parecido que não pode pegar.
+   **Mudanças tentadas, antes da revisão de código:** numa cópia, estragar de propósito o que a branch mudou, uma coisa por vez (tirar uma condição, alargar um filtro, trocar `|| exit 1` por `|| true`), e rodar o teste que a cobre: pelo menos uma para cada condição, filtro e saída de erro do que foi mudado. O que não derruba nenhum teste é caso que falta, e entra na branch antes da revisão. O PR lista em "Como testar" as mudanças tentadas e o que cada uma mostrou. Sem condição, filtro nem saída de erro no diff, o PR diz isso no lugar da lista.
    Com arquivo novo na branch, rodar `git add -A` antes: várias regras de arquitetura (como a regra 20, dos testes que gravam argumento com `echo`) listam os arquivos com `git ls-files`, e o arquivo ainda não rastreado passa na máquina e cai no CI (PR 188). Para cada "FALHOU", rodar o script de novo sem suprimir a saída e corrigir antes do PR. Script de shell roda também com o dash no lugar do `sh`: `d=$(mktemp -d); ln -s /bin/dash "$d/sh"; PATH="$d:$PATH" dash "$t"`. Repositório com outra estrutura de teste ou sem testes automatizados: rodar o que o CI roda, ou conferir o conteúdo do jeito que o `PADROES.md` diz.
 8. **Verificação do texto do livro**, em repositório de livro, quando o diff muda o texto ou o que o leitor vê no miolo (arquivo `.qmd`, `referencias.bib` ou figura de `codigos-fontes/figuras/`): antes da revisão de código, para que ela leia também as correções, e sem esperar pedido, rodar os agentes abaixo, um de cada vez e nesta ordem, com tudo em commit e sem lhes contar o que se espera que achem:
    1. `verificador-de-fatos`, sempre;
@@ -89,6 +90,7 @@ Closes #12
 
 ## Como testar
 - passo 1
+- mudanças tentadas numa cópia e o que cada uma mostrou (ou que o diff não tem condição, filtro nem saída de erro)
 
 ## Revisão
 - revisão de código até o commit `abc1234`: o que foi corrigido e, do que não foi, o porquê (ou "dispensada", com o motivo)
