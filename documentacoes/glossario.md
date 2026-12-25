@@ -56,13 +56,13 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Retrospectiva | Revisão do fim da milestone que transforma correções repetidas em regra, documento ou skill (skill `github-fazer-retrospectiva`) | retro |
 | Porta sem volta | Mudança que um revert não desfaz; os tipos estão na tabela da skill `github-planejar-qa` e o PR leva o rótulo `revisão: porta sem volta` | mudança irreversível |
 | Contagem de usos | Quantas vezes cada skill e cada agente foi chamado entre duas versões, pelas conversas guardadas na máquina (comando `usos-contar`) | métrica, telemetria |
-| Ensaio | Execução da mudança de ponta a ponta num repositório descartável, antes do merge, para ver o que ela faz de fato | simulação (é a opção `--simular`, que não grava nada) |
+| Ensaio | Execução de ponta a ponta num repositório descartável, para ver o que a peça faz de fato: a mudança, antes do merge, ou o texto antigo de um agente ou de uma skill, para reproduzir um erro | simulação (é a opção `--simular`, que não grava nada) |
 | Plano de QA | Roteiro para usar a mudança de verdade antes do merge: preparação, cenários, casos de borda e critério de aceite (skill `github-planejar-qa`) | roteiro de testes |
 | Protótipo | Variante descartável, numa branch `prototipo/...` que nunca é mesclada, construída para tomar uma decisão (skill `alinhamento-criar-prototipo`) | POC, spike |
 | Passagem de contexto | Documento curto que deixa outra conversa continuar o trabalho, guardado num comentário da tarefa; com o sim do Daniel, a sessão seguinte já abre por ele, com o mesmo nome e o mesmo papel (skill `sessao-criar-passagem`) | handoff |
 | Sessão seguinte | A mesma sessão do Claude Code numa conversa limpa, aberta pela passagem de contexto, com o mesmo nome e o mesmo papel | sessão nova, sessão filha |
 | Sessões ligadas | As sessões que devolvem o andamento a uma sessão e a que recebe o dela, como a da saga e as dos volumes | sessões vinculadas |
-| Reprodução | O menor caso que faz um erro acontecer, transformado em teste antes da correção (skill `codigo-diagnosticar-erro`) | repro |
+| Reprodução | O menor caso que faz um erro acontecer, transformado em teste antes da correção; em instrução de agente ou de skill, é um ensaio (skill `codigo-diagnosticar-erro`) | repro |
 | Loop autônomo | O comando `tarefas-executar`, que faz as tarefas autônomas uma por volta, num container, e entrega cada uma num PR em rascunho (ADR007) | Ralph, loop noturno |
 | Fila | As tarefas que o loop autônomo pode pegar numa volta: abertas, com `execução: autônoma`, sem bloqueio, sem decisão pendente e sem branch | backlog |
 | Volta | Uma execução do agente dentro do loop autônomo, numa tarefa da fila; termina num PR em rascunho, numa branch local (modo com humano), numa pergunta na tarefa ou descartada | iteração, rodada |

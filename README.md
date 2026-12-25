@@ -80,7 +80,7 @@ Skills:
 | `sessao-organizar-saga` | Coordena uma saga de livros: mostra o próximo volume, cria o repositório, abre a sessão do volume e cuida da lista, das fronteiras e dos termos em `documentacoes/sagas/` |
 | `livro-planejar-volume` | Planeja um livro novo na sessão do volume: lê as fronteiras da saga, entrevista o autor, levanta as fontes de cada capítulo com o `pesquisador-de-fontes`, preenche a especificação e só depois da aprovação cria a issue-mãe e uma tarefa por capítulo |
 | `livro-escrever-matematica` | Escreve cada definição, teorema ou método de cálculo de um livro em oito passos (pergunta, imagem, exemplo com números, enunciado, demonstração, "Em outras palavras", notações e exercício) e diz que figura serve a cada caso e quando ela engana |
-| `codigo-diagnosticar-erro` | Investiga um erro a partir de uma reprodução, que vira teste antes da correção |
+| `codigo-diagnosticar-erro` | Investiga um erro a partir de uma reprodução, que vira teste antes da correção; em instrução de agente ou de skill, a reprodução é um ensaio com o texto antigo |
 | `github-fazer-retrospectiva` | Lê os comentários dos PRs da milestone, conta quantas vezes cada skill e cada agente foi chamado e propõe a regra, o documento ou a skill que evitaria cada correção |
 
 Tipos de tarefa, branch e commit: `feature`, `bugfix`, `hotfix`, `docs`, `chore`, `refactor`, `test`. Fora desse formato, só a branch de protótipo `prototipo/{resumo}`, que nunca é mesclada, e a `{tipo}/loop-autonomo/{número}` do loop autônomo.
