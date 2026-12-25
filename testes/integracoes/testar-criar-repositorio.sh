@@ -11,6 +11,11 @@ if [ -z "$saida" ]; then
   saida=$(mktemp -d)
   trap 'rm -rf "$saida"' EXIT
 fi
+# qualquer arquivo movido, criado ou mudado no repositório daqui em diante fica mais novo que a marca,
+# ou deixa a pasta dele mais nova, mesmo que volte ao lugar
+mkdir -p "$saida"
+marca="$saida/marca"
+: >"$marca"
 falhas=0
 confere() {
   if [ "$1" = "$2" ]; then printf 'ok    %s\n' "$3"; else printf 'FALHA %s (esperado %s, obtido %s)\n' "$3" "$2" "$1"; falhas=$((falhas + 1)); fi
@@ -325,10 +330,16 @@ confere "$(grep -c 'Repositório criado' "$saida/falha.out" || true)" 0 "gh que 
 confere "$(grep -c '^  - ' "$saida/falha.out" || true)" 0 "gh que recusa criar a tarefa inicial: não mostra a lista no fim"
 confere "$(grep -c 'Milestone:' "$saida/falha.out" || true)" 0 "gh que recusa criar a tarefa inicial: a falha vem da tarefa, depois da milestone"
 confere "$(grep -c '^Visibilidade do livro: ' "$saida/falha.out" || true)" 0 "gh que recusa criar a tarefa inicial: não mostra o aviso de visibilidade no fim"
-# lista ausente: recusa antes de criar qualquer coisa
-mv "$listas/livro-quarto.txt" "$saida/livro-quarto.txt.guardado"
-sh "$script" --nome teste_sem_lista --descricao teste --tipo livro/quarto --destino "$saida/sem-lista" --visibilidade privado --simular >"$saida/sem-lista.out" 2>&1 && saida_sem=0 || saida_sem=$?
-mv "$saida/livro-quarto.txt.guardado" "$listas/livro-quarto.txt"
+# lista ausente: recusa antes de criar qualquer coisa. Os casos sem lista rodam numa cópia do plugin
+copia="$saida/copia-do-plugin"
+cp -R "$raiz/codigos-fontes/plugins/base" "$copia"
+script_copia="$copia/skills/github-criar-repositorio/criar-repositorio.sh"
+listas_copia="$copia/skills/github-criar-repositorio/lista-do-que-mudar"
+sh "$script_copia" --nome teste_copia --descricao teste --tipo livro/quarto --destino "$saida/com-lista" --visibilidade privado --simular >/dev/null 2>&1 && saida_copia=0 || saida_copia=$?
+confere "$saida_copia" 0 "a cópia do plugin, com as listas, roda"
+mv "$listas_copia/livro-quarto.txt" "$saida/livro-quarto.txt.guardado"
+sh "$script_copia" --nome teste_sem_lista --descricao teste --tipo livro/quarto --destino "$saida/sem-lista" --visibilidade privado --simular >"$saida/sem-lista.out" 2>&1 && saida_sem=0 || saida_sem=$?
+mv "$saida/livro-quarto.txt.guardado" "$listas_copia/livro-quarto.txt"
 confere "$saida_sem" 1 "tipo sem lista do que mudar: recusa"
 confere "$(existe "$saida" sem-lista)" não "tipo sem lista do que mudar: nada é montado"
 # README.md do --conteudo: cai em codigos-fontes/, e o aviso e o item da lista só aparecem quando há README na raiz do conteúdo
@@ -372,9 +383,9 @@ for caso in sem-readme so-em-subpasta; do
 done
 confere "$(grep -c 'Decidir qual' "$saida/corpo-comum.md" || true)" 0 "sem --conteudo: sem item do README"
 for arquivo_lista in comum final readme-do-conteudo; do
-  mv "$listas/$arquivo_lista.txt" "$saida/$arquivo_lista.txt.guardado"
-  sh "$script" --nome "teste_sem_$arquivo_lista" --descricao teste --destino "$saida/sem-$arquivo_lista" --visibilidade privado --simular >/dev/null 2>&1 && saida_sem=0 || saida_sem=$?
-  mv "$saida/$arquivo_lista.txt.guardado" "$listas/$arquivo_lista.txt"
+  mv "$listas_copia/$arquivo_lista.txt" "$saida/$arquivo_lista.txt.guardado"
+  sh "$script_copia" --nome "teste_sem_$arquivo_lista" --descricao teste --destino "$saida/sem-$arquivo_lista" --visibilidade privado --simular >/dev/null 2>&1 && saida_sem=0 || saida_sem=$?
+  mv "$saida/$arquivo_lista.txt.guardado" "$listas_copia/$arquivo_lista.txt"
   confere "$saida_sem" 1 "sem $arquivo_lista.txt na lista do que mudar: recusa"
 done
 
@@ -383,6 +394,9 @@ confere "$(grep -c '{{' "$saida/livro/quarto/CLAUDE.md" || true)" 0 "livro/quart
 confere "$(grep -c '^## Comandos' "$saida/livro/quarto/CLAUDE.md")" 1 "livro/quarto: o CLAUDE.md traz a seção Comandos"
 confere "$(grep -c 'quarto render --to epub' "$saida/livro/quarto/CLAUDE.md")" 1 "livro/quarto: o CLAUDE.md traz o comando de render do EPUB"
 confere "$(grep -c '(preencher' "$saida/livro/quarto/CLAUDE.md" || true)" 0 "livro/quarto: o CLAUDE.md não deixa nada por preencher"
+
+mudados=$(find "$raiz" \( -path "$raiz/.git" -o -path "$raiz/.claude/worktrees" \) -prune -o -newer "$marca" -print)
+confere "$mudados" "" "nada mudou no repositório durante o teste, por ele ou por outro processo"
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
