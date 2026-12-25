@@ -4,7 +4,7 @@
 - **Tipo:** sequência
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/hooks/hooks.json`, `codigos-fontes/plugins/base/agents/`
-- **Última conferência:** 2026-12-24
+- **Última conferência:** 2026-12-25
 
 ```mermaid
 sequenceDiagram
@@ -29,6 +29,7 @@ sequenceDiagram
     C->>H: git commit, PreToolUse
     H-->>C: bloqueia co-autoria, rodapé, verificações puladas e token
     C->>S: github-criar-pr
+    C->>C: confere cada item da tarefa contra o diff
     opt mudança que não é mínima
         C->>A: revisor-de-codigo
         A-->>C: achados, sem alterar arquivos

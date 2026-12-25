@@ -18,7 +18,14 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
    ```sh
    gh api -X PATCH "repos/{dono}/{repo}/issues/$issue" -F milestone="$numero_da_milestone"
    ```
-5. **Documentação em dia**, antes de abrir o PR (e a cada novo commit nele): ver o que a branch mudou (`git diff --stat origin/$base...HEAD`) e conferir:
+5. **Itens da tarefa**, com tudo em commit, antes de abrir o PR (e a cada novo commit nele): ler cada item do "O que fazer" e do "Critério de pronto" (`gh issue view "$issue" --json body --jq .body`; tarefa sem essas seções, o objetivo dela) e procurar no diff (`git diff "origin/$base...HEAD"`) o que o cumpre. Item que pede várias coisas ("CHANGELOG, README e diagramas") é conferido parte por parte. Escrever uma linha por item, com um destes destinos:
+   - **Feito:** o arquivo e o trecho que o cumprem, vistos no diff. O título do commit, a lembrança da conversa e o item já marcado não provam.
+   - **Resolvido sem mudança de arquivo** (uma conferência, uma comparação, um ensaio): o que foi conferido, como e o resultado. A linha vai também para a seção "Tarefa" do PR, porque o diff não a mostra. Sem saber dizer o resultado, o item não foi feito.
+   - **Não feito, ou feito em parte:** fazer agora, na branch. Se não couber, parar e levar ao usuário: só o usuário tira um item da tarefa, que então vira outra tarefa (skill `github-criar-tarefa`), ou aceita um PR parcial (`Refs #N`).
+   - **Só se confere depois de abrir o PR** ("o CI passa", o plano de QA executado, a versão publicada, a leitura do usuário): o que falta conferir, quando e por quem. A linha vai também para a seção "Tarefa" do PR, sem afirmar um resultado que ainda não existe.
+
+   Documentação, testes e revisão têm passo próprio, abaixo: a linha do item que depende deles é fechada lá. Nenhum item chega a "Confirmar" sem destino. Os checklists da tarefa não são marcados aqui: quem marca é a skill `github-mesclar-pr`.
+6. **Documentação em dia**, antes de abrir o PR (e a cada novo commit nele): ver o que a branch mudou (`git diff --stat origin/$base...HEAD`) e conferir:
    - `CHANGELOG.md`: cada mudança visível para quem usa tem um item em `## [Não lançado]`, na seção certa (Adicionado, Alterado, Corrigido, Removido, Obsoleto, Segurança), escrito para quem usa e não para quem programa. Mudança só interna (refatoração sem efeito, CI) pode ficar fora, com o rótulo `sem changelog` no PR;
    - `README.md` e `CLAUDE.md`: comandos, opções, estrutura de pastas e exemplos que a mudança alterou;
    - `ROADMAP.md`: item entregue sai de "Agora" ou "Próximo"; plano novo entra;
@@ -31,7 +38,7 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
    - diagramas: se o repositório tem `documentacoes/diagramas/`, ver quais arquivos o diff toca (skill `documentacao-criar-diagramas`, "Atualizar e conferir"); o que mudou é redesenhado, o que continua certo ganha só a "Última conferência" nova. A regra 8 de arquitetura confere o índice e a data, mas não se o desenho está certo.
 
    O que faltar entra na branch antes do PR. O workflow `changelog` dos repositórios bloqueia PR sem mudança no `CHANGELOG.md` (salvo com o rótulo `sem changelog`).
-6. **Testes em dia**, antes de abrir o PR (e a cada novo commit nele): rodar o que o `validar` do CI roda, e não só a pasta do que a branch tocou. Quem roda só os unitários e a arquitetura descobre no CI o que `integracoes/` já acusaria. Neste padrão de repositório (testes em `testes/unitarios/`, `testes/integracoes/` e `testes/arquiteturas/`):
+7. **Testes em dia**, antes de abrir o PR (e a cada novo commit nele): rodar o que o `validar` do CI roda, e não só a pasta do que a branch tocou. Quem roda só os unitários e a arquitetura descobre no CI o que `integracoes/` já acusaria. Neste padrão de repositório (testes em `testes/unitarios/`, `testes/integracoes/` e `testes/arquiteturas/`):
    ```sh
    falhou=""
    for t in testes/unitarios/*.sh testes/integracoes/*.sh testes/arquiteturas/*.sh; do
@@ -42,7 +49,7 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
    ```
    Teste de correção ou de regra nova roda o comando como está documentado e se prova contra o código antigo: falha antes da correção e passa depois (`git show HEAD:arquivo` numa cópia); o PR diz o que cada caso mostrou. Conferência ou filtro novo leva também o caso parecido que não pode pegar.
    Com arquivo novo na branch, rodar `git add -A` antes: várias regras de arquitetura (como a regra 20, dos testes que gravam argumento com `echo`) listam os arquivos com `git ls-files`, e o arquivo ainda não rastreado passa na máquina e cai no CI (PR 188). Para cada "FALHOU", rodar o script de novo sem suprimir a saída e corrigir antes do PR. Script de shell roda também com o dash no lugar do `sh`: `d=$(mktemp -d); ln -s /bin/dash "$d/sh"; PATH="$d:$PATH" dash "$t"`. Repositório com outra estrutura de teste ou sem testes automatizados: rodar o que o CI roda, ou conferir o conteúdo do jeito que o `PADROES.md` diz.
-7. **Verificação do texto do livro**, em repositório de livro, quando o diff muda o texto ou o que o leitor vê no miolo (arquivo `.qmd`, `referencias.bib` ou figura de `codigos-fontes/figuras/`): antes da revisão de código, para que ela leia também as correções, e sem esperar pedido, rodar os agentes abaixo, um de cada vez e nesta ordem, com tudo em commit e sem lhes contar o que se espera que achem:
+8. **Verificação do texto do livro**, em repositório de livro, quando o diff muda o texto ou o que o leitor vê no miolo (arquivo `.qmd`, `referencias.bib` ou figura de `codigos-fontes/figuras/`): antes da revisão de código, para que ela leia também as correções, e sem esperar pedido, rodar os agentes abaixo, um de cada vez e nesta ordem, com tudo em commit e sem lhes contar o que se espera que achem:
    1. `verificador-de-fatos`, sempre;
    2. `verificador-de-matematica`, depois dele, quando o diff muda matemática: fórmula, conta, enunciado, demonstração, figura de matemática, exercício ou o "Em outras palavras";
    3. `revisor-de-texto`, sempre, por último.
@@ -52,13 +59,13 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
    - **Mudança que não é correção desses achados,** inclusive a pedida pela revisão de código e o commit novo no PR aberto, em texto, figura ou `referencias.bib`: recomeça a contagem, só com os agentes do assunto tocado (um fato, o `verificador-de-fatos`; uma conta, o `verificador-de-matematica`; a redação, o `revisor-de-texto`), com a mesma regra da segunda leitura.
    - **Agente que falhou ou não está instalado:** avisar o usuário. Só ele dispensa, e o motivo é dele.
    - **Registrar na seção "Revisão" do PR,** de cada agente, o commit que leu e o destino dos achados, ou a dispensa com o motivo. Sem isso, não abrir o PR.
-8. **Revisão de código**, obrigatória, sem esperar pedido e com tudo em commit (o agente lê `origin/<base>...HEAD`): rodar o agente `revisor-de-codigo`, sem lhe contar o que se espera que ele ache.
-   - **Achados:** o que "bloqueia o PR" e o que "deveria corrigir" é corrigido na branch ou justificado no PR; o que bloqueia só fica sem correção com o sim do usuário. Sugestão recusada não precisa de justificativa. As correções entram em commit (skill `git-criar-commit`), e "Documentação em dia" e "Testes em dia" se repetem.
+9. **Revisão de código**, obrigatória, sem esperar pedido e com tudo em commit (o agente lê `origin/<base>...HEAD`): rodar o agente `revisor-de-codigo`, sem lhe contar o que se espera que ele ache.
+   - **Achados:** o que "bloqueia o PR" e o que "deveria corrigir" é corrigido na branch ou justificado no PR; o que bloqueia só fica sem correção com o sim do usuário. Sugestão recusada não precisa de justificativa. As correções entram em commit (skill `git-criar-commit`), e "Itens da tarefa", "Documentação em dia" e "Testes em dia" se repetem.
    - **Rodar de novo**, passando ao agente o último commit revisado para ele ler só o que veio depois, quando a correção for além do achado e a cada novo commit no PR aberto que não seja só a correção de um achado.
    - **Mudança mínima dispensa a revisão:** o diff inteiro só acerta a escrita (erro de digitação, acento, formatação), sem mudar o que o texto afirma nem o que alguém executa. Nome, número, data, conta, fórmula, comando, código, configuração e instrução que um agente segue nunca são mudança mínima. Na dúvida, não é.
    - **Agente que falhou ou não está instalado:** avisar o usuário. Nesse caso, só ele dispensa a revisão, e o motivo é dele.
    - **Registrar na seção "Revisão" do PR** o último commit que o agente leu (não o das correções) e o destino dos achados, ou a dispensa com o motivo. Sem um dos dois, não abrir o PR.
-9. **Confirmar**, com a seção "Como testar" já escrita pela skill `github-planejar-qa` se o PR muda comportamento: título, descrição, rótulos e milestone com o usuário antes de `git push` e `gh pr create`.
+10. **Confirmar**, com a seção "Como testar" já escrita pela skill `github-planejar-qa` se o PR muda comportamento: título, descrição, rótulos, milestone e a lista de "Itens da tarefa" com o usuário antes de `git push` e `gh pr create`.
 
 ## Título
 
@@ -77,6 +84,8 @@ Mesmo formato do commit, resumindo a branch inteira:
 
 ## Tarefa
 Closes #12
+- "item da tarefa": sem mudança de arquivo; o que foi conferido, como e o resultado (omitir se não houver)
+- "item da tarefa": só se confere depois de abrir o PR; o que falta, quando e por quem (omitir se não houver)
 
 ## Como testar
 - passo 1

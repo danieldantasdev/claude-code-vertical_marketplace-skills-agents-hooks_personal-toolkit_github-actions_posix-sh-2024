@@ -128,7 +128,7 @@ faltou=""
 for pasta in unitarios integracoes arquiteturas; do
   printf '%s\n' "$antes" | grep -q "testes/$pasta/\*\.sh" || faltou="$faltou $pasta"
 done
-printf '%s\n' "$antes" | grep -q '^6\. \*\*Testes em dia\*\*' || faltou="$faltou (passo 6 Testes em dia)"
+printf '%s\n' "$antes" | grep -q '^7\. \*\*Testes em dia\*\*' || faltou="$faltou (passo Testes em dia)"
 # shellcheck disable=SC2016 # o texto procurado é o comando da skill, com $d e $t literais
 printf '%s\n' "$antes" | grep -qF 'PATH="$d:$PATH" dash "$t"' || faltou="$faltou (comando do dash)"
 if [ -z "$faltou" ]; then ok "github-criar-pr manda rodar as três pastas de teste antes do PR"; else falha "github-criar-pr não manda rodar antes do PR:$faltou"; fi
@@ -396,10 +396,10 @@ if [ -z "$faltou" ]; then ok "o modelo livro/quarto traz os quatro diagramas, no
 # 30. As regras da retrospectiva da v2.21.0: a github-criar-pr manda rodar git add -A antes dos testes e conferir lista-do-que-mudar e o CLAUDE.md do modelo, e o PADROES.md traz as duas regras de texto, cada frase na seção certa
 pr=codigos-fontes/plugins/base/skills/github-criar-pr/SKILL.md
 faltou=""
-testes=$(sed -n '/^6\. \*\*Testes em dia\*\*/,/^7\. /p' "$pr")
+testes=$(sed -n '/^7\. \*\*Testes em dia\*\*/,/^8\. /p' "$pr")
 # shellcheck disable=SC2016 # o texto procurado traz crases da skill, que não são expansão
 printf '%s\n' "$testes" | grep -qF 'rodar `git add -A` antes' || faltou="$faltou (git add -A no passo Testes em dia)"
-docs=$(sed -n '/^5\. \*\*Documentação em dia\*\*/,/^6\. /p' "$pr")
+docs=$(sed -n '/^6\. \*\*Documentação em dia\*\*/,/^7\. /p' "$pr")
 printf '%s\n' "$docs" | grep -qF 'lista-do-que-mudar/*.txt' || faltou="$faltou (lista do que mudar na Documentação em dia)"
 # shellcheck disable=SC2016 # o texto procurado traz crases da skill, que não são expansão
 printf '%s\n' "$docs" | grep -qF 'o `CLAUDE.md` do modelo' || faltou="$faltou (CLAUDE.md do modelo na Documentação em dia)"
@@ -435,7 +435,7 @@ for arq in "$modelo"/comum/.github/workflows/*.yml; do
   printf '%s\n' "$lista" | grep -qF "workflow \`$nome\`" || faltou="$faltou (workflow $nome fora da lista da skill github-criar-repositorio)"
   grep -qF "| \`.github/workflows/$nome.yml\` |" README.md || faltou="$faltou (workflow $nome fora da tabela do README)"
 done
-docs=$(sed -n '/^5\. \*\*Documentação em dia\*\*/,/^6\. /p' "$pr")
+docs=$(sed -n '/^6\. \*\*Documentação em dia\*\*/,/^7\. /p' "$pr")
 # shellcheck disable=SC2016 # o texto procurado traz crases da skill, que não são expansão
 printf '%s\n' "$docs" | grep -qF 'a lista do que o repositório criado recebe na skill `github-criar-repositorio`' || faltou="$faltou (lista da github-criar-repositorio na Documentação em dia)"
 printf '%s\n' "$docs" | grep -qF 'tabela de workflows do README' || faltou="$faltou (tabela de workflows do README na Documentação em dia)"
@@ -459,7 +459,7 @@ if [ -z "$faltou" ]; then ok "o gerar-capa.sh tem a fonte única no central, com
 # 34. A regra da retrospectiva da v2.24.0: a github-criar-pr (passo Documentação em dia) e o PADROES.md (Nomes e textos) mandam buscar o termo antigo nos textos quando um nome, um gatilho, o número de uma regra ou uma lista muda
 pr=codigos-fontes/plugins/base/skills/github-criar-pr/SKILL.md
 faltou=""
-docs=$(sed -n '/^5\. \*\*Documentação em dia\*\*/,/^6\. /p' "$pr")
+docs=$(sed -n '/^6\. \*\*Documentação em dia\*\*/,/^7\. /p' "$pr")
 # shellcheck disable=SC2016 # o texto procurado traz crases da skill, que não são expansão
 printf '%s\n' "$docs" | grep -qF 'buscar o termo antigo com `grep -rn` no README, nos diagramas, no ROADMAP e nas descrições de input dos workflows' || faltou="$faltou (busca do termo antigo na Documentação em dia)"
 textos=$(sed -n '/^## Nomes e textos/,/^## GitHub/p' PADROES.md)
@@ -482,7 +482,7 @@ faltou=""
 testes=$(sed -n '/^## Testes/,/^## Termos/p' PADROES.md)
 printf '%s\n' "$testes" | grep -qF 'e se prova contra o código antigo: falha antes da correção e passa depois' || faltou="$faltou (prova contra o código antigo no PADROES)"
 pr=codigos-fontes/plugins/base/skills/github-criar-pr/SKILL.md
-passo=$(sed -n '/^6\. \*\*Testes em dia\*\*/,/^7\. /p' "$pr")
+passo=$(sed -n '/^7\. \*\*Testes em dia\*\*/,/^8\. /p' "$pr")
 printf '%s\n' "$passo" | grep -qF 'se prova contra o código antigo: falha antes da correção e passa depois' || faltou="$faltou (prova contra o código antigo na github-criar-pr)"
 tarefa=codigos-fontes/plugins/base/skills/github-criar-tarefa/SKILL.md
 # shellcheck disable=SC2016 # o texto procurado traz crases da skill, que não são expansão
@@ -526,7 +526,7 @@ if [ -z "$faltou" ]; then ok "o modelo de testes de livro renderiza os diagramas
 faltou=""
 testes=$(sed -n '/^## Testes/,/^## Termos/p' PADROES.md)
 printf '%s\n' "$testes" | grep -qF 'Conferência ou filtro novo leva, além do caso que pega, o caso parecido que não pode pegar' || faltou="$faltou (caso que não pode pegar no PADROES)"
-passo=$(sed -n '/^6\. \*\*Testes em dia\*\*/,/^7\. /p' codigos-fontes/plugins/base/skills/github-criar-pr/SKILL.md)
+passo=$(sed -n '/^7\. \*\*Testes em dia\*\*/,/^8\. /p' codigos-fontes/plugins/base/skills/github-criar-pr/SKILL.md)
 printf '%s\n' "$passo" | grep -qF 'Conferência ou filtro novo leva também o caso parecido que não pode pegar' || faltou="$faltou (caso que não pode pegar na github-criar-pr)"
 if [ -z "$faltou" ]; then ok "PADROES e github-criar-pr pedem o caso que a conferência nova não pode pegar"; else falha "regra da retrospectiva da v2.30.0 ausente:$faltou"; fi
 
@@ -547,7 +547,7 @@ specs=$(sh codigos-fontes/workflows/conferir-specs.sh . 2>&1) || faltou="$faltou
 regras=$(sed -n '/^## Regras/,$p' $base/skills/github-criar-spec/SKILL.md)
 printf '%s\n' "$regras" | grep -qF 'o mesmo PR atualiza a spec' || faltou="$faltou (regra na github-criar-spec)"
 printf '%s\n' "$regras" | grep -qF 'não vira documento' && faltou="$faltou (regra antiga na github-criar-spec)"
-passo=$(sed -n '/^5\. \*\*Documentação em dia\*\*/,/^6\. /p' $base/skills/github-criar-pr/SKILL.md)
+passo=$(sed -n '/^6\. \*\*Documentação em dia\*\*/,/^7\. /p' $base/skills/github-criar-pr/SKILL.md)
 printf '%s\n' "$passo" | grep -qF 'documentacoes/especificacoes/' || faltou="$faltou (Documentação em dia na github-criar-pr)"
 passo=$(sed -n '/^6\. \*\*Documentação em dia\*\*/,/^7\. /p' $base/skills/github-mesclar-pr/SKILL.md)
 printf '%s\n' "$passo" | grep -qF 'documentacoes/especificacoes/' || faltou="$faltou (Documentação em dia na github-mesclar-pr)"
@@ -587,10 +587,10 @@ if [ -z "$faltou" ]; then ok "as skills de tarefa e de spec sugerem modelo de li
 faltou=""
 criar=$base/skills/github-criar-pr/SKILL.md
 mesclar=$base/skills/github-mesclar-pr/SKILL.md
-passo=$(sed -n '/^8\. \*\*Revisão de código\*\*, obrigatória/,/^9\. \*\*Confirmar\*\*/p' "$criar")
-printf '%s\n' "$passo" | grep -q '^9\. ' || faltou="$faltou (passo Revisão de código antes de Confirmar)"
+passo=$(sed -n '/^9\. \*\*Revisão de código\*\*, obrigatória/,/^10\. \*\*Confirmar\*\*/p' "$criar")
+printf '%s\n' "$passo" | grep -q '^10\. ' || faltou="$faltou (passo Revisão de código antes de Confirmar)"
 # shellcheck disable=SC2016 # crases do Markdown
-for frase in '8. **Revisão de código**, obrigatória, sem esperar pedido e com tudo em commit' 'é corrigido na branch ou justificado no PR; o que bloqueia só fica sem correção com o sim do usuário' 'As correções entram em commit' 'a cada novo commit no PR aberto' 'o diff inteiro só acerta a escrita (erro de digitação, acento, formatação), sem mudar o que o texto afirma nem o que alguém executa' 'Nome, número, data, conta, fórmula, comando, código, configuração e instrução que um agente segue nunca são mudança mínima. Na dúvida, não é.' 'só ele dispensa a revisão' 'o último commit que o agente leu (não o das correções) e o destino dos achados, ou a dispensa com o motivo. Sem um dos dois, não abrir o PR.'; do
+for frase in '9. **Revisão de código**, obrigatória, sem esperar pedido e com tudo em commit' 'é corrigido na branch ou justificado no PR; o que bloqueia só fica sem correção com o sim do usuário' 'As correções entram em commit' 'a cada novo commit no PR aberto' 'o diff inteiro só acerta a escrita (erro de digitação, acento, formatação), sem mudar o que o texto afirma nem o que alguém executa' 'Nome, número, data, conta, fórmula, comando, código, configuração e instrução que um agente segue nunca são mudança mínima. Na dúvida, não é.' 'só ele dispensa a revisão' 'o último commit que o agente leu (não o das correções) e o destino dos achados, ou a dispensa com o motivo. Sem um dos dois, não abrir o PR.'; do
   printf '%s\n' "$passo" | grep -qF "$frase" || faltou="$faltou (github-criar-pr: $frase)"
 done
 passo=$(sed -n '/^## Revisão de código$/,/^## Antes de mesclar$/p' "$mesclar")
@@ -652,8 +652,8 @@ exige() { # skill, começo e fim do trecho e a frase que ele precisa ter
   exige github-criar-tarefa '^## Antes de montar' '^## Tipos' 'fazer a parte "Reproduzir" da skill `codigo-diagnosticar-erro`'
   exige alinhamento-entrevistar-mudanca '^## Como perguntar' '^## Enquanto pergunta' 'oferecer a skill `alinhamento-criar-prototipo`'
   exige github-criar-spec '^## 1\. ' '^## 2\. ' 'passa pela skill `documentacao-manter-glossario` agora, antes de existir tarefa que o repita'
-  exige github-criar-pr '^5\. ' '^6\. ' 'usar a skill `documentacao-manter-glossario`'
-  exige github-criar-pr '^9\. ' '^## ' 'já escrita pela skill `github-planejar-qa` se o PR muda comportamento'
+  exige github-criar-pr '^6\. ' '^7\. ' 'usar a skill `documentacao-manter-glossario`'
+  exige github-criar-pr '^10\. ' '^## ' 'já escrita pela skill `github-planejar-qa` se o PR muda comportamento'
   exige github-mesclar-pr '^3\. Conversas' '^4\. ' 'Faltando, **não seguir**'
   exige github-mesclar-pr '^3\. Conversas' '^4\. ' 'Só ele dispensa o plano, e a dispensa vai para a seção antes do merge, com o motivo'
   exige github-mesclar-pr '^## Regras' '^não há$' 'sem o plano de QA executado ou a dispensa escrita em PR que muda comportamento'
@@ -917,7 +917,7 @@ if [ -z "$faltou" ]; then ok "o verificador-de-matematica só diz que confere o 
 
 # 53. Em livro, a github-criar-pr roda os verificadores e o revisor de texto, nesta ordem, e a github-criar-spec recebe a spec aprovada e cria as tarefas dos capítulos e a de leitura final
 faltou=""
-passo=$(sed -n '/^7\. \*\*Verificação do texto do livro\*\*/,/^8\. \*\*Revisão de código\*\*/p' $base/skills/github-criar-pr/SKILL.md)
+passo=$(sed -n '/^8\. \*\*Verificação do texto do livro\*\*/,/^9\. \*\*Revisão de código\*\*/p' $base/skills/github-criar-pr/SKILL.md)
 # shellcheck disable=SC2016 # crases do Markdown
 ordem=$(printf '%s\n' "$passo" | sed -n 's/^   [1-3]\. `\([a-z-]*\)`.*/\1/p' | tr '\n' ' ')
 [ "$ordem" = "verificador-de-fatos verificador-de-matematica revisor-de-texto " ] || faltou="$faltou (ordem dos agentes: $ordem)"
@@ -930,7 +930,7 @@ livro=$(sed -n '/^## Num livro$/,/^## Regras$/p' $base/skills/github-criar-spec/
 for frase in 'já preenchida e aprovada' 'as verificações que se aplicam sem achado aberto' 'O título é `docs: escreve o livro {título}`' 'O PR não leva só a spec' 'todas, são criadas' 'e não "(preencher a data)"' 'criada como em "Criar as tarefas"' 'não pedir a aprovação de novo' 'Uma tarefa por capítulo' 'todas com `execução: com humano`' 'com a skill `livro-escrever-matematica`' 'o `verificador-de-fatos`, o `verificador-de-matematica` (se o capítulo tem matemática) e o `revisor-de-texto`, nesta ordem' 'A tarefa de leitura final' 'rodar o agente `revisor-do-livro-inteiro`'; do
   printf '%s\n' "$livro" | grep -qF -- "$frase" || faltou="$faltou (github-criar-spec: $frase)"
 done
-printf '%s\n' "$passo" | grep -q '^8\. ' || faltou="$faltou (a verificação do texto vem antes da revisão de código)"
+printf '%s\n' "$passo" | grep -q '^9\. ' || faltou="$faltou (a verificação do texto vem antes da revisão de código)"
 # shellcheck disable=SC2016 # crases do Markdown
 revisao=$(sed -n '/^## Revisão de código$/,/^## Antes de mesclar$/p' $base/skills/github-mesclar-pr/SKILL.md)
 # shellcheck disable=SC2016 # crases do Markdown
@@ -1050,6 +1050,25 @@ grep -qF '| `conferir-referencias.sh` acusa o número digitado' "$modelo/livro/q
 copias=$(find "$modelo/livro/quarto" -name gerar-figura.sh -o -name conferir-referencias.sh)
 [ -z "$copias" ] || faltou="$faltou (cópia no modelo: $copias)"
 if [ -z "$faltou" ]; then ok "figura e referência cruzada têm a fonte única no central e o livro novo as usa"; else falha "scripts de figura e de referência:$faltou"; fi
+
+# 57. A github-criar-pr confere cada item da tarefa contra o diff antes de documentar, testar e revisar, repete a conferência a cada commit, diz no PR o item sem mudança de arquivo e o que só se confere depois, e mostra a lista ao usuário; a github-mesclar-pr lê isso no PR; os modelos de PR trazem o item
+faltou=""
+criar=$base/skills/github-criar-pr/SKILL.md
+passo=$(sed -n '/^5\. \*\*Itens da tarefa\*\*/,/^6\. \*\*Documentação em dia\*\*/p' "$criar")
+printf '%s\n' "$passo" | grep -q '^6\. ' || faltou="$faltou (passo Itens da tarefa antes de Documentação em dia)"
+# shellcheck disable=SC2016 # crases do Markdown
+for frase in '"O que fazer" e do "Critério de pronto"' 'git diff "origin/$base...HEAD"' 'é conferido parte por parte' '**Feito:**' '**Resolvido sem mudança de arquivo**' 'o que foi conferido, como e o resultado' '**Não feito, ou feito em parte:**' 'só o usuário tira um item da tarefa' 'com tudo em commit, antes de abrir o PR (e a cada novo commit nele)' 'e o item já marcado não provam' 'A linha vai também para a seção "Tarefa" do PR, porque o diff não a mostra' 'Sem saber dizer o resultado, o item não foi feito' 'fazer agora, na branch. Se não couber, parar e levar ao usuário' '**Só se confere depois de abrir o PR**' 'sem afirmar um resultado que ainda não existe' 'Nenhum item chega a "Confirmar" sem destino'; do
+  printf '%s\n' "$passo" | grep -qF -- "$frase" || faltou="$faltou (passo: $frase)"
+done
+sed -n '/^10\. \*\*Confirmar\*\*/,/^## /p' "$criar" | grep -qF 'a lista de "Itens da tarefa"' || faltou="$faltou (Confirmar não mostra a lista)"
+sed -n '/^9\. \*\*Revisão de código\*\*/,/^10\. /p' "$criar" | grep -qF '"Itens da tarefa", "Documentação em dia" e "Testes em dia" se repetem' || faltou="$faltou (a conferência não se repete depois da revisão)"
+sed -n '/^5\. \*\*Checklists marcados/,/^6\. /p' $base/skills/github-mesclar-pr/SKILL.md | grep -qF 'contra a seção "Tarefa" dele' || faltou="$faltou (a github-mesclar-pr não lê a seção Tarefa do PR)"
+sed -n '/^## Descrição$/,/^## Criar$/p' "$criar" | sed -n '/^## Tarefa$/,/^## Como testar$/p' | grep -q 'sem mudança de arquivo' || faltou="$faltou (seção Tarefa da descrição)"
+for arquivo in .github/pull_request_template.md $base/modelos/comum/.github/pull_request_template.md; do
+  sed -n '/^## Tarefa$/,/^## Como testar$/p' "$arquivo" | grep -q 'sem mudança de arquivo' || faltou="$faltou (seção Tarefa em $arquivo)"
+  sed -n '/^## Checklist$/,/^## Observações$/p' "$arquivo" | grep -q '^- \[ \] Cada item da tarefa conferido contra o diff' || faltou="$faltou (checklist em $arquivo)"
+done
+if [ -z "$faltou" ]; then ok "a github-criar-pr confere os itens da tarefa antes de abrir o PR"; else falha "itens da tarefa antes do PR:$faltou"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

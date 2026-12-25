@@ -13,7 +13,7 @@ Obrigado pelo interesse em {{NOME}}. Este guia mostra o caminho de uma mudança,
 1. **Tarefa:** toda mudança começa por uma issue, com objetivo, checklist "O que fazer" e critério de pronto. Ela entra no GitHub Project do repositório.
 2. **Branch:** criada a partir da `main`, no formato `{tipo}/{resumo}/{número-da-issue}`. Exemplo: `feature/exportar-epub/12`.
 3. **Commits:** no formato `{tipo}({escopo}): mensagem no presente, 3ª pessoa`, com o corpo em lista quando precisar explicar.
-4. **Pull Request:** aponta para a `main`, usa o modelo de PR e leva `Closes #N`. Todo PR passa por uma revisão de código, registrada na seção "Revisão"; quem contribui de fora escreve ali "ainda não feita", e o mantenedor a faz antes do merge. O CI precisa passar e as conversas de revisão precisam estar resolvidas.
+4. **Pull Request:** aponta para a `main`, usa o modelo de PR e leva `Closes #N`. Antes de abrir, confira cada item da tarefa contra o diff e diga na seção "Tarefa" o que foi resolvido sem mudar arquivo e o que só se confere com o PR aberto. Todo PR passa por uma revisão de código, registrada na seção "Revisão"; quem contribui de fora escreve ali "ainda não feita", e o mantenedor a faz antes do merge. O CI precisa passar e as conversas de revisão precisam estar resolvidas.
 5. **Merge:** feito pelo mantenedor. A branch é apagada depois do merge e, ao fim de cada milestone, sai uma versão com tag e release.
 
 Tipos aceitos em tarefa, branch e commit: `feature`, `bugfix`, `hotfix`, `docs`, `chore`, `refactor` e `test`.

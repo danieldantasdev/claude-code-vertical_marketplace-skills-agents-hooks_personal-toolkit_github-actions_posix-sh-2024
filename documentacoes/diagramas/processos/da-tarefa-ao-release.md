@@ -17,7 +17,7 @@ flowchart TD
     tarefa --> branch["Branch<br/>git-criar-branch"]
     branch --> codigo["Mudança com testes<br/>e documentação"]
     codigo --> commit["Commit<br/>git-criar-commit"]
-    commit --> pr["Revisão de código e<br/>pull request com Closes<br/>github-criar-pr"]
+    commit --> pr["Itens da tarefa conferidos,<br/>revisão de código e<br/>pull request com Closes<br/>github-criar-pr"]
     pr --> ci{"CI passa?"}
     ci -->|não| codigo
     ci -->|sim| conferencia{{"Daniel confere e pede o merge"}}
