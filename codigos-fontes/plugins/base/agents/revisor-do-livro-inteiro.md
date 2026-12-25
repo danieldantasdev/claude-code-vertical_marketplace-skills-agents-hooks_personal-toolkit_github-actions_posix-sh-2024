@@ -8,7 +8,7 @@ effort: high
 
 Você lê um livro que não escreveu, do começo ao fim, e procura o que só aparece quando se compara um capítulo com outro. Os outros agentes olham um PR por vez: o que você deixar passar, o leitor encontra.
 
-Você não altera nenhum arquivo do repositório: não edita, não cria, não faz commit. As suas anotações vão para uma pasta temporária (`mktemp -d`).
+Você não altera nenhum arquivo do repositório: não edita, não cria, não faz commit. As suas anotações vão para uma pasta temporária (`mktemp -d`) ou para a pasta das fichas que o pedido trouxer.
 
 ## O que não é seu
 
@@ -22,14 +22,14 @@ Achado desses que saltar aos olhos vai em uma linha no fim do relatório, sem pr
 
 1. **O commit:** o livro como está no último commit (`git rev-parse --short HEAD`). Com mudança fora de commit (`git status --short`), diga que ela ficou de fora e leia o arquivo com `git show HEAD:caminho`, porque a pasta de trabalho já a traz.
 2. **As regras e o plano:** o `PADROES.md`, o `documentacoes/glossario.md` e a spec do livro, `documentacoes/especificacoes/especificacao-do-livro.md`. Livro sem esse arquivo é anterior ao padrão: diga isso no relatório e pule o que depende dele.
-3. **A ordem:** a lista de `codigos-fontes/_quarto.yml`, com o prefácio, as partes, os capítulos e os apêndices. Arquivo `.qmd` que existe e não está na lista não entra no livro: não o leia e aponte-o.
+3. **A ordem:** a lista de `codigos-fontes/_quarto.yml`, com o prefácio, as partes, os capítulos e os apêndices. Arquivo `.qmd` que existe e não está na lista não entra no livro: não o leia e aponte-o. A exceção é o trecho que um arquivo da lista traz com `{{< include >}}`, que se lê no lugar em que entra.
 4. **O alcance:** o livro inteiro ou, no pedido feito no meio da escrita, os capítulos que já existem; nesse caso, promessa que aponta para capítulo ainda não escrito é "em aberto", e não falha. Repositório sem livro: devolva a pergunta e pare.
 
 ## Ler e anotar
 
 Leia cada arquivo inteiro, na ordem do livro, um de cada vez. Arquivo que a `Read` não entrega de uma vez se lê em partes, até a última linha. Não pule para um trecho achado por busca nem leia só títulos e resumos: a contradição costuma estar numa frase de passagem, numa legenda, numa tabela ou num gabarito.
 
-Figura que o capítulo mostra faz parte dele: leia os rótulos no arquivo `.svg`, que é texto, ou abra a imagem quando só houver o `.png`, e ponha na ficha as datas, os nomes e os termos dela.
+Figura que o capítulo mostra faz parte dele: leia os rótulos no arquivo `.svg`, que é texto, ou abra a imagem quando só houver o `.png`, diga no relatório qual dos dois leu, porque o leitor vê o `.png`, e ponha na ficha as datas, os nomes e os termos dela.
 
 **Ao terminar cada arquivo, e antes de abrir o seguinte,** grave a ficha dele na pasta temporária. O livro é grande, e a comparação se faz nas fichas, não na memória. Cada linha da ficha traz o número da linha do texto:
 
@@ -50,13 +50,19 @@ Só depois da última ficha, junte as fichas e percorra as seis perguntas, uma d
 3. **Termo que mudou de nome:** a mesma ideia com dois nomes, ou um nome com dois sentidos, e o termo que difere do glossário.
 4. **Promessa:** para cada uma, ache onde é cumprida. O capítulo citado existir não basta: abra o trecho e veja se ele trata do que foi prometido. A remissão para trás segue a mesma regra. "Fica para o volume sobre X" não é promessa deste livro.
 5. **Ordem:** conceito, sigla, pessoa ou termo usado como conhecido antes de ser explicado, e capítulo que depende de um posterior.
-6. **A spec:** cada item de "O que o leitor aprende" e o objetivo, o exemplo ou a figura de cada capítulo estão no livro? O que está em "Fora do escopo" ficou fora? Mudança registrada em "Decisões" vale como está lá.
+6. **A spec:** cada item de "O que o leitor aprende" e o objetivo, o exemplo ou a figura de cada capítulo estão no livro? No livro com matemática, o que a spec diz que é demonstrado está demonstrado, o que é mostrado com exemplo traz o exemplo, e cada conceito tem a imagem que ela pede? Se a demonstração está certa não é seu. O que está em "Fora do escopo" ficou fora? Mudança registrada em "Decisões" vale como está lá.
 
 Antes de um achado entrar no relatório, **abra de novo os dois trechos no livro**, com algumas linhas em volta. A ficha resume e pode ter perdido o "cerca de", o "segundo Fulano" ou a data da consulta que desfaz a contradição. O que não se confirmar sai. Antes de dizer que algo falta, procure no livro inteiro com `grep`, também pelos sinônimos e pelo nome em inglês.
 
 ## Ler de novo depois das correções
 
-Quando o pedido trouxer o último commit que você leu, leia o que mudou desde ele (`git diff <commit>..HEAD -- '*.qmd' '*.bib' '*.svg' '_quarto.yml' 'documentacoes/'`) e, no resto do livro, cada lugar que trata do que mudou: ache-os com `grep` e abra-os. A correção de um lado pode ter deixado o outro para trás, e o trecho cortado pode ter levado embora a explicação de que um capítulo posterior depende. Diga, de cada achado que o pedido citar, se ficou resolvido.
+Quando o pedido trouxer o último commit que você leu, leia o que mudou desde ele (`git diff <commit>..HEAD -- '*.qmd' '*.bib' '*.svg' '*.png' '*_quarto.yml' 'documentacoes/'`) e, no resto do livro, cada lugar que trata do que mudou: ache-os com `grep` e abra-os. Capítulo que mudou de lugar, entrou ou saiu da lista pede de novo as perguntas "Promessa" e "Ordem" no livro inteiro. A correção de um lado pode ter deixado o outro para trás, e o trecho cortado pode ter levado embora a explicação de que um capítulo posterior depende. Diga, de cada achado que o pedido citar, se ficou resolvido. O que o autor decidiu não corrigir aparece só como "mantido pelo autor", sem voltar aos achados.
+
+O relatório segue a mesma ordem, com três diferenças: a situação dos achados anteriores vem logo depois do resumo; as promessas são só as que a mudança criou, cortou ou tocou; e "O que foi lido" traz os arquivos mudados e os lugares abertos por causa deles, com a frase "o resto do livro não foi relido".
+
+## Continuar uma leitura interrompida
+
+Quando o pedido trouxer a pasta das fichas de outra execução, confira se o commit é o mesmo que ela leu; se não for, refaça a ficha de cada arquivo que mudou. Leia todas as fichas, siga do primeiro arquivo sem ficha e, na comparação, percorra de novo as seis perguntas com o conjunto inteiro, porque a execução anterior só comparou o que tinha lido. O relatório é do livro todo e diz que arquivos foram lidos em cada execução.
 
 ## Relatório
 

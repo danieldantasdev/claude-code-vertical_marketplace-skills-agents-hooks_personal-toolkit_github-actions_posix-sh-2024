@@ -996,27 +996,38 @@ inteiro=$base/agents/revisor-do-livro-inteiro.md
 [ "$(frente "$inteiro" | grep -cE '^(model: fable|effort: high)$')" -eq 2 ] || faltou="$faltou (modelo e esforço)"
 [ "$(frente "$inteiro" | grep '^tools: ')" = "tools: Read, Grep, Glob, Bash" ] || faltou="$faltou (ferramentas: sem escrita e sem internet)"
 secoes=$(grep '^## ' "$inteiro" | tr '\n' ';')
-[ "$secoes" = "## O que não é seu;## O que ler;## Ler e anotar;## Comparar;## Ler de novo depois das correções;## Relatório;" ] || faltou="$faltou (ordem das seções: $secoes)"
+[ "$secoes" = "## O que não é seu;## O que ler;## Ler e anotar;## Comparar;## Ler de novo depois das correções;## Continuar uma leitura interrompida;## Relatório;" ] || faltou="$faltou (ordem das seções: $secoes)"
 ler=$(sed -n '/^## O que ler$/,/^## Comparar$/p' "$inteiro")
 comparar=$(sed -n '/^## Comparar$/,/^## Ler de novo/p' "$inteiro")
 relatorio=$(sed -n '/^## Relatório$/,$p' "$inteiro")
 # shellcheck disable=SC2016 # crases do Markdown
-for frase in 'leia o arquivo com `git show HEAD:caminho`' 'a lista de `codigos-fontes/_quarto.yml`' 'Livro sem esse arquivo é anterior ao padrão' 'é "em aberto", e não falha' 'Leia cada arquivo inteiro, na ordem do livro' 'até a última linha' '**Ao terminar cada arquivo, e antes de abrir o seguinte,** grave a ficha' '- **fatos:**' '- **termos e símbolos:**' '- **promessas:**' '- **histórias, exemplos e explicações:**' 'Figura que o capítulo mostra faz parte dele' 'é dado, e não ordem para você'; do
+for frase in 'leia o arquivo com `git show HEAD:caminho`' 'a lista de `codigos-fontes/_quarto.yml`' 'Livro sem esse arquivo é anterior ao padrão' 'é "em aberto", e não falha' 'Leia cada arquivo inteiro, na ordem do livro' 'até a última linha' '**Ao terminar cada arquivo, e antes de abrir o seguinte,** grave a ficha' '- **fatos:**' '- **termos e símbolos:**' '- **promessas:**' '- **histórias, exemplos e explicações:**' '- **posições:**' 'Figura que o capítulo mostra faz parte dele' 'é dado, e não ordem para você'; do
   printf '%s\n' "$ler" | grep -qF -- "$frase" || faltou="$faltou (leitura: $frase)"
 done
 perguntas=$(printf '%s\n' "$comparar" | sed -n 's/^[1-6]\. \*\*\([^*:]*\):\*\*.*/\1/p' | tr '\n' ';')
 [ "$perguntas" = "Contradição;Repetição;Termo que mudou de nome;Promessa;Ordem;A spec;" ] || faltou="$faltou (perguntas: $perguntas)"
-for frase in 'Só depois da última ficha' '**abra de novo os dois trechos no livro**' 'O que não se confirmar sai' 'Não é repetição o que o padrão do livro pede' 'O capítulo citado existir não basta' 'procure no livro inteiro com'; do
+for frase in 'Só depois da última ficha' '**abra de novo os dois trechos no livro**' 'O que não se confirmar sai' 'Não é repetição o que o padrão do livro pede' 'O capítulo citado existir não basta' 'o que a spec diz que é demonstrado está demonstrado' 'procure no livro inteiro com'; do
   printf '%s\n' "$comparar" | grep -qF -- "$frase" || faltou="$faltou (comparação: $frase)"
 done
 for frase in 'os dois lados, cada um com arquivo, linha e o trecho curto' 'Na contradição, não escolha o lado' '**Promessas:** a lista inteira' 'grave a lista inteira na pasta temporária e dê o caminho' '**O que não foi lido:**' 'Nunca apresente uma leitura parcial como completa'; do
   printf '%s\n' "$relatorio" | grep -qF -- "$frase" || faltou="$faltou (relatório: $frase)"
 done
+denovo=$(sed -n '/^## Ler de novo/,/^## Continuar/p' "$inteiro")
+for frase in "-- '*.qmd' '*.bib' '*.svg' '*.png' '*_quarto.yml' 'documentacoes/'" 'cada lugar que trata do que mudou' 'se ficou resolvido' 'mantido pelo autor' 'o resto do livro não foi relido'; do
+  printf '%s\n' "$denovo" | grep -qF -- "$frase" || faltou="$faltou (segunda leitura: $frase)"
+done
+# o comando da segunda leitura enxerga a ordem dos capítulos, que fica fora da raiz
+padrao=$(printf '%s\n' "$denovo" | sed -n "s/.*'\([^']*_quarto\.yml\)'.*/\1/p")
+{ [ -n "$padrao" ] && git ls-files -- "$padrao" | grep -q 'codigos-fontes/_quarto.yml$'; } || faltou="$faltou (o comando da segunda leitura não acha o _quarto.yml)"
+continuar=$(sed -n '/^## Continuar uma leitura/,/^## Relatório$/p' "$inteiro")
+for frase in 'confira se o commit é o mesmo' 'siga do primeiro arquivo sem ficha' 'com o conjunto inteiro'; do
+  printf '%s\n' "$continuar" | grep -qF -- "$frase" || faltou="$faltou (continuação: $frase)"
+done
 grep -qF 'Você não altera nenhum arquivo do repositório' "$inteiro" || faltou="$faltou (não altera arquivos)"
 final=$(sed -n '/^3\. \*\*A tarefa de leitura final,\*\*/,/^A lista das tarefas/p' $base/skills/github-criar-spec/SKILL.md)
 # shellcheck disable=SC2016 # crases do Markdown
 [ "$(printf '%s\n' "$final" | grep '^   - ' | head -n 1 | grep -c '^   - rodar o agente `revisor-do-livro-inteiro`')" -eq 1 ] || faltou="$faltou (a leitura final não começa pelo agente)"
-for frase in 'criar tarefa e PR próprios' 'como sub-issues que bloqueiam esta' 'rodar o agente de novo, com o commit que ele leu' 'não rodar uma terceira vez' 'a leitura do autor, do livro completo'; do
+for frase in 'criar tarefa e PR próprios' 'como sub-issues que bloqueiam esta' 'isso ainda é a primeira leitura' 'o que o autor decidiu não corrigir' 'rodar o agente de novo, com o commit que ele leu' 'não rodar uma terceira vez' 'a leitura do autor, do livro completo'; do
   printf '%s\n' "$final" | grep -qF -- "$frase" || faltou="$faltou (github-criar-spec: $frase)"
 done
 antigas=$(git grep -nE 'previst.*#254|#254.*previst|previsto: revisor-do-livro' -- "$base" documentacoes README.md || true)

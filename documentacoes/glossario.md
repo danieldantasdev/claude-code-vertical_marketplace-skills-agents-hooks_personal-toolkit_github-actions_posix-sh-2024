@@ -40,7 +40,10 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Fronteira | O limite entre dois volumes que tratam de assuntos próximos: o que um conta e o outro só cita; fica em `documentacoes/sagas/README.md` | divisa, escopo do volume |
 | Sessão da saga | Conversa do Claude Code que coordena uma saga: escolhe o próximo volume com o Daniel, cuida das fronteiras entre volumes e abre as sessões dos volumes; não escreve capítulo (ADR014) | sessão centralizadora |
 | Sessão do volume | Conversa do Claude Code que planeja e escreve um volume, dentro do repositório dele, e devolve o andamento à sessão da saga (ADR014) | sessão do livro |
-| Leitura final | Última tarefa da milestone de um livro: o Daniel lê o livro completo e aprova a versão que vai a release | revisão final |
+| Leitura final | Última tarefa da milestone de um livro: começa pela revisão do livro inteiro e termina com o Daniel lendo o livro completo e aprovando a versão que vai a release | revisão final |
+| Revisão do livro inteiro | Leitura do livro completo, na ordem, pelo agente `revisor-do-livro-inteiro`, em contexto novo, para comparar um capítulo com o outro; vem antes de o Daniel ler | revisão geral |
+| Promessa | O que o texto de um livro diz que virá ("veremos no capítulo 5") ou que já veio ("como vimos"); a revisão do livro inteiro confere se é cumprida. "Fica para o volume sobre X" não é promessa | |
+| Ficha | As anotações de um arquivo do livro (fatos, termos, promessas, histórias e posições) que o `revisor-do-livro-inteiro` grava antes de abrir o seguinte e usa para comparar | |
 | Revisão de código | Leitura de tudo o que a branch muda, texto inclusive, pelo agente `revisor-de-codigo`, em contexto novo e antes de abrir o PR; obrigatória, salvo em mudança mínima | revisão opcional |
 | Mudança mínima | A que só acerta a escrita, sem mudar o que o texto afirma nem o que alguém executa; dispensa as revisões, com o motivo escrito no PR (skill `github-criar-pr`) | mudança pequena, mudança trivial |
 | Verificação de fatos | Conferência de datas, nomes, números e citações de um capítulo pronto, na fonte e em contexto novo; não é a conferência de texto, que só olha a forma | checagem, fact-checking |
