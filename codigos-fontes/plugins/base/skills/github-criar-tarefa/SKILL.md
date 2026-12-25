@@ -68,28 +68,39 @@ Toda tarefa sugere com que modelo de linguagem e com que esforço de raciocínio
 ## Passos
 
 1. Montar tudo o que está na tabela de "O que montar". Perguntar o que não der para deduzir (prioridade, esforço, estimativa, datas, milestone). O modelo sugerido e o esforço de raciocínio não são perguntados: propor os dois, com o motivo em uma frase.
-2. **Mostrar ao usuário** título, corpo, tipo, rótulos, milestone e campos, com o modelo sugerido, o esforço de raciocínio e o motivo, e esperar a confirmação.
-3. Se precisar de milestone nova:
+2. **Procurar a issue-mãe** aberta (comando no `bin/` do plugin):
    ```sh
-   gh api "repos/$repo/milestones" -f title="$milestone" -f description="$descricao_milestone" -f due_on="${entrega}T23:59:59Z"
+   issue-ligar-mae --listar
    ```
-4. Criar a issue:
+   Havendo uma, perguntar se a tarefa nova é sub-issue dela, com a resposta recomendada: é, se a entrega da issue-mãe só está pronta com ela. A milestone não decide: a issue-mãe pode estar em outra (num livro, fica na última), e a mesma milestone pode ter tarefa de fora da entrega. Só o usuário responde. Havendo mais de uma, perguntar de qual. Erro na consulta não vale como "nenhuma": repetir ou perguntar. Issue-mãe que ainda não tem sub-issue não aparece na lista. A issue-mãe e as tarefas criadas pela `github-criar-spec` pulam este passo, porque ela mesma as liga.
+3. **Mostrar ao usuário** título, corpo, tipo, rótulos, milestone e campos, com o modelo sugerido, o esforço de raciocínio e o motivo, e esperar a confirmação. Com issue-mãe aberta, vai junto a resposta sobre a issue-mãe, ou a pergunta, se ainda não foi feita.
+4. Se precisar de milestone nova:
+   ```sh
+   gh api "repos/{owner}/{repo}/milestones" -f title="$milestone" -f description="$descricao_milestone" -f due_on="${entrega}T23:59:59Z"
+   ```
+5. Criar a issue:
    ```sh
    url=$(gh issue create --title "$titulo" --body-file "$arquivo_corpo" \
      --assignee @me --milestone "$milestone")
    gh issue edit "$url" --add-label "$rotulos"   # área e, se houver, situação ou origem
    ```
-5. Definir o tipo e os campos de issue (comando no `bin/` do plugin). O modelo sugerido, o esforço de raciocínio e o motivo vão sempre juntos: o comando os escreve também na primeira linha do descritivo, iguais aos campos. Motivo com crases ou `$` vai entre aspas simples. Com o aviso de que a conta não tem o campo, o resto foi gravado: avisar o usuário, porque falta rodar o `configurar-conta.sh`:
+6. Definir o tipo e os campos de issue (comando no `bin/` do plugin). O modelo sugerido, o esforço de raciocínio e o motivo vão sempre juntos: o comando os escreve também na primeira linha do descritivo, iguais aos campos. Motivo com crases ou `$` vai entre aspas simples. Com o aviso de que a conta não tem o campo, o resto foi gravado: avisar o usuário, porque falta rodar o `configurar-conta.sh`:
    ```sh
    issue-definir-campos --issue "$url" --tipo "$tipo_issue" --prioridade "$prioridade" \
      --esforco "$esforco" --inicio "$inicio" --entrega "$entrega" --estimativa "$horas" \
      --modelo-sugerido "$modelo" --raciocinio "$raciocinio" --motivo "$motivo"
    ```
-6. Pôr no Project com Status "A fazer":
+7. Pôr no Project com Status "A fazer":
    ```sh
    projeto-atualizar-tarefa --issue "$url" --status "A fazer"
    ```
-7. Devolver o número e o link. O número vai no final do nome da branch (skill `git-criar-branch`).
+8. **Ligar à issue-mãe**, só com o sim do usuário no passo "Procurar a issue-mãe". A tarefa vira sub-issue e entra no fim do "O que fazer" da issue-mãe, e o comando confere as duas coisas:
+   ```sh
+   issue-ligar-mae --issue "$url" --mae "$mae"
+   ```
+   - Erro com "rode de novo": rodar outra vez, que ele não repete o que já foi feito. Outro erro, ou o mesmo na segunda vez: avisar o usuário, com a causa que o comando mostrou.
+   - Aviso de PR aberto que fecharia a issue-mãe: ela fecharia antes desta tarefa. Mostrar o PR ao usuário e, com o sim, tirar dele o `Closes #<mãe>` e, se ele já os trouxer, a "Situação" `em vigor` da spec, que volta a `em andamento`, e o fechamento da versão no CHANGELOG.
+9. Devolver o número e o link, com a issue-mãe, se houver. O número vai no final do nome da branch (skill `git-criar-branch`).
 
 ## Regras
 

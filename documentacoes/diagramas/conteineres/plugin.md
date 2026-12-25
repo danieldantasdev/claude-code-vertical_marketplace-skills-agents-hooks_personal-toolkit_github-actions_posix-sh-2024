@@ -22,7 +22,7 @@ C4Container
         Container(hooks, "Hooks", "sh", "Bloqueiam co-autoria, rodapé de IA, no-verify, token e push na main; ativam os githooks")
         Container(skills, "Skills", "SKILL.md", "Instruções por tipo de trabalho: tarefa, branch, commit, PR, merge, spec, diagramas")
         Container(agentes, "Agentes", "agents/*.md", "implementador, diagnosticador-de-repositorio, pesquisador-de-fontes, verificador-de-fatos, verificador-de-matematica, revisor-de-codigo, revisor-de-texto e revisor-do-livro-inteiro")
-        Container(comandos, "Comandos", "sh em bin/", "Campos de issue, Project, versão, changelog, atualização do plugin na máquina, contagem de usos e o loop; falam com o GitHub pelo gh (o plugin-atualizar, com o claude)")
+        Container(comandos, "Comandos", "sh em bin/", "Campos de issue, ligação à issue-mãe, Project, versão, changelog, atualização do plugin na máquina, contagem de usos e o loop; falam com o GitHub pelo gh (o plugin-atualizar, com o claude)")
         Container(loop, "Loop autônomo", "Docker e sh", "Faz uma tarefa autônoma por volta, num container, e entrega um PR em rascunho")
     }
 
