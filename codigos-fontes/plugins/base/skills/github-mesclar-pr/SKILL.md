@@ -92,7 +92,22 @@ Commit novo na branch em qualquer passo abaixo, fora o que fecha a versão, volt
    changelog-versao --fechar "$versao" --tema "$tema"
    ```
    O `milestone-conferir` lista as tarefas da milestone fechadas sem PR (fechadas à mão, sem `Closes #N` mesclado), que deixariam a versão sem commit para a tag. Com alguma na lista, parar e avisar o usuário antes de fechar a versão: reabrir a tarefa e fazê-la por PR, ou tirá-la da milestone. Tarefa absorvida por outra (comentário "Absorvida pela tarefa #N", "dono/repo#N" ou "#N do central") só deixa de ser acusada quando a tarefa que a absorveu está fechada com PR; o comando diz qual foi, e a fechada à mão sem motivo continua acusada. Sem o `gh` ou o `jq`, o comando só avisa e não bloqueia.
-   O conteúdo de `## [Não lançado]` vira `## [X.Y.Z] · Tema - AAAA-MM-DD` e a seção "Não lançado" fica vazia para a próxima versão. No mesmo commit, atualizar o `ROADMAP.md` (a versão sai de "Agora"). Commit `docs(changelog): fecha a versão X.Y.Z`, enviar a branch e esperar o CI. Sem `CHANGELOG.md` no repositório, pular este passo.
+   O conteúdo de `## [Não lançado]` vira `## [X.Y.Z] · Tema - AAAA-MM-DD` e a seção "Não lançado" fica vazia para a próxima versão. Em seguida, no repositório com `.claude-plugin/marketplace.json`, pôr o número da última versão fechada no CHANGELOG nele e no `plugin.json` de cada plugin do próprio repositório; sem esse arquivo, o bloco não faz nada, e com erro ele para:
+   ```sh
+   loja=.claude-plugin/marketplace.json
+   if [ -f "$loja" ]; then
+     numero=$(sed -n 's/^## \[\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)\].*/\1/p' CHANGELOG.md | head -n 1)
+     : "${numero:?nenhuma versão fechada no CHANGELOG.md}"
+     jq -r '.plugins[].source | strings + "/.claude-plugin/plugin.json"' "$loja" | { cat; echo "$loja"; } | (
+       while IFS= read -r arquivo; do
+         novo=$(jq --arg v "$numero" '((., .metadata?, (.plugins[]? | select(.source | type == "string"))) | objects | select(has("version")) | .version) = $v' "$arquivo") ||
+           { echo "erro: o número não foi atualizado em $arquivo" >&2; exit 1; }
+         printf '%s\n' "$novo" >"$arquivo"
+       done
+     )
+   fi
+   ```
+   No mesmo commit, atualizar o `ROADMAP.md` (a versão sai de "Agora"). Commit `docs(changelog): fecha a versão X.Y.Z`, enviar a branch e esperar o CI. Sem `CHANGELOG.md` no repositório, pular este passo.
 
 ## Mesclar e limpar
 
