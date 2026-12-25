@@ -3,8 +3,8 @@
 - **Pergunta que responde:** como a milestone, a seção do CHANGELOG, a tag `vX.Y.Z`, o release e a tag `v2` se relacionam?
 - **Tipo:** dados
 - **Assunto:** publicação
-- **Descreve:** `CHANGELOG.md`, `codigos-fontes/plugins/base/bin/versao-publicar`, `codigos-fontes/plugins/base/bin/changelog-versao`
-- **Última conferência:** 2026-12-24
+- **Descreve:** `CHANGELOG.md`, `codigos-fontes/plugins/base/bin/versao-publicar`, `codigos-fontes/plugins/base/bin/changelog-versao`, `codigos-fontes/workflows/conferir-versao-do-plugin.sh`
+- **Última conferência:** 2026-12-25
 
 ```mermaid
 erDiagram
@@ -20,6 +20,7 @@ erDiagram
     }
     VERSAO {
         string secao "no CHANGELOG, fechada com a data"
+        string plugin "o mesmo número, no plugin.json e no marketplace.json"
     }
     TAG {
         string nome "vX.Y.Z, anotada e imutável"
@@ -32,4 +33,4 @@ erDiagram
     }
 ```
 
-**Legenda:** uma milestone `vX.Y.Z · Tema` agrupa as tarefas e, quando a última fecha, vira a seção fechada do CHANGELOG, que recebe a tag e gera o release; no fim, o `versao-publicar` fecha a milestone. A tag principal (`v2`) é a que os livros chamam e a única que se move. Nos livros, o release também leva o EPUB e o PDF. Fica de fora o repositório de cada livro, que tem as próprias milestones e tags, sem tag principal.
+**Legenda:** uma milestone `vX.Y.Z · Tema` agrupa as tarefas e, quando a última fecha, vira a seção fechada do CHANGELOG, que recebe a tag e gera o release; no fim, o `versao-publicar` fecha a milestone. No repositório que publica um plugin, o número dele é o da última versão fechada, e o CI confere. A tag principal (`v2`) é a que os livros chamam e a única que se move. Nos livros, o release também leva o EPUB e o PDF. Fica de fora o repositório de cada livro, que tem as próprias milestones e tags, sem tag principal.

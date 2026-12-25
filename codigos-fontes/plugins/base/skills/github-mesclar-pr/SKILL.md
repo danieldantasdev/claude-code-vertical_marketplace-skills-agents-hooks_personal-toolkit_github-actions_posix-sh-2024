@@ -92,7 +92,18 @@ Commit novo na branch em qualquer passo abaixo, fora o que fecha a versão, volt
    changelog-versao --fechar "$versao" --tema "$tema"
    ```
    O `milestone-conferir` lista as tarefas da milestone fechadas sem PR (fechadas à mão, sem `Closes #N` mesclado), que deixariam a versão sem commit para a tag. Com alguma na lista, parar e avisar o usuário antes de fechar a versão: reabrir a tarefa e fazê-la por PR, ou tirá-la da milestone. Tarefa absorvida por outra (comentário "Absorvida pela tarefa #N", "dono/repo#N" ou "#N do central") só deixa de ser acusada quando a tarefa que a absorveu está fechada com PR; o comando diz qual foi, e a fechada à mão sem motivo continua acusada. Sem o `gh` ou o `jq`, o comando só avisa e não bloqueia.
-   O conteúdo de `## [Não lançado]` vira `## [X.Y.Z] · Tema - AAAA-MM-DD` e a seção "Não lançado" fica vazia para a próxima versão. No mesmo commit, atualizar o `ROADMAP.md` (a versão sai de "Agora"). Commit `docs(changelog): fecha a versão X.Y.Z`, enviar a branch e esperar o CI. Sem `CHANGELOG.md` no repositório, pular este passo.
+   O conteúdo de `## [Não lançado]` vira `## [X.Y.Z] · Tema - AAAA-MM-DD` e a seção "Não lançado" fica vazia para a próxima versão. Em seguida, no repositório que publica um plugin, pôr o mesmo número no `plugin.json` e no `marketplace.json`; nos outros, o bloco não faz nada:
+   ```sh
+   loja=.claude-plugin/marketplace.json
+   if [ -f "$loja" ]; then
+     jq -r '.plugins[].source | strings + "/.claude-plugin/plugin.json"' "$loja" | { cat; echo "$loja"; } |
+       while IFS= read -r arquivo; do
+         novo=$(jq --arg v "${versao#v}" '((., .metadata?, .plugins[]?) | objects | select(has("version")) | .version) = $v' "$arquivo") &&
+           printf '%s\n' "$novo" >"$arquivo"
+       done
+   fi
+   ```
+   No mesmo commit, atualizar o `ROADMAP.md` (a versão sai de "Agora"). Commit `docs(changelog): fecha a versão X.Y.Z`, enviar a branch e esperar o CI. Sem `CHANGELOG.md` no repositório, pular este passo.
 
 ## Mesclar e limpar
 

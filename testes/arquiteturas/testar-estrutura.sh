@@ -18,15 +18,12 @@ if [ -z "$restantes" ]; then ok "raiz organizada"; else falha "itens fora do pad
 soltos=$(git ls-files testes | grep -Ev '^testes/(unitarios|integracoes|arquiteturas)/' || true)
 if [ -z "$soltos" ]; then ok "testes nas três pastas"; else falha "testes fora das pastas: $soltos"; fi
 
-# 3. O marketplace aponta para plugins que existem, com a mesma versão
+# 3. O marketplace aponta para plugins que existem, e o número deles é o da última versão fechada no CHANGELOG.md (conferir-versao-do-plugin.sh, com teste próprio)
 for fonte in $(jq -r '.plugins[].source' .claude-plugin/marketplace.json); do
   if [ -f "$fonte/.claude-plugin/plugin.json" ]; then ok "plugin em $fonte"; else falha "marketplace aponta para $fonte, que não tem plugin.json"; fi
   case "$fonte" in ./codigos-fontes/*) ok "plugin dentro de codigos-fontes/" ;; *) falha "plugin fora de codigos-fontes/: $fonte" ;; esac
 done
-v_plugin=$(jq -r .version codigos-fontes/plugins/base/.claude-plugin/plugin.json)
-v_entrada=$(jq -r '.plugins[0].version' .claude-plugin/marketplace.json)
-v_meta=$(jq -r .metadata.version .claude-plugin/marketplace.json)
-if [ "$v_plugin" = "$v_entrada" ] && [ "$v_plugin" = "$v_meta" ]; then ok "versões iguais ($v_plugin)"; else falha "versões diferentes: plugin $v_plugin, entrada $v_entrada, metadata $v_meta"; fi
+if defeitos=$(sh codigos-fontes/workflows/conferir-versao-do-plugin.sh . 2>&1); then ok "número do plugin igual ao da última versão fechada"; else falha "número do plugin: $defeitos"; fi
 
 # 4. Cada skill tem SKILL.md com name igual ao nome da pasta e uma description
 for pasta in codigos-fontes/plugins/*/skills/*/; do
