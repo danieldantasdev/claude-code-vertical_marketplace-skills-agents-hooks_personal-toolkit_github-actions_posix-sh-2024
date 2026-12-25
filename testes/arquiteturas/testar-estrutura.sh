@@ -1186,5 +1186,20 @@ for frase in \
 done
 if [ -z "$faltou" ]; then ok "PADROES.md manda conferir a exceção nova contra os outros textos da regra"; else falha "regra da exceção nova ausente:$faltou"; fi
 
+# 66. A github-mesclar-pr compara a lista de mudanças tentadas com o diff antes do merge, e os dois modelos de PR citam a lista em "Como testar". A regra confere o texto, e não se a comparação foi feita
+faltou=""
+linha=$(sed -n '/^## Antes de mesclar/,/^## Mesclar e limpar/p' "$base/skills/github-mesclar-pr/SKILL.md" | grep -F -- '**Mudanças tentadas, antes de mesclar:**') || linha=""
+# shellcheck disable=SC2016 # crases do Markdown
+for frase in \
+  'em todo PR, comparar a lista de "Como testar" com as condições do diff e, em texto que alguém segue, com as condições, ressalvas e exceções da instrução.' \
+  'Faltando a lista ou a mudança para alguma delas, tentar agora, como na `github-criar-pr` ("Testes em dia"), e completar a seção antes de mesclar.' \
+  'O PR que diz não ter o que tentar só passa se o diff confirmar.'; do
+  printf '%s\n' "$linha" | grep -qF -- "$frase" || faltou="$faltou (github-mesclar-pr: $frase)"
+done
+for modelo in .github/pull_request_template.md "$base/modelos/comum/.github/pull_request_template.md"; do
+  sed -n '/^## Como testar/,/^## Revisão/p' "$modelo" | grep -qF -- '- (mudanças tentadas numa cópia e o que cada uma mostrou; ou que o diff não tem condição, ressalva, exceção, filtro, saída de erro nem nada que um teste confira)' || faltou="$faltou ($modelo)"
+done
+if [ -z "$faltou" ]; then ok "a github-mesclar-pr compara as mudanças tentadas e os modelos de PR as citam"; else falha "pendências das mudanças tentadas:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

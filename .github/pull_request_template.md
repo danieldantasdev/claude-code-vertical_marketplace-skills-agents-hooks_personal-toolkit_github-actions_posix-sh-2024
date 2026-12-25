@@ -12,6 +12,7 @@ Closes #
 ## Como testar
 
 -
+- (mudanças tentadas numa cópia e o que cada uma mostrou; ou que o diff não tem condição, ressalva, exceção, filtro, saída de erro nem nada que um teste confira)
 
 ## Revisão
 
