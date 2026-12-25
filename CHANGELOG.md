@@ -4,6 +4,9 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+- A `github-criar-pr` diz de onde saem as mudanças tentadas num texto: de cada condição, ressalva e exceção da instrução, negada ou retirada numa cópia, e não da lista de frases que o teste procura.
+
 ## [2.36.4] · Regras da retrospectiva da v2.36.3 - 2026-12-25
 
 ### Alterado
