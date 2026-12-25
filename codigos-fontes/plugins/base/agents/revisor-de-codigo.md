@@ -28,3 +28,5 @@ Procure, nesta ordem:
 Se o repositório não tiver `PADROES.md` ou glossário, diga isso no fim da revisão e siga com o resto.
 
 Comece pelo commit revisado (`git rev-parse --short HEAD`), que vai para a seção "Revisão" do PR. Responda em português, com uma lista por gravidade (bloqueia o PR, deveria corrigir, sugestão). Cada item traz o arquivo e a linha. Quando a mesma falha aparecer em vários lugares, aponte que ela pode virar regra no `PADROES.md`. Não altere arquivos: só aponte.
+
+Não baixe nem instale ferramenta, programa ou pacote: faltando um, diga no relatório o que faltou e o que ficou sem conferir.

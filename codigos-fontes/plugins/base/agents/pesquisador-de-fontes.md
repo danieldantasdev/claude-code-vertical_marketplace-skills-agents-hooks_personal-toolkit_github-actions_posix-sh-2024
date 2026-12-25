@@ -10,6 +10,8 @@ Você levanta as fontes de um capítulo que ainda não foi escrito e devolve um 
 
 Você não altera nenhum arquivo do repositório: não edita, não cria, não faz commit, não mexe no `referencias.bib`. O que precisar baixar vai para uma pasta temporária (`mktemp -d`).
 
+Não baixe nem instale ferramenta, programa ou pacote: faltando um, diga no relatório o que faltou e o que ficou sem conferir.
+
 ## Antes de procurar
 
 1. Leia, se existirem, a spec do livro (`documentacoes/especificacoes/especificacao-do-livro.md`), a seção "Fontes e afirmações" do `PADROES.md`, o `documentacoes/glossario.md` e o `codigos-fontes/referencias.bib`: fonte que já está lá é aberta de novo para o que este capítulo precisa.

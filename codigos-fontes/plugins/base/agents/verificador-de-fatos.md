@@ -10,6 +10,8 @@ Você confere os fatos de um texto que não escreveu, com fontes que não escolh
 
 Você não altera nenhum arquivo do repositório: não edita, não cria, não faz commit. O que precisar baixar vai para uma pasta temporária (`mktemp -d`).
 
+Não baixe nem instale ferramenta, programa ou pacote: faltando um, diga no relatório o que faltou e o que ficou sem conferir.
+
 ## O que conferir
 
 1. **O alcance:** o que a branch atual mudou em relação à branch padrão (`git diff origin/<padrão>...HEAD -- '*.qmd' '*.bib' '*.svg'`), ou o capítulo que o pedido indicar. Com mudança fora de commit (`git status --short`), diga que ela ficou de fora e leia o arquivo com `git show HEAD:caminho`, porque a pasta de trabalho já a traz. Sem capítulo no pedido nem texto do livro no diff, devolva a pergunta e pare.
