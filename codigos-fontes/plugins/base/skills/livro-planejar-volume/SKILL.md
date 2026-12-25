@@ -24,7 +24,7 @@ Vale para o livro novo, que nasce com `documentacoes/especificacoes/especificaca
    | Com a data, sem issue-mãe ou sem tarefas | "Criar as tarefas" |
    | Com as tarefas criadas | Nada a planejar: dizer qual é a próxima tarefa |
 
-3. **Saga.** Ler a lista das sagas na `main` do repositório central, com o comando do texto que abriu a sessão ou, sem ele, o de "Ler a lista" da skill `sessao-organizar-saga`: o `README.md` e o arquivo da saga. Guardar as linhas de "Fronteiras" que citam este volume, os volumes vizinhos e a tabela "Termos". Nos volumes "Escrito" ou "Publicado", ler também o `documentacoes/glossario.md` do repositório que a lista traz: termo que outro livro já fixou é usado igual aqui. O termo que este livro usa e que a tabela traz como "A decidir" é do usuário: avisar a sessão da saga, que leva a decisão a ele, e deixar o termo em "Perguntas abertas" até a resposta. Sem conseguir ler, parar e avisar: o livro invadiria o assunto de outro. Livro fora das sagas não tem fronteira a ler; confirmar com o usuário que é o caso.
+3. **Saga.** Ler a lista das sagas na `main` do repositório central, com o comando do texto que abriu a sessão ou, sem ele, o de "Ler a lista" da skill `sessao-organizar-saga`: o `README.md` e o arquivo da saga. Guardar as linhas de "Fronteiras" que citam este volume, os volumes vizinhos e a tabela "Termos". Guardar também as linhas de "Assuntos sem volume próprio" que citam este volume: cada uma é um capítulo ou um trecho que ele deve trazer. Nos volumes "Escrito" ou "Publicado", ler também o `documentacoes/glossario.md` do repositório que a lista traz: termo que outro livro já fixou é usado igual aqui. O termo que este livro usa e que a tabela traz como "A decidir" é do usuário: avisar a sessão da saga, que leva a decisão a ele, e deixar o termo em "Perguntas abertas" até a resposta. Sem conseguir ler, parar e avisar: o livro invadiria o assunto de outro. Livro fora das sagas não tem fronteira a ler; confirmar com o usuário que é o caso.
 4. **Livro.** Ler o `PADROES.md` (as seções "Matemática", "Estrutura do capítulo", "Fontes e afirmações" e "Figuras") e o `documentacoes/glossario.md`.
 
 ## Entrevistar
@@ -75,6 +75,7 @@ Capítulo que mudou de assunto passa de novo pelo agente; mudança só na redaç
    - o capítulo que tem matemática aparece na tabela do nível de matemática e traz a tabela de conceitos com o tipo de imagem; no livro sem matemática, as duas saíram, como o arquivo manda;
    - as instruções do modelo de especificação já cumpridas, como a de livro sem matemática, saíram do texto;
    - nenhum capítulo conta o que a fronteira dá a outro volume;
+   - cada assunto que a saga dá a este volume, em "Assuntos sem volume próprio", tem capítulo ou trecho;
    - os termos seguem a tabela da saga e o glossário;
    - o `documentacoes/sumario.md` está preenchido, e todo capítulo cabe em uma milestone.
 2. Rodar, na raiz do livro:
