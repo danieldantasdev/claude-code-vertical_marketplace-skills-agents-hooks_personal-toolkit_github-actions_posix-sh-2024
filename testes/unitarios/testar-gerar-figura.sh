@@ -61,6 +61,9 @@ confere "$(sh "$livro/figuras/gerar-figura.sh" fluxo >/dev/null 2>&1; echo $?)" 
 confere "$(roda "$livro/figuras" sumiu)" 1 "figura que não existe"
 confere "$(roda "$tmp/sem-pasta" fluxo)" 1 "pasta que não existe"
 confere "$(roda "$livro/figuras" 'Fluxo_1')" 1 "nome fora do padrão"
+figura em-pe 700 1000
+confere "$(roda "$livro/figuras" em-pe)" 0 "figura mais alta que larga"
+confere "$(grep -c '<svg x="150" y="0" width="700" height="1000"' "$FALSO_SVG")" 1 "a figura em pé fica no centro do quadrado"
 figura impar 1001 700
 confere "$(roda "$livro/figuras" impar)" 1 "largura ímpar"
 figura sem-marca 1000 700 abc
