@@ -65,7 +65,7 @@ Para ligar, acrescentar o nome à entrada `conferencias` do `.github/workflows/l
 | Forma | Diagrama ou fluxo geométrico, sem personagem nem enfeite |
 | Cores | Fundo branco; `#5B3BB0` nos traços, nas datas e nos rótulos de destaque; `#B794F6` só como apoio, em formas e nunca em texto; texto em `#1F1535` |
 | Escala de cinza | Nada depende só da cor: o destaque usa tamanho, preenchimento e negrito |
-| Letra | Inter (licença OFL 1.1), em 34 px numa figura de 1000 px de largura; o `Inter.ttf`, baixado de https://rsms.me/inter/, fica em `codigos-fontes/capa/fontes/`, de onde o `gerar-figura.sh` o lê |
+| Letra | Inter (licença OFL 1.1), em 34 px numa figura de 1000 px de largura; o `InterVariable.ttf` do pacote de https://rsms.me/inter/ fica em `codigos-fontes/capa/fontes/` com o nome `Inter.ttf` e a licença ao lado (`OFL-Inter.txt`), e é de lá que o `gerar-figura.sh` o lê |
 | Arquivos | O SVG em `codigos-fontes/figuras/` é a fonte, e o PNG gerado dele, com a mesma largura, é o que o livro usa, porque o SVG isolado não leva a letra; largura e altura pares |
 | Figura de matemática | Um destes tipos: figura geométrica, reta numérica, gráfico de função (curva para valor contínuo, pontos para valor inteiro, eixos com nome), árvore, grafo ou algoritmo passo a passo, com o estado a cada passo; medida, valor e ordem iguais aos do texto |
 | Gráfico de dados | Vale para número pesquisado (mercado, adoção, desempenho). Só de barras, horizontais ou agrupadas: eixo começando em zero, valor escrito em cada barra e, com duas séries, uma preenchida e outra só com contorno; sem pizza nem dispersão |

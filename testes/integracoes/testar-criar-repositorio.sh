@@ -160,6 +160,18 @@ confere "$(grep -c '^== conferir-' "$saida/livro-novo.out")" 6 "livro/quarto: as
 for desligada in citacoes status glossario apendices; do
   confere "$(sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$saida/livro/quarto" "$desligada" >/dev/null 2>&1 && echo passa || echo reprova)" reprova "livro/quarto: $desligada ainda não passa no livro novo, e por isso nasce desligada"
 done
+# o livro novo gera o PNG da figura de exemplo com o script do central (qlmanage e sips falsos)
+mkdir -p "$saida/falsos" "$saida/livro-figura"
+cp -R "$saida/livro/quarto/codigos-fontes" "$saida/livro-figura/"
+mkdir -p "$saida/livro-figura/codigos-fontes/capa/fontes"; printf 'fonte' >"$saida/livro-figura/codigos-fontes/capa/fontes/Inter.ttf"
+rm "$saida/livro-figura/codigos-fontes/figuras/busca-binaria.png"
+# shellcheck disable=SC2016 # o $ é do script falso, e não deste
+{
+printf '#!/bin/sh\nwhile [ $# -gt 1 ]; do case $1 in -o) s=$2; shift ;; esac; shift; done\ncp "$1" "$s/$(basename "$1").png"\n' >"$saida/falsos/qlmanage"
+printf '#!/bin/sh\nwhile [ $# -gt 0 ]; do case $1 in --out) cp "$e" "$2"; shift ;; -c) shift 2 ;; *) e=$1 ;; esac; shift; done\n' >"$saida/falsos/sips"
+}
+chmod +x "$saida/falsos/qlmanage" "$saida/falsos/sips"
+confere "$(PATH="$saida/falsos:$PATH" sh "$raiz/codigos-fontes/testes-de-livro/gerar-figura.sh" "$saida/livro-figura/codigos-fontes/figuras" busca-binaria >/dev/null 2>&1; echo $?)" 0 "livro/quarto: a figura de exemplo é aceita pelo gerar-figura.sh do central"
 # quem segue à risca o "quando ligar" do PADROES.md vê a conferência passar
 cp -R "$saida/livro/quarto" "$saida/livro-crescido"
 cresce="$saida/livro-crescido"

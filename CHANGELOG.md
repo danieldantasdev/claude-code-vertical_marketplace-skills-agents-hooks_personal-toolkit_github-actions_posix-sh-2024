@@ -41,7 +41,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 - O `projeto-criar-visualizacoes` põe no Project as colunas dos campos de issue da conta que faltarem, o que atualiza um Project que já existe.
 - A skill `github-criar-spec` grava a spec num arquivo de `documentacoes/especificacoes/`, num PR próprio, e a issue-mãe só aponta para ele (ADR015). O PR que muda o comportamento descrito atualiza a spec: a `github-criar-pr`, a `github-mesclar-pr`, o `revisor-de-codigo`, o modelo de PR e o `PADROES.md` dos repositórios novos passam a conferir isso. O `implementador` e o loop autônomo leem a spec no arquivo.
 - A skill `github-mesclar-pr` não marca como concluída a tarefa de um PR que só faz parte dela.
-- A conferência `apendices` entende a referência cruzada na coluna "Cap." da linha do tempo, como a regra do livro pede, e o `PADROES.md` do livro novo diz quando ligá-la. O número de capítulo digitado deixou de ser aceito.
+- A conferência `apendices` entende a referência cruzada na coluna "Cap." da linha do tempo, como a regra do livro pede, e o `PADROES.md` do livro novo diz quando ligá-la. O número de capítulo digitado deixou de ser aceito. Quem chama o repositório central pela tag `v2` com `conferencias: todas` passa a rodar também a `referencias`, que reprova número digitado e exige `capitulos/`, `apendices/` e `index.qmd`; quem tem a `apendices` ligada precisa trocar o número da coluna "Cap." pela referência cruzada.
 
 ### Corrigido
 - A verificação do texto do livro tem critério de parada: uma segunda leitura só para quem pediu correção, e o que sobrar vai ao usuário. O `revisor-de-texto` diz o commit que leu.

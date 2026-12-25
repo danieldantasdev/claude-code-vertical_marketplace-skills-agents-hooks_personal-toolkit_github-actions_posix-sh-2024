@@ -138,6 +138,14 @@ cat >"$tmp/a6.qmd" <<'QMD'
 QMD
 sh "$script" "$tmp/ref.bib" "$tmp/a6.qmd" "$tmp/d.qmd" "$tmp/cap2" >/dev/null 2>&1; status=$?
 verificar "três capítulos na coluna passam" 0 "$status"
+
+# O capítulo é o arquivo que declara o {#id}, e não o que só o cita; o título pode ter outro atributo e o id, "_".
+mkdir "$tmp/cap3"
+printf '%s\n' '# Antes {#sec-antes}' 'Ver @sec-mundo_novo.' >"$tmp/cap3/01-antes.qmd"
+printf '%s\n' '# Mundo {#sec-mundo_novo .unnumbered}' 'Texto [@a].' >"$tmp/cap3/02-mundo.qmd"
+printf '%s\n' '| Data | Marco | Cap. | Fonte |' '| --- | --- | --- | --- |' '| 1969 | Surge o C | [-@sec-mundo_novo] | [@a] |' '' '- A linha do tempo reúne 1 linhas.' >"$tmp/a10.qmd"
+saida=$(sh "$script" "$tmp/ref.bib" "$tmp/a10.qmd" "$tmp/d.qmd" "$tmp/cap3" 2>&1); status=$?
+verificar "capítulo com atributo no título é achado pelo id declarado" 0 "$status"
 sed 's/1 artigo e 1 trabalho/2 artigos e 1 trabalho/; s/3 páginas/2 páginas/' "$tmp/d.qmd" >"$tmp/d4.qmd"
 saida=$(rodar "$tmp/a.qmd" "$tmp/d4.qmd"); status=$?
 verificar "contagem por tipo com plural errada falha" 1 "$status"

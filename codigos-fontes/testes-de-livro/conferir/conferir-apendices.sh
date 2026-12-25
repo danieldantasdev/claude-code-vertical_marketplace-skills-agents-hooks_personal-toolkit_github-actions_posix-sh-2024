@@ -91,11 +91,11 @@ while IFS= read -r linha; do
   cap=$(printf '%s\n' "$linha" | awk -F'|' '{ print $4 }')
   fonte=$(printf '%s\n' "$linha" | awk -F'|' '{ print $5 }')
   marco=$(printf '%s\n' "$linha" | awk -F'|' '{ gsub(/^ +| +$/, "", $3); print substr($3, 1, 50) }')
-  ids=$(printf '%s\n' "$cap" | grep -oE 'sec-[A-Za-z0-9-]+')
+  ids=$(printf '%s\n' "$cap" | grep -oE 'sec-[A-Za-z0-9_-]+')
   if [ -z "$ids" ]; then echo "linha do apêndice A sem referência de capítulo: $marco" >>"$achados"; continue; fi
   : >"$tmp/citadas"
   for id in $ids; do
-    arq=$(grep -lF "{#$id}" "$caps"/*.qmd 2>/dev/null | head -1)
+    arq=$(grep -lE "\{#$id([ }])" "$caps"/*.qmd 2>/dev/null | head -1)
     if [ -z "$arq" ]; then echo "linha do apêndice A cita o capítulo $id, que não existe: $marco" >>"$achados"; continue; fi
     grep -hoE '@[A-Za-z0-9_][A-Za-z0-9_:.+/-]*' "$arq" | sed 's/^@//; s/[.:]*$//' >>"$tmp/citadas"
   done

@@ -39,7 +39,7 @@ case $linha in
 esac
 grep -q '@@FONTE_SANS@@' "$svg" || { echo "$nome.svg não traz a marca @@FONTE_SANS@@" >&2; exit 1; }
 fonte=${FONTE_SANS:-$dir/../capa/fontes/Inter.ttf}
-[ -f "$fonte" ] || { echo "sem a fonte Inter em $fonte: baixe-a em https://rsms.me/inter/ (licença OFL 1.1), ponha o Inter.ttf em codigos-fontes/capa/fontes/ ou aponte a variável FONTE_SANS" >&2; exit 1; }
+[ -f "$fonte" ] || { echo "sem a fonte Inter em $fonte: baixe o pacote em https://rsms.me/inter/ (licença OFL 1.1), copie o InterVariable.ttf dele como Inter.ttf em codigos-fontes/capa/fontes/, com a licença ao lado, ou aponte a variável FONTE_SANS" >&2; exit 1; }
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM

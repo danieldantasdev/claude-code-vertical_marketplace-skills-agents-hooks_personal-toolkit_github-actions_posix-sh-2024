@@ -6,7 +6,7 @@
 #    mesma lista ("capítulos [-@sec-a] e 9") e o que fica na linha de baixo da palavra;
 #  - referência a capítulo, apêndice, seção, tabela ou figura num título, porque os marcadores do PDF perdem o número;
 #  - número fora de referência em célula de coluna de tabela chamada "Cap.", "Capítulo" ou "Capítulos".
-# Ficam de fora bloco de código, código em linha, a linha de figura (a que começa por "![", cuja descrição pode citar o que
+# Ficam de fora bloco de código, código em linha, comentário HTML de uma linha, a linha de figura (a que começa por "![", cuja descrição pode citar o que
 # a figura mostra) e o capítulo de outra obra, quando o número é seguido de " da obra" ou de " de *" (título em itálico).
 # Não vê o número em negrito ou itálico, "caps.", "Cap 3" sem ponto, "APÊNDICE" em maiúsculas, o ordinal ("o 3º capítulo")
 # nem o cabeçalho de coluna em negrito. No título, só vê @sec-, @apx-, @tbl- e @fig- em minúsculas. Cerca de código só vale na coluna 0, com crases.
@@ -14,7 +14,7 @@
 
 pedidos=$#
 if [ "$pedidos" -eq 0 ]; then
-  [ -d codigos-fontes/apendices ] && [ -f codigos-fontes/index.qmd ] || { echo "apêndices ou prefácio não encontrados em codigos-fontes/" >&2; exit 2; }
+  [ -d codigos-fontes/capitulos ] && [ -d codigos-fontes/apendices ] && [ -f codigos-fontes/index.qmd ] || { echo "capítulos, apêndices ou prefácio não encontrados em codigos-fontes/" >&2; exit 2; }
   set -- codigos-fontes/capitulos/*.qmd codigos-fontes/apendices/*.qmd codigos-fontes/index.qmd
 fi
 
@@ -30,6 +30,7 @@ for arq in "$@"; do
     {
       l = $0
       gsub(/`[^`]*`/, "", l)
+      gsub(/<!--([^-]|-[^-])*-->/, "", l)
       if (pendente && l ~ /^[ \t]*([0-9]+|[A-D]([ .,;:)]|$))/) { printf "%s:%d: número digitado na linha de baixo da palavra; use a referência cruzada\n", arq, NR; achou = 1 }
       pendente = (l ~ /(^|[^A-Za-z])((C|c)ap(í|Í|i)tulos?|(A|a)p(ê|Ê|e)ndices?)[ \t]*$/)
       if (l ~ /^#+[ \t].*@(sec|apx|tbl|fig)-/) { printf "%s:%d: referência em título; os marcadores do PDF perdem o número\n", arq, NR; achou = 1 }

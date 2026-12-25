@@ -22,6 +22,10 @@ confere "$(roda 'A lista está no apêndice B.')" 1 "letra de apêndice digitada
 confere "$(roda 'Os capítulos [-@sec-a] e 9 tratam disso.')" 1 "número depois de uma referência na mesma lista"
 confere "$(roda 'Como vimos no capítulo' '3, a regra vale.')" 1 "número na linha de baixo da palavra"
 confere "$(roda '## Volta ao [-@sec-a]')" 1 "referência em título"
+for tipo in apx tbl fig; do confere "$(roda "## Volta ao [-@$tipo-a]")" 1 "referência $tipo em título"; done
+for ligacao in ', ' ' a ' ' ou ' ' até '; do confere "$(roda "Os capítulos [-@sec-a]${ligacao}9 tratam disso.")" 1 "número depois de referência, com '$ligacao'"; done
+for coluna in Capítulo Capítulos; do confere "$(roda "| Marco | $coluna |" '| --- | --- |' '| Surge | 3 |')" 1 "número na coluna $coluna"; done
+confere "$(roda 'Texto <!-- ver o capítulo 3 --> aqui.')" 0 "comentário HTML fica de fora"
 confere "$(roda '| Marco | Cap. |' '| --- | --- |' '| Surge | 3 |')" 1 "número em coluna de capítulo"
 
 # o caso parecido que não pode pegar
@@ -41,6 +45,10 @@ rm "$livro/codigos-fontes/apendices/a.qmd"
 printf 'Veja o capítulo 3.\n' >>"$livro/codigos-fontes/index.qmd"
 confere "$(cd "$livro" && sh "$script" >/dev/null 2>&1; echo $?)" 1 "sem argumento, lê o prefácio"
 confere "$(cd "$tmp" && sh "$script" >/dev/null 2>&1; echo $?)" 2 "fora da raiz de um livro é erro"
+for falta in capitulos apendices index.qmd; do
+  rm -rf "$tmp/incompleto"; cp -R "$livro" "$tmp/incompleto"; rm -rf "$tmp/incompleto/codigos-fontes/$falta"; printf '# P\n' >"$tmp/incompleto/codigos-fontes/outro.qmd"
+  confere "$(cd "$tmp/incompleto" && sh "$script" >/dev/null 2>&1; echo $?)" 2 "livro sem $falta é erro de estrutura"
+done
 confere "$(sh "$script" "$tmp/nao-existe.qmd" >/dev/null 2>&1; echo $?)" 2 "arquivo pedido que não existe é erro"
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi

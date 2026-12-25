@@ -47,6 +47,8 @@ confere "$([ -f "$livro/figuras/fluxo.png" ] && echo sim || echo nao)" sim "o PN
 confere "$(grep -c "$(printf 'fonte de mentira' | base64)" "$FALSO_SVG")" 1 "a fonte entra no SVG exportado"
 confere "$(grep -c 'viewBox="0 0 1000 1000"' "$FALSO_SVG")" 1 "a figura vai num quadrado do maior lado"
 confere "$(cat "$tmp/corte")" "700 1000" "o corte volta ao tamanho da figura"
+confere "$(grep -c '<svg x="0" y="150" width="1000" height="700"' "$FALSO_SVG")" 1 "a figura fica no centro do quadrado"
+confere "$(grep -c 'fill="#FFFFFF"/>' "$FALSO_SVG")" 1 "o fundo é branco"
 confere "$(cmp -s "$livro/figuras/fluxo.svg" "$tmp/original.svg" && echo igual || echo diferente)" igual "o SVG da pasta não muda"
 
 mv "$livro/capa/fontes/Inter.ttf" "$tmp/outra.ttf"
@@ -65,6 +67,8 @@ figura sem-marca 1000 700 abc
 confere "$(roda "$livro/figuras" sem-marca)" 1 "sem a marca da fonte"
 printf '<svg>\n@@FONTE_SANS@@\n</svg>\n' >"$livro/figuras/sem-tamanho.svg"
 confere "$(roda "$livro/figuras" sem-tamanho)" 1 "primeira linha sem tamanho"
+printf '<svg width="1000" height="700">\n@@FONTE_SANS@@\n</svg>\n' >"$livro/figuras/sem-viewbox.svg"
+confere "$(roda "$livro/figuras" sem-viewbox)" 1 "primeira linha fora do formato"
 confere "$(SEM_IMAGEM=1 roda "$livro/figuras" fluxo)" 1 "sem a imagem do Quick Look o script falha"
 confere "$(roda)" 1 "sem argumento mostra o uso"
 

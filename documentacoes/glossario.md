@@ -15,7 +15,7 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Esforço de raciocínio | Quanto o modelo de linguagem pensa antes de responder (Baixo, Médio, Alto, Extra, Máximo); campo da tarefa, ao lado do modelo sugerido | effort, esforço (esse é o tamanho do trabalho) |
 | Esforço | Campo da tarefa que mede o tamanho do trabalho (Alto, Médio, Baixo), e não quanto o modelo de linguagem pensa | complexidade |
 | Plugin | Pacote do Claude Code com skills, agentes, hooks e comandos; aqui, o `base` | extensão |
-| Conferência de texto | Script `conferir-*.sh` do repositório central que confere um livro contra o `PADROES.md` e o glossário (termos, aspas, versões, fontes, citações, siglas, apêndices, status). Roda na raiz do livro, sem argumento, pelo job `conferencias`; não é regra de arquitetura nem teste unitário | verificação de texto, lint do livro |
+| Conferência de texto | Script `conferir-*.sh` do repositório central que confere um livro contra o `PADROES.md` e o glossário (termos, aspas, versões, fontes, citações, siglas, apêndices, referências cruzadas, status). Roda na raiz do livro, sem argumento, pelo job `conferencias`; não é regra de arquitetura nem teste unitário | verificação de texto, lint do livro |
 | Executor | Script `executar-*.sh` do repositório central que roda um tipo de teste de livro (ou todos) e devolve 0 se passou, 1 se algo reprovou | runner |
 | Skill | Instrução em `SKILL.md` que o agente segue para um tipo de trabalho | prompt, receita |
 | Agente | Subagente do Claude Code com contexto próprio, em `agents/` | bot |
