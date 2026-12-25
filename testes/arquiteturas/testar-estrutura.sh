@@ -1180,10 +1180,8 @@ faltou=""
 linha=$(awk '$0 == "## Nomes e textos" { d = 1; next } /^## / { d = 0 } d' PADROES.md | grep -F -- 'Exceção ou dispensa nova') || linha=""
 # shellcheck disable=SC2016 # crases do Markdown
 for frase in \
-  'Exceção ou dispensa nova, ou alargada, numa regra é procurada nos outros textos que dizem a mesma regra (`PADROES.md`, skills, agentes, modelos e testes)' \
-  'o texto que ela contradiz é ajustado no mesmo PR' \
-  'Como conferir: o `revisor-de-codigo` busca no repositório as palavras da regra de cada exceção ou dispensa nova ou alargada do diff' \
-  'a busca não vê o texto que diz a mesma regra com outras palavras'; do
+  'Exceção ou dispensa nova, ou alargada, numa regra é procurada no repositório inteiro, nos outros textos que dizem a mesma regra (como `PADROES.md`, skills, agentes, modelos de repositório, testes, README, glossário, diagramas e registros de decisão), e o texto que ela contradiz é ajustado no mesmo PR:' \
+  'Como conferir: para cada exceção ou dispensa que o diff cria ou alarga, o `revisor-de-codigo` busca no repositório as palavras da regra; a busca não vê o texto que diz a mesma regra com outras palavras.'; do
   printf '%s\n' "$linha" | grep -qF -- "$frase" || faltou="$faltou ($frase)"
 done
 if [ -z "$faltou" ]; then ok "PADROES.md manda conferir a exceção nova contra os outros textos da regra"; else falha "regra da exceção nova ausente:$faltou"; fi
