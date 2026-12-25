@@ -160,7 +160,8 @@ for regra in 02-chaves 03-capitulos 06-figuras; do
 done
 # livro novo e vazio: as conferências que o livro.yml liga passam, e cada uma das outras quatro ainda não
 # shellcheck disable=SC2086 # os nomes vêm separados por espaço, como no workflow
-confere "$(sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$saida/livro/quarto" $ligadas >"$saida/livro-novo.out" 2>&1; echo $?)" 0 "livro/quarto: as conferências ligadas passam no livro novo"
+s=0; sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$saida/livro/quarto" $ligadas >"$saida/livro-novo.out" 2>&1 || s=$?
+confere "$s" 0 "livro/quarto: as conferências ligadas passam no livro novo"
 confere "$(grep -c '^== conferir-' "$saida/livro-novo.out")" 6 "livro/quarto: as seis conferências ligadas rodaram de fato"
 for desligada in citacoes status glossario apendices; do
   confere "$(sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$saida/livro/quarto" "$desligada" >/dev/null 2>&1 && echo passa || echo reprova)" reprova "livro/quarto: $desligada ainda não passa no livro novo, e por isso nasce desligada"
@@ -176,7 +177,8 @@ printf '#!/bin/sh\nwhile [ $# -gt 1 ]; do case $1 in -o) s=$2; shift ;; esac; sh
 printf '#!/bin/sh\nwhile [ $# -gt 0 ]; do case $1 in --out) cp "$e" "$2"; shift ;; -c) shift 2 ;; *) e=$1 ;; esac; shift; done\n' >"$saida/falsos/sips"
 }
 chmod +x "$saida/falsos/qlmanage" "$saida/falsos/sips"
-confere "$(PATH="$saida/falsos:$PATH" sh "$raiz/codigos-fontes/testes-de-livro/gerar-figura.sh" "$saida/livro-figura/codigos-fontes/figuras" busca-binaria >/dev/null 2>&1; echo $?)" 0 "livro/quarto: a figura de exemplo é aceita pelo gerar-figura.sh do central"
+s=0; PATH="$saida/falsos:$PATH" sh "$raiz/codigos-fontes/testes-de-livro/gerar-figura.sh" "$saida/livro-figura/codigos-fontes/figuras" busca-binaria >/dev/null 2>&1 || s=$?
+confere "$s" 0 "livro/quarto: a figura de exemplo é aceita pelo gerar-figura.sh do central"
 # quem segue à risca o "quando ligar" do PADROES.md vê a conferência passar
 cp -R "$saida/livro/quarto" "$saida/livro-crescido"
 cresce="$saida/livro-crescido"

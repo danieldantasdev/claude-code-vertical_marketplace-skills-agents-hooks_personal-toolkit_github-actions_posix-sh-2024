@@ -573,10 +573,10 @@ passos=$(sed -n '/^## Passos/,/^## Regras/p' "$tarefa")
 printf '%s\n' "$passos" | grep -qF 'com o modelo sugerido, o esforço de raciocínio e o motivo, e esperar a confirmação' || faltou="$faltou (confirmação na github-criar-tarefa)"
 # shellcheck disable=SC2016 # variáveis do comando documentado, não deste script
 printf '%s\n' "$passos" | grep -qF -- '--modelo-sugerido "$modelo" --raciocinio "$raciocinio" --motivo "$motivo"' || faltou="$faltou (comando na github-criar-tarefa)"
-propor=$(sed -n '/^## 3\. Propor as tarefas/,/^## 4\. /p' "$spec")
+propor=$(sed -n '/^## [0-9]*\. Propor as tarefas/,/^## [0-9]*\. /p' "$spec")
 # shellcheck disable=SC2016 # crases do Markdown
 printf '%s\n' "$propor" | grep -qF 'pela tabela de "Modelo sugerido e esforço de raciocínio" da skill `github-criar-tarefa`' || faltou="$faltou (citação da tabela na github-criar-spec)"
-criar=$(sed -n '/^## 4\. Criar as tarefas/,/^## Num livro/p' "$spec")
+criar=$(sed -n '/^## [0-9]*\. Criar as tarefas/,/^## Num livro/p' "$spec")
 printf '%s\n' "$criar" | grep -qF 'o modelo sugerido e o esforço de raciocínio confirmados na lista (no campo e no descritivo)' || faltou="$faltou (gravação na github-criar-spec)"
 printf '%s\n' "$criar" | grep -qF 'Partir do corpo que está no GitHub' || faltou="$faltou (corpo da issue-mãe na github-criar-spec)"
 outras=$(grep -rlE '\| (Fable|Opus|Sonnet|Haiku) \| (Baixo|Médio|Alto|Extra|Máximo) \|$' $base README.md documentacoes | grep -vxF "$tarefa" || true)
@@ -590,7 +590,7 @@ mesclar=$base/skills/github-mesclar-pr/SKILL.md
 passo=$(sed -n '/^[0-9]*\. \*\*Revisão de código\*\*, obrigatória/,/^[0-9]*\. \*\*Confirmar\*\*/p' "$criar")
 printf '%s\n' "$passo" | grep -q '^[0-9]*\. \*\*Confirmar' || faltou="$faltou (passo Revisão de código antes de Confirmar)"
 # shellcheck disable=SC2016 # crases do Markdown
-for frase in '9. **Revisão de código**, obrigatória, sem esperar pedido e com tudo em commit' 'é corrigido na branch ou justificado no PR; o que bloqueia só fica sem correção com o sim do usuário' 'As correções entram em commit' 'a cada novo commit no PR aberto' 'o diff inteiro só acerta a escrita (erro de digitação, acento, formatação), sem mudar o que o texto afirma nem o que alguém executa' 'Nome, número, data, conta, fórmula, comando, código, configuração e instrução que um agente segue nunca são mudança mínima. Na dúvida, não é.' 'só ele dispensa a revisão' 'o último commit que o agente leu (não o das correções) e o destino dos achados, ou a dispensa com o motivo. Sem um dos dois, não abrir o PR.'; do
+for frase in '**Revisão de código**, obrigatória, sem esperar pedido e com tudo em commit' 'é corrigido na branch ou justificado no PR; o que bloqueia só fica sem correção com o sim do usuário' 'As correções entram em commit' 'a cada novo commit no PR aberto' 'o diff inteiro só acerta a escrita (erro de digitação, acento, formatação), sem mudar o que o texto afirma nem o que alguém executa' 'Nome, número, data, conta, fórmula, comando, código, configuração e instrução que um agente segue nunca são mudança mínima. Na dúvida, não é.' 'só ele dispensa a revisão' 'o último commit que o agente leu (não o das correções) e o destino dos achados, ou a dispensa com o motivo. Sem um dos dois, não abrir o PR.'; do
   printf '%s\n' "$passo" | grep -qF "$frase" || faltou="$faltou (github-criar-pr: $frase)"
 done
 passo=$(sed -n '/^## Revisão de código$/,/^## Antes de mesclar$/p' "$mesclar")
@@ -642,6 +642,7 @@ chamadas=$(sh codigos-fontes/workflows/conferir-chamadas.sh . 2>&1) || faltou="$
 [ -f testes/unitarios/testar-usos-contar.sh ] || faltou="$faltou (teste do usos-contar)"
 trecho() { sed -n "/$2/,/$3/p" "$base/skills/$1/SKILL.md"; }
 exige() { # skill, começo e fim do trecho e a frase que ele precisa ter
+  [ "$(grep -c "$2" "$base/skills/$1/SKILL.md")" -eq 1 ] || faltou="$faltou ($1: o começo $2 não casa com uma linha só)"
   trecho "$1" "$2" "$3" | grep -qF -- "$4" || faltou="$faltou ($1: $4)"
 }
 # shellcheck disable=SC2016 # crases do Markdown
@@ -904,7 +905,7 @@ for frase in '| confere | você refez a conta e deu o mesmo; o passo decorre' '|
   printf '%s\n' "$marcar" | grep -qF -- "$frase" || faltou="$faltou (marca: $frase)"
 done
 # shellcheck disable=SC2016 # crases do Markdown
-for frase in 'A soma das marcas é igual ao total' '**Não conferido:**' '2. **Não confere:**' '4. **Confere:**' 'A lista fica inteira' '**O que não foi olhado:** as linhas que ficaram para o `verificador-de-fatos`' 'Nunca apresente uma verificação parcial como completa' 'você refez, ou só leu e achou certo?'; do
+for frase in 'A soma das marcas é igual ao total' '**Não conferido:**' '**Não confere:**' '**Confere:**' 'A lista fica inteira' '**O que não foi olhado:** as linhas que ficaram para o `verificador-de-fatos`' 'Nunca apresente uma verificação parcial como completa' 'você refez, ou só leu e achou certo?'; do
   printf '%s\n' "$relatorio" | grep -qF -- "$frase" || faltou="$faltou (relatório: $frase)"
 done
 # shellcheck disable=SC2016 # crases do Markdown
@@ -1082,17 +1083,21 @@ for frase in 'issue-ligar-mae --listar' 'perguntar se a tarefa nova é sub-issue
 done
 if [ -z "$faltou" ]; then ok "a github-criar-tarefa liga a tarefa nova à issue-mãe aberta"; else falha "tarefa nova e issue-mãe:$faltou"; fi
 
-# 59. Com set -e ativo, o código de saída é guardado na mesma linha do comando: com $? na linha seguinte, o comando que falha derruba o teste antes de ele dizer o que falhou
-achados=$(for arquivo in $(git ls-files 'testes/*.sh'); do
-  awk -v f="$arquivo" '/^set -[a-z]*e/ { e = 1 } /^[[:space:]]*set \+e/ { e = 0 } /^[[:space:]]*set -e/ { e = 1 } e && /(^|;)[[:space:]]*confere "?\$\?/ { print f ":" NR }' "$arquivo"
-done)
-if [ -z "$achados" ]; then ok "nenhum teste com set -e lê o código de saída na linha seguinte"; else falha "confere \$? com set -e (guarde com: s=0; comando || s=\$?): $(printf '%s' "$achados" | tr '\n' ' ')"; fi
+# 59. Teste com set -e guarda o código de saída na mesma linha do comando, e teste acha o passo de uma skill pelo nome, e não pelo número (conferir-codigo-de-saida-e-passos.sh, com teste próprio)
+set --
+for arquivo in $(git ls-files 'testes/*.sh'); do
+  # o teste do próprio conferidor traz as formas de propósito, nos arquivos de mentira
+  case "$arquivo" in */testar-conferir-codigo-de-saida-e-passos.sh) ;; *) set -- "$@" "$arquivo" ;; esac
+done
+codigo=0
+sh codigos-fontes/workflows/conferir-codigo-de-saida-e-passos.sh "$@" || codigo=$?
+case "$codigo" in
+  0) ok "nenhum teste lê o \$? solto com set -e nem acha passo pelo número" ;;
+  1) falha "há teste com \$? solto com set -e ou com passo achado pelo número (a lista está acima)" ;;
+  *) falha "conferir-codigo-de-saida-e-passos.sh falhou (saída $codigo)" ;;
+esac
 
-# 60. Teste acha o passo de uma skill pelo nome, e não pelo número, que muda quando um passo entra no meio
-achados=$(git ls-files 'testes/*.sh' | xargs grep -nE '\^[0-9]+\\\. ' | cut -d: -f1,2)
-if [ -z "$achados" ]; then ok "nenhum teste acha passo de skill pelo número"; else falha "passo de skill achado pelo número (use ^[0-9]*\\. e o nome): $(printf '%s' "$achados" | tr '\n' ' ')"; fi
-
-# 61. As regras das retrospectivas da v2.36.0 e da v2.36.2 estão no PADROES.md, cada uma com o modo de conferir
+# 60. As regras das retrospectivas da v2.36.0 e da v2.36.2 estão no PADROES.md, cada uma com o modo de conferir
 faltou=""
 # regra SEÇÃO TRECHO: a seção tem a linha com o trecho, e a mesma linha diz como conferir
 regra() {
