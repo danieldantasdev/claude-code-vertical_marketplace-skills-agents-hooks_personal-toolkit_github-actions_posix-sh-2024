@@ -2,13 +2,18 @@
 # Procura nos capítulos, nos apêndices, no prefácio, em documentacoes/ e em codigos-fontes/capa/ os termos que a coluna "Evitar" do glossário manda não usar.
 # Uso: conferir-termos.sh [glossário] [pasta] [capítulos-com-aviso] [termos-ignorados]
 # Achado em capítulo falha (status 1), salvo capítulo da lista "com aviso", que só avisa.
-# Termo de "Evitar" com condição entre parênteses fica de fora, e o revisor confere.
+# As aspas em volta do item inteiro, no glossário, não fazem parte do termo.
+# Termo de "Evitar" com condição entre parênteses, sem vírgula dentro deles, fica de fora, e o revisor confere. A condição sem
+# parênteses ("NET" sem o ponto) não é reconhecida: o item inteiro vira o termo, que não aparece em texto nenhum, e nada avisa.
+# O ponto colado antes do termo faz parte da palavra (.NET Standard não é NET Standard). Por isso não vê o termo logo depois de um ponto sem espaço, nem de reticências.
+# Também não vê o termo que o texto traz entre aspas curvas.
 # O termo estrangeiro em itálico (*termo*) é a forma permitida na primeira ocorrência, e por isso o texto entre asteriscos não é conferido.
 # Sem a pasta como argumento, lê os capítulos, os apêndices (menos o C, que cita de propósito os termos a evitar), o
 # prefácio (index.qmd) e os arquivos .md, .env e .svg de documentacoes/ (menos o glossário, que lista os termos) e de
 # codigos-fontes/capa/ (no .svg, a linha de mais de 2000 bytes, como a gravura embutida em base64, não é lida).
 # Com a pasta como argumento, lê só os .qmd dela. Não vê a forma errada que o glossário não lista.
-# A lista de ignorados guarda o termo que também é palavra comum do português; um por linha.
+# Termo a evitar que também é palavra comum do português: se só um dos sentidos se evita, a condição vai entre parênteses
+# no glossário ("tema" (só para a cor)); se o termo não deve ser conferido, vai na lista de ignorados, um por linha e sem aspas.
 
 glossario=${1:-documentacoes/glossario.md}
 pasta=$2
@@ -28,6 +33,7 @@ awk -F'|' '
     n = split($4, itens, ",")
     for (i = 1; i <= n; i++) {
       t = itens[i]; gsub(/^ +| +$/, "", t)
+      if (t ~ /^("|“).*("|”)$/) { sub(/^("|“)/, "", t); sub(/("|”)$/, "", t) }
       if (t != "" && t !~ /[()]/) print t
     }
   }
@@ -68,7 +74,7 @@ for arquivo in "$@"; do
       while ((pos = index(resto, termo)) > 0) {
         antes = (pos + deslocamento > 1) ? substr(texto, pos + deslocamento - 1, 1) : ""
         depois = substr(texto, pos + deslocamento + length(termo), 1)
-        if (!letra(antes) && !letra(depois)) return 1
+        if (antes != "." && !letra(antes) && !letra(depois)) return 1
         deslocamento += pos; resto = substr(resto, pos + 1)
       }
       return 0

@@ -218,4 +218,40 @@ contem "acusa \"não lidos\"" "$saida" '01.qmd:5: termo a evitar "não lidos" [e
 contem "acusa \"fonte lida\"" "$saida" '01.qmd:4: termo a evitar "fonte lida" [erro]'
 case "$saida" in *02.qmd*) echo "FALHOU: forma nova de consultada passa"; falhas=$((falhas + 1)) ;; *) echo "ok: forma nova de consultada passa" ;; esac
 
+# Item da coluna Evitar escrito entre aspas, retas ou curvas, vale sem elas; a condição entre parênteses continua de fora.
+cat >"$tmp/glossario-aspas.md" <<'GLO'
+| Termo | O que é | Evitar |
+| --- | --- | --- |
+| Hot Reload | Troca de código em execução | "recarga a quente", “recarga rápida”, Nuget |
+| cor do volume | A cor da capa | "tema" (só para a cor) |
+| foo | Item com aspas só numa ponta | a palavra "foo", "bar" sem qualificar |
+GLO
+mkdir "$tmp/cap-aspas"
+printf '%s\n' '# Capítulo' 'A recarga a quente ajuda.' 'Diz "recarga a quente" entre aspas.' 'A recarga rápida também.' 'O Nuget sem aspas.' 'O tema do capítulo.' 'Usa a palavra "foo bar" aqui.' 'O bar" sem qualificar.' >"$tmp/cap-aspas/01.qmd"
+saida=$(sh "$script" "$tmp/glossario-aspas.md" "$tmp/cap-aspas" "$tmp/vazio.txt" "$tmp/vazio.txt"); status=$?
+verificar "termo escrito entre aspas no glossário falha" 1 "$status"
+contem "acusa o termo de aspas retas no texto sem aspas" "$saida" '01.qmd:2: termo a evitar "recarga a quente" [erro]'
+contem "acusa o termo de aspas retas no texto com aspas" "$saida" '01.qmd:3: termo a evitar "recarga a quente" [erro]'
+contem "acusa o termo de aspas curvas" "$saida" '01.qmd:4: termo a evitar "recarga rápida" [erro]'
+contem "acusa o termo sem aspas ao lado dos com aspas" "$saida" '01.qmd:5: termo a evitar "Nuget" [erro]'
+case "$saida" in *01.qmd:6*) echo "FALHOU: termo entre aspas com condição fica de fora"; falhas=$((falhas + 1)) ;; *) echo "ok: termo entre aspas com condição fica de fora" ;; esac
+printf '%s\n' 'recarga a quente' 'recarga rápida' 'Nuget' >"$tmp/ignorados-aspas.txt"
+sh "$script" "$tmp/glossario-aspas.md" "$tmp/cap-aspas" "$tmp/vazio.txt" "$tmp/ignorados-aspas.txt" >/dev/null; status=$?
+verificar "termo entre aspas no glossário é ignorado pela lista sem aspas" 0 "$status"
+
+case "$saida" in *01.qmd:7*|*01.qmd:8*) echo "FALHOU: aspas em só uma ponta do item ficam nele"; falhas=$((falhas + 1)) ;; *) echo "ok: aspas em só uma ponta do item ficam nele" ;; esac
+
+# O ponto colado antes do termo faz parte da palavra (.NET Standard); o ponto depois dele é fim de frase.
+cat >"$tmp/glossario-ponto.md" <<'GLO'
+| Termo | O que é | Evitar |
+| --- | --- | --- |
+| .NET Standard | A especificação comum | "NET Standard" |
+GLO
+mkdir "$tmp/cap-ponto"
+printf '%s\n' '# Capítulo' 'O .NET Standard passa.' 'O NET Standard solto.' 'Fim de frase com NET Standard.' 'Fim. NET Standard começa a frase.' 'O .NET Standard e o NET Standard na mesma linha.' >"$tmp/cap-ponto/01.qmd"
+saida=$(sh "$script" "$tmp/glossario-ponto.md" "$tmp/cap-ponto" "$tmp/vazio.txt" "$tmp/vazio.txt"); status=$?
+verificar "termo que é pedaço de outro falha só quando está solto" 1 "$status"
+for linha in 3 4 5 6; do contem "acusa o termo solto da linha $linha" "$saida" "01.qmd:$linha: termo a evitar \"NET Standard\" [erro]"; done
+case "$saida" in *01.qmd:2:*) echo "FALHOU: .NET Standard não casa com NET Standard"; falhas=$((falhas + 1)) ;; *) echo "ok: .NET Standard não casa com NET Standard" ;; esac
+
 [ "$falhas" -eq 0 ] && echo "todos os testes passaram" || { echo "$falhas falha(s)"; exit 1; }
