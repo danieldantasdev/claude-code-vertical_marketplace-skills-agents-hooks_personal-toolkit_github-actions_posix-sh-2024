@@ -12,7 +12,7 @@ trap 'rm -rf "$tmp"' EXIT
 falhas=0
 
 # o primeiro bloco sh do passo que fecha a versão
-sed -n '/^7\. \*\*Fechar a versão no último PR/,/^## /p' "$skill" |
+sed -n '/^[0-9]*\. \*\*Fechar a versão no último PR/,/^## /p' "$skill" |
   awk '/^ *```sh$/ { dentro = 1; next } /^ *```$/ { if (dentro) exit } dentro' >"$tmp/bloco.sh"
 grep -q 'closingIssuesReferences' "$tmp/bloco.sh" || { echo "FALHA bloco do último PR não encontrado na skill"; exit 1; }
 

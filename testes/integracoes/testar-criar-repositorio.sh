@@ -26,8 +26,8 @@ for tipo in comum backend/dotnet frontend/node livro/quarto; do
   destino="$saida/$tipo"
   if [ "$tipo" = comum ]; then opcao_tipo=""; else opcao_tipo="--tipo $tipo"; fi
   # shellcheck disable=SC2086 # opcao_tipo vazio some de propósito
-  sh "$script" --nome "teste_$(printf %s "$tipo" | tr / -)" --descricao "teste" $opcao_tipo --destino "$destino" --visibilidade privado --simular >/dev/null 2>&1
-  confere $? 0 "$tipo: simulação roda"
+  sh "$script" --nome "teste_$(printf %s "$tipo" | tr / -)" --descricao "teste" $opcao_tipo --destino "$destino" --visibilidade privado --simular >/dev/null 2>&1 && s=0 || s=$?
+  confere "$s" 0 "$tipo: simulação roda"
 
   for item in codigos-fontes documentacoes/registros-de-decisao-de-arquitetura/README.md \
     documentacoes/glossario.md PADROES.md \
@@ -298,8 +298,8 @@ for tipo in comum backend/dotnet frontend/node livro/quarto; do
   corpo="$saida/corpo-$arquivo.md"
   # shellcheck disable=SC2086 # opcao_tipo vazio some de propósito
   FAKE_CORPO="$corpo" PATH="$fake:$PATH" sh "$script" --nome "teste_real_$arquivo" --descricao teste $opcao_tipo --projeto 1 \
-    --destino "$saida/real-$arquivo" --visibilidade privado >"$saida/real-$arquivo.out" 2>&1
-  confere $? 0 "$tipo: criação com gh simulado roda"
+    --destino "$saida/real-$arquivo" --visibilidade privado >"$saida/real-$arquivo.out" 2>&1 && s=0 || s=$?
+  confere "$s" 0 "$tipo: criação com gh simulado roda"
   confere "$(grep -c '^- \[ \] ' "$corpo")" "$esperado" "$tipo: a tarefa inicial traz a lista do que mudar (comum, tipo e conferência final)"
   confere "$(grep -c '^  - ' "$saida/real-$arquivo.out")" "$esperado" "$tipo: o fim da criação mostra a mesma lista"
   if [ "$arquivo" = livro-quarto ]; then aviso_esperado=1; else aviso_esperado=0; fi
@@ -350,8 +350,8 @@ printf '# subpasta\n' >"$saida/conteudo com espaço/so-em-subpasta/docs/README.m
 mkdir -p "$saida/conteudo com espaço/readme-minusculo"; printf '# minúsculo\n' >"$saida/conteudo com espaço/readme-minusculo/readme.md"
 for caso in com-readme readme-minusculo sem-readme so-em-subpasta; do
   FAKE_CORPO="$saida/corpo-$caso.md" PATH="$fake:$PATH" sh "$script" --nome "teste_conteudo_$caso" --descricao teste --projeto 1 \
-    --conteudo "$saida/conteudo com espaço/$caso" --destino "$saida/conteudo-$caso" --visibilidade privado >"$saida/conteudo-$caso.out" 2>&1
-  confere $? 0 "conteúdo $caso: criação roda"
+    --conteudo "$saida/conteudo com espaço/$caso" --destino "$saida/conteudo-$caso" --visibilidade privado >"$saida/conteudo-$caso.out" 2>&1 && s=0 || s=$?
+  confere "$s" 0 "conteúdo $caso: criação roda"
 done
 confere "$(grep -c 'aviso: o README.md do conteúdo ficou dentro de codigos-fontes/' "$saida/conteudo-com-readme.out")" 1 "conteúdo com README.md: o script avisa onde ele caiu"
 confere "$(grep -c 'aviso: o README.md do conteúdo ficou dentro de codigos-fontes/' "$saida/conteudo-readme-minusculo.out")" 1 "conteúdo com readme.md em minúsculas: o script avisa"
@@ -368,8 +368,8 @@ if command -v zip >/dev/null 2>&1; then
   (cd "$zips/a" && zip -q -r "$zips/com-pasta.zip" proj); (cd "$zips/b" && zip -q -r "$zips/sem-readme.zip" proj); (cd "$zips/c" && zip -q -r "$zips/na-raiz.zip" README.md)
   for caso in com-pasta sem-readme na-raiz; do
     FAKE_CORPO="$saida/corpo-zip-$caso.md" PATH="$fake:$PATH" sh "$script" --nome "teste_zip_$caso" --descricao teste --projeto 1 \
-      --conteudo "$zips/$caso.zip" --destino "$saida/zip-$caso" --visibilidade privado >"$saida/zip-$caso.out" 2>&1
-    confere $? 0 "conteúdo .zip $caso: criação roda"
+      --conteudo "$zips/$caso.zip" --destino "$saida/zip-$caso" --visibilidade privado >"$saida/zip-$caso.out" 2>&1 && s=0 || s=$?
+    confere "$s" 0 "conteúdo .zip $caso: criação roda"
   done
   for caso in com-pasta na-raiz; do
     confere "$(grep -c 'aviso: o README.md do conteúdo ficou dentro de codigos-fontes/' "$saida/zip-$caso.out")$(grep -c 'Decidir qual .README.md. fica na raiz' "$saida/corpo-zip-$caso.md")" 11 "conteúdo .zip $caso: aviso e item na tarefa"

@@ -8,6 +8,9 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 - A `github-criar-pr` ganha o passo "Itens da tarefa": antes de abrir o PR, cada item do "O que fazer" e do "Critério de pronto" é conferido contra o diff. O que faltar é feito na branch ou levado ao usuário, e o PR diz o que foi resolvido sem mudar arquivo, com o que foi conferido, e o que só se confere depois de aberto. Os modelos de PR trazem o lugar para isso, e a `github-mesclar-pr` o lê antes do merge.
 - A `github-criar-tarefa` procura as issues-mãe abertas e pergunta se a tarefa nova é sub-issue de uma delas. Com o sim, o comando novo `issue-ligar-mae` liga as duas, põe o item na lista da issue-mãe, confere o que gravou e avisa do PR aberto que a fecharia antes da tarefa nova.
 
+### Alterado
+- O `PADROES.md` ganha cinco regras, cada uma com o modo de conferir: repetição de revisão em skill ou agente diz quando para; toda condição "ligar quando X" tem um teste; o modelo de repositório só passa ao workflow do central uma entrada que a tag principal já tenha, ou o PR diz que o repositório novo espera a versão; teste com `set -e` guarda o código de saída na mesma linha do comando; e teste acha o passo de uma skill pelo nome, e não pelo número. As duas últimas viram regras de arquitetura, e os testes que não as cumpriam foram ajustados.
+
 ### Corrigido
 - Fechar uma versão atualiza também o número do plugin: a `github-mesclar-pr` o põe no `plugin.json` e no `marketplace.json`, no repositório que tem os dois. O CI deste repositório reprova o PR em que ele não é o da última versão fechada no CHANGELOG (`conferir-versao-do-plugin.sh`); antes, só conferia se os números do plugin eram iguais entre si.
 
