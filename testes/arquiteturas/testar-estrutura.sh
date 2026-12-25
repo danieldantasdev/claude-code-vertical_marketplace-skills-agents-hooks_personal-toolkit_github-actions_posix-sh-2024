@@ -1070,14 +1070,14 @@ for arquivo in .github/pull_request_template.md $base/modelos/comum/.github/pull
 done
 if [ -z "$faltou" ]; then ok "a github-criar-pr confere os itens da tarefa antes de abrir o PR"; else falha "itens da tarefa antes do PR:$faltou"; fi
 
-# 58. A github-criar-tarefa procura a issue-mãe aberta antes da confirmação, pergunta se a tarefa nova é sub-issue dela e, com o sim, liga as duas depois de criar; a github-criar-spec, que já liga as suas, fica de fora (os comandos são testados em testar-ligar-tarefa-a-mae.sh)
+# 58. A github-criar-tarefa procura a issue-mãe aberta antes da confirmação, pergunta se a tarefa nova é sub-issue dela e, com o sim, liga as duas depois de criar; a github-criar-spec, que já liga as suas, fica de fora (o comando é testado em testar-issue-ligar-mae.sh)
 faltou=""
 tarefa=$base/skills/github-criar-tarefa/SKILL.md
 passos=$(sed -n '/^## Passos$/,/^## Regras$/p' "$tarefa")
 ordem=$(printf '%s\n' "$passos" | grep -oE '^[0-9]+\. \*\*(Procurar a issue-mãe|Mostrar ao usuário|Ligar à issue-mãe)\*\*' | sed 's/^[0-9]*\. //; s/\*//g' | tr '\n' '|')
 [ "$ordem" = 'Procurar a issue-mãe|Mostrar ao usuário|Ligar à issue-mãe|' ] || faltou="$faltou (ordem dos passos: $ordem)"
 # shellcheck disable=SC2016 # crases do Markdown
-for frase in 'perguntar se a tarefa nova é sub-issue dela' 'só o usuário responde' 'não vale como "nenhuma"' 'criadas pela `github-criar-spec` pulam este passo' 'a resposta sobre a issue-mãe' 'só com o sim do usuário' '`Closes #<mãe>`'; do
+for frase in 'issue-ligar-mae --listar' 'perguntar se a tarefa nova é sub-issue dela' 'Só o usuário responde' 'não vale como "nenhuma"' 'criadas pela `github-criar-spec` pulam este passo' 'a resposta sobre a issue-mãe' 'só com o sim do usuário' 'issue-ligar-mae --issue "$url" --mae "$mae"' 'tirar dele o `Closes #<mãe>`' 'volta a `em andamento`'; do
   printf '%s\n' "$passos" | grep -qF -- "$frase" || faltou="$faltou ($frase)"
 done
 if [ -z "$faltou" ]; then ok "a github-criar-tarefa liga a tarefa nova à issue-mãe aberta"; else falha "tarefa nova e issue-mãe:$faltou"; fi

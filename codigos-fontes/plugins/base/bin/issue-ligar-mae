@@ -1,0 +1,102 @@
+#!/bin/sh
+# Lista as issues-mãe abertas do repositório ou liga uma tarefa a uma delas: a tarefa vira sub-issue e
+# entra no fim do "O que fazer" da issue-mãe. Confere no GitHub o que gravou, pode ser rodado de novo sem
+# repetir nada e avisa se um PR aberto fecharia a issue-mãe antes da hora.
+# Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
+# POSIX sh. Requer gh e jq. Só usa a API REST.
+#
+# Uso: issue-ligar-mae --listar
+#      issue-ligar-mae --issue NUMERO|URL --mae NUMERO
+# Saída: 0 com a lista (ou "nenhuma issue-mãe aberta") ou com a ligação conferida; 1 se algo falhou.
+
+set -eu
+erro() { printf 'erro: %s\n' "$1" >&2; exit 1; }
+
+issue=""; mae=""; listar=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --listar) listar=1; shift ;;
+    --issue) [ $# -ge 2 ] || erro "a opção --issue precisa de um valor"; issue=$2; shift 2 ;;
+    --mae) [ $# -ge 2 ] || erro "a opção --mae precisa de um valor"; mae=$2; shift 2 ;;
+    *) erro "opção desconhecida: $1" ;;
+  esac
+done
+for ferramenta in gh jq; do
+  command -v "$ferramenta" >/dev/null 2>&1 || erro "$ferramenta não encontrado"
+done
+
+if [ -n "$listar" ]; then
+  [ -z "$issue$mae" ] || erro "--listar não aceita --issue nem --mae"
+  abertas=$(gh api --paginate "repos/{owner}/{repo}/issues?state=open&per_page=100" 2>/dev/null) ||
+    erro "não consegui ler as tarefas abertas"
+  maes=$(printf '%s' "$abertas" | jq -r '.[]
+    | select((has("pull_request") | not) and (.sub_issues_summary.total // 0) > 0)
+    | "#\(.number) \(.title) (\(.milestone.title // "sem milestone"))"') || erro "não entendi a resposta do GitHub"
+  printf '%s\n' "${maes:-nenhuma issue-mãe aberta}"
+  exit 0
+fi
+
+repo="{owner}/{repo}"
+case "$issue" in
+  https://github.com/*/issues/*)
+    repo=$(printf '%s' "$issue" | sed -E 's#https://github.com/([^/]+/[^/]+)/issues/.*#\1#')
+    issue=$(printf '%s' "$issue" | sed -E 's#.*/issues/([0-9]+).*#\1#') ;;
+esac
+case "$issue" in '' | *[!0-9]*) erro "--issue precisa do número ou da URL da tarefa" ;; esac
+case "$mae" in '' | *[!0-9]*) erro "--mae precisa do número da issue-mãe" ;; esac
+[ "$issue" != "$mae" ] || erro "a tarefa e a issue-mãe são a mesma"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+# número da issue-mãe atual da tarefa, vazio se não houver
+ler_tarefa() { gh api "repos/$repo/issues/$issue" >"$tmp/tarefa" 2>/dev/null || erro "não consegui ler a tarefa #$issue"; }
+mae_atual() { jq -r '(.parent_issue_url // "") | split("/") | last // ""' "$tmp/tarefa"; }
+ler_mae() {
+  gh api "repos/$repo/issues/$mae" >"$tmp/mae" 2>/dev/null || erro "não consegui ler a issue-mãe #$mae"
+  jq -r '.body // "" | gsub("\r"; "") | rtrimstr("\n")' "$tmp/mae" >"$tmp/corpo"
+}
+na_lista() { grep -qE "^[[:space:]]*[-*] \[[ xX]\] #$issue([^0-9]|\$)" "$tmp/corpo"; }
+
+ler_mae
+[ "$(jq -r .state "$tmp/mae")" = open ] || erro "a issue-mãe #$mae não está aberta"
+ler_tarefa
+case "$(mae_atual)" in
+  "$mae") ;;
+  '')
+    gh api -X POST "repos/$repo/issues/$mae/sub_issues" -F sub_issue_id="$(jq -r .id "$tmp/tarefa")" >/dev/null 2>&1 ||
+      erro "não consegui ligar a #$issue à issue-mãe #$mae; nada foi gravado" ;;
+  *) erro "a #$issue já é sub-issue da #$(mae_atual)" ;;
+esac
+
+if ! na_lista; then
+  awk -v n="$issue" '
+    { linha[NR] = $0 }
+    /^## / { dentro = /^## O que fazer/; if (dentro) { fim = NR; tipo = "titulo" }; next }
+    dentro && /^[[:space:]]*[-*] \[[ xX]\]/ { fim = NR; tipo = "item"; next }
+    dentro && tipo == "item" && /^[[:space:]]+[^[:space:]]/ && fim == NR - 1 { fim = NR; next }
+    dentro && tipo != "item" && /[^[:space:]]/ { fim = NR; tipo = "texto" }
+    END {
+      if (NR == 1 && linha[1] == "") NR = 0
+      for (i = 1; i <= NR; i++) {
+        print linha[i]
+        if (i == fim) { if (tipo == "texto") print ""; print "- [ ] #" n }
+      }
+      if (!fim) { if (NR) print ""; print "## O que fazer\n- [ ] #" n }
+    }' "$tmp/corpo" >"$tmp/novo"
+  gh api -X PATCH "repos/$repo/issues/$mae" -F body=@"$tmp/novo" >/dev/null 2>&1 ||
+    erro "a #$issue foi ligada, mas não entrou na lista da issue-mãe #$mae; rode de novo"
+fi
+
+ler_tarefa
+[ "$(mae_atual)" = "$mae" ] || erro "o GitHub não mostra a #$issue como sub-issue da #$mae; rode de novo"
+ler_mae
+na_lista || erro "a #$issue não aparece na lista da issue-mãe #$mae; rode de novo"
+printf '#%s ligada à issue-mãe #%s\n' "$issue" "$mae"
+
+if prs=$(gh api --paginate "repos/$repo/pulls?state=open&per_page=100" 2>/dev/null) &&
+  fecham=$(printf '%s' "$prs" | jq -r --arg mae "$mae" '.[]
+    | select((.body // "") | test("(close[sd]?|fix(e[sd])?|resolve[sd]?):? #" + $mae + "([^0-9]|$)"; "i")) | "#\(.number)"'); then
+  [ -z "$fecham" ] || printf 'aviso: PR aberto que fecharia a issue-mãe: %s\n' "$(printf '%s' "$fecham" | tr '\n' ' ')" >&2
+else
+  echo "aviso: não consegui ver se algum PR aberto fecha a issue-mãe" >&2
+fi
