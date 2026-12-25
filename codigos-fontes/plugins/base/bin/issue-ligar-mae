@@ -48,14 +48,21 @@ case "$mae" in '' | *[!0-9]*) erro "--mae precisa do número da issue-mãe" ;; e
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-# número da issue-mãe atual da tarefa, vazio se não houver
-ler_tarefa() { gh api "repos/$repo/issues/$issue" >"$tmp/tarefa" 2>/dev/null || erro "não consegui ler a tarefa #$issue"; }
+# erro_do_gh MENSAGEM: acrescenta a causa que o gh informou, sem os avisos dele
+erro_do_gh() {
+  causa=$(sed -n 's/^gh: //p' "$tmp/erro" | head -n 1)
+  erro "$1${causa:+ ($causa)}"
+}
+ler_tarefa() { gh api "repos/$repo/issues/$issue" >"$tmp/tarefa" 2>"$tmp/erro" || erro_do_gh "não consegui ler a tarefa #$issue"; }
 mae_atual() { jq -r '(.parent_issue_url // "") | split("/") | last // ""' "$tmp/tarefa"; }
 ler_mae() {
-  gh api "repos/$repo/issues/$mae" >"$tmp/mae" 2>/dev/null || erro "não consegui ler a issue-mãe #$mae"
+  gh api "repos/$repo/issues/$mae" >"$tmp/mae" 2>"$tmp/erro" || erro_do_gh "não consegui ler a issue-mãe #$mae"
   jq -r '.body // "" | gsub("\r"; "") | rtrimstr("\n")' "$tmp/mae" >"$tmp/corpo"
 }
-na_lista() { grep -qE "^[[:space:]]*[-*] \[[ xX]\] #$issue([^0-9]|\$)" "$tmp/corpo"; }
+na_lista() {
+  awk '/^## / { dentro = /^## O que fazer/ } dentro' "$tmp/corpo" |
+    grep -E "^[[:space:]]*[-*] \[[ xX]\] #$issue([^0-9]|\$)" >/dev/null
+}
 
 ler_mae
 [ "$(jq -r .state "$tmp/mae")" = open ] || erro "a issue-mãe #$mae não está aberta"
@@ -63,8 +70,8 @@ ler_tarefa
 case "$(mae_atual)" in
   "$mae") ;;
   '')
-    gh api -X POST "repos/$repo/issues/$mae/sub_issues" -F sub_issue_id="$(jq -r .id "$tmp/tarefa")" >/dev/null 2>&1 ||
-      erro "não consegui ligar a #$issue à issue-mãe #$mae; nada foi gravado" ;;
+    gh api -X POST "repos/$repo/issues/$mae/sub_issues" -F sub_issue_id="$(jq -r .id "$tmp/tarefa")" >/dev/null 2>"$tmp/erro" ||
+      erro_do_gh "não consegui ligar a #$issue à issue-mãe #$mae; rode de novo" ;;
   *) erro "a #$issue já é sub-issue da #$(mae_atual)" ;;
 esac
 
@@ -83,8 +90,8 @@ if ! na_lista; then
       }
       if (!fim) { if (NR) print ""; print "## O que fazer\n- [ ] #" n }
     }' "$tmp/corpo" >"$tmp/novo"
-  gh api -X PATCH "repos/$repo/issues/$mae" -F body=@"$tmp/novo" >/dev/null 2>&1 ||
-    erro "a #$issue foi ligada, mas não entrou na lista da issue-mãe #$mae; rode de novo"
+  gh api -X PATCH "repos/$repo/issues/$mae" -F body=@"$tmp/novo" >/dev/null 2>"$tmp/erro" ||
+    erro_do_gh "a #$issue foi ligada, mas não entrou na lista da issue-mãe #$mae; rode de novo"
 fi
 
 ler_tarefa

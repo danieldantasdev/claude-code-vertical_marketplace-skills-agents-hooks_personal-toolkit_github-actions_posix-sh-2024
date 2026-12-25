@@ -18,7 +18,8 @@ cat >"$tmp/bin/gh" <<'GH'
 #!/bin/sh
 echo "hint: use gh event listen" >&2
 chamada="$*"
-if [ -n "$FALHA" ]; then case $chamada in *"$FALHA"*) exit 1 ;; esac; fi
+case $chamada in *" repos/$REPO/"*) ;; *) printf 'outro repositório: %s\n' "$chamada" >>"$E/inesperadas"; exit 1 ;; esac
+if [ -n "$FALHA" ]; then case $chamada in *"$FALHA"*) echo "gh: Forbidden (HTTP 403)" >&2; exit 1 ;; esac; fi
 [ "$1" = --paginate ] && shift
 pai=null; [ -s "$E/pai" ] && pai="\"https://api.github.com/repos/dono/repo/issues/$(cat "$E/pai")\""
 case $chamada in
@@ -32,8 +33,8 @@ case $chamada in
 esac
 GH
 chmod +x "$tmp/bin/gh"
-PATH="$tmp/bin:$PATH" E=$tmp FALHA="" ESTADO=open IGNORA="" IGNORA_LISTA=""
-export PATH E FALHA ESTADO IGNORA IGNORA_LISTA
+PATH="$tmp/bin:$PATH" E=$tmp FALHA="" ESTADO=open IGNORA="" IGNORA_LISTA="" REPO="{owner}/{repo}"
+export REPO PATH E FALHA ESTADO IGNORA IGNORA_LISTA
 rodar() { s=0; o=$(sh "$cmd" "$@" 2>"$tmp/erro") || s=$?; printf '%s|%s' "$o" "$s"; }
 
 mae='{"number":12,"title":"feature: entrega","milestone":{"title":"v2"},"sub_issues_summary":{"total":2}}'
@@ -104,6 +105,33 @@ liga '## O que fazer
   depende da #13
 FIM
 liga '## O que fazer
+- [ ] #13
+- [ ] #40
+
+## Critério de pronto
+- [ ] #40 fechada' "o número em outra seção não conta" <<'FIM'
+## O que fazer
+- [ ] #13
+
+## Critério de pronto
+- [ ] #40 fechada
+FIM
+liga '## O que fazer
+* [ ] #13
+- [ ] #40
+
+fim' "lista com asterisco" <<'FIM'
+## O que fazer
+* [ ] #13
+
+fim
+FIM
+liga '## O que fazer
+* [x] #40' "item com asterisco que já está na lista" <<'FIM'
+## O que fazer
+* [x] #40
+FIM
+liga '## O que fazer
 Depois da #40.
 
 - [ ] #40
@@ -144,14 +172,16 @@ confere "$(rodar --issue 40 --mae 12) $(cat "$tmp/corpo")" "$ligada ## O que faz
 
 comum() { printf '## O que fazer\n- [ ] #13\n' | prepara; }
 comum; rodar --issue 40 --mae 12 >/dev/null
+REPO=dono/repo
 confere "$(rodar --issue https://github.com/dono/repo/issues/40 --mae 12) $(grep -c '#40' "$tmp/corpo") $(wc -l <"$tmp/gravou" | tr -d ' ')" "$ligada 1 1" "rodar de novo, pela URL, não repete nem grava"
+REPO="{owner}/{repo}"
 
 # falha DESCRIÇÃO TRECHO_DO_ERRO (o estado já está preparado): sai com 1, sem dizer que ligou
 falha() {
   confere "$(rodar --issue 40 --mae 12)" "|1" "$1"
   grep -qF "$2" "$tmp/erro" || { printf 'FALHA %s: a mensagem não diz "%s"\n' "$1" "$2"; falhas=$((falhas + 1)); }
 }
-comum; FALHA="-X POST"; falha "ligação que falha" "nada foi gravado"
+comum; FALHA="-X POST"; falha "ligação que falha" "issue-mãe #12; rode de novo (Forbidden (HTTP 403))"
 confere "$(grep -c '#40' "$tmp/corpo")" "0" "sem a ligação, o item não entra na lista"
 comum; FALHA="-X PATCH"; falha "gravação da lista que falha" "rode de novo"; FALHA=""
 confere "$(rodar --issue 40 --mae 12) $(grep -c '#40' "$tmp/corpo")" "$ligada 1" "rodar de novo completa o que faltou"
@@ -163,6 +193,10 @@ comum; ESTADO=closed; falha "issue-mãe fechada" "não está aberta"; ESTADO=ope
 comum; printf 9 >"$tmp/pai"; falha "tarefa que já tem outra issue-mãe" "já é sub-issue da #9"
 confere "$(rodar --issue 12 --mae 12)" "|1" "a issue não é mãe dela mesma"
 confere "$(rodar --issue 40)" "|1" "falta a --mae"
+for errado in "" abc 4x https://github.com/dono/repo/pull/40; do
+  confere "$(rodar --issue "$errado" --mae 12) $(grep -c 'precisa do número' "$tmp/erro")" "|1 1" "--issue inválido: '$errado'"
+done
+confere "$(rodar --listar --issue 40)" "|1" "--listar não aceita outra opção"
 
 # avisa ESPERADO CORPO_DO_PR DESCRIÇÃO
 avisa() {
@@ -171,6 +205,8 @@ avisa() {
 }
 avisa 1 "Closes #40
 Closes #12" "PR aberto que fecharia a issue-mãe é avisado"
+avisa 1 "Fixes: #12" "a outra palavra que o GitHub aceita, com dois-pontos"
+avisa 1 "resolved #12" "a terceira palavra que o GitHub aceita"
 avisa 0 "Closes #123" "PR que fecha número parecido não é avisado (12 e 123)"
 avisa 0 "Refs #12" "PR que só cita a issue-mãe não é avisado"
 FALHA="pulls?"; comum; rodar --issue 40 --mae 12 >/dev/null

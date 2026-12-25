@@ -76,7 +76,7 @@ Toda tarefa sugere com que modelo de linguagem e com que esforço de raciocínio
 3. **Mostrar ao usuário** título, corpo, tipo, rótulos, milestone e campos, com o modelo sugerido, o esforço de raciocínio e o motivo, e esperar a confirmação. Com issue-mãe aberta, vai junto a resposta sobre a issue-mãe, ou a pergunta, se ainda não foi feita.
 4. Se precisar de milestone nova:
    ```sh
-   gh api "repos/$repo/milestones" -f title="$milestone" -f description="$descricao_milestone" -f due_on="${entrega}T23:59:59Z"
+   gh api "repos/{owner}/{repo}/milestones" -f title="$milestone" -f description="$descricao_milestone" -f due_on="${entrega}T23:59:59Z"
    ```
 5. Criar a issue:
    ```sh
@@ -98,7 +98,7 @@ Toda tarefa sugere com que modelo de linguagem e com que esforço de raciocínio
    ```sh
    issue-ligar-mae --issue "$url" --mae "$mae"
    ```
-   - Erro com "rode de novo": rodar outra vez, que ele não repete o que já foi feito. Outro erro: avisar o usuário.
+   - Erro com "rode de novo": rodar outra vez, que ele não repete o que já foi feito. Outro erro, ou o mesmo na segunda vez: avisar o usuário, com a causa que o comando mostrou.
    - Aviso de PR aberto que fecharia a issue-mãe: ela fecharia antes desta tarefa. Mostrar o PR ao usuário e, com o sim, tirar dele o `Closes #<mãe>` e, se ele já os trouxer, a "Situação" `em vigor` da spec, que volta a `em andamento`, e o fechamento da versão no CHANGELOG.
 9. Devolver o número e o link, com a issue-mãe, se houver. O número vai no final do nome da branch (skill `git-criar-branch`).
 
