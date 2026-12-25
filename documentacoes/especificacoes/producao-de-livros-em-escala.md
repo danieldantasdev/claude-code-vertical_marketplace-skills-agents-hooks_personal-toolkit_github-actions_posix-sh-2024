@@ -1,7 +1,7 @@
 # Produção de livros em escala
 
 - **Issue-mãe:** [#237](https://github.com/danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024/issues/237)
-- **Situação:** em andamento
+- **Situação:** em vigor
 - **Descreve:** `documentacoes/sagas/`, `codigos-fontes/plugins/base/skills/sessao-organizar-saga/`, `codigos-fontes/plugins/base/skills/livro-planejar-volume/`, `codigos-fontes/plugins/base/skills/livro-escrever-matematica/`, `codigos-fontes/plugins/base/agents/pesquisador-de-fontes.md`, `codigos-fontes/plugins/base/agents/verificador-de-fatos.md`, `codigos-fontes/plugins/base/agents/verificador-de-matematica.md`, `codigos-fontes/plugins/base/agents/revisor-do-livro-inteiro.md`, `codigos-fontes/plugins/base/modelos/livro/quarto/`
 
 O desenho está no diagrama [produção de livros por dentro](../diagramas/conteineres/producao-de-livros.md), e a decisão, no [ADR014](../registros-de-decisao-de-arquitetura/ADR014-producao-de-livros-por-saga.md).

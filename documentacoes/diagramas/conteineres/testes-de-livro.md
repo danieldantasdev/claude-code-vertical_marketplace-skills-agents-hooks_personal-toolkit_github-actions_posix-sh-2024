@@ -22,7 +22,7 @@ C4Container
         Container(livro, "Livro", "livro.yml", "O CI do livro chama o modelo")
         Container(executores, "Executores", "sh", "executar-unitarios, executar-integracoes, executar-arquitetura, executar-todos e executar-conferencias")
         Container(regras, "Regras de arquitetura", "sh", "regra-01 a regra-09: raiz, chaves, capítulos, exemplos, independência, figuras, marcas de processo, diagramas e cópia do gerar-capa")
-        Container(conferencias, "Conferências de texto", "sh", "conferir/conferir-*.sh e executar-conferencias.sh: termos, aspas, versões, glossário, fontes, citações, siglas, apêndices e status; só com a entrada conferencias preenchida")
+        Container(conferencias, "Conferências de texto", "sh", "conferir/conferir-*.sh e executar-conferencias.sh: termos, aspas, versões, glossário, fontes, citações, siglas, apêndices, referências cruzadas e status; só com a entrada conferencias preenchida")
         Container(testeslivro, "Testes do livro", "xUnit e sh", "Os testar*.sh de testes/unitarios e os projetos de testes/integracoes do próprio livro")
     }
 

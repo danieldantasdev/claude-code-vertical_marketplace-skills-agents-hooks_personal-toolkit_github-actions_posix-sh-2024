@@ -356,7 +356,7 @@ printf '%s\n' "$job" | grep -q '^          sh .central/codigos-fontes/testes-de-
 printf '%s\n' "$job" | grep -q '^          # shellcheck disable=SC2086' || ligado=0
 if [ -z "$semteste" ] && [ -f "$conferencias/executar-conferencias.sh" ] && [ "$ligado" -eq 1 ]; then ok "as conferências do livro têm teste unitário, o executor existe e o workflow liga o job conferencias"; else falha "conferências do livro sem teste ou sem ligação:${semteste} (executor, entrada com default vazio, e job conferencias com o if no cabeçalho, o env CONFERENCIAS e o executor rodando com os nomes, no modelo-testes-livro.yml)"; fi
 
-# 27. O modelo livro/quarto nasce com as quatro listas das conferências, a pasta de apêndices, o .gitignore do Quarto em codigos-fontes/ e as cinco conferências que passam num livro vazio ligadas no livro.yml
+# 27. O modelo livro/quarto nasce com as quatro listas das conferências, a pasta de apêndices, o .gitignore do Quarto em codigos-fontes/ e as seis conferências que passam num livro vazio ligadas no livro.yml
 livro=$modelo/livro/quarto
 faltou=""
 for lista in capitulos-com-aviso termos-ignorados siglas-dispensadas glossario-so-do-projeto; do
@@ -365,8 +365,8 @@ done
 [ -d "$livro/codigos-fontes/apendices" ] || faltou="$faltou apendices/"
 { [ -f "$livro/codigos-fontes/.gitignore" ] && grep -q '^/\.quarto/$' "$livro/codigos-fontes/.gitignore" && grep -q '^\*\*/\*\.quarto_ipynb$' "$livro/codigos-fontes/.gitignore"; } || faltou="$faltou codigos-fontes/.gitignore(/.quarto/ e **/*.quarto_ipynb)"
 grep -q '^\*\*/\*\.quarto_ipynb$' "$livro/gitignore.extra" || faltou="$faltou gitignore.extra(**/*.quarto_ipynb)"
-sed -n '/^  testes:/,$p' "$livro/.github/workflows/livro.yml" | grep -q '^      conferencias: termos aspas siglas versoes fontes$' || faltou="$faltou livro.yml(as cinco conferências no job testes)"
-if [ -z "$faltou" ]; then ok "o modelo livro/quarto traz as listas das conferências, a pasta de apêndices, o .gitignore do Quarto e as cinco conferências ligadas"; else falha "modelo livro/quarto sem:$faltou"; fi
+sed -n '/^  testes:/,$p' "$livro/.github/workflows/livro.yml" | grep -q '^      conferencias: termos aspas siglas versoes fontes referencias$' || faltou="$faltou livro.yml(as seis conferências no job testes)"
+if [ -z "$faltou" ]; then ok "o modelo livro/quarto traz as listas das conferências, a pasta de apêndices, o .gitignore do Quarto e as seis conferências ligadas"; else falha "modelo livro/quarto sem:$faltou"; fi
 
 # 28. O modelo livro/quarto traz o ajustar-epub.sh igual ao do central, ligado por post-render no _quarto.yml, a capa-do-epub comentada nos dois workflows e o publicacao-kdp.md com a regra do que não se escreve num repositório público
 livro=$modelo/livro/quarto
@@ -1035,6 +1035,22 @@ done
 antigas=$(git grep -nE 'previst.*#254|#254.*previst|previsto: revisor-do-livro' -- "$base" documentacoes README.md || true)
 [ -z "$antigas" ] || faltou="$faltou (ainda previsto em $antigas)"
 if [ -z "$faltou" ]; then ok "o revisor-do-livro-inteiro compara os capítulos e abre a leitura final"; else falha "revisão do livro inteiro:$faltou"; fi
+
+# 56. Os scripts de figura e de referência cruzada têm a fonte única no central: o gerar-figura.sh recebe a pasta das figuras e tem teste, o modelo de livro liga a conferência referencias e o cita nas regras, e não traz cópia de nenhum dos dois
+faltou=""
+figura=codigos-fontes/testes-de-livro/gerar-figura.sh
+[ -x "$figura" ] || faltou="$faltou (gerar-figura.sh ausente ou sem permissão de execução)"
+grep -q 'pasta-das-figuras' "$figura" 2>/dev/null || faltou="$faltou (sem a pasta das figuras como argumento)"
+[ -f testes/unitarios/testar-gerar-figura.sh ] || faltou="$faltou (testar-gerar-figura.sh ausente)"
+grep -q '^      conferencias: .*referencias' "$modelo/livro/quarto/.github/workflows/livro.yml" || faltou="$faltou (referencias desligada no modelo)"
+for regras in padroes.extra CLAUDE.md; do
+  grep -q 'testes-de-livro/gerar-figura\.sh' "$modelo/livro/quarto/$regras" || faltou="$faltou ($regras sem o gerar-figura.sh)"
+done
+# shellcheck disable=SC2016 # crases do Markdown
+grep -qF '| `conferir-referencias.sh` acusa o número digitado' "$modelo/livro/quarto/padroes.extra" || faltou="$faltou (regra da referência cruzada sem a conferência)"
+copias=$(find "$modelo/livro/quarto" -name gerar-figura.sh -o -name conferir-referencias.sh)
+[ -z "$copias" ] || faltou="$faltou (cópia no modelo: $copias)"
+if [ -z "$faltou" ]; then ok "figura e referência cruzada têm a fonte única no central e o livro novo as usa"; else falha "scripts de figura e de referência:$faltou"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

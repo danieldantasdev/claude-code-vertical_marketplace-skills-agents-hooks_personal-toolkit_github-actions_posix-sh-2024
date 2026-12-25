@@ -1,6 +1,6 @@
 #!/bin/sh
 # Roda as conferências de texto do livro: todo conferir-*.sh da pasta conferir/ deste repositório, ou só as que o chamador
-# nomeia (termos, aspas, versoes, glossario, fontes, citacoes, siglas, apendices, status). Cada conferência roda
+# nomeia (termos, aspas, versoes, glossario, fontes, citacoes, siglas, apendices, referencias, status). Cada conferência roda
 # com a raiz do livro como pasta de trabalho e sem argumento, porque lê os arquivos e as listas do livro por caminho
 # relativo (codigos-fontes/scripts/*.txt, documentacoes/glossario.md e assim por diante). Todas rodam, mesmo que uma
 # falhe, e o status é 1 se alguma falhou. É o mesmo caminho do CI (modelo-testes-livro.yml) e da máquina local.

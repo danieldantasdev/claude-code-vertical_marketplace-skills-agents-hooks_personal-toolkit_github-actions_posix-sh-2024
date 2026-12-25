@@ -3,5 +3,6 @@ Preencher as milestones em `documentacoes/sumario.md` e, antes de desenhar, o `d
 Trocar o título do livro em `codigos-fontes/_quarto.yml` (hoje é o nome do repositório) e escrever o prefácio em `codigos-fontes/index.qmd`
 Pôr a capa em `codigos-fontes/capa/` e descomentar a entrada `capa-do-epub` no `livro.yml` e no `publicar.yml`
 Reescrever o primeiro capítulo (`codigos-fontes/capitulos/01-introducao.qmd`; o que ele traz é um exemplo de matemática no formato certo, com a figura `busca-binaria`, a apagar em `codigos-fontes/figuras/` se não for usada) e as fontes em `codigos-fontes/referencias.bib`
+Antes da primeira figura, pôr a fonte Inter em `codigos-fontes/capa/fontes/Inter.ttf`, com a licença ao lado (seção "Estilo das figuras" do `PADROES.md`)
 Ligar no `livro.yml` as conferências `citacoes`, `status`, `glossario` e `apendices` à medida que o livro ganha o arquivo que cada uma pede (seção "Conferências de texto" do `PADROES.md`)
 Preencher as tabelas de `documentacoes/publicacao-kdp.md` com as decisões da publicação (sem nota do painel nem ASIN) e, antes de publicar, o `documentacoes/plano-de-lancamento.md`

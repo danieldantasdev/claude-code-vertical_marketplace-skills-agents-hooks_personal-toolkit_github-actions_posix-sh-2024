@@ -83,7 +83,7 @@ confere "$(existe "$saida/livro/quarto" codigos-fontes/_quarto.yml)" sim "livro/
 confere "$(grep -c 'pasta: codigos-fontes' "$saida/livro/quarto/.github/workflows/livro.yml")" 2 "livro/quarto: os dois jobs do workflow apontam para codigos-fontes/"
 confere "$(grep -c 'modelo-testes-livro.yml@v2' "$saida/livro/quarto/.github/workflows/livro.yml")" 1 "livro/quarto: livro.yml chama o modelo de testes"
 ligadas=$(sed -n 's/^      conferencias: //p' "$saida/livro/quarto/.github/workflows/livro.yml")
-confere "$ligadas" "termos aspas siglas versoes fontes" "livro/quarto: livro.yml liga as cinco conferências que passam num livro vazio"
+confere "$ligadas" "termos aspas siglas versoes fontes referencias" "livro/quarto: livro.yml liga as seis conferências que passam num livro vazio"
 confere "$(existe "$saida/livro/quarto" documentacoes/publicacao-kdp.md)" sim "livro/quarto: traz o publicacao-kdp.md"
 espec=documentacoes/especificacoes/especificacao-do-livro.md
 confere "$(existe "$saida/livro/quarto" "$espec")" sim "livro/quarto: traz o modelo de especificação"
@@ -156,10 +156,22 @@ done
 # livro novo e vazio: as conferências que o livro.yml liga passam, e cada uma das outras quatro ainda não
 # shellcheck disable=SC2086 # os nomes vêm separados por espaço, como no workflow
 confere "$(sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$saida/livro/quarto" $ligadas >"$saida/livro-novo.out" 2>&1; echo $?)" 0 "livro/quarto: as conferências ligadas passam no livro novo"
-confere "$(grep -c '^== conferir-' "$saida/livro-novo.out")" 5 "livro/quarto: as cinco conferências ligadas rodaram de fato"
+confere "$(grep -c '^== conferir-' "$saida/livro-novo.out")" 6 "livro/quarto: as seis conferências ligadas rodaram de fato"
 for desligada in citacoes status glossario apendices; do
   confere "$(sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$saida/livro/quarto" "$desligada" >/dev/null 2>&1 && echo passa || echo reprova)" reprova "livro/quarto: $desligada ainda não passa no livro novo, e por isso nasce desligada"
 done
+# o livro novo gera o PNG da figura de exemplo com o script do central (qlmanage e sips falsos)
+mkdir -p "$saida/falsos" "$saida/livro-figura"
+cp -R "$saida/livro/quarto/codigos-fontes" "$saida/livro-figura/"
+mkdir -p "$saida/livro-figura/codigos-fontes/capa/fontes"; printf 'fonte' >"$saida/livro-figura/codigos-fontes/capa/fontes/Inter.ttf"
+rm "$saida/livro-figura/codigos-fontes/figuras/busca-binaria.png"
+# shellcheck disable=SC2016 # o $ é do script falso, e não deste
+{
+printf '#!/bin/sh\nwhile [ $# -gt 1 ]; do case $1 in -o) s=$2; shift ;; esac; shift; done\ncp "$1" "$s/$(basename "$1").png"\n' >"$saida/falsos/qlmanage"
+printf '#!/bin/sh\nwhile [ $# -gt 0 ]; do case $1 in --out) cp "$e" "$2"; shift ;; -c) shift 2 ;; *) e=$1 ;; esac; shift; done\n' >"$saida/falsos/sips"
+}
+chmod +x "$saida/falsos/qlmanage" "$saida/falsos/sips"
+confere "$(PATH="$saida/falsos:$PATH" sh "$raiz/codigos-fontes/testes-de-livro/gerar-figura.sh" "$saida/livro-figura/codigos-fontes/figuras" busca-binaria >/dev/null 2>&1; echo $?)" 0 "livro/quarto: a figura de exemplo é aceita pelo gerar-figura.sh do central"
 # quem segue à risca o "quando ligar" do PADROES.md vê a conferência passar
 cp -R "$saida/livro/quarto" "$saida/livro-crescido"
 cresce="$saida/livro-crescido"
@@ -169,7 +181,9 @@ printf '# Sumário\n\n## Milestones\n\n| Milestone | Descrição |\n| --- | --- 
 printf '\n| Versão | Tema | Situação |\n| --- | --- | --- |\n| v0.1.0 | Estrutura inicial | em andamento |\n' >>"$cresce/README.md"
 printf '| Pêndulo | Peso que oscila | balanço |\n' >>"$cresce/documentacoes/glossario.md"
 printf '# Glossário\n\n**Pêndulo**\n\nPeso que oscila.\n\n## Resumo\n\n- São 1 termos.\n' >"$cresce/codigos-fontes/apendices/c-glossario.qmd"
-for ligavel in citacoes status glossario; do
+printf '# Linha do tempo\n\n| Data | Marco | Cap. | Fonte |\n| --- | --- | --- | --- |\n\n## Resumo\n\n- A linha do tempo reúne 0 linhas.\n' >"$cresce/codigos-fontes/apendices/a-linha-do-tempo.qmd"
+printf '# Fontes\n\n- São 1 entradas.\n' >"$cresce/codigos-fontes/apendices/d-fontes.qmd"
+for ligavel in citacoes status glossario apendices; do
   if sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$cresce" "$ligavel" >"$saida/$ligavel.out" 2>&1; then resultado=passa; else resultado=$(cat "$saida/$ligavel.out"); fi
   confere "$resultado" passa "livro/quarto: $ligavel passa depois do que o PADROES.md pede"
 done
@@ -179,7 +193,8 @@ confere "$alheio" "" "livro/quarto: o livro gerado não cita os livros já feito
 cp -R "$saida/livro/quarto" "$saida/livro-com-defeito"
 printf '# Teste {#sec-teste}\n\nHoje a API é usada. O *heap* ("monte") cresce.\n' >"$saida/livro-com-defeito/codigos-fontes/capitulos/02-teste.qmd"
 printf '@online{x,\n  title = {X},\n  url = {https://exemplo.test},\n}\n' >"$saida/livro-com-defeito/codigos-fontes/referencias.bib"
-for defeito in aspas siglas versoes fontes; do
+printf '\nVeja o capítulo 3.\n' >>"$saida/livro-com-defeito/codigos-fontes/capitulos/02-teste.qmd"
+for defeito in aspas siglas versoes fontes referencias; do
   confere "$(sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$saida/livro-com-defeito" "$defeito" >/dev/null 2>&1 && echo passa || echo reprova)" reprova "livro/quarto: $defeito pega o capítulo com defeito"
 done
 confere "$(grep -cx -e '## Fontes e afirmações' -e '## Figuras' -e '## Estilo das figuras' -e '## Estrutura do capítulo' -e '## Termos e língua' "$saida/livro/quarto/PADROES.md")" 5 "livro/quarto: PADROES.md sai com as regras gerais dos livros já feitos"

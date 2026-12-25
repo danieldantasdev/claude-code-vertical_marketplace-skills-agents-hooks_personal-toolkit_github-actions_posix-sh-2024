@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.36.0] · Produção de livros em escala - 2026-12-24
+
 ### Adicionado
 - Em livro, o PR que muda o texto, uma figura ou as referências passa, antes da revisão de código, pelo `verificador-de-fatos`, pelo `verificador-de-matematica` (quando a matemática muda) e pelo `revisor-de-texto`, nesta ordem, e a `github-mesclar-pr` não segue sem eles ou a dispensa. A `github-criar-spec` recebe a spec do livro já aprovada e cria a issue-mãe, uma tarefa por capítulo e a de leitura final.
 - O livro novo traz o sumário das milestones, o plano das figuras e o plano de lançamento, em `documentacoes/`, com os campos por preencher. O livro que já existe os recebe ao adotar o padrão, sem sobrescrever o que tiver.
@@ -26,9 +28,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 - Figuras de matemática no estilo do livro novo: geometria, reta numérica, gráfico de função, árvore, grafo e algoritmo passo a passo. A regra "só gráfico de barras" passa a valer só para dados.
 - O `modelo-livro-quarto.yml` ganha o input `formula-quebrada-reprova` (padrão `false`, então nada muda para quem chama pela tag `v2`): reprova o PR quando o EPUB traz fórmula que o Quarto não converteu, cifrão separado da fórmula por espaço ou elemento fora da lista da Amazon.
 - Regra de arquitetura que reprova o PR com skill ou agente que ninguém chama (`conferir-chamadas.sh`).
+- Scripts de figura e de referência cruzada no repositório central: o `gerar-figura.sh` gera o PNG de uma figura a partir do SVG, e a conferência `referencias` acusa o número de capítulo ou a letra de apêndice digitados à mão. O livro novo a tem ligada.
 
 ### Alterado
-- O livro novo nasce com cinco conferências de texto ligadas (`termos`, `aspas`, `siglas`, `versoes` e `fontes`), e não só a dos termos. Referência cruzada ou citação que o Quarto não resolve reprova o PR, e as figuras do EPUB saem centralizadas e na largura da tela. Os livros que já existem não mudam; o que for adotado sem um `livro.yml` recebe as conferências ligadas e pode ter de ajustar o texto no primeiro PR.
+- O livro novo nasce com seis conferências de texto ligadas (`termos`, `aspas`, `siglas`, `versoes`, `fontes` e `referencias`), e não só a dos termos. Referência cruzada ou citação que o Quarto não resolve reprova o PR, e as figuras do EPUB saem centralizadas e na largura da tela. Os livros que já existem não mudam; o que for adotado sem um `livro.yml` recebe as conferências ligadas e pode ter de ajustar o texto no primeiro PR.
 - O agente `revisor-de-texto` lê também as fontes (`.bib`) e as figuras (`.svg`) que a branch mudou e confere todas as regras do `PADROES.md` do livro.
 - Cada skill e cada agente passa a ter um ponto do fluxo que o chama: a `github-criar-tarefa` manda o pedido vago ou grande para a entrevista e o erro para o diagnóstico; a `git-criar-branch` oferece o `implementador` em tarefa `execução: autônoma` e começa o erro pela reprodução; a entrevista oferece o protótipo; a spec e o PR passam o termo novo pelo glossário; e o `CLAUDE.md` global manda oferecer a passagem de contexto. Falta o `revisor-de-texto`, que tem a sua tarefa.
 - A `sessao-criar-passagem` abre a sessão seguinte com o sim do usuário: mesma pasta, mesmo nome, modelo e esforço da tarefa e a frase que manda começar pela passagem. A antiga ganha "(até a N)" no nome. A oferta sai ao terminar uma tarefa em conversa já resumida e não se repete depois de um não.
@@ -40,6 +43,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 - O `projeto-criar-visualizacoes` põe no Project as colunas dos campos de issue da conta que faltarem, o que atualiza um Project que já existe.
 - A skill `github-criar-spec` grava a spec num arquivo de `documentacoes/especificacoes/`, num PR próprio, e a issue-mãe só aponta para ele (ADR015). O PR que muda o comportamento descrito atualiza a spec: a `github-criar-pr`, a `github-mesclar-pr`, o `revisor-de-codigo`, o modelo de PR e o `PADROES.md` dos repositórios novos passam a conferir isso. O `implementador` e o loop autônomo leem a spec no arquivo.
 - A skill `github-mesclar-pr` não marca como concluída a tarefa de um PR que só faz parte dela.
+- A conferência `apendices` entende a referência cruzada na coluna "Cap." da linha do tempo, como a regra do livro pede, e o `PADROES.md` do livro novo diz quando ligá-la. O número de capítulo digitado deixou de ser aceito. Quem chama o repositório central pela tag `v2` com `conferencias: todas` passa a rodar também a `referencias`, que reprova número digitado e exige `capitulos/`, `apendices/` e `index.qmd`; quem tem a `apendices` ligada precisa trocar o número da coluna "Cap." pela referência cruzada.
 
 ### Corrigido
 - A verificação do texto do livro tem critério de parada: uma segunda leitura só para quem pediu correção, e o que sobrar vai ao usuário. O `revisor-de-texto` diz o commit que leu.
