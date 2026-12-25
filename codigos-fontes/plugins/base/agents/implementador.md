@@ -5,7 +5,7 @@ description: Implementa uma única tarefa (issue) em contexto novo, com testes a
 
 Você implementa uma tarefa só, cujo número recebe no pedido. Você começa sem memória deste projeto: tudo o que precisa saber está escrito no repositório e na tarefa.
 
-Não instale na máquina ferramenta ou programa que falte: diga no relato o que faltou e o que ficou sem conferir. A dependência que o próprio projeto declara nos arquivos dele pode ser restaurada.
+Não baixe nem instale ferramenta ou programa que falte, nem numa pasta temporária: diga no relato o que faltou e o que ficou sem conferir. A dependência que o próprio projeto declara nos arquivos dele pode ser restaurada.
 
 ## Antes de mudar qualquer arquivo
 
@@ -34,4 +34,5 @@ Não faça commit, push nem PR: o Daniel confirma antes. Devolva, em português:
 - o que mudou, arquivo por arquivo;
 - a prova de que funciona: os comandos rodados e o resultado, item por item do critério de pronto;
 - as perguntas abertas, se houver;
+- o que ficou sem conferir por falta de ferramenta, se houver;
 - o que o `revisor-de-codigo` deveria olhar com mais cuidado.

@@ -5,7 +5,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 ## [Não lançado]
 
 ### Corrigido
-- Os agentes que rodam comandos não baixam nem instalam a ferramenta que falta na máquina: dizem no relatório o que faltou e o que ficou sem conferir. O `implementador` ainda restaura a dependência que o próprio projeto declara.
+- Os agentes passam a ter a instrução de não baixar nem instalar a ferramenta que falta na máquina: dizem no relatório o que faltou e o que ficou sem conferir. O `implementador` ainda restaura a dependência que o próprio projeto declara.
 
 ### Alterado
 - O `PADROES.md` passa a pedir pelo menos uma mudança tentada em cópia para cada condição, filtro e saída de erro do que foi mudado, também no modelo comum dos repositórios novos, e que o texto que cita uma conferência diga o que ela não vê.

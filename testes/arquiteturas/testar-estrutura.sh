@@ -1116,19 +1116,21 @@ regra 'Testes' 'diz também o que essa conferência não vê'
 awk '$0 == "## Testes" { d = 1; next } /^## / { d = 0 } d' "$base/modelos/comum/PADROES.md" | grep -qF 'Há pelo menos uma mudança tentada para cada condição, filtro e saída de erro do que foi mudado' || faltou="$faltou (modelo comum: mudanças tentadas)"
 if [ -z "$faltou" ]; then ok "PADROES.md traz as regras das retrospectivas da v2.36.0 e da v2.36.2, e o modelo comum, a das mudanças tentadas"; else falha "regra ausente ou sem o modo de conferir:$faltou"; fi
 
-# 61. Agente que roda comandos não baixa nem instala ferramenta: informa o que faltou. Vale para o que tem o Bash e para o que não limita as ferramentas
+# 61. Todo agente traz a regra da ferramenta que falta: não baixar nem instalar, e dizer o que ficou sem conferir. A regra confere o texto, e não o que o agente faz: isso só o ensaio mostra
 faltou=""
+# shellcheck disable=SC2016 # crases do Markdown
 for agente in "$base"/agents/*.md; do
-  cabecalho=$(awk '/^---$/ { n++; next } n == 1' "$agente")
-  printf '%s\n' "$cabecalho" | grep -q '^tools:' && ! printf '%s\n' "$cabecalho" | grep -q '^tools:.*Bash' && continue
-  case "$agente" in
-    */implementador.md) frase='Não instale na máquina ferramenta ou programa que falte: diga no relato o que faltou e o que ficou sem conferir.' ;;
-    *) frase='Não baixe nem instale ferramenta, programa ou pacote' ;;
+  nome=$(basename "$agente" .md)
+  case "$nome" in
+    implementador) set -- 'Não baixe nem instale ferramenta ou programa que falte, nem numa pasta temporária: diga no relato o que faltou e o que ficou sem conferir.' 'A dependência que o próprio projeto declara nos arquivos dele pode ser restaurada.' ;;
+    diagnosticador-de-repositorio) set -- 'Não baixe nem instale ferramenta, programa ou pacote: se o comando precisar de um que falta, use `--no-restore` ou o equivalente e diga no relatório o que faltou e o que ficou sem conferir.' ;;
+    *) set -- 'Não baixe nem instale ferramenta, programa ou pacote: faltando um, diga no relatório o que faltou e o que ficou sem conferir.' ;;
   esac
-  linha=$(grep -F "$frase" "$agente") || { faltou="$faltou ($(basename "$agente" .md): sem a frase)"; continue; }
-  printf '%s\n' "$linha" | grep -qF 'o que faltou e o que ficou sem conferir' || faltou="$faltou ($(basename "$agente" .md): não manda dizer o que ficou sem conferir)"
+  for frase in "$@"; do
+    grep -qF -- "$frase" "$agente" || faltou="$faltou ($nome: $frase)"
+  done
 done
-if [ -z "$faltou" ]; then ok "nenhum agente que roda comandos baixa ou instala ferramenta"; else falha "agente sem a regra da ferramenta que falta:$faltou"; fi
+if [ -z "$faltou" ]; then ok "todo agente traz a regra da ferramenta que falta"; else falha "agente sem a regra da ferramenta que falta:$faltou"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
