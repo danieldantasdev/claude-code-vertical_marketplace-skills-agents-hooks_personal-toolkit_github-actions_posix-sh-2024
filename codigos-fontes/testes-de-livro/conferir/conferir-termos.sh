@@ -2,9 +2,11 @@
 # Procura nos capítulos, nos apêndices, no prefácio, em documentacoes/ e em codigos-fontes/capa/ os termos que a coluna "Evitar" do glossário manda não usar.
 # Uso: conferir-termos.sh [glossário] [pasta] [capítulos-com-aviso] [termos-ignorados]
 # Achado em capítulo falha (status 1), salvo capítulo da lista "com aviso", que só avisa.
-# As aspas em volta do termo, no glossário, não fazem parte dele.
-# Termo de "Evitar" com condição entre parênteses fica de fora, e o revisor confere.
-# O ponto colado antes do termo faz parte da palavra (.NET Standard não é NET Standard). Por isso não vê o termo logo depois de um ponto sem espaço.
+# As aspas em volta do item inteiro, no glossário, não fazem parte do termo.
+# Termo de "Evitar" com condição entre parênteses, sem vírgula dentro deles, fica de fora, e o revisor confere. A condição sem
+# parênteses ("NET" sem o ponto) não é reconhecida: o item inteiro vira o termo, que não aparece em texto nenhum, e nada avisa.
+# O ponto colado antes do termo faz parte da palavra (.NET Standard não é NET Standard). Por isso não vê o termo logo depois de um ponto sem espaço, nem de reticências.
+# Também não vê o termo que o texto traz entre aspas curvas.
 # O termo estrangeiro em itálico (*termo*) é a forma permitida na primeira ocorrência, e por isso o texto entre asteriscos não é conferido.
 # Sem a pasta como argumento, lê os capítulos, os apêndices (menos o C, que cita de propósito os termos a evitar), o
 # prefácio (index.qmd) e os arquivos .md, .env e .svg de documentacoes/ (menos o glossário, que lista os termos) e de
@@ -31,7 +33,7 @@ awk -F'|' '
     n = split($4, itens, ",")
     for (i = 1; i <= n; i++) {
       t = itens[i]; gsub(/^ +| +$/, "", t)
-      sub(/^("|“)/, "", t); sub(/("|”)$/, "", t)
+      if (t ~ /^("|“).*("|”)$/) { sub(/^("|“)/, "", t); sub(/("|”)$/, "", t) }
       if (t != "" && t !~ /[()]/) print t
     }
   }

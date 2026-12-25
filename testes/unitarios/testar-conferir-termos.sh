@@ -224,9 +224,10 @@ cat >"$tmp/glossario-aspas.md" <<'GLO'
 | --- | --- | --- |
 | Hot Reload | Troca de código em execução | "recarga a quente", “recarga rápida”, Nuget |
 | cor do volume | A cor da capa | "tema" (só para a cor) |
+| foo | Item com aspas só numa ponta | a palavra "foo", "bar" sem qualificar |
 GLO
 mkdir "$tmp/cap-aspas"
-printf '%s\n' '# Capítulo' 'A recarga a quente ajuda.' 'Diz "recarga a quente" entre aspas.' 'A recarga rápida também.' 'O Nuget sem aspas.' 'O tema do capítulo.' >"$tmp/cap-aspas/01.qmd"
+printf '%s\n' '# Capítulo' 'A recarga a quente ajuda.' 'Diz "recarga a quente" entre aspas.' 'A recarga rápida também.' 'O Nuget sem aspas.' 'O tema do capítulo.' 'Usa a palavra "foo bar" aqui.' 'O bar" sem qualificar.' >"$tmp/cap-aspas/01.qmd"
 saida=$(sh "$script" "$tmp/glossario-aspas.md" "$tmp/cap-aspas" "$tmp/vazio.txt" "$tmp/vazio.txt"); status=$?
 verificar "termo escrito entre aspas no glossário falha" 1 "$status"
 contem "acusa o termo de aspas retas no texto sem aspas" "$saida" '01.qmd:2: termo a evitar "recarga a quente" [erro]'
@@ -237,6 +238,8 @@ case "$saida" in *01.qmd:6*) echo "FALHOU: termo entre aspas com condição fica
 printf '%s\n' 'recarga a quente' 'recarga rápida' 'Nuget' >"$tmp/ignorados-aspas.txt"
 sh "$script" "$tmp/glossario-aspas.md" "$tmp/cap-aspas" "$tmp/vazio.txt" "$tmp/ignorados-aspas.txt" >/dev/null; status=$?
 verificar "termo entre aspas no glossário é ignorado pela lista sem aspas" 0 "$status"
+
+case "$saida" in *01.qmd:7*|*01.qmd:8*) echo "FALHOU: aspas em só uma ponta do item ficam nele"; falhas=$((falhas + 1)) ;; *) echo "ok: aspas em só uma ponta do item ficam nele" ;; esac
 
 # O ponto colado antes do termo faz parte da palavra (.NET Standard); o ponto depois dele é fim de frase.
 cat >"$tmp/glossario-ponto.md" <<'GLO'
