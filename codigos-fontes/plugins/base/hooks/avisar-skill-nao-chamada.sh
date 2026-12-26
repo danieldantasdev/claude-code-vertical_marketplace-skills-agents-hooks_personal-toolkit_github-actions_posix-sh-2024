@@ -1,7 +1,8 @@
 #!/bin/sh
 # Avisa, sem bloquear, quando o commit, a criação do PR ou o merge roda sem a skill do passo ter
 # sido chamada na conversa. Só conta a chamada feita depois da criação da última branch e do
-# último resumo automático, que tira da conversa o texto da skill.
+# último resumo automático, que tira da conversa o texto da skill. A branch criada em outro
+# repositório não conta: o resultado do comando guarda a mesma branch da conversa (gitBranch).
 # O aviso chega ao agente junto do resultado do comando. Dentro de um agente (agent_id), sem o
 # arquivo da conversa ou com ele ilegível, não diz nada.
 # shellcheck source=comum.sh
@@ -39,26 +40,38 @@ conversa=$(printf '%s' "$ENTRADA" | jq -r '.transcript_path // empty' 2>/dev/nul
 [ -f "$conversa" ] && [ -r "$conversa" ] || exit 0
 atual=$(printf '%s' "$ENTRADA" | jq -r '.tool_use_id // empty' 2>/dev/null)
 
-# Uma linha por skill chamada desde a última linha "inicio"
-chamadas=$(grep -E '"name": ?"(Skill|Bash)"|"compact_boundary"|<command-name>' "$conversa" |
+# Uma linha por evento: a skill chamada, "inicio" (resumo), "cria" (comando que cria branch) e
+# "fim" (resultado de um comando), os dois últimos com o id e a branch da conversa
+chamadas=$(grep -E '"name": ?"(Skill|Bash)"|"tool_result"|"compact_boundary"|<command-name>' "$conversa" |
   jq -Rr --arg atual "$atual" '
     def sem_texto: gsub("\\\\\n"; " ") | gsub("<<-?[ \t]*[\"\u0027]?(?<m>[A-Za-z_][A-Za-z0-9_.-]*)[^\n]*\n(?:[^\n]*\n)*?[ \t]*\\k<m>(?=\n|$)"; "");
     def cria_branch: sem_texto | test("(^|[;&|(\n])[ \t]*((then|do|else|env|sudo|[A-Za-z_][A-Za-z0-9_]*=[^ \t\n]*)[ \t]+)*(" +
       "git([ \t]+-C[ \t]+([^ \t\"\u0027]|\"[^\"]*\"|\u0027[^\u0027]*\u0027)+)?[ \t]+" +
         "(switch[^\n;&|]*[ \t](-[a-zA-Z]*[cC]|--create|--force-create)|checkout[^\n;&|]*[ \t]-[a-zA-Z]*[bB]|worktree[ \t]+add[^\n;&|]*[ \t]-[bB])" +
       "|gh[ \t]+issue[ \t]+develop[ \t][^\n;&|]*(--checkout|[ \t]-c))([ \t=\n]|$)");
-    fromjson? | objects |
+    fromjson? | objects | (.gitBranch // "") as $branch |
     if .subtype? == "compact_boundary" then "inicio"
     elif .type == "assistant" then
       .message.content[]? | objects | select(.type == "tool_use" and .id != $atual) |
       if .name == "Skill" then .input.skill // empty
-      elif .name == "Bash" and ((.input.command // "") | cria_branch) then "inicio"
+      elif .name == "Bash" and ((.input.command // "") | cria_branch) then
+        # o worktree novo não muda a branch da conversa
+        "cria\t\(.id)\t\(if .input.command | test("worktree[ \t]+add") then "" else $branch end)"
       else empty end
     elif .type == "user" then
-      .message.content | if type == "array" then .[] | .text? // empty else . end | strings |
-      select(startswith("<command-")) | capture("<command-name>/?(?<v>[^<]+)</command-name>") | .v
+      .message.content | if type == "array" then .[] | objects else {text: .} end |
+      if .type? == "tool_result" then "fim\t\(.tool_use_id)\t\($branch)"
+      else .text? // empty | strings | select(startswith("<command-")) |
+        capture("<command-name>/?(?<v>[^<]+)</command-name>") | .v
+      end
     else empty end' 2>/dev/null) || exit 0
-chamadas=$(printf '%s\n' "$chamadas" | awk '$0 == "inicio" { n = 0; next } { linha[n++] = $0 } END { for (i = 0; i < n; i++) print linha[i] }')
+# A criação cujo resultado tem a mesma branch do comando não aconteceu neste repositório
+chamadas=$(printf '%s\n' "$chamadas" | awk -F '\t' '
+  $1 == "cria" { linha[++n] = "inicio"; onde[$2] = n; antes[$2] = $3; next }
+  $1 == "fim" { if (antes[$2] != "" && antes[$2] == $3) linha[onde[$2]] = ""; next }
+  { linha[++n] = $0 }
+  END { for (i = 1; i <= n; i++) { if (linha[i] == "inicio") m = 0; else if (linha[i] != "") skill[++m] = linha[i] }
+        for (i = 1; i <= m; i++) print skill[i] }')
 
 faltam=""
 for skill in $passos; do
