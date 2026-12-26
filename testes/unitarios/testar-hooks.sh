@@ -263,7 +263,7 @@ for par in 'git-criar-commit|git commit' 'github-criar-pr|gh pr create' 'github-
   done
   aviso '' "$c num heredoc que só grava texto" "cat > a.md <<'E'${nl}$c -x${nl}E"
 done
-for c in 'git -C "pasta com espaço" commit -m x' 'git -c user.name="Fulano de Tal" commit -m x' 'git --git-dir /x/.git --work-tree /x commit' 'git --no-pager commit'; do
+for c in 'git -C "pasta com espaço" commit -m x' 'git -c user.name="Fulano de Tal" commit -m x' 'git --git-dir /x/.git --work-tree /x commit' 'git --no-pager commit' 'git --namespace x commit'; do
   aviso 'git-criar-commit' "opção do git: $c" "$c"
 done
 for c in 'gh pr -R a/b create --fill' 'gh pr --repo=a/b create' 'gh pr new --fill' "gh api repos/a/b/pulls \\${nl}  -f title=x" 'gh api --method POST repos/a/b/pulls' \
@@ -279,7 +279,7 @@ done
 for c in 'git log --grep commit' 'git show commit' 'git commit-tree abc' 'git status' 'gh pr view 12 --json mergeCommit' 'gh pr list --search create' \
   'gh api repos/a/b/pulls' 'gh api -X GET repos/a/b/pulls -f state=open' 'gh api repos/a/b/pulls/12' 'gh api -X PATCH repos/a/b/pulls/12 -f body=x' \
   'gh api repos/a/b/pulls/12/merge' 'gh api -X POST repos/a/b/pulls/12/comments -f body=x' 'git merge origin/main' \
-  'gh pr created' 'gh pr merged' 'gh api -X PUT repos/a/b/pulls/12/merges' 'gh api graphql -f query="{ pullRequest(number: 1) { id } }"' \
+  'gh pr created' 'gh pr merged' 'gh search code "createPullRequest("' 'gh search code "mergePullRequest("' 'gh api -X PUT repos/a/b/pulls/12/merges' 'gh api graphql -f query="{ pullRequest(number: 1) { id } }"' \
   'git commit --help' 'git commit --dry-run' 'gh pr create --help' 'gh pr merge --disable-auto 3' 'git -C commit status'; do
   aviso '' "parecido: $(printf '%s' "$c" | head -n 1)" "$c"
 done
@@ -301,13 +301,14 @@ skill base:git-criar-commit >>"$conversa"
 aviso '' 'skill chamada de novo depois do resumo' 'git commit -m x'
 for c in 'git switch -c feature/x/1' 'git switch -qc feature/x/1' 'git checkout -b feature/x/1' 'git fetch; gh issue develop 1 --name feature/x/1 --checkout' 'git -C pasta switch --create x' \
   'git -C "a b" switch -c x' 'git switch -q -c x' 'git switch --quiet --create x' 'git checkout --quiet -b x' 'git switch -C x' 'git switch --force-create x' 'git checkout -B x' \
-  'git worktree add -b x ../x' 'gh issue develop --checkout 3 --name x' 'gh issue develop 3 -c' "gh issue develop 3 \\${nl}  --checkout" 'if true; then git switch -c x; fi' \
+  'git worktree add -b x ../x' 'gh issue develop --checkout 3 --name x' 'gh issue develop 3 -c' "gh issue develop 3 \\${nl}  --checkout" 'if true; then git switch -c x; fi' 'for i in 1; do git switch -c x; done' 'if false; then :; else git switch -c x; fi' \
+  'env A=1 git switch -c x' 'sudo git switch -c x' 'A=1 git switch -c x' "git -C 'a b' switch -c x" 'git worktree add -B x ../x' \
   "cat > a <<'E'${nl}texto${nl}E${nl}git switch -c x"; do
   { skill base:git-criar-commit; rodou "$c"; } >"$conversa"
   aviso 'git-criar-commit' "skill chamada antes da branch: $c" 'git commit -m x'
 done
 for c in 'git switch main' 'git checkout x' 'gh issue develop --list 1' 'gh issue develop 3 --list' 'gh issue develop 3 --name x' 'grep "git switch -c" a.md' 'echo git switch -c x' \
-  'git switch main; grep -c x a' 'git worktree add ../x' "cat > a.md <<'EOF'${nl}git switch -c exemplo${nl}EOF"; do
+  "cat > a.md <<-'EOF'${nl}	git switch -c exemplo${nl}	EOF" 'git switch main; grep -c x a' 'git worktree add ../x' "cat > a.md <<'EOF'${nl}git switch -c exemplo${nl}EOF"; do
   { skill base:git-criar-commit; rodou "$c"; } >"$conversa"
   aviso '' "não cria branch: $c" 'git commit -m x'
 done
