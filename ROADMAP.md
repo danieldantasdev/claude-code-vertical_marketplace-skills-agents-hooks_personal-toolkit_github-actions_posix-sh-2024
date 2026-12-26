@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.36.7 · Regras da retrospectiva da v2.36.6 passou a cobrar registro real nos testes e cada alternativa nas mudanças tentadas, a chamar a skill dos diagramas antes do PR e a marcar a porta sem volta da publicação no fechamento da versão.
+- Nenhuma versão em andamento: a v2.36.8 · Regras da retrospectiva da v2.36.7 passou a tirar a lista de mudanças tentadas em texto de quem viu o teste, a dizer no pedido de aprovação o ensaio que falta e a não contar, no aviso de skill não chamada, a branch criada em outro repositório.
 
 ## Próximo
 
