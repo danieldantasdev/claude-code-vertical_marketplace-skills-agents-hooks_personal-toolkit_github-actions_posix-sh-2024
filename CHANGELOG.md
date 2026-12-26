@@ -4,7 +4,13 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.36.5] · Regras da retrospectiva da v2.36.4 - 2026-12-25
+
+### Corrigido
+- O laço de testes da `github-criar-pr` funciona também quando colado no zsh num repositório sem uma das três pastas de teste; antes, ele abortava sem rodar nenhum.
+
 ### Alterado
+- A `github-mesclar-pr` compara a lista de mudanças tentadas do PR com o diff antes do merge, e os modelos de PR passam a citar a lista em "Como testar".
 - O `PADROES.md` pede que a exceção ou dispensa nova, ou alargada, seja procurada nos outros textos que dizem a mesma regra, e que o texto que ela contradiz seja ajustado no mesmo PR.
 - A `github-criar-pr` diz de onde saem as mudanças tentadas num texto: de cada condição, ressalva e exceção da instrução, negada ou retirada numa cópia, e não da lista de frases que o teste procura.
 
