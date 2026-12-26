@@ -7,7 +7,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 ### Alterado
 
 - Em texto que alguém segue, a lista de mudanças tentadas vem de um agente em contexto novo, que recebe só os trechos mudados e não o teste (`github-criar-pr`, `github-mesclar-pr` e `PADROES.md`).
-- O pedido de aprovação que passa do commit (PR, merge ou publicação) já diz o ensaio que o `PADROES.md` pede e o que ele cria e apaga (`git-criar-commit`, `github-criar-pr` e `PADROES.md`), e a `github-mesclar-pr` o confere antes do merge.
+- O pedido de aprovação que passa do commit (PR, merge ou publicação) já diz o ensaio que o `PADROES.md` pede e o que ele cria e apaga (`git-criar-commit`, `github-criar-pr` e `PADROES.md`), e a `github-mesclar-pr` não segue sem ele. Os modelos de PR ganham uma linha para o ensaio.
 
 ### Corrigido
 

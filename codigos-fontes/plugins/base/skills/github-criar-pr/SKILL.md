@@ -75,10 +75,11 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
 
 Quando o diff muda texto que alguém segue (instrução de skill ou de agente, ou regra), a lista vem de um agente em contexto novo (`general-purpose`). Quem escreveu o teste tende a repetir as frases dele, e o que o teste não cobre continua sem ser visto.
 
-- **O que ele recebe:** só os trechos mudados, como ficaram, colados no pedido, e a ordem de não abrir o repositório. Não recebe o teste, a regra de arquitetura, a lista que a sessão já tiver nem o que se espera que ache.
+- **O que ele recebe:** só os trechos mudados, como ficaram, colados no pedido, e a ordem de não abrir o repositório. Não recebe o teste, a regra de arquitetura, a lista que a sessão já tiver nem o que se espera que ache. A condição ou ressalva que o diff retirou não aparece nesses trechos: é a sessão que a acrescenta à lista.
 - **O que ele devolve:** para cada trecho, a frase original e a frase estragada, uma mudança por vez: cada condição, ressalva e exceção negada ou retirada; o alcance alargado (a regra de um caso passa a valer para todos); o momento trocado (antes, depois); e cada ordem negada.
 - **O que a sessão faz:** tenta todas numa cópia e acrescenta as que faltarem. A que não derruba teste é caso que falta; a que não muda o sentido fica de fora, com o motivo no PR.
 - **Agente que falhou ou não está disponível:** escrever a lista lendo só a instrução, sem abrir o teste, e dizer isso no PR.
+- **Quantas vezes:** um agente por PR. Nos commits seguintes, inclusive os de correção da revisão, a própria sessão completa a lista a partir da instrução mudada, sem chamar outro; a mudança que ela não souber resolver vai ao usuário.
 
 ## Título
 
@@ -103,6 +104,7 @@ Closes #12
 ## Como testar
 - passo 1
 - mudanças tentadas numa cópia e o que cada uma mostrou (ou que o diff não tem condição, ressalva, exceção, filtro, saída de erro nem nada que um teste confira)
+- o ensaio que o `PADROES.md` pede e o que ele mostrou, ou a dispensa com o motivo (omitir se ele não pede)
 
 ## Revisão
 - revisão de código até o commit `abc1234`: o que foi corrigido e, do que não foi, o porquê (ou "dispensada", com o motivo)

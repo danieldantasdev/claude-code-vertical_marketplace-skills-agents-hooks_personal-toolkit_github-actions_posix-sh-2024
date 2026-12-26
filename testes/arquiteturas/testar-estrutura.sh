@@ -1257,18 +1257,24 @@ testes='^[0-9]*\. \*\*Testes em dia\*\*'
   tem "$criar" "$testes" '^[0-9]*\. ' '   **Ensaio que o repositório pede:** ler no `PADROES.md`, se houver, se o que o diff muda pede um ensaio (skill que passa a fazer outra coisa num repositório, por exemplo). Pedindo, ele é feito antes do merge, e o PR diz em "Como testar" o que mostrou; a dispensa segue o que o `PADROES.md` permite, com o motivo no PR. O pedido de aprovação que passa do commit (PR, merge ou publicação) já diz que falta o ensaio e o que ele cria e apaga, para o usuário aprovar tudo de uma vez.'
   for frase in \
     'Quando o diff muda texto que alguém segue (instrução de skill ou de agente, ou regra), a lista vem de um agente em contexto novo (`general-purpose`). Quem escreveu o teste tende a repetir as frases dele, e o que o teste não cobre continua sem ser visto.' \
-    '- **O que ele recebe:** só os trechos mudados, como ficaram, colados no pedido, e a ordem de não abrir o repositório. Não recebe o teste, a regra de arquitetura, a lista que a sessão já tiver nem o que se espera que ache.' \
+    '- **O que ele recebe:** só os trechos mudados, como ficaram, colados no pedido, e a ordem de não abrir o repositório. Não recebe o teste, a regra de arquitetura, a lista que a sessão já tiver nem o que se espera que ache. A condição ou ressalva que o diff retirou não aparece nesses trechos: é a sessão que a acrescenta à lista.' \
     '- **O que ele devolve:** para cada trecho, a frase original e a frase estragada, uma mudança por vez: cada condição, ressalva e exceção negada ou retirada; o alcance alargado (a regra de um caso passa a valer para todos); o momento trocado (antes, depois); e cada ordem negada.' \
     '- **O que a sessão faz:** tenta todas numa cópia e acrescenta as que faltarem. A que não derruba teste é caso que falta; a que não muda o sentido fica de fora, com o motivo no PR.' \
-    '- **Agente que falhou ou não está disponível:** escrever a lista lendo só a instrução, sem abrir o teste, e dizer isso no PR.'; do
+    '- **Agente que falhou ou não está disponível:** escrever a lista lendo só a instrução, sem abrir o teste, e dizer isso no PR.' \
+    '- **Quantas vezes:** um agente por PR. Nos commits seguintes, inclusive os de correção da revisão, a própria sessão completa a lista a partir da instrução mudada, sem chamar outro; a mudança que ela não souber resolver vai ao usuário.'; do
     tem "$criar" '^## Lista de mudanças tentadas em texto' '^## Título' "$frase"
   done
   tem "$criar" '^[0-9]*\. \*\*Confirmar\*\*' '^## ' '**Confirmar**, com a seção "Como testar" já escrita pela skill `github-planejar-qa` se o PR muda comportamento: título, descrição, rótulos, milestone, a lista de "Itens da tarefa" e o ensaio que ainda falta, se houver, com o usuário antes de `git push` e `gh pr create`.'
-  tem "$base/skills/git-criar-commit/SKILL.md" '^[0-9]*\. \*\*Confirmar\*\*' '^## ' '**Confirmar** a mensagem com o usuário antes de rodar `git commit`. Se o mesmo pedido for além do commit (PR, merge ou publicação), dizer nele o ensaio que o `PADROES.md` pede e ainda não foi feito (skill `github-criar-pr`, "Ensaio que o repositório pede").'
-  tem "$base/skills/github-mesclar-pr/SKILL.md" '^## Antes de mesclar' '^## Mesclar e limpar' 'O ensaio que o `PADROES.md` pede para o que o diff muda também está feito, ou dispensado como ele permite, antes do merge. Repositório de ensaio no GitHub é criado e apagado com a confirmação dele.'
+  tem "$base/skills/git-criar-commit/SKILL.md" '^[0-9]*\. \*\*Confirmar\*\*' '^## ' '**Confirmar** a mensagem com o usuário antes de rodar `git commit`. Se o mesmo pedido for além do commit (PR, merge ou publicação), dizer nele o ensaio que o `PADROES.md` pede e ainda não foi feito, com o que ele cria e apaga (skill `github-criar-pr`, "Ensaio que o repositório pede").'
+  tem "$base/skills/github-mesclar-pr/SKILL.md" '^## Antes de mesclar' '^## Mesclar e limpar' 'O ensaio que o `PADROES.md` pede para o que o diff muda também está feito, ou dispensado como ele permite, antes do merge. Faltando os dois, **não seguir**: fazer o ensaio e completar a seção, ou levar ao usuário o que impede. Repositório de ensaio no GitHub é criado e apagado com a confirmação do usuário; a aprovação dada sabendo o que o ensaio cria e apaga vale como essa confirmação.'
   tem "$base/skills/github-mesclar-pr/SKILL.md" '^   \*\*Mudanças tentadas, antes de mesclar:\*\*' '^[0-9]*\. ' 'Em texto, a lista vem de um agente em contexto novo, ou o PR diz por que não (skill `github-criar-pr`, "Lista de mudanças tentadas em texto").'
+  tem "$criar" '^## Como testar' '^## Revisão' '- o ensaio que o `PADROES.md` pede e o que ele mostrou, ou a dispensa com o motivo (omitir se ele não pede)'
+  for modelo in .github/pull_request_template.md "$base/modelos/comum/.github/pull_request_template.md"; do
+    tem "$modelo" '^## Como testar' '^## Revisão' '- (o ensaio que o `PADROES.md` pede e o que ele mostrou, ou a dispensa com o motivo; apagar se ele não pede)'
+  done
+  tem "$base/skills/github-mesclar-pr/SKILL.md" '^## Regras' '^## ' 'sem o ensaio que o `PADROES.md` pede ou a dispensa que ele permite, nem com o CHANGELOG'
   tem PADROES.md '^## Testes' '^## Termos' 'Por isso, em texto, a lista vem de um agente em contexto novo, que recebe os trechos mudados e não o teste (skill `github-criar-pr`):'
-  tem PADROES.md '^## Testes' '^## Termos' 'dispensa o ensaio, com o motivo no PR. O pedido de aprovação que vai além do commit já conta com o ensaio que falta:'
+  tem PADROES.md '^## Testes' '^## Termos' 'dispensa o ensaio, com o motivo no PR. O pedido de aprovação que vai além do commit já diz que ensaio falta e o que ele cria e apaga:'
 }
 if [ -z "$faltou" ]; then ok "em texto, a lista vem de um agente em contexto novo, e o ensaio entra no pedido de aprovação"; else falha "passos das skills da v2.36.8 ausentes:$faltou"; fi
 

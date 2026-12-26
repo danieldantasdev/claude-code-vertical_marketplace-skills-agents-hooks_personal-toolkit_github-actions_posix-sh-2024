@@ -18,7 +18,7 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Conferência de texto | Script `conferir-*.sh` do repositório central que confere um livro contra o `PADROES.md` e o glossário (termos, aspas, versões, fontes, citações, siglas, apêndices, referências cruzadas, status). Roda na raiz do livro, sem argumento, pelo job `conferencias`; não é regra de arquitetura nem teste unitário | verificação de texto, lint do livro |
 | Executor | Script `executar-*.sh` do repositório central que roda um tipo de teste de livro (ou todos) e devolve 0 se passou, 1 se algo reprovou | runner |
 | Skill | Instrução em `SKILL.md` que o agente segue para um tipo de trabalho | prompt, receita |
-| Agente | Subagente do Claude Code com contexto próprio, em `agents/` | bot |
+| Agente | Subagente do Claude Code com contexto próprio: os do plugin, em `agents/`, e os que já vêm com o Claude Code, como o `general-purpose` | bot |
 | Hook | Script que o Claude Code ou o git rodam num momento fixo (antes de um comando do agente, no início da sessão, antes de um push) e que pode bloquear a ação | gatilho |
 | Comando | Script em `bin/` que fica no PATH enquanto o plugin está ativo | utilitário |
 | Tarefa | Issue completa no GitHub Project do repositório: tipo, campos, milestone e Status | card, ticket |
