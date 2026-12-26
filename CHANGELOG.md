@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.36.9] · Regras da retrospectiva da v2.36.8 - 2026-12-26
+
 ### Alterado
 
 - O `PADROES.md` pede, no hook novo ou mudado cuja decisão depende do repositório, um caso de teste para cada forma de apontar outro, e, no código que depende de quando um campo da conversa guardada muda, a medida em conversas reais.
