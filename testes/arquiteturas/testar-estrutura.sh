@@ -1278,5 +1278,15 @@ testes='^[0-9]*\. \*\*Testes em dia\*\*'
 }
 if [ -z "$faltou" ]; then ok "em texto, a lista vem de um agente em contexto novo, e o ensaio entra no pedido de aprovação"; else falha "passos das skills da v2.36.8 ausentes:$faltou"; fi
 
+# 70. A porta sem volta marcada no PR só passa pelo merge com o Daniel tendo lido a seção (github-mesclar-pr e github-planejar-qa), e o diagrama conferido que continua certo ganha só a data nova (github-criar-pr). As frases vão inteiras, com a condição e o sujeito. A regra confere o texto, e não se a leitura foi confirmada nem se o diagrama foi conferido; e não vê ressalva acrescentada depois da frase
+faltou=""
+# shellcheck disable=SC2016 # crases do Markdown
+{
+  tem "$base/skills/github-mesclar-pr/SKILL.md" '^## Antes de mesclar' '^## Mesclar e limpar' 'descrição do PR atualizada com tudo o que entrou. PR com o rótulo `revisão: porta sem volta`: confirmar com o Daniel que ele leu a seção "Porta sem volta" antes de mesclar; a porta da publicação, que entra no fechamento da versão, segue o que diz "Fechar a versão no último PR da milestone".'
+  tem "$base/skills/github-planejar-qa/SKILL.md" '^## Regras' '^## ' '- PR com o rótulo `revisão: porta sem volta` só é mesclado com o Daniel tendo lido a seção da porta sem volta. A da publicação da versão'
+  tem "$base/skills/github-criar-pr/SKILL.md" '^[0-9]*\. \*\*Documentação em dia\*\*' '^[0-9]*\. \*\*Testes em dia\*\*' 'o que mudou é redesenhado, o que continua certo ganha só a "Última conferência" nova. A regra 8 de arquitetura confere o índice e a data, mas não se o desenho está certo.'
+}
+if [ -z "$faltou" ]; then ok "a porta sem volta pede a leitura antes do merge, e o diagrama certo ganha só a data"; else falha "leitura da porta sem volta ou conferência dos diagramas ausente:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
