@@ -73,7 +73,10 @@ Depois do plano confirmado:
 Não passam por PR: valem na hora.
 
 - **Uma lista, um sim:** rótulos que faltam (`sh "$kit_dir/aplicar-rotulos.sh" --manter-extras "$repo" "${tipo:-sem-tipo}"`, que não altera os existentes), apagar a branch depois do merge (`gh repo edit "$repo" --delete-branch-on-merge`), alertas do Dependabot (`gh api -X PUT "repos/$repo/vulnerability-alerts"`) e, com menos de 20 tópicos, a lista proposta (`aplicar-topicos.sh`, que substitui todos: incluir os atuais).
-- **À parte, proteção da `main`** (`sh "$kit_dir/aplicar-protecao.sh" "$repo"`): avisar que o push direto deixa de funcionar, inclusive o de automação.
+- **À parte, proteção da `main`,** com `protecao falta` ou algum `checagem-falta`: perguntar, e só rodar com o sim do usuário. Dizer o que muda: onde a proteção falta, o push direto deixa de funcionar, inclusive o de automação; com checagem exigida, o merge espera cada uma passar, e ninguém pode pular, nem o administrador.
+  - **Só exigir a checagem que já passou** num PR deste repositório, porque a exigida que não roda trava todo merge. `checagens-conferir --pr "$pr"` mostra a execução mais recente de cada uma: usar o PR da adoção, depois de o CI dele terminar; se a adoção não teve PR, o último PR mesclado. `success`, `skipped` e `neutral` contam como passou, porque o GitHub os aceita; os outros resultados, não.
+  - Passaram todas as de `$kit_dir/checagens/comum.txt` e as do tipo (`$kit_dir/checagens/$tipo.txt`): `sh "$kit_dir/aplicar-protecao.sh" "$repo" --tipo "${tipo:-sem-tipo}"`. Passou só uma parte: o mesmo comando sem `--tipo`, com um `--checagem "<nome>"` para cada uma que passou, e dizer ao usuário quais ficaram de fora e por quê. Não passou nenhuma, ou não há PR para olhar: com `protecao falta`, o mesmo comando sem checagem; com a proteção ligada, não rodar.
+  - O script mantém as checagens que o ruleset já exige. Tirar uma (`--tirar-checagem "<nome>"`), só com o pedido do usuário.
 - **À parte, rótulos fora do padrão:** mostrar os `rotulo-fora`. Só com um sim, rodar o `aplicar-rotulos.sh` sem `--manter-extras`, que apaga os que não marcam nenhuma tarefa nem PR.
 
 ## 6. Oferecer o diagnóstico

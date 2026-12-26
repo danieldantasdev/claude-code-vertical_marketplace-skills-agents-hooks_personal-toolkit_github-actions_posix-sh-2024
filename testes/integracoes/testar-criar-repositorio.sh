@@ -76,7 +76,7 @@ for tipo in backend/dotnet frontend/node; do
   confere "$(area "$tipo" código)$(area "$tipo" ci)$(area "$tipo" testes)" 111 "$tipo com área: código, ci e testes"
 done
 # shellcheck disable=SC2016 # o ${tipo:-sem-tipo} é texto procurado no script, não deve expandir aqui
-confere "$(grep -c '"${tipo:-sem-tipo}"' "$script")" 1 "repositório sem --tipo recebe os rótulos sem-tipo"
+confere "$(grep -c 'aplicar-rotulos.sh" "$dono/$nome" "${tipo:-sem-tipo}" ' "$script")" 1 "repositório sem --tipo recebe os rótulos sem-tipo"
 confere "$(grep -c 'modelo-livro-quarto.yml@v2' "$saida/livro/quarto/.github/workflows/publicar.yml")" 1 "livro/quarto: publicar.yml gera o EPUB e o PDF do release"
 confere "$(grep -c 'tags:' "$saida/livro/quarto/.github/workflows/livro.yml" || true)" 0 "livro/quarto: livro.yml só roda nos PRs"
 confere "$(grep -c 'modelo-verificar-links.yml@v2' "$saida/livro/quarto/.github/workflows/verificar-links.yml")" 1 "livro/quarto: verificar-links.yml chama o modelo de verificação"
@@ -246,6 +246,8 @@ confere "$(simula errada --visibilidade interno)" 1 "visibilidade desconhecida: 
 confere "$(grep -c 'aplicar-protecao.sh' "$script")" 1 "ruleset aplicado só num lugar do script"
 # shellcheck disable=SC2016 # o $visibilidade é texto procurado no script, não deve expandir aqui
 confere "$(grep -A1 'if \[ "$visibilidade" = publico \]; then$' "$script" | grep -c aplicar-protecao)" 1 "ruleset só para repositório público"
+# shellcheck disable=SC2016 # texto procurado no script
+confere "$(grep -c 'aplicar-protecao.sh" "$dono/$nome" --tipo "${tipo:-sem-tipo}" ' "$script")" 1 "ruleset com as checagens do tipo do repositório"
 confere "$(grep -c 'vulnerability-alerts"' "$script")" 1 "repositório real nasce com o Dependency graph ligado"
 
 # ADR001 do kit: todo repositório nasce com ele, no índice, com a data de hoje e com links para ADRs que existem no central

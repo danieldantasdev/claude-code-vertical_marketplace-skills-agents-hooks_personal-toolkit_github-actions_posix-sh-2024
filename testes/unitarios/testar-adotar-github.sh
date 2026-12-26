@@ -18,7 +18,7 @@ confere() {
 mkdir "$tmp/bin"
 cat >"$tmp/bin/gh" <<'FIM'
 #!/bin/sh
-# Variáveis: FALHAR (trecho do comando que deve falhar), PRIVADO, APAGAR, ALERTAS, PROJETOS, REGRAS
+# Variáveis: FALHAR (trecho do comando que deve falhar), PRIVADO, APAGAR, ALERTAS, PROJETOS, REGRAS, EXIGIDAS
 printf '%s\n' "$*" >>"$CHAMADAS"
 case "$*" in *"${FALHAR:-nada a falhar}"*) echo "HTTP 500" >&2; exit 1 ;; esac
 case "$*" in
@@ -28,7 +28,8 @@ case "$*" in
   *labels*) cat "$ROTULOS_ATUAIS" ;;
   "api graphql"*) echo "${PROJETOS:-0}" ;;
   *vulnerability-alerts) [ "${ALERTAS:-nao}" = sim ] || { echo "HTTP 404" >&2; exit 1; } ;;
-  *rulesets*) printf '%s\n' "${REGRAS:-}" ;;
+  *rulesets/7) printf '{"rules":[{"type":"deletion"}%s]}\n' "${EXIGIDAS:-}" ;;
+  *rulesets) printf '%s\n' "${REGRAS:-[]}" ;;
   *) printf '{"private":%s,"delete_branch_on_merge":%s,"topics":["a","b"]}\n' "${PRIVADO:-false}" "${APAGAR:-false}" ;;
 esac
 FIM
@@ -37,6 +38,13 @@ export CHAMADAS="$tmp/chamadas" ROTULOS_ATUAIS="$tmp/atuais"
 roda() { PATH="$tmp/bin:$PATH" sh "$script" "$@" 2>"$tmp/erro"; }
 sai() { if roda "$@" >/dev/null; then echo 0; else echo 1; fi; }
 item() { awk -F '\t' -v i="$1" '$1 == i { print $2 }' "$tmp/saida"; }
+
+protegida='[{"id":3,"name":"Outra"},{"id":7,"name":"Proteção da main"}]'
+exige() {
+  printf ',{"type":"required_status_checks","parameters":{"required_status_checks":['
+  v=""; for c in "$@"; do printf '%s{"context":"%s"}' "$v" "$c"; v=,; done
+  printf ']}}'
+}
 
 printf 'bug\n' >"$ROTULOS_ATUAIS"
 roda dono/repo >"$tmp/saida"
@@ -47,12 +55,21 @@ confere "$(item project) $(item apagar-branch) $(item alertas) $(item protecao) 
 confere "$(grep -c -E -- '-X (PUT|POST|PATCH|DELETE)|label (create|delete)' "$CHAMADAS" || true)" 0 "o plano só lê"
 
 cat "$rotulos/comum.tsv" "$rotulos/sem-tipo.tsv" | cut -f1 >"$ROTULOS_ATUAIS"
-PATH="$tmp/bin:$PATH" PROJETOS=1 APAGAR=true ALERTAS=sim REGRAS='Proteção da main' sh "$script" dono/repo >"$tmp/saida"
+PATH="$tmp/bin:$PATH" PROJETOS=1 APAGAR=true ALERTAS=sim REGRAS="$protegida" EXIGIDAS="$(exige 'estrutura / estrutura' 'changelog / conferir' 'changelog / milestone')" sh "$script" dono/repo >"$tmp/saida"
 confere "$(grep -c '^rotulo' "$tmp/saida" || true)" 0 "no padrão: nenhum rótulo a mudar"
 confere "$(item project) $(item apagar-branch) $(item alertas) $(item protecao)" "ligado ligado ligado ligada" "repositório no padrão"
+confere "$(item checagem-falta | grep -c . || true)" 0 "no padrão: nenhuma checagem falta"
+PATH="$tmp/bin:$PATH" REGRAS="$protegida" sh "$script" dono/repo livro/quarto >"$tmp/saida"
+confere "$(item protecao) $(item checagem-falta | grep -c .)" "ligada 9" "proteção sem checagem: mostra as comuns e as do tipo"
+PATH="$tmp/bin:$PATH" REGRAS="$protegida" EXIGIDAS="$(exige 'changelog / conferir' 'meu ci / ci')" sh "$script" dono/repo backend/dotnet >"$tmp/saida"
+confere "$(item checagem-falta | paste -sd ';' -)" "estrutura / estrutura;changelog / milestone;ci / ci" "proteção com parte das checagens: mostra só as que faltam, pelo nome inteiro"
+PATH="$tmp/bin:$PATH" REGRAS='[{"id":3,"name":"Outra"}]' sh "$script" dono/repo >"$tmp/saida"
+confere "$(item protecao) $(item checagem-falta | grep -c . || true)" "falta 0" "sem a proteção, as checagens não são listadas à parte"
 PATH="$tmp/bin:$PATH" PRIVADO=true sh "$script" dono/repo >"$tmp/saida"
 confere "$(item protecao)" "não se aplica (privado)" "privado não tem ruleset no plano Free"
 
+confere "$(PATH="$tmp/bin:$PATH" REGRAS="$protegida" FALHAR=rulesets/7 sh "$script" dono/repo >/dev/null 2>&1 && echo 0 || echo 1)" 1 "falha ao ler a proteção: erro"
+confere "$(PATH="$tmp/bin:$PATH" REGRAS="$protegida" sh "$script" dono/repo repositorio-central >/dev/null 2>&1 && echo 0 || echo 1)" 1 "tipo sem lista de checagens: erro"
 for falha in "repos/dono/repo --" labels "api graphql" vulnerability-alerts rulesets; do
   [ "$falha" != "repos/dono/repo --" ] || falha="api repos/dono/repo"
   : >"$CHAMADAS"

@@ -1,0 +1,6 @@
+construir / construir
+testes / unitarios
+testes / integracao
+testes / arquitetura
+testes / conferencias
+testes / diagramas

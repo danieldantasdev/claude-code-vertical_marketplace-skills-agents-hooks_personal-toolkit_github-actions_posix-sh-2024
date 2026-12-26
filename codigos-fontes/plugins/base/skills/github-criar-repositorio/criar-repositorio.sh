@@ -244,7 +244,7 @@ gh api graphql -f query='mutation($id: ID!) { updateRepository(input: {repositor
 # Público: a main é protegida pelo GitHub e o SECURITY.md aponta para o relato privado de vulnerabilidades.
 # Privado: no plano Free o GitHub não aceita ruleset; vale só a guarda local (pre-push e hook do Claude).
 if [ "$visibilidade" = publico ]; then
-  sh "$base_dir/aplicar-protecao.sh" "$dono/$nome" >/dev/null || \
+  sh "$base_dir/aplicar-protecao.sh" "$dono/$nome" --tipo "${tipo:-sem-tipo}" >/dev/null || \
     printf 'aviso: a main não ficou protegida no GitHub (veja a mensagem acima); a guarda local continua valendo\n' >&2
   gh api -X PUT "repos/$dono/$nome/private-vulnerability-reporting" >/dev/null || \
     printf 'aviso: não consegui ligar o relato privado de vulnerabilidades\n' >&2
