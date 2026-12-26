@@ -159,7 +159,7 @@ Hooks (`PreToolUse` no Bash), em POSIX `sh`: cada um tem uma mensagem própria (
 | `bloquear-rodape-no-pr.sh` | Bloqueia commit, PR, issue ou comentário com rodapé "Generated with Claude Code", inclusive no arquivo de `--body-file` |
 | `bloquear-no-verify.sh` | Bloqueia `git commit` ou `git push` com `--no-verify`, `--no-gpg-sign` ou `commit.gpgsign=false` |
 | `bloquear-token-em-commit.sh` | Bloqueia `git commit` quando o comando, o stage, as mudanças ou arquivos novos do repositório que o comando aponta (`cd`, `git -C`, `--git-dir`) têm token do GitHub |
-| `bloquear-push-na-main.sh` | Bloqueia push direto, forçado ou exclusão da `main` (ou `master`), exclusão pela API e mudança no `core.hooksPath`; no push sem a branch escrita, vale a do repositório que o comando aponta |
+| `bloquear-push-na-main.sh` | Bloqueia push direto, forçado ou exclusão da `main` (ou `master`), exclusão pela API e mudança no `core.hooksPath`; no push sem a branch escrita, vale a do repositório que o comando aponta, ou a branch para a qual o mesmo comando mudou antes (`git switch`, `git checkout -b`) |
 | `avisar-skill-nao-chamada.sh` | Avisa o agente, sem bloquear, quando o commit, a criação do PR ou o merge roda sem a skill do passo (`git-criar-commit`, `github-criar-pr`, `github-mesclar-pr`) ter sido chamada desde a criação da branch (salvo a que comprovadamente foi criada em outro repositório) ou o último resumo automático da conversa. O aviso chega junto do resultado do comando |
 | `ativar-githooks.sh` (`SessionStart`) | Ativa o `.githooks/` versionado do repositório com `core.hooksPath`, se ainda não houver outra pasta de hooks |
 

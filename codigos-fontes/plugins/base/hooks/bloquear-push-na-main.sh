@@ -6,7 +6,7 @@
 # xargs, por exemplo), sem o corpo dos heredocs que só gravam texto. Um texto entre aspas que
 # traga "git push ... main" é lido como chamada; o texto que só cita o push, sem o comando, não.
 # No push sem a branch escrita, vale a do repositório que o comando aponta (cd, pushd, git -C,
-# --git-dir) ou a que o próprio comando criou antes nela. Na dúvida (caminho com variável, por exemplo), deixa passar.
+# --git-dir) ou a branch para a qual o próprio comando mudou antes nela. Na dúvida (caminho com variável, por exemplo), deixa passar.
 # shellcheck source=comum.sh
 . "$(dirname -- "$0")/comum.sh"
 ler_entrada

@@ -25,7 +25,7 @@ tirar_corpos_de_heredoc() {
         print linha[i]
         marca = ""
         if (match(linha[i], /<<-?[ \t]*["'"'"']?[A-Za-z_][A-Za-z0-9_.-]*/) && substr(linha[i], RSTART - 1, 1) != "<" &&
-            linha[i] !~ /(^|[^A-Za-z0-9_])(sh|bash|zsh|dash|ksh|eval|source)([^A-Za-z0-9_]|$)/) {
+            linha[i] !~ /(^|[^A-Za-z0-9_.])(sh|bash|zsh|dash|ksh|eval|source)([^A-Za-z0-9_]|$)/) {
           marca = substr(linha[i], RSTART, RLENGTH)
           sub(/^<<-?[ \t]*["'"'"']?/, "", marca)
         }
@@ -72,7 +72,7 @@ partes_do_comando() {
 
 # alvos_do_git SUBCOMANDO: uma linha para cada "git ... SUBCOMANDO" do comando, na ordem, com cinco
 # campos separados pelo caractere 037: a pasta em que ele roda, o --git-dir, o --work-tree, a branch
-# que o mesmo comando criou antes nessa pasta e a chamada a partir do subcomando. A pasta começa na da
+# para a qual o mesmo comando mudou antes nessa pasta e a chamada a partir do subcomando. A pasta começa na da
 # conversa e segue cd, pushd e git -C, também dentro de ( ). O texto entre aspas só vale como comando
 # depois de sh -c ou eval e dentro de $( ). Pasta "?" é repositório desconhecido: caminho com variável
 # (salvo PWD e HOME), crases ou curinga, "cd -", popd, GIT_DIR ou GIT_WORK_TREE. Uma pasta que não
@@ -104,7 +104,12 @@ alvos_do_git() {
       if (caminho ~ /^\//) return caminho
       return base == "?" ? "?" : base "/" caminho
     }
-    function chamada(   onde, dir, arvore, p, resto) {
+    # a branch para a qual o comando mudou na pasta, ou numa que a contém
+    function branch_de(onde) {
+      while (!(onde in mudou)) if (onde ~ /(^|\/)[.][.]$/ || !sub(/\/[^\/]*$/, "", onde)) return ""
+      return mudou[onde]
+    }
+    function chamada(   onde, dir, arvore, p, resto, nova) {
       onde = pasta; dir = arvore = ""
       while ((p = palavra()) ~ /^-/) {
         if (p == "-C") onde = junta(onde, palavra())
@@ -115,8 +120,10 @@ alvos_do_git() {
         else if (p ~ /^--work-tree=/) arvore = substr(p, 13)
       }
       if (p == "switch" || p == "checkout") {
-        delete criada[onde]
-        while ((p = palavra()) ~ /^-/) if (p ~ /^(-[A-Za-z]*[cCbB]|--create|--force-create)$/) criada[onde] = palavra()
+        if (texto) return
+        nova = p == "switch"
+        while ((p = palavra()) ~ /^-/) if (p ~ /^-[A-Za-z]*[bB]$/) { p = palavra(); nova = 1; break }
+        if (nova || p ~ /^(main|master)$/) mudou[onde] = p
         return
       }
       if (p != ENVIRON["SUBCOMANDO"]) return
@@ -126,17 +133,17 @@ alvos_do_git() {
       resto = substr(t, i)
       if (match(resto, /[\n;&|]/)) resto = substr(resto, 1, RSTART - 1)
       if (match(resto, /[^A-Za-z0-9_.-](git|gh)[ \t]/)) resto = substr(resto, 1, RSTART)
-      printf "%s\037%s\037%s\037%s\037%s\n", onde, dir, arvore, (dir == "" ? criada[onde] : ""), p resto
+      printf "%s\037%s\037%s\037%s\037%s\n", onde, dir, arvore, (dir == "" ? branch_de(onde) : ""), p resto
     }
     # abre um trecho que termina em FECHA; em TEXTO nada é comando, e o que ISOLA não muda a pasta de fora
     function abre(fecha, eh_texto, isola) {
       nivel++
-      antes_fim[nivel] = fim; antes_texto[nivel] = texto; antes_pasta[nivel] = pasta; antes_exportada[nivel] = exportada; isolado[nivel] = isola
+      antes_fim[nivel] = fim; antes_texto[nivel] = texto; antes_pasta[nivel] = pasta; antes_exportada[nivel] = exportada; antes_ambiente[nivel] = ambiente; isolado[nivel] = isola
       fim = fecha; texto = eh_texto
     }
     function fecha_trecho() {
       if (isolado[nivel]) { pasta = antes_pasta[nivel]; exportada = antes_exportada[nivel] }
-      fim = antes_fim[nivel]; texto = antes_texto[nivel]; nivel--
+      fim = antes_fim[nivel]; texto = antes_texto[nivel]; ambiente = antes_ambiente[nivel]; nivel--
     }
     { t = t (NR > 1 ? "\n" : "") $0 }
     END {
@@ -154,15 +161,15 @@ alvos_do_git() {
         if (c ~ /["\047]/) {
           perto = substr(t, i > 200 ? i - 200 : 1, i > 200 ? 200 : i - 1)
           if (perto ~ /(^|[^A-Za-z0-9_])eval[ \t]+$/) abre(c, 0, 0)
-          else abre(c, perto !~ /(^|[^A-Za-z0-9_])(ba|z|da|k)?sh([ \t]+-[^ \t]+)*[ \t]+-[A-Za-z]*c[ \t]+$/, 1)
+          else abre(c, perto !~ /(^|[^A-Za-z0-9_])(ba|z|da|k)?sh([ \t]+([-+][^ \t]*o[ \t]+[a-z]+|[-+][^ \t]+))*[ \t]+-[A-Za-z]*c[ \t]+[$]?$/, 1)
           continue
         }
-        if (c == "#" && anterior ~ /[ \t\n;]/) { while (i < n && substr(t, i + 1, 1) != "\n") i++; continue }
+        if (c == "#" && anterior ~ /[ \t\n;]/) { while (i < n && substr(t, i + 1, 1) != "\n" && !(fim ~ /["\047`]/ && substr(t, i + 1, 1) == fim)) i++; continue }
         if (c ~ /[;&|\n]/) { ambiente = 0; continue }
         if (anterior ~ /[A-Za-z0-9_.-]/) continue
-        if (substr(t, i, 14) ~ /^GIT_(DIR|WORK_TREE)=/) {
-          if (substr(t, 1, i - 1) ~ /export[ \t]+$/) exportada = 1
-          else ambiente = 1
+        if (substr(t, i, 14) ~ /^GIT_(DIR|WORK_TREE)([^A-Za-z0-9_]|$)/) {
+          if (substr(t, 1, i - 1) ~ /export([ \t]+[^ \t\n;&|]+)*[ \t]+$/) exportada = 1
+          else if (substr(t, i, 14) ~ /=/) ambiente = 1
           continue
         }
         if (c ~ /[cp]/ && match(substr(t, i, 6), /^(cd|pushd|popd)([ \t\n;&|)`"\047]|$)/) && substr(t, 1, i - 1) ~ comeco) {
