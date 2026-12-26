@@ -224,6 +224,245 @@ caso 0 bloquear-push-na-main.sh 'cat > notas.md <<FIM
 o core.hooksPath aponta para .githooks
 FIM'
 
+# alvos_do_git (comum.sh): onde roda cada "git push" do comando, com a conversa em /p/a. Cada alvo sai
+# como pasta|--git-dir|--work-tree|branch criada antes|chamada; "?" é repositório desconhecido
+alvo() {
+  # shellcheck disable=SC1091,SC2034 # quem lê as variáveis é o comum.sh
+  obtido=$(HOME=/casa DIRETORIO=/p/a COMANDO_SEM_HEREDOC=$2 && export HOME && . "$hooks/comum.sh" && alvos_do_git push | tr '\037\n' '| ')
+  if [ "$obtido" = "$1 " ]; then
+    printf 'ok    alvos_do_git  %s\n' "$2" | cut -c1-110
+  else
+    printf 'FALHA alvos_do_git  esperado [%s ], obtido [%s]: %s\n' "$1" "$obtido" "$2"
+    falhas=$((falhas + 1))
+  fi
+}
+# shellcheck disable=SC2016,SC2088 # os comandos testados não devem expandir aqui
+{
+  alvo '/p/a||||push' 'git push'
+  alvo '/p/a/b||||push' 'cd b; git push'
+  # cd reconhecido depois de cada palavra e de cada sinal que começa um comando
+  for c in 'if cd b; then git push; fi' 'if true; then cd b; git push; fi' 'if x; then y; elif cd b; then git push; fi' 'if x; then y; else cd b; git push; fi' \
+    'while cd b; do git push; done' 'until cd b; do git push; done' 'for i in 1; do cd b; git push; done' 'command cd b; git push' 'builtin cd b; git push' \
+    '! cd b; git push' 'time cd b; git push' 'A=1 B=2 cd b; git push' 'case a in a) cd b; git push;; esac' 'cd b; \git push' "x${nl}cd b${nl}git push" 'true|cd b;git push' 'true&&cd b;git push' '{ cd b;git push; }' 'cd b|git push' "cd b${nl}git push"; do
+    alvo '/p/a/b||||push' "$c"
+  done
+  alvo '/p/a/b||||push`' '`cd b; git push`'
+  alvo '/p/a||||push' 'echo cd b; git push'
+  alvo '/p/a||||push' 'abcd b; git push'
+  # aspas, barra invertida e $( )
+  alvo '/p/a/b c||||push' 'cd "b c"; git push'
+  alvo "/p/a/b\"c||||push" "cd 'b\"c'; git push"
+  alvo "/p/a/b'c||||push" "cd \"b'c\"; git push"
+  alvo '/p/a/b||||push' 'eval "cd b"; git push'
+  alvo '/p/a/b||||push' 'echo \"; eval "cd b"; git push'
+  # o texto entre aspas só é comando depois de sh -c ou eval, ou dentro de $( )
+  for c in 'sh -c "cd b; git push"' "bash -c 'cd b; git push'" 'zsh -lc "cd b; git push"' 'dash -e -c "cd b; git push"' 'ksh -c "cd b; git push"' "bash -euo pipefail -c 'cd b; git push'" "bash +o posix -c 'cd b; git push'" "bash -c \$'cd b; git push'" '/bin/sh -c "cd b; git push"'; do
+    alvo "/p/a/b||||push${c#"${c%?}"}" "$c"
+  done
+  alvo '/p/a/b||||push)"' 'x="$(cd b; git push)"'
+  alvo '/p/a/b||||push`"' 'x="`cd b; git push`"'
+  for c in 'sh -c "cd b"' 'echo "x; cd b"' "echo 'x; cd b'" "git commit -m \"t${nl}cd b\"" 'echo "(cd b"' "echo '\$(cd b'" "echo '\`cd b'" 'x="$(cd b)"' 'x="`cd b`"' 'echo `cd b`' "echo x # don't${nl}(cd b)" \
+    "echo 'a\\'; (cd b)" 'export X="GIT_DIR=x"' 'echo "GIT_DIR="' 'GIT_DIR=x git status' 'GIT_WORK_TREE=x' 'echo "$GIT_DIR"' '(export GIT_DIR=x)' 'x=$(GIT_DIR=x git log)'; do
+    alvo '/p/a||||push' "$c; git push"
+  done
+  alvo '/p/a/b||||push' "echo x # don't${nl}cd b; git push"
+  alvo '/p/a/b||||push' 'echo a#"b"; cd b; git push'
+  alvo '/p/a/b||||push' "echo 'a\\'; cd b; git push"
+  alvo '/p/a/b||||push' "echo \"it's\"; cd b; git push"
+  for c in 'cd b>x' 'cd b<x'; do alvo '/p/a/b||||push' "$c; git push"; done
+  for c in 'echo "x; cd b; git push"' 'sh -x "cd b; git push"' 'perl -c "cd b; git push"'; do alvo '/p/a||||push"' "$c"; done
+  for c in 'GIT_DIR=x true&git push' 'GIT_DIR=x true|git push' "GIT_DIR=x true${nl}git push" 'MEU_GIT_DIR=x git push' 'echo GIT_DIR git push'; do alvo '/p/a||||push' "$c"; done
+  alvo '/p/a/b||||push)' '(cd b && echo "x :)" && git push)'
+  alvo '/p/a||||push' 'git commit -m "leia GIT_DIR= e GIT_WORK_TREE="; git push'
+  alvo '/p/a||||push -m GIT_DIR=x' 'git push -m GIT_DIR=x'
+  alvo '?||||push' 'export GIT_DIR=x; git status; git push'
+  for c in 'A=1 GIT_DIR=x git push' 'export A=1 GIT_DIR=x; git push' 'GIT_DIR=x; export GIT_DIR; git push' 'export GIT_WORK_TREE; git push' 'GIT_DIR=$(cd b; pwd)/.git git push'; do alvo '?||||push' "$c"; done
+  alvo '/p/a||||push' 'export A; echo GIT_DIR; git push'
+  alvo '/p/a||||push' 'export GIT_DIRETORIO=x; git push'
+  alvo '/p/a/b||||push' 'sh -c "echo a # b"; cd b; git push'
+  alvo '/p/a/b||||push)' "(cd b; true # x)${nl}git push)"
+  # a branch para a qual o mesmo comando mudou antes
+  for c in 'switch' 'switch -q' 'switch -c' 'switch -C' 'switch -qc' 'switch --create' 'switch --force-create' 'checkout -b' 'checkout -B' 'checkout -q -b' 'checkout -qb'; do
+    alvo '/p/a|||f/1|push' "git $c f/1; git push"
+  done
+  alvo '/p/a/b|||f/1|push' 'git -C b switch -c f/1 && cd b && git push'
+  alvo '/p/a/b|||f/1|push' 'git switch -c f/1 && cd b && git push'
+  alvo '/p/a/../b||||push' 'git switch -c f/1 && cd ../b && git push'
+  alvo '/p/a||||push' 'git -C b switch -c f/1; git push'
+  alvo '/p/a|||f/1|push' 'git switch -c f/1; git checkout -- x; git push'
+  alvo '/p/a|||f/1|push' 'git switch -c f/1 x; git push'
+  alvo '/p/a||||push' 'git switch -c f/1; git switch -; git push'
+  alvo '/p/a|||main|push' 'git switch -c f/1; git switch main; git push'
+  for c in main master; do
+    alvo '/p/a||||push' "git switch -c f/1; git checkout $c; git push"
+    alvo '/p/a||||push' "git switch $c; git checkout f/1; git push"
+    alvo '/p/a||||push' "git checkout $c; git push"
+  done
+  for c in mainx xmain; do
+    alvo '/p/a|||f/1|push' "git switch -c f/1; git checkout $c; git push"
+    alvo "/p/a|||$c|push" "git switch $c; git checkout f/1; git push"
+  done
+  for c in 'git checkout f/1' 'git checkout mainx' 'git checkout xmain' 'git switch' 'git -C "$X" switch f' 'echo "git switch -c f/1"' 'git commit -m "o git checkout -b f/1"'; do alvo '/p/a||||push' "$c; git push"; done
+  alvo '/p/a|/g|||push' 'git switch -c f/1; git --git-dir /g push'
+  alvo '/p/a||||push' 'cd $(git rev-parse --show-toplevel); git push'
+  alvo '/p/a/x||||push' 'cd "$(git rev-parse --show-toplevel)" && cd x && git push'
+  alvo '?||||push' 'cd "$(dirname "$(pwd)")/x y"; git push'
+  alvo '/p/a||||push' '(cd b); git push'
+  alvo '/p/a/b||||push)' '(cd b; (cd c); git push)'
+  # pastas: pessoal, absoluta e desconhecida
+  alvo '/casa||||push' 'cd; git push'
+  alvo '/casa||||push' 'cd ~; git push'
+  for c in '~/x' '$HOME/x' '"${HOME}/x"' '"$HOME"/x'; do alvo '/casa/x||||push' "cd $c; git push"; done
+  for c in '$PWD' '"$PWD"' '"${PWD}/"' '"$(pwd)"' '$HOME/../p/a'; do
+    case $c in *HOME*) alvo '/casa/../p/a||||push' "cd $c; git push" ;; *) alvo '/p/a||||push' "cd $c; git push" ;; esac
+  done
+  alvo '/p/a/b/c||||push' 'cd b; cd "$PWD/c"; git push'
+  alvo '?||||push' 'cd "$PWDX/c"; git push'
+  alvo '?||||push' 'cd "$HOMEX"; git push'
+  alvo '?||||push' 'cd "$X"; cd "$PWD/c"; git push'
+  alvo '?||||push' 'cd ~ana; git push'
+  alvo '/x||||push' 'cd /x; git push'
+  for c in 'cd -' 'cd "$X"' 'cd `x`' 'cd x*' 'cd x?' 'cd [x]' 'pushd b; popd' 'cd "$X"; cd b' 'cd "$X"; pushd b'; do alvo '?||||push' "$c; git push"; done
+  alvo '/x||||push' 'cd "$X"; cd /x; git push'
+  # opções do git
+  alvo '/p/a/b/c||||push' 'git -C b -C c push'
+  alvo '/p/a/b||||push' 'git -c x.y=z --namespace n --config-env a.b=C -C b push'
+  alvo '/p/a/b|/p/a/b/g|/p/a/b/t||push' 'git -C b --git-dir g --work-tree t push'
+  alvo '/p/a|/g|/t||push' 'git --git-dir=/g --work-tree=/t push'
+  for c in 'git --git-dir "$X" push' 'git --work-tree "$X" push' 'GIT_DIR=x git push' 'GIT_WORK_TREE=x git push'; do
+    case $c in *--git-dir*) alvo '?|?|||push' "$c" ;; *--work*) alvo '?||?||push' "$c" ;; *) alvo '?||||push' "$c" ;; esac
+  done
+  # a chamada termina no separador ou no git seguinte; outro subcomando e outro programa não contam
+  for c in ';' '&&' '|' "$nl"; do alvo '/p/a||||push o' "git push o$c echo a/b"; done
+  alvo '/p/a||||push "$(' 'git push "$(git -C a/b branch)"'
+  alvo '/p/a||||push /p/a/b||||push o' 'git push; git -C b push o'
+  alvo '/p/a||||push' 'git log push; meugit push; git push'
+}
+
+# O repositório que o comando aponta, e não só o da conversa: "tarefa" está numa branch de tarefa, e
+# "principal" e "com espaço" estão na main e têm um token num arquivo novo
+r="$temp/apontado"
+mkdir -p "$r"
+git init -q -b feature/x/1 "$r/tarefa"
+mkdir "$r/tarefa/sub"
+for nome in principal 'com espaço'; do
+  git init -q -b main "$r/$nome"
+  mkdir "$r/$nome/sub"
+  printf 'TOKEN=%s\n' "$token_falso" >"$r/$nome/config.env"
+done
+# aponta SAÍDA PASTA MOLDE: troca FAZ no molde por push e por commit, e tenta cada um no seu hook
+aponta() {
+  caso "$1" bloquear-push-na-main.sh "$(printf '%s\n' "$3" | sed 's/FAZ/push/g')" "$r/$2"
+  caso "$1" bloquear-token-em-commit.sh "$(printf '%s\n' "$3" | sed 's/FAZ/commit/g')" "$r/$2"
+}
+# shellcheck disable=SC2016 # os comandos testados não devem expandir aqui
+{
+  # aponta o repositório da main, com a conversa na branch de tarefa
+  for c in 'cd ../principal && git FAZ' 'cd ../principal; git FAZ -q' 'cd ../principal/sub && git FAZ' "cd $r/principal && git FAZ" \
+    "cd ../principal${nl}git FAZ" 'cd "../com espaço" && git FAZ' "cd '../com espaço' && git FAZ" 'cd ../com\ espaço && git FAZ' \
+    'cd .. && cd principal && git FAZ' 'cd -P ../principal && git FAZ' 'cd -- ../principal && git FAZ' 'cd ../principal 2>/dev/null && git FAZ' \
+    'pushd ../principal && git FAZ' 'if true; then cd ../principal; git FAZ; fi' 'for i in 1; do cd ../principal; git FAZ; done' \
+    '(cd ../principal && git FAZ)' '{ cd ../principal; git FAZ; }' 'sh -c "cd ../principal && git FAZ"' "sh -c 'cd ../principal; git FAZ'" \
+    'echo ok&&cd ../principal&&git FAZ' 'x=$(cd ../principal && git FAZ)' "cd \\${nl}  ../principal && git FAZ" 'command cd ../principal && git FAZ' \
+    'cd "$PASTA"; cd '"$r"'/principal; git FAZ' 'cd ../principal && cd "$(git rev-parse --show-toplevel)" && git FAZ' \
+    'git -C ../principal FAZ' 'git -C "../com espaço" FAZ' "git -C '../com espaço' FAZ" 'git -C .. -C principal FAZ' 'git -c a.b=c -C ../principal FAZ' \
+    'git -C ../principal -c a.b=c FAZ' 'git --no-pager -C ../principal FAZ' '/usr/bin/git -C ../principal FAZ' 'env A=1 git -C ../principal FAZ' \
+    'cd .. && git -C principal FAZ' 'git status; git -C ../principal FAZ' 'git FAZ; git -C ../principal FAZ' 'git -C ../principal FAZ; git FAZ' \
+    '"git" -C ../principal FAZ' 'git -C ../principal "FAZ"' 'git -C "$(git rev-parse --show-toplevel)" -C ../principal FAZ' \
+    'git --git-dir=../principal/.git --work-tree=../principal FAZ' 'git --git-dir ../principal/.git --work-tree ../principal FAZ' \
+    'git -C ../principal --git-dir=.git FAZ' 'git --work-tree=../principal -C ../principal FAZ' '(cd ../principal && echo "1) x" && git FAZ)' \
+    '(cd ../principal && git status -m "fix :)" && git FAZ)' 'cd ../principal && git FAZ 2>/dev/null' 'cd ../principal && git FAZ > /tmp/x.log'; do
+    aponta 2 tarefa "$c"
+  done
+  # aponta a branch de tarefa, com a conversa na main; ou cita a outra pasta sem ir a ela
+  for c in 'cd ../tarefa && git FAZ' 'git -C ../tarefa FAZ' 'cd ../tarefa/sub && git FAZ' 'git --git-dir=../tarefa/.git --work-tree=../tarefa FAZ'; do
+    aponta 0 principal "$c"
+  done
+  for c in '(cd ../principal && git status); git FAZ' 'x=$(cd ../principal && pwd); git FAZ' 'git -C ../principal status; git FAZ' \
+    'echo cd ../principal; git FAZ' 'cd ../principal && cd ../tarefa && git FAZ' 'git -C ../principal log --grep FAZ' "cat > a.md <<'E'${nl}cd ../principal${nl}E${nl}git FAZ" \
+    'cd sub && git FAZ'; do
+    aponta 0 tarefa "$c"
+  done
+  # continua na main da conversa
+  for c in 'git FAZ' 'cd sub && git FAZ' 'cd "$(git rev-parse --show-toplevel)" && git FAZ' '(cd ../tarefa && git status); git FAZ' 'sh -c "git FAZ"' \
+    'cd "$PWD" && git FAZ' 'git -C "$(pwd)" FAZ' 'echo "GIT_WORK_TREE="; git FAZ' 'cd ../tarefa && GIT_DIR=.git git status; cd ../principal && git FAZ' \
+    "git log -m \"titulo${nl}cd ../tarefa\" && git FAZ" 'git --work-tree=. FAZ' 'if true; then git FAZ; fi' 'echo a | xargs git FAZ' 'git -C ../tarefa status; git FAZ'; do
+    aponta 2 principal "$c"
+  done
+  # sem como saber qual é o repositório, passa
+  for c in 'cd "$PASTA" && git FAZ' 'cd `pwd`/../x && git FAZ' 'cd - && git FAZ' 'popd; git FAZ' 'git -C "$PASTA" FAZ' 'cd ../nada && git FAZ' 'git -C ../nada FAZ' \
+    'cd ../princ* && git FAZ' 'GIT_DIR=../tarefa/.git git FAZ' 'export GIT_WORK_TREE=../tarefa; git FAZ' 'git --git-dir="$PASTA" FAZ' 'git --work-tree="$PASTA" FAZ'; do
+    aponta 0 principal "$c"
+  done
+}
+# Em UTF-8, o awk do macOS falhava com acento num caminho sem aspas
+localidade=${LC_ALL-nenhuma}
+LC_ALL=C.UTF-8
+export LC_ALL
+for c in 'cd ../com\ espaço && git FAZ' 'git -C ../com\ espaço FAZ' 'echo "ação"; cd "../com espaço" && git FAZ'; do
+  aponta 2 tarefa "$c"
+done
+if [ "$localidade" = nenhuma ]; then unset LC_ALL; else LC_ALL=$localidade; fi
+caso 2 bloquear-push-na-main.sh 'git -C "../com espaço" push origin main' "$r/tarefa"
+caso 0 bloquear-push-na-main.sh 'cd ../principal && git push origin docs/x/2' "$r/tarefa"
+caso 2 bloquear-push-na-main.sh 'git push origin docs/x/2; git -C ../principal push' "$r/tarefa"
+caso 0 bloquear-push-na-main.sh 'git push origin docs/x/2 2>/dev/null' "$r/principal"
+caso 0 bloquear-push-na-main.sh 'cd ../principal && git switch -c feature/y/2 && git push -u origin HEAD' "$r/tarefa"
+caso 0 bloquear-push-na-main.sh 'git -C ../principal checkout -b feature/y/2 && git -C ../principal push' "$r/tarefa"
+caso 0 bloquear-push-na-main.sh 'cd ../principal && git switch feature/x/9 && git push' "$r/tarefa"
+caso 2 bloquear-push-na-main.sh 'git switch -C main && git push' "$r/tarefa"
+for c in 'feature/x/1' '-'; do
+  for d in checkout switch; do caso 0 bloquear-push-na-main.sh "git $d main && git pull && git checkout $c && git merge main && git push -u origin HEAD" "$r/tarefa"; done
+done
+caso 0 bloquear-push-na-main.sh 'git checkout main -- a.txt && git push' "$r/tarefa"
+caso 2 bloquear-push-na-main.sh 'git switch -c f/1; git checkout main && git push' "$r/principal"
+# Nada do que o hook interpreta vale dentro da mensagem do commit
+# shellcheck disable=SC2016 # os comandos testados não devem expandir aqui
+for m in 'o git switch -c f/1' 'o git switch f/1' 'o git checkout -b f/1' 'o GIT_DIR=x' 'o export GIT_DIR=x' "a${nl}cd ../tarefa" 'a; cd ../tarefa' 'a (cd ../tarefa' 'a :) b' 'pushd ../tarefa' 'a; popd' 'a # b' 'sh -c' 'eval' 'a > b/c' \
+  "a${nl}export GIT_WORK_TREE=x" 'a; git -C ../tarefa status' "d'água"; do
+  aponta 2 principal "git log -m \"$m\" && git FAZ"
+  aponta 2 tarefa "cd ../principal && git log -m \"$m\" && git FAZ"
+  case $m in *"'"*) ;; *) aponta 2 principal "git log -m '$m'; git FAZ" ;; esac
+done
+caso 2 bloquear-token-em-commit.sh 'git commit -m "corrige a leitura de GIT_DIR= no hook"' "$r/principal"
+# shellcheck disable=SC2016 # o comando testado não deve expandir aqui
+caso 2 bloquear-push-na-main.sh 'git -C ../principal push -o "$(gh api a/b)"' "$r/tarefa"
+# shellcheck disable=SC2016 # o comando testado não deve expandir aqui
+caso 2 bloquear-push-na-main.sh 'git -C ../principal push origin "$(git -C a/b branch --show-current)"' "$r/tarefa"
+git -C "$r/principal" add config.env
+caso 2 bloquear-token-em-commit.sh 'git -C ../principal commit' "$r/tarefa"
+git -C "$r/principal" -c user.name=t -c user.email=t@t commit -q -m a
+caso 0 bloquear-token-em-commit.sh 'git -C ../principal commit' "$r/tarefa"
+printf 'OUTRO=%s\n' "$token_falso" >>"$r/principal/config.env"
+caso 2 bloquear-token-em-commit.sh 'git -C ../principal commit -a' "$r/tarefa"
+git init -q "$r/acento"
+printf 'TOKEN=%s\n' "$token_falso" >"$r/acento/configuração.env"
+caso 2 bloquear-token-em-commit.sh 'git add . && git commit -m x' "$r/acento"
+
+# O push com a main escrita é barrado até no repositório que não se sabe qual é
+caso 2 bloquear-push-na-main.sh 'git -C "../a b" push origin main' "$r/tarefa"
+caso 2 bloquear-push-na-main.sh 'git -C ../principal push; echo a/b' "$r/tarefa"
+git init -q -b master "$r/mestre"
+caso 2 bloquear-push-na-main.sh 'git -C ../mestre push' "$r/tarefa"
+# Arquivo ignorado não vai no commit
+printf 'config.env\n' >"$r/mestre/.gitignore"
+printf 'TOKEN=%s\n' "$token_falso" >"$r/mestre/config.env"
+caso 0 bloquear-token-em-commit.sh 'git -C ../mestre commit' "$r/tarefa"
+# A pasta que não existe não vira a pasta em que o hook roda
+printf 'x=%s\n' "$token_falso" >"$r/principal/novo.env"
+cd "$r/principal" || exit 1
+aponta 0 tarefa 'cd ../nada && git FAZ'
+cd "$raiz" || exit 1
+# Com o awk falhando, vale o repositório da conversa
+mkdir "$temp/sem-awk"
+printf '#!/bin/sh\nexit 1\n' >"$temp/sem-awk/awk"
+chmod +x "$temp/sem-awk/awk"
+caminho=$PATH
+PATH="$temp/sem-awk:$PATH"
+aponta 2 principal 'git FAZ'
+aponta 0 tarefa 'git FAZ'
+PATH=$caminho
+
 # Aviso de skill não chamada: nunca bloqueia, e avisa só quando a skill do passo não aparece na
 # conversa depois da criação da última branch e do último resumo automático
 conversa="$temp/conversa.jsonl"
