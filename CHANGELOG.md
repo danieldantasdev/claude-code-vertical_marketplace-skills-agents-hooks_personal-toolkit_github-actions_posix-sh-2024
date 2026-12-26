@@ -4,6 +4,22 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.37.0] · Checagens do CI na proteção da main - 2026-12-26
+
+### Adicionado
+
+- O repositório público novo já nasce com a `main` exigindo o CI verde: só mescla com as checagens do seu tipo aprovadas.
+- A adoção mostra as checagens do CI que a proteção da `main` ainda não exige, e só passa a exigir as que já passaram num PR do repositório.
+- O `aplicar-protecao.sh` ganha `--tipo`, que exige as checagens do tipo do repositório, e `--tirar-checagem`.
+
+### Alterado
+
+- A checagem informada em `--checagem` tem de vir do GitHub Actions, soma às que já eram exigidas e não pede mais a branch atualizada com a `main`.
+
+### Corrigido
+
+- O `aplicar-protecao.sh`, rodado de novo, não apaga mais o que a proteção da `main` já tinha: checagens do CI, aprovações, exceções e outras regras ficam como estão, e ele só acrescenta o que falta.
+
 ## [2.36.10] · Regras da retrospectiva da v2.36.9 - 2026-12-26
 
 ### Alterado

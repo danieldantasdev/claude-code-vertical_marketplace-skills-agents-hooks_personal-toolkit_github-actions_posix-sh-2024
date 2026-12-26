@@ -7,7 +7,8 @@
 #   TIPO: backend/dotnet | frontend/node | livro/quarto | sem-tipo (padrão)
 # Saída, uma linha por item, com TAB: rotulo-falta NOME; rotulo-fora NOME (não é do padrão);
 # project ligado|falta; apagar-branch ligado|falta; alertas ligado|falta;
-# protecao ligada|falta|não se aplica (privado); topicos N
+# protecao ligada|falta|não se aplica (privado); checagem-falta NOME (só com a proteção ligada: a checagem do tipo que
+# ela ainda não exige); topicos N
 
 set -eu
 
@@ -48,7 +49,19 @@ fi
 if [ "$(printf '%s' "$dados" | jq -r .private)" = true ]; then
   printf 'protecao\tnão se aplica (privado)\n'
 else
-  regras=$(gh api "repos/$alvo/rulesets" --jq '.[].name') || erro "não consegui ler os rulesets"
-  if printf '%s\n' "$regras" | grep -Fxq 'Proteção da main'; then printf 'protecao\tligada\n'; else printf 'protecao\tfalta\n'; fi
+  regras=$(gh api "repos/$alvo/rulesets") || erro "não consegui ler os rulesets"
+  id=$(printf '%s' "$regras" | jq -r 'first(.[] | select(.name == "Proteção da main") | .id) // empty') || erro "não entendi a lista de rulesets"
+  if [ -z "$id" ]; then printf 'protecao\tfalta\n'
+  else
+    printf 'protecao\tligada\n'
+    regra=$(gh api "repos/$alvo/rulesets/$id") || erro "não consegui ler a proteção da main"
+    exigidas=$(printf '%s' "$regra" | jq -r '.rules[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context') || erro "não entendi a proteção da main"
+    checagens="$rotulos/../checagens"
+    if [ "$tipo" = sem-tipo ]; then set -- "$checagens/comum.txt"; else set -- "$checagens/comum.txt" "$checagens/$tipo.txt"; fi
+    esperadas=$(cat "$@") || erro "não encontrei as checagens do tipo $tipo"
+    printf '%s\n' "$esperadas" | while IFS= read -r nome; do
+      printf '%s\n' "$exigidas" | grep -Fxq -- "$nome" || printf 'checagem-falta\t%s\n' "$nome"
+    done
+  fi
 fi
 printf 'topicos\t%s\n' "$(printf '%s' "$dados" | jq '.topics | length')"

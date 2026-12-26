@@ -40,7 +40,7 @@ sh "$adotar/adotar-arquivos.sh" versao .
 sh "$adotar/adotar-github.sh" "$repo" "${tipo:-sem-tipo}"
 ```
 
-Mostrar: o que será criado, o que difere, o que está bloqueado (e por quê), o que já está igual (só a contagem) e o que falta no GitHub. Com o plano, o risco e o GitHub sem nada a mudar, dizer que o repositório já está no padrão, oferecer o diagnóstico (seção 6) e parar.
+Mostrar: o que será criado, o que difere, o que está bloqueado (e por quê), o que já está igual (só a contagem) e o que falta no GitHub. Com o plano, o risco e o GitHub sem nada a mudar, dizer que o repositório já está no padrão (o `checagem-falta` de uma que não roda nele não conta), oferecer o diagnóstico (seção 6) e parar.
 
 **`risco vX.Y.Z`:** o merge com o `publicar.yml` criaria essa tag e o release com o código atual, o que um revert não desfaz. Deixar `.github/workflows/publicar.yml` de fora, salvo se o usuário pedir para incluir; incluído, o PR leva o rótulo `revisão: porta sem volta` e a seção "Porta sem volta". Nunca criar tags antigas nem reescrever o CHANGELOG.
 
@@ -73,7 +73,12 @@ Depois do plano confirmado:
 Não passam por PR: valem na hora.
 
 - **Uma lista, um sim:** rótulos que faltam (`sh "$kit_dir/aplicar-rotulos.sh" --manter-extras "$repo" "${tipo:-sem-tipo}"`, que não altera os existentes), apagar a branch depois do merge (`gh repo edit "$repo" --delete-branch-on-merge`), alertas do Dependabot (`gh api -X PUT "repos/$repo/vulnerability-alerts"`) e, com menos de 20 tópicos, a lista proposta (`aplicar-topicos.sh`, que substitui todos: incluir os atuais).
-- **À parte, proteção da `main`** (`sh "$kit_dir/aplicar-protecao.sh" "$repo"`): avisar que o push direto deixa de funcionar, inclusive o de automação.
+- **À parte, proteção da `main`,** com `protecao falta` ou algum `checagem-falta`: perguntar, e só rodar com o sim do usuário. Dizer o que muda: onde a proteção falta, o push direto deixa de funcionar, inclusive o de automação; com checagem exigida, o merge espera cada uma passar, e só pula quem já for exceção no ruleset.
+  - **Só exigir a checagem que já passou** num PR deste repositório e cujo workflow já está na `main`, porque a exigida que não roda trava todo merge. `checagens-conferir --pr "$pr"` mostra a execução mais recente de cada uma: usar o PR da adoção, depois de mesclado; se a adoção não teve PR, o último PR mesclado. `success`, `skipped` e `neutral` contam como passou, porque o GitHub os aceita; os outros resultados, não.
+  - Passaram todas as de `$kit_dir/checagens/comum.txt` e, com tipo, as de `$kit_dir/checagens/$tipo.txt`: `sh "$kit_dir/aplicar-protecao.sh" "$repo" --tipo "${tipo:-sem-tipo}"`. Passou só uma parte: o mesmo comando sem `--tipo`, com um `--checagem "<nome>"` para cada uma que passou, e dizer ao usuário quais ficaram de fora e por quê.
+  - PR da adoção ainda aberto, nenhuma que passou ou nenhum PR para olhar: com `protecao falta`, `sh "$kit_dir/aplicar-protecao.sh" "$repo"`, sem `--tipo` nem `--checagem`; com a proteção ligada, não rodar. Dizer ao usuário que falta exigir as checagens depois do merge.
+  - Antes do sim, listar os outros PRs abertos: o que não rodou alguma das checagens fica travado até receber um push com a `main` atualizada.
+  - Num ruleset que já existe, o script só acrescenta o que falta e o deixa ativo; aprovações, exceções e o resto ficam como estão. Tirar uma checagem (`--tirar-checagem "<nome>"`), só com o pedido do usuário.
 - **À parte, rótulos fora do padrão:** mostrar os `rotulo-fora`. Só com um sim, rodar o `aplicar-rotulos.sh` sem `--manter-extras`, que apaga os que não marcam nenhuma tarefa nem PR.
 
 ## 6. Oferecer o diagnóstico
