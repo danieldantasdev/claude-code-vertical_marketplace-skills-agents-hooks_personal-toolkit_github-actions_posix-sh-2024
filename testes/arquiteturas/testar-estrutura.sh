@@ -1288,5 +1288,19 @@ faltou=""
 }
 if [ -z "$faltou" ]; then ok "a porta sem volta pede a leitura antes do merge, e o diagrama certo ganha só a data"; else falha "leitura da porta sem volta ou conferência dos diagramas ausente:$faltou"; fi
 
+# 71. No PADROES.md (Testes), o hook cuja decisão depende do repositório tem um caso para cada forma de apontar outro, e o momento em que um campo da conversa muda é medido em conversas reais. O trecho vai inteiro e até o fim da linha, e por isso pega também a ressalva acrescentada depois. A regra confere o texto, e não os casos dos hooks nem a medida: isso é da revisão
+faltou=""
+# termina INÍCIO TRECHO: a linha da seção que começa por INÍCIO termina com o TRECHO
+termina() {
+  linha=$(awk '$0 == "## Testes" { d = 1; next } /^## / { d = 0 } d' PADROES.md | grep -F -- "$1") || linha=""
+  case $linha in ("$1"*"$2") ;; (*) faltou="$faltou (PADROES.md: $1)" ;; esac
+}
+# shellcheck disable=SC2016 # crases do Markdown
+{
+  termina '- Hook que reconhece um comando' 'a menos que um shell o leia; (4) só no hook novo ou mudado cuja decisão depende do repositório, as formas de apontar outro: `cd` (também entre aspas ou crases), `git -C`, `--git-dir`, `-R` colado ou não no valor, `GH_REPO` e a URL do PR. Na forma que o hook não sabe ler, o caso mostra que ele trata o repositório como desconhecido, com a saída que o cabeçalho do hook diz para a dúvida, e não que decide pelo repositório da conversa: três leituras de revisão foram precisas até o hook cobrir essas formas (PR 321). O teste do defeito é escrito antes da correção e falha no hook antigo. Como conferir: o `revisor-de-codigo` procura no teste um caso para cada forma das famílias que cabem ao hook; a forma que não está nesta lista só aparece se ele a procurar, e a que ele achar entra aqui.'
+  termina '- Teste que simula um registro' '(PR 312). Quando o código depende de quando um campo muda, e não só da forma dele, a mudança é medida em conversas reais antes de escrever o código, e o PR diz em quantas conversas, de que versões, e o que se viu: o hook supôs que o `gitBranch` muda sempre com a branch, e o teste simulava essa suposição (PR 321). Como conferir: o `revisor-de-codigo` compara a forma simulada com um registro real da máquina ou, na entrada de hook, que não fica na conversa guardada, com uma capturada num ensaio ou com a documentação oficial dos hooks; sem nenhum deles, diz que não conferiu. Para o momento da mudança, ele repete a medida numa conversa da máquina e, sem uma que sirva, diz que não conferiu; a medida, a dele e a do PR, só vale para as versões e os casos medidos, e não prova que o campo muda assim sempre.'
+}
+if [ -z "$faltou" ]; then ok "o hook que depende do repositório cobre as formas de apontar outro, e o momento do campo é medido"; else falha "regras de hooks da v2.36.9 ausentes ou mudadas:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
