@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Corrigido
+
+- Hook `avisar-skill-nao-chamada`: a branch com nome que não existe no repositório do commit, como a de um ensaio, não recomeça mais a contagem das skills chamadas, e o commit seguinte não recebe o aviso sem motivo.
+
 ## [2.36.7] · Regras da retrospectiva da v2.36.6 - 2026-12-25
 
 ### Alterado
