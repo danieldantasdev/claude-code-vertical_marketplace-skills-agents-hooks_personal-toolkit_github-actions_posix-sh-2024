@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.36.9 · Regras da retrospectiva da v2.36.8 passou a conferir o push e o token no repositório que o comando aponta, e não só no da conversa, a cobrar nos hooks um caso para cada forma de apontar outro repositório e a proteger por teste a leitura da porta sem volta.
+- Nenhuma versão em andamento: a v2.36.10 · Regras da retrospectiva da v2.36.9 passou a pedir, no PR que muda o código de um hook, a comparação da versão da `main` com a da branch antes da revisão de código.
 
 ## Próximo
 
