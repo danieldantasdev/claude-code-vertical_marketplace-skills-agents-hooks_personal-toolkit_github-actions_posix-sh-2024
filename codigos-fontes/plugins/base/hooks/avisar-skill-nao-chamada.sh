@@ -41,15 +41,17 @@ conversa=$(printf '%s' "$ENTRADA" | jq -r '.transcript_path // empty' 2>/dev/nul
 [ -f "$conversa" ] && [ -r "$conversa" ] || exit 0
 atual=$(printf '%s' "$ENTRADA" | jq -r '.tool_use_id // empty' 2>/dev/null)
 
-# Uma linha por skill chamada desde a última linha "inicio"
+# Uma linha por evento: a skill chamada, "inicio" (resumo) e "cria <nomes>" (criação de branch)
 chamadas=$(grep -E '"name": ?"(Skill|Bash)"|"compact_boundary"|<command-name>' "$conversa" |
   jq -Rr --arg atual "$atual" '
     def sem_texto: gsub("\\\\\n"; " ") | gsub("<<-?[ \t]*[\"\u0027]?(?<m>[A-Za-z_][A-Za-z0-9_.-]*)[^\n]*\n(?:[^\n]*\n)*?[ \t]*\\k<m>(?=\n|$)"; "");
-    # nomes das branches criadas, ou "?" quando algum não está escrito no comando
+    # nomes das branches criadas, ou "?" quando alguma criação não tem o nome escrito no comando
     def nomes: sem_texto |
       if test("worktree[ \t]+add") then "?" else
-        [scan("(?:switch[^\n;&|]*?[ \t](?:-[a-zA-Z]*[cC]|--create|--force-create)|checkout[^\n;&|]*?[ \t]-[a-zA-Z]*[bB]|develop[ \t][^\n;&|]*?--name)(?:[ \t]+|=)([^ \t\n;&|)]+)") | .[0]] |
-        if length == 0 or any(.[]; test("^[A-Za-z0-9_][A-Za-z0-9_./-]*$") | not) then "?" else join(" ") end
+        ([scan("switch[^\n;&|]*?[ \t](?:-[a-zA-Z]*[cC]|--create|--force-create)|checkout[^\n;&|]*?[ \t]-[a-zA-Z]*[bB]|develop[ \t]")] | length) as $criacoes |
+        [scan("(?:switch[^\n;&|]*?[ \t](?:-[a-zA-Z]*[cC]|--create|--force-create)|checkout[^\n;&|]*?[ \t]-[a-zA-Z]*[bB]|develop[ \t][^\n;&|]*?--name)(?:[ \t]+|=)([^ \t\n;&|()<>]+)") |
+          .[0] | gsub("^[\"\u0027]|[\"\u0027]$"; "")] |
+        if length != $criacoes or any(.[]; test("^[A-Za-z0-9_][A-Za-z0-9_./-]*$") | not) then "?" else join(" ") end
       end;
     def cria_branch: sem_texto | test("(^|[;&|(\n])[ \t]*((then|do|else|env|sudo|[A-Za-z_][A-Za-z0-9_]*=[^ \t\n]*)[ \t]+)*(" +
       "git([ \t]+-C[ \t]+([^ \t\"\u0027]|\"[^\"]*\"|\u0027[^\u0027]*\u0027)+)?[ \t]+" +
@@ -66,15 +68,19 @@ chamadas=$(grep -E '"name": ?"(Skill|Bash)"|"compact_boundary"|<command-name>' "
       .message.content | if type == "array" then .[] | .text? // empty else . end | strings |
       select(startswith("<command-")) | capture("<command-name>/?(?<v>[^<]+)</command-name>") | .v
     else empty end' 2>/dev/null) || exit 0
-# Repositórios do passo: o da conversa e os citados no comando por cd ou git -C. Caminho que não
-# leva a um repositório (ou que vem de variável) deixa a dúvida, e não há como provar nada
+# Repositórios do passo: o da conversa e os citados no comando por cd ou git -C, com os worktrees de
+# cada um, que têm o próprio reflog. Outra forma de apontar o repositório, ou um caminho que não leva
+# a um (ou que vem de variável), deixa a dúvida, e não há como provar nada
 repositorios() {
+  ! printf '%s\n' "$COMANDO_SEM_HEREDOC" | sed -E 's/(^|[;&|([:space:]])git[[:space:]]+-C[[:space:]]/\1git /g' |
+    grep -Eq -- '(^|[;&|([:space:]])(-C|-R|--repo|--git-dir|--work-tree|pushd)([[:space:]=]|$)|GIT_DIR=|GIT_WORK_TREE=|gh[[:space:]]+api[[:space:]]' || return 1
   printf '%s\n' "$DIRETORIO" "$(printf '%s\n' "$COMANDO_SEM_HEREDOC" |
     grep -Eo -- "(^|[;&|(]|[[:space:]])(cd|git[[:space:]]+-C)[[:space:]]+(\"[^\"]*\"|'[^']*'|[^[:space:];&|)]+)" |
-    sed -E -e 's/^.*(cd|-C)[[:space:]]+//' -e "s/^[\"']//" -e "s/[\"']\$//")" |
+    sed -E -e 's/^[;&|([:space:]]*(cd|git[[:space:]]+-C)[[:space:]]+//' -e "s/^[\"']//" -e "s/[\"']\$//")" |
     while IFS= read -r pasta; do
       case $pasta in '') continue ;; /*) ;; *) pasta=$DIRETORIO/$pasta ;; esac
-      git -C "$pasta" rev-parse --show-toplevel 2>/dev/null || exit 1
+      arvores=$(git -C "$pasta" worktree list --porcelain 2>/dev/null) || exit 1
+      printf '%s\n' "$arvores" | sed -n 's/^worktree //p'
     done
 }
 pastas=$(repositorios) || pastas=""

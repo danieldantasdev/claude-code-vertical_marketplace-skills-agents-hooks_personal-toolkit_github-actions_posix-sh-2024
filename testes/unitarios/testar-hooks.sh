@@ -305,7 +305,13 @@ git -C "$aqui" switch -q main
 git -C "$aqui" branch -q -D feature/apagada/2
 git -C "$aqui" branch -q feature/sem-checkout/3
 git -C "$fora" switch -q -c docs/ensaio/1
-mkdir "$aqui/sub"
+mkdir "$aqui/sub" "$aqui/abcd efg" "$temp/solta"
+git -C "$aqui" worktree add -q "$temp/arvore" -b feature/arvore/4
+git -C "$aqui" switch -q -c feature/completa/5-x
+git -C "$aqui" switch -q main
+git -C "$aqui" branch -q -D feature/completa/5-x
+git -C "$aqui" commit -q --allow-empty -m "docs/citada/6" 2>/dev/null ||
+  git -C "$aqui" -c user.name=t -c user.email=t@t commit -q --allow-empty -m "docs/citada/6"
 depois_de() { # esperado, descrição, comando que criou a branch [comando do passo] [cwd]
   { skill base:git-criar-commit; rodou "$3"; } >"$conversa"
   aviso "$1" "$2" "${4:-git commit -m x}" "$(jq -nc --arg d "${5-$aqui}" '{cwd:$d}')"
@@ -322,6 +328,39 @@ depois_de '' 'commit com cd entre aspas simples' 'git switch -c docs/ensaio/1' "
 depois_de '' 'commit com cd entre aspas duplas' 'git switch -c docs/ensaio/1' "cd \"$aqui\" && git commit -m x"
 depois_de '' 'commit com git -C relativo' 'git switch -c docs/ensaio/1' 'git -C sub commit -m x'
 depois_de 'git-criar-commit' 'worktree novo junto de uma de fora' 'git worktree add ../w -b x && git switch -c docs/ensaio/1'
+for f in '-C' '--force-create' '-qc'; do depois_de '' "switch $f de fora" "git switch $f docs/ensaio/1"; done
+for f in '-B' '-qb'; do depois_de '' "checkout $f de fora" "git checkout $f docs/ensaio/1"; done
+for f in ')' '&' '|' '>x' ' 2>&1'; do depois_de '' "nome seguido de $f" "(git switch -c docs/ensaio/1$f"; done
+depois_de '' 'nome entre aspas duplas' 'git switch -c "docs/ensaio/1"'
+depois_de '' 'nome entre aspas simples' "git switch -c 'docs/ensaio/1'"
+for c in 'true;cd sub;git commit -m x' 'true&&cd sub && git commit -m x' '(cd sub; git commit -m x)' 'if true; then cd sub; git commit -m x; fi' \
+  'echo x|cd sub;git commit -m x' 'git -C sub;git commit -m x' 'cd "abcd efg" && git commit -m x' "cat > a.md <<'E'${nl}cd /nada${nl}E${nl}git commit -m x"; do
+  depois_de '' "passo aqui: $(printf '%s' "$c" | head -n 1)" 'git switch -c docs/ensaio/1' "$c"
+done
+depois_de '' 'nome que é parte de um daqui' 'git switch -c feature/completa/5'
+depois_de '' 'nome que só aparece na mensagem de um commit daqui' 'git switch -c docs/citada/6'
+depois_de '' 'branch daqui não usada, commit num worktree' 'git switch -c docs/ensaio/1' 'git commit -m x' "$temp/arvore"
+depois_de 'git-criar-commit' 'branch daqui apagada, commit num worktree' 'git switch -c feature/apagada/2' 'git commit -m x' "$temp/arvore"
+depois_de 'git-criar-commit' 'branch usada só num worktree' 'git switch -c feature/arvore/4'
+depois_de 'git-criar-commit' 'um nome escrito e outro em variável' 'git switch -c docs/ensaio/1; git switch -c "$b"'
+depois_de 'git-criar-commit' 'gh issue develop sem nome junto de um de fora' 'gh issue develop 5 --checkout; git switch -c docs/ensaio/1'
+depois_de 'git-criar-commit' 'gh issue develop -n junto de um de fora' 'gh issue develop 5 -n x -c; git switch -c docs/ensaio/1'
+depois_de 'git-criar-commit' 'commit com cd para pasta que não é repositório' 'git switch -c docs/ensaio/1' "cd $temp/solta && git commit -m x; cd $aqui"
+for c in 'git -c user.name=x -C ../fora commit -m x' 'git --no-pager -C ../fora commit' '/usr/bin/git -C ../fora commit' \
+  'git --git-dir ../fora/.git commit' 'git --git-dir=../fora/.git commit' 'git --work-tree=../fora commit' \
+  'true;cd ../fora;git commit' 'true&&cd ../fora && git commit' '(cd ../fora; git commit)' 'x|cd ../fora;git commit' 'if true; then cd ../fora; git commit; fi' 'GIT_DIR=../fora/.git git commit' \
+  'GIT_WORK_TREE=../fora git commit' 'pushd ../fora && git commit'; do
+  depois_de 'git-criar-commit' "passo em outro repositório: $c" 'git switch -c docs/ensaio/1' "$c"
+done
+# Aqui as skills do PR e do merge foram chamadas antes: só a criação da branch pode pedir de novo
+passo() { # esperado, descrição, comando do passo
+  { skill base:github-criar-pr; skill base:github-mesclar-pr; rodou 'git switch -c docs/ensaio/1'; } >"$conversa"
+  aviso "$1" "$2" "$3" "$(jq -nc --arg d "$aqui" '{cwd:$d}')"
+}
+passo '' 'PR aqui, depois de branch de fora' 'gh pr create --fill'
+passo 'github-criar-pr' 'PR em outro repositório, com -R' 'gh pr create -R a/fora --fill'
+passo 'github-criar-pr' 'PR em outro repositório, com --repo=' 'gh pr create --repo=a/fora --fill'
+passo 'github-mesclar-pr' 'merge pela API em outro repositório' 'gh api -X PUT repos/a/fora/pulls/3/merge'
 depois_de 'git-criar-commit' 'commit com cd para fora de repositório' 'git switch -c docs/ensaio/1' "cd $temp && cd $aqui && git commit -m x"
 depois_de '' 'branch de fora, com cd até aqui no commit' 'git switch -c docs/ensaio/1' "cd $aqui || exit 1; git commit -m x"
 depois_de '' 'commit numa subpasta' 'git switch -c docs/ensaio/1' 'git commit -m x' "$aqui/sub"
