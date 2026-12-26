@@ -144,6 +144,8 @@ confere "$(grep -c -- '--draft --base main --head feature/loop-autonomo/7' "$cas
 confere "$(grep -c 'Closes #7' "$caso/registro/pr.md")" 1 "PR fecha a tarefa #7"
 # shellcheck disable=SC2016 # crases do Markdown
 confere "$(sed -n '/^## Revisão/,/^## Porta sem volta/p' "$caso/registro/pr.md" | grep -c 'ainda não feita: rodar o agente `revisor-de-codigo` antes do merge')" 1 "PR do loop diz que a revisão de código falta"
+linha_modelo=$(grep -F -- '- (mudanças tentadas' "$raiz/.github/pull_request_template.md" || echo "o modelo de PR não tem a linha das mudanças tentadas")
+confere "$(awk '/^## / { d = ($0 == "## Como testar") } d' "$caso/registro/pr.md" | grep -cxF -- "$linha_modelo")" 1 "PR do loop cita as mudanças tentadas em Como testar, como o modelo de PR"
 confere "$(grep -c -- '--milestone v0.1.0 · Teste' "$caso/registro/gh.log")" 1 "PR leva a milestone da tarefa"
 confere "$(jq -r '.[0].spec' "$caso/registro/fila.json")" "#3 Spec do exemplo" "a fila leva o corpo da issue-mãe"
 confere "$(grep -c "^run .* 60 opus medium\$" "$caso/registro/docker.log")" 1 "o container recebe o modelo e o esforço sugeridos na tarefa"
