@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.36.6] · Regras da retrospectiva da v2.36.5 - 2026-12-25
+
 ### Alterado
 - O corpo de PR do loop autônomo (`tarefas-executar`) cita as mudanças tentadas em "Como testar", como os modelos de PR.
 
