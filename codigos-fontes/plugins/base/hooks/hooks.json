@@ -1,5 +1,5 @@
 {
-  "description": "Guardas do danieldantasdev, em POSIX sh. Antes de cada comando Bash: (1) bloquear-co-authored-by: barra commit com Co-Authored-By; (2) bloquear-rodape-no-pr: barra rodapé de atribuição à IA em commit, PR e issue; (3) bloquear-no-verify: barra --no-verify e commit sem assinatura; (4) bloquear-token-em-commit: barra commit com token do GitHub no comando ou nos arquivos; (5) bloquear-push-na-main: barra push direto, forçado ou exclusão da main e a troca da pasta de hooks do git. Ao abrir uma sessão: ativar-githooks liga o .githooks/pre-push versionado do repositório (proteção local da main).",
+  "description": "Guardas do danieldantasdev, em POSIX sh. Antes de cada comando Bash: (1) bloquear-co-authored-by: barra commit com Co-Authored-By; (2) bloquear-rodape-no-pr: barra rodapé de atribuição à IA em commit, PR e issue; (3) bloquear-no-verify: barra --no-verify e commit sem assinatura; (4) bloquear-token-em-commit: barra commit com token do GitHub no comando ou nos arquivos; (5) bloquear-push-na-main: barra push direto, forçado ou exclusão da main e a troca da pasta de hooks do git; (6) avisar-skill-nao-chamada: avisa, sem barrar, commit, PR ou merge feito sem a skill do passo. Ao abrir uma sessão: ativar-githooks liga o .githooks/pre-push versionado do repositório (proteção local da main).",
   "hooks": {
     "PreToolUse": [
       {
@@ -29,6 +29,11 @@
             "type": "command",
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/bloquear-push-na-main.sh\"",
             "statusMessage": "Protegendo a main contra push direto, forçado ou exclusão"
+          },
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/avisar-skill-nao-chamada.sh\"",
+            "statusMessage": "Conferindo se a skill do passo foi chamada"
           }
         ]
       }

@@ -224,6 +224,83 @@ caso 0 bloquear-push-na-main.sh 'cat > notas.md <<FIM
 o core.hooksPath aponta para .githooks
 FIM'
 
+# Aviso de skill não chamada: nunca bloqueia, e avisa só quando a skill do passo não aparece na
+# conversa depois da criação da última branch e do último resumo automático
+conversa="$temp/conversa.jsonl"
+skill() { jq -nc --arg s "$1" '{type:"assistant",message:{content:[{type:"tool_use",id:"s1",name:"Skill",input:{skill:$s}}]}}'; }
+rodou() { jq -nc --arg c "$1" --arg i "${2:-b1}" '{type:"assistant",message:{content:[{type:"tool_use",id:$i,name:"Bash",input:{command:$c}}]}}'; }
+barra() { jq -nc --arg s "$1" '{type:"user",message:{content:("<command-name>/" + $s + "</command-name>")}}'; }
+resumo() { printf '%s\n' '{"type":"system","subtype":"compact_boundary"}'; }
+aviso() { # esperado (skills separadas por espaço, ou nada), descrição, comando, campos a mais da entrada
+  mais=${4:-}; [ -n "$mais" ] || mais='{}'
+  saida=$(jq -n --arg c "$3" --arg t "$conversa" --argjson m "$mais" \
+    '{hook_event_name:"PreToolUse",tool_name:"Bash",tool_use_id:"agora",transcript_path:$t,tool_input:{command:$c}} + $m' |
+    sh "$hooks/avisar-skill-nao-chamada.sh" 2>&1)
+  codigo=$?
+  obtido=$(printf '%s' "$saida" | jq -r 'select(.hookSpecificOutput | .hookEventName == "PreToolUse" and (has("permissionDecision") | not)) | .hookSpecificOutput.additionalContext' 2>/dev/null |
+    grep -oE '(git-criar-commit|github-criar-pr|github-mesclar-pr)' | tr '\n' ' ' | sed 's/ $//')
+  [ -z "$saida" ] || [ -n "$obtido" ] || obtido="saída inesperada: $saida"
+  if [ "$codigo" -eq 0 ] && [ "$obtido" = "$1" ]; then printf 'ok    aviso  %s\n' "$2"
+  else printf 'FALHA aviso  %s: esperado "%s", obtido "%s" (saída %s)\n' "$2" "$1" "$obtido" "$codigo"; falhas=$((falhas + 1)); fi
+}
+rodou 'git status' >"$conversa"
+aviso 'git-criar-commit' 'commit sem a skill' 'git commit -m x'
+aviso 'github-criar-pr' 'PR sem a skill' 'gh pr create --title t --body-file pr.md'
+aviso 'github-criar-pr' 'PR pela API' 'gh api -X POST "repos/a/b/pulls" -f title=t'
+aviso 'github-criar-pr' 'PR pela API, só com o método' 'gh api -X POST repos/a/b/pulls'
+aviso 'github-criar-pr' 'PR pela API, com o método implícito' 'gh api repos/a/b/pulls -f title=t'
+aviso 'github-mesclar-pr' 'merge sem a skill' 'gh pr merge 12 --merge'
+# shellcheck disable=SC2016 # o comando traz as variáveis literais
+aviso 'github-mesclar-pr' 'merge pela API' 'gh api -X PUT "repos/$r/pulls/$pr/merge" -f merge_method=merge'
+aviso 'git-criar-commit github-criar-pr' 'commit e PR no mesmo comando' 'git commit -m x && gh pr create --fill'
+# Formas de chamar: prefixos, o que vem depois e heredoc
+for c in 'env A=1 git commit -m x' 'sudo git commit -m x' 'if true; then git commit -m x; fi' 'for i in 1; do git commit -m x; done' \
+  "x=\$(git commit -m x)" 'sh -c "git commit"' 'echo x | xargs git commit -m' '/usr/bin/git commit -m x' 'git -C "pasta com espaço" commit -m x' \
+  'git -c user.name=x commit -m x' 'git commit; ls' 'git commit|cat' 'git commit&&ls' '(git commit)' "git commit -F - <<'EOF'${nl}texto${nl}EOF" "bash <<'EOF'${nl}git commit -m x${nl}EOF"; do
+  aviso 'git-criar-commit' "forma: $(printf '%s' "$c" | head -n 1)" "$c"
+done
+# Comando parecido não é o passo
+for c in 'git log --grep commit' 'git show commit' 'git commit-tree abc' 'git status' 'gh pr view 12 --json mergeCommit' 'gh pr list --search create' \
+  'gh api repos/a/b/pulls' 'gh api -X GET repos/a/b/pulls -f state=open' 'gh api repos/a/b/pulls/12' 'gh api -X PATCH repos/a/b/pulls/12 -f body=x' \
+  'gh api repos/a/b/pulls/12/merge' 'gh api -X POST repos/a/b/pulls/12/comments -f body=x' 'git merge origin/main' "cat > a.md <<'E'${nl}git commit -m x${nl}E"; do
+  aviso '' "parecido: $(printf '%s' "$c" | head -n 1)" "$c"
+done
+# Com a skill chamada, cala
+skill base:git-criar-commit >>"$conversa"
+aviso '' 'commit com a skill' 'git commit -m x'
+aviso 'github-criar-pr' 'a skill de um passo não vale para outro' 'gh pr create --fill'
+skill github-criar-pr >>"$conversa"; barra base:github-mesclar-pr >>"$conversa"
+aviso '' 'skill sem o prefixo do plugin' 'gh pr create --fill'
+aviso '' 'skill chamada pelo usuário com a barra' 'gh pr merge 12'
+# O que veio antes do resumo ou da branch não conta
+{ skill base:git-criar-commit; resumo; } >"$conversa"
+aviso 'git-criar-commit' 'skill chamada antes do resumo da conversa' 'git commit -m x'
+skill base:git-criar-commit >>"$conversa"
+aviso '' 'skill chamada de novo depois do resumo' 'git commit -m x'
+for c in 'git switch -c feature/x/1' 'git switch -qc feature/x/1' 'git checkout -b feature/x/1' 'git fetch; gh issue develop 1 --name feature/x/1 --checkout' 'git -C pasta switch --create x'; do
+  { skill base:git-criar-commit; rodou "$c"; } >"$conversa"
+  aviso 'git-criar-commit' "skill chamada antes da branch: $c" 'git commit -m x'
+done
+for c in 'git switch main' 'git checkout x' 'gh issue develop --list 1' 'grep "git switch -c" a.md'; do
+  { skill base:git-criar-commit; rodou "$c"; } >"$conversa"
+  aviso '' "não cria branch: $c" 'git commit -m x'
+done
+{ skill base:git-criar-commit; rodou 'git switch -c x && git commit -m x' agora; } >"$conversa"
+aviso '' 'o próprio comando, já gravado na conversa, não zera a conta' 'git switch -c x && git commit -m x'
+printf '{"type":"assistant","message":{"content":[{"name":"Skill"' >"$conversa"
+aviso 'git-criar-commit' 'última linha gravada pela metade não cala o aviso' 'git commit -m x'
+skill base:git-criar-commit-antigo >"$conversa"
+aviso 'git-criar-commit' 'skill de nome parecido não vale' 'git commit -m x'
+jq -nc '{type:"user",message:{content:"veja <command-name>/base:git-criar-commit</command-name>"}}' >"$conversa"
+aviso 'git-criar-commit' 'texto que cita a barra não é chamada' 'git commit -m x'
+jq -nc '{type:"user",message:{content:"use a skill base:git-criar-commit"}}' >"$conversa"
+aviso 'git-criar-commit' 'texto que só cita a skill não é chamada' 'git commit -m x'
+# Sem o que precisa para conferir, cala
+: >"$conversa"
+aviso '' 'dentro de um agente' 'git commit -m x' '{"agent_id":"a1"}'
+aviso '' 'sem o arquivo da conversa' 'git commit -m x' '{"transcript_path":"/nao/existe.jsonl"}'
+aviso '' 'sem o caminho da conversa' 'git commit -m x' '{"transcript_path":null}'
+
 # pre-push do git (proteção local da main)
 prepush="$raiz/.githooks/pre-push"
 prepush_caso() {

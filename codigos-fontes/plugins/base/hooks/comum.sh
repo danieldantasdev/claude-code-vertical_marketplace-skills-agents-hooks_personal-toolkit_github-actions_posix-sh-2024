@@ -57,6 +57,19 @@ chamada_contem() {
 eh_git_commit() { chamada_contem 'git([[:space:]]+[^[:space:]]+)*[[:space:]]+commit'; }
 eh_git_push() { chamada_contem 'git([[:space:]]+[^[:space:]]+)*[[:space:]]+push'; }
 
+# Uma parte por linha: separa em ; & | e quebras de linha, abre uma parte nova em cada palavra
+# git ou gh solta e fica só com as que começam por git ou gh (depois de espaços, parênteses,
+# chaves, variáveis de ambiente, sudo, command ou exec).
+partes_do_comando() {
+  printf '%s\n' "$COMANDO_SEM_HEREDOC" | tr ';' '\n' | tr '&' '\n' | tr '|' '\n' |
+    sed -E -e "s/[\"'](git|gh|push)[\"']/\\1/g" |
+    sed -E -e 's/(^|[^[:alnum:]_.-])(git|gh)([[:space:]])/\1\
+\2\3/g' |
+    sed -E -e 's/^[[:space:](){}!]*//' -e ':a' -e 's/^[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+//' -e 'ta' \
+      -e 's/^(sudo|command|exec|time)[[:space:]]+//' |
+    grep -E '^(git|gh)([[:space:]]|$)' || true
+}
+
 # Bloqueia a chamada: a mensagem vai para o Claude pelo stderr, e o código 2 impede o comando.
 bloquear() {
   printf 'Bloqueado pelo plugin base: %s\n' "$1" >&2
