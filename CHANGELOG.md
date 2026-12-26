@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.36.10] · Regras da retrospectiva da v2.36.9 - 2026-12-26
+
 ### Alterado
 
 - O `PADROES.md` pede, no PR que muda o código de um hook, a comparação da versão da `main` com a da branch numa lista de comandos comuns, antes da revisão de código e depois de cada rodada de correções.
