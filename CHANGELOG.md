@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+- Nas mudanças tentadas, cada alternativa e cada parte opcional de uma expressão regular, e cada padrão de um `case`, conta como uma condição (`PADROES.md`, o do modelo comum e a `github-criar-pr`).
+- O `PADROES.md` pede que o teste que simula um registro do Claude Code copie a forma de um real, com a origem dita no PR.
+
 ## [2.36.6] · Regras da retrospectiva da v2.36.5 - 2026-12-25
 
 ### Alterado

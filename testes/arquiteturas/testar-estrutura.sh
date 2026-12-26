@@ -1202,5 +1202,22 @@ for modelo in .github/pull_request_template.md "$base/modelos/comum/.github/pull
 done
 if [ -z "$faltou" ]; then ok "a github-mesclar-pr compara as mudanças tentadas e os modelos de PR as citam"; else falha "pendências das mudanças tentadas:$faltou"; fi
 
+# 67. Nas mudanças tentadas, cada alternativa de uma expressão regular ou de um case conta como uma condição (PADROES.md, o do modelo comum e a github-criar-pr), e o teste que simula um registro do Claude Code copia a forma de um real (PADROES.md). A regra confere o texto, e não a lista nem a origem: isso é da revisão
+faltou=""
+# shellcheck disable=SC2016 # crases do Markdown
+frase='Cada alternativa (`a|b`, `[bB]`) e cada parte opcional (`-?`) de uma expressão regular, e cada padrão de um `case`, conta como uma condição.'
+for padroes in PADROES.md "$base/modelos/comum/PADROES.md"; do
+  awk '$0 == "## Testes" { d = 1; next } /^## / { d = 0 } d' "$padroes" | grep '^- Antes do PR, muda-se' | grep -qF -- "$frase" || faltou="$faltou ($padroes, regra das mudanças tentadas)"
+done
+sed -n '/^[0-9]*\. \*\*Testes em dia\*\*/,/^[0-9]*\. /p' "$base/skills/github-criar-pr/SKILL.md" | grep -F -- '**Mudanças tentadas, antes da revisão de código:**' | grep -qF -- "$frase" || faltou="$faltou (github-criar-pr, parágrafo das mudanças tentadas)"
+linha=$(awk '$0 == "## Testes" { d = 1; next } /^## / { d = 0 } d' PADROES.md | grep '^- Teste que simula um registro') || linha=""
+# shellcheck disable=SC2016 # crases do Markdown
+for frase in \
+  'Teste que simula um registro ou uma entrada do Claude Code (linha da conversa guardada, entrada de hook) copia a forma de um real, com o conteúdo trocado por um exemplo neutro, e o PR diz em "Como testar" de onde ela veio e a versão do Claude Code.' \
+  'Como conferir: o `revisor-de-codigo` compara a forma simulada com um registro real da máquina e, sem um, diz que não conferiu.'; do
+  printf '%s\n' "$linha" | grep -qF -- "$frase" || faltou="$faltou (PADROES.md: $frase)"
+done
+if [ -z "$faltou" ]; then ok "cada alternativa conta como condição, e o registro simulado copia um real"; else falha "regras de teste da v2.36.7 ausentes:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
