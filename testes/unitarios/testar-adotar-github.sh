@@ -70,6 +70,8 @@ confere "$(item protecao)" "não se aplica (privado)" "privado não tem ruleset 
 
 confere "$(PATH="$tmp/bin:$PATH" REGRAS="$protegida" FALHAR=rulesets/7 sh "$script" dono/repo >/dev/null 2>&1 && echo 0 || echo 1)" 1 "falha ao ler a proteção: erro"
 confere "$(PATH="$tmp/bin:$PATH" REGRAS="$protegida" sh "$script" dono/repo repositorio-central >/dev/null 2>&1 && echo 0 || echo 1)" 1 "tipo sem lista de checagens: erro"
+confere "$(PATH="$tmp/bin:$PATH" REGRAS="não é JSON" sh "$script" dono/repo >/dev/null 2>&1 && echo 0 || echo 1)" 1 "lista de rulesets ilegível: erro"
+confere "$(PATH="$tmp/bin:$PATH" REGRAS="$protegida" EXIGIDAS="não é JSON" sh "$script" dono/repo >/dev/null 2>&1 && echo 0 || echo 1)" 1 "proteção ilegível: erro"
 for falha in "repos/dono/repo --" labels "api graphql" vulnerability-alerts rulesets; do
   [ "$falha" != "repos/dono/repo --" ] || falha="api repos/dono/repo"
   : >"$CHAMADAS"

@@ -66,7 +66,7 @@ Antes de escolher a versão de uma ferramenta para o nome, conferir a estável o
 
 ## Regras
 
-- Workflow de um modelo em que um job que roda em PR entra, sai ou troca de nome: mudar também a lista em `checagens/`, porque a exigida que não roda trava o merge, e a que falta na lista não é exigida. Nos repositórios que já existem nada muda sozinho: a nova é exigida (`aplicar-protecao.sh` com `--checagem`) só depois de passar num PR de lá, e a antiga é tirada (`--tirar-checagem`) quando deixar de rodar, com um sim do usuário para cada repositório.
+- Nome de job que roda em PR é o nome da checagem exigida na `main`. No workflow reutilizável (`modelo-*.yml`), trocar ou tirar um é mudança incompatível (ADR008): chega a todos os repositórios com a tag `v2`, e a checagem antiga, ainda exigida, trava o merge deles. No modelo de repositório, a troca muda também a lista em `checagens/`. Job novo, nos dois casos, entra na lista e vale para os repositórios novos; nos que já existem, a checagem dele só é exigida (`aplicar-protecao.sh` com `--checagem`) depois de passar num PR de lá, com um sim do usuário para cada repositório.
 - Nunca colocar token em arquivo ou em comando. O script usa o login do `gh`.
 - Repositório que já existe é com a skill `github-adotar-repositorio`. Só para os rótulos que faltam: `sh "${CLAUDE_PLUGIN_ROOT}/skills/github-criar-repositorio/aplicar-rotulos.sh" --manter-extras dono/repositorio <conjunto>` (conjuntos em `rotulos/`).
 - O commit inicial segue o padrão de `git-criar-commit` e não leva `Co-Authored-By` nem rodapé.

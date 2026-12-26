@@ -16,7 +16,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ### Corrigido
 
-- O `aplicar-protecao.sh`, rodado de novo, não apaga mais as checagens do CI nem as outras regras que a proteção da `main` já tinha.
+- O `aplicar-protecao.sh`, rodado de novo, não apaga mais o que a proteção da `main` já tinha: checagens do CI, aprovações, exceções e outras regras ficam como estão, e ele só acrescenta o que falta.
 
 ## [2.36.10] · Regras da retrospectiva da v2.36.9 - 2026-12-26
 

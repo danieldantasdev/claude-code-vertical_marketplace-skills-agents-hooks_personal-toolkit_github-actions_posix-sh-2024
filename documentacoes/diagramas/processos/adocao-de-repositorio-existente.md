@@ -19,11 +19,11 @@ flowchart TD
     copia --> pr["Pull request<br/>github-criar-pr"]
     pr -.->|skill oferece| diag["Agente diagnosticador-de-repositorio<br/>propõe tarefas de refatoração"]
     confirma --> github["Configurações do GitHub<br/>um sim para o conjunto"]
-    pr -->|"checagens que passaram"| aparte
+    pr -->|"depois do merge:<br/>checagens que passaram"| aparte
     github --> aparte{{"À parte: proteção da main<br/>e rótulos fora do padrão"}}
 
     classDef humano stroke-dasharray: 5 5
     class pedido,tipo,confirma,difere,aparte humano
 ```
 
-**Legenda:** hexágono tracejado é o que o Daniel pede ou decide; barras laterais, o que os scripts leem sem mudar nada; seta pontilhada, o que só acontece se o Daniel aceitar. Os arquivos entram por PR; as configurações do GitHub valem na hora. A proteção da `main` espera o CI do PR, porque só exige as checagens que já passaram nele. Quando o merge com o `publicar.yml` criaria um release de uma versão já escrita no CHANGELOG, o workflow fica de fora, salvo pedido.
+**Legenda:** hexágono tracejado é o que o Daniel pede ou decide; barras laterais, o que os scripts leem sem mudar nada; seta pontilhada, o que só acontece se o Daniel aceitar. Os arquivos entram por PR; as configurações do GitHub valem na hora. A proteção da `main` pode ser ligada antes, mas só exige as checagens do CI depois do merge do PR em que elas passaram. Quando o merge com o `publicar.yml` criaria um release de uma versão já escrita no CHANGELOG, o workflow fica de fora, salvo pedido.
