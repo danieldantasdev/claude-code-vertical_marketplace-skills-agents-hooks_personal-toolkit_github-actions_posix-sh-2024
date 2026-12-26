@@ -8,24 +8,28 @@
 . "$(dirname -- "$0")/comum.sh"
 ler_entrada
 
-partes=$(partes_do_comando)
+# Junta a linha que termina em barra invertida com a seguinte
+COMANDO_SEM_HEREDOC=$(printf '%s\n' "$COMANDO_SEM_HEREDOC" | awk '{ if (sub(/\\$/, " ")) printf "%s", $0; else print }')
+partes=$(partes_do_comando | grep -Ev -- '[[:space:]](--help|--dry-run|--disable-auto)([[:space:]]|$)')
 [ -n "$partes" ] || exit 0
 parte_contem() { printf '%s\n' "$partes" | grep -Eq -- "$1"; }
 
 fim="([[:space:])\"']|\$)"
-opcao="[[:space:]]+(-[Cc][[:space:]]+(\"[^\"]*\"|'[^']*'|[^[:space:]]+)|-[^[:space:]]+)"
-api='^gh[[:space:]]+api[[:space:]](.*[[:space:]])?'
+valor="([^[:space:]\"']|\"[^\"]*\"|'[^']*')+"
+git="^git([[:space:]]+((-[Cc]|--git-dir|--work-tree|--namespace)[[:space:]]+$valor|-[^[:space:]Cc][^[:space:]]*))*[[:space:]]+"
+pr="^gh[[:space:]]+pr([[:space:]]+(-R|--repo)[[:space:]=]*$valor)*[[:space:]]+"
+api='^gh[[:space:]]+api[[:space:]](.*[[:space:]])?["'"'"']?[^[:space:]]*/pulls'
+metodo='[[:space:]](-X|--method)[[:space:]=]*["'"'"']?'
+graphql() { parte_contem '^gh[[:space:]]+api[[:space:]]+graphql' && chamada_contem "$1[[:space:]]*\\("; }
 passos=""
-parte_contem "^git($opcao)*[[:space:]]+commit$fim" && passos="git-criar-commit"
-if parte_contem "^gh[[:space:]]+pr[[:space:]]+create$fim" ||
-  printf '%s\n' "$partes" | grep -E -- "${api}[\"']?[^[:space:]]*/pulls$fim" |
-    grep -Ev -- '(-X|--method)[[:space:]=]*(GET|PATCH|PUT|DELETE)' |
-    grep -Eq -- '[[:space:]](-X[[:space:]]*POST|--method[[:space:]=]+POST|-f|-F|--field|--raw-field|--input)([[:space:]=]|$)'; then
+parte_contem "${git}commit$fim" && passos="git-criar-commit"
+if parte_contem "${pr}(create|new)$fim" || graphql createPullRequest ||
+  printf '%s\n' "$partes" | grep -E -- "$api$fim" | grep -Ev -- "${metodo}GET" |
+    grep -Eq -- "${metodo}POST|[[:space:]](-f|-F|--field|--raw-field|--input)([[:space:]=]|\$)"; then
   passos="$passos github-criar-pr"
 fi
-if parte_contem "^gh[[:space:]]+pr[[:space:]]+merge$fim" ||
-  printf '%s\n' "$partes" | grep -E -- "${api}[\"']?[^[:space:]]*/pulls/[^[:space:]/]+/merge$fim" |
-    grep -Eq -- '(-X|--method)[[:space:]=]*PUT'; then
+if parte_contem "${pr}merge$fim" || graphql mergePullRequest ||
+  printf '%s\n' "$partes" | grep -E -- "$api/[^[:space:]/]+/merge$fim" | grep -Eq -- "${metodo}PUT"; then
   passos="$passos github-mesclar-pr"
 fi
 [ -n "$passos" ] || exit 0
@@ -38,7 +42,11 @@ atual=$(printf '%s' "$ENTRADA" | jq -r '.tool_use_id // empty' 2>/dev/null)
 # Uma linha por skill chamada desde a última linha "inicio"
 chamadas=$(grep -E '"name": ?"(Skill|Bash)"|"compact_boundary"|<command-name>' "$conversa" |
   jq -Rr --arg atual "$atual" '
-    def cria_branch: test("(^|[;&|(\n])[ \t]*(git([ \t]+-C[ \t]+[^ \t]+)?[ \t]+(switch[ \t]+(-[a-zA-Z]*c|--create)|checkout[ \t]+-[a-zA-Z]*b)|gh[ \t]+issue[ \t]+develop[ \t]+[^- \t])");
+    def sem_texto: gsub("\\\\\n"; " ") | gsub("<<-?[ \t]*[\"\u0027]?(?<m>[A-Za-z_][A-Za-z0-9_.-]*)[^\n]*\n(?:[^\n]*\n)*?[ \t]*\\k<m>(?=\n|$)"; "");
+    def cria_branch: sem_texto | test("(^|[;&|(\n])[ \t]*((then|do|else|env|sudo|[A-Za-z_][A-Za-z0-9_]*=[^ \t\n]*)[ \t]+)*(" +
+      "git([ \t]+-C[ \t]+([^ \t\"\u0027]|\"[^\"]*\"|\u0027[^\u0027]*\u0027)+)?[ \t]+" +
+        "(switch[^\n;&|]*[ \t](-[a-zA-Z]*[cC]|--create|--force-create)|checkout[^\n;&|]*[ \t]-[a-zA-Z]*[bB]|worktree[ \t]+add[^\n;&|]*[ \t]-[bB])" +
+      "|gh[ \t]+issue[ \t]+develop[ \t][^\n;&|]*(--checkout|[ \t]-c))([ \t=\n]|$)");
     fromjson? | objects |
     if .subtype? == "compact_boundary" then "inicio"
     elif .type == "assistant" then
@@ -48,13 +56,13 @@ chamadas=$(grep -E '"name": ?"(Skill|Bash)"|"compact_boundary"|<command-name>' "
       else empty end
     elif .type == "user" then
       .message.content | if type == "array" then .[] | .text? // empty else . end | strings |
-      capture("^<command-(name|message)>.*?<command-name>/?(?<v>[^<]+)</command-name>"; "s")? // capture("^<command-name>/?(?<v>[^<]+)</command-name>")? | .v
+      select(startswith("<command-")) | capture("<command-name>/?(?<v>[^<]+)</command-name>") | .v
     else empty end' 2>/dev/null) || exit 0
 chamadas=$(printf '%s\n' "$chamadas" | awk '$0 == "inicio" { n = 0; next } { linha[n++] = $0 } END { for (i = 0; i < n; i++) print linha[i] }')
 
 faltam=""
 for skill in $passos; do
-  printf '%s\n' "$chamadas" | grep -Eqx -- "([^:]+:)?$skill" || faltam="$faltam${faltam:+, }$skill"
+  printf '%s\n' "$chamadas" | grep -Eqx -- "(base:)?$skill" || faltam="$faltam${faltam:+, }$skill"
 done
 [ -n "$faltam" ] || exit 0
 

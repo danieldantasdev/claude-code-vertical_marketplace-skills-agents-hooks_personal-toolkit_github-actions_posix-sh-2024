@@ -229,7 +229,8 @@ FIM'
 conversa="$temp/conversa.jsonl"
 skill() { jq -nc --arg s "$1" '{type:"assistant",message:{content:[{type:"tool_use",id:"s1",name:"Skill",input:{skill:$s}}]}}'; }
 rodou() { jq -nc --arg c "$1" --arg i "${2:-b1}" '{type:"assistant",message:{content:[{type:"tool_use",id:$i,name:"Bash",input:{command:$c}}]}}'; }
-barra() { jq -nc --arg s "$1" '{type:"user",message:{content:("<command-name>/" + $s + "</command-name>")}}'; }
+# Forma copiada de um registro real do Claude Code 2.1.352
+barra() { jq -nc --arg s "$1" '{type:"user",message:{role:"user",content:("<command-message>" + $s + "</command-message>\n<command-name>/" + $s + "</command-name>")}}'; }
 resumo() { printf '%s\n' '{"type":"system","subtype":"compact_boundary"}'; }
 aviso() { # esperado (skills separadas por espaço, ou nada), descrição, comando, campos a mais da entrada
   mais=${4:-}; [ -n "$mais" ] || mais='{}'
@@ -253,35 +254,60 @@ aviso 'github-mesclar-pr' 'merge sem a skill' 'gh pr merge 12 --merge'
 # shellcheck disable=SC2016 # o comando traz as variáveis literais
 aviso 'github-mesclar-pr' 'merge pela API' 'gh api -X PUT "repos/$r/pulls/$pr/merge" -f merge_method=merge'
 aviso 'git-criar-commit github-criar-pr' 'commit e PR no mesmo comando' 'git commit -m x && gh pr create --fill'
-# Formas de chamar: prefixos, o que vem depois e heredoc
-for c in 'env A=1 git commit -m x' 'sudo git commit -m x' 'if true; then git commit -m x; fi' 'for i in 1; do git commit -m x; done' \
-  "x=\$(git commit -m x)" 'sh -c "git commit"' 'echo x | xargs git commit -m' '/usr/bin/git commit -m x' 'git -C "pasta com espaço" commit -m x' \
-  'git -c user.name=x commit -m x' 'git commit; ls' 'git commit|cat' 'git commit&&ls' '(git commit)' "git commit -F - <<'EOF'${nl}texto${nl}EOF" "bash <<'EOF'${nl}git commit -m x${nl}EOF"; do
-  aviso 'git-criar-commit' "forma: $(printf '%s' "$c" | head -n 1)" "$c"
+# Formas de chamar: prefixos, o que vem depois e heredoc, em cada passo
+for par in 'git-criar-commit|git commit' 'github-criar-pr|gh pr create' 'github-mesclar-pr|gh pr merge'; do
+  p=${par%%|*}; c=${par#*|}
+  for forma in "env A=1 $c -x" "sudo $c -x" "if true; then $c -x; fi" "for i in 1; do $c -x; done" "x=\$($c -x)" "x=\$($c)" "sh -c \"$c\"" "sh -c '$c'" \
+    "echo x | xargs $c" "/usr/bin/$c -x" "$c; ls" "$c|cat" "$c&&ls" "$c || ls" "($c)" "$c \\${nl}  -x" "$c -F - <<'EOF'${nl}texto${nl}EOF" "bash <<'EOF'${nl}$c -x${nl}EOF"; do
+    aviso "$p" "forma: $(printf '%s' "$forma" | head -n 1)" "$forma"
+  done
+  aviso '' "$c num heredoc que só grava texto" "cat > a.md <<'E'${nl}$c -x${nl}E"
+done
+for c in 'git -C "pasta com espaço" commit -m x' 'git -c user.name="Fulano de Tal" commit -m x' 'git --git-dir /x/.git --work-tree /x commit' 'git --no-pager commit'; do
+  aviso 'git-criar-commit' "opção do git: $c" "$c"
+done
+for c in 'gh pr -R a/b create --fill' 'gh pr --repo=a/b create' 'gh pr new --fill' "gh api repos/a/b/pulls \\${nl}  -f title=x" 'gh api --method POST repos/a/b/pulls' \
+  'gh api --method "POST" repos/a/b/pulls' 'gh api repos/a/b/pulls -F title=@t' 'gh api repos/a/b/pulls --field title=t' 'gh api repos/a/b/pulls --raw-field title=t' \
+  'gh api repos/a/b/pulls --input a.json' "gh api graphql -f query='mutation { createPullRequest(input: {}) { x } }'"; do
+  aviso 'github-criar-pr' "cria PR: $(printf '%s' "$c" | head -n 1)" "$c"
+done
+for c in 'gh pr --repo a/b merge 3' "gh api -X PUT \\${nl}  repos/a/b/pulls/3/merge" 'gh api --method "PUT" repos/a/b/pulls/3/merge' 'gh api --method=PUT repos/a/b/pulls/3/merge' \
+  "gh api graphql -f query='mutation { mergePullRequest(input: {}) { x } }'"; do
+  aviso 'github-mesclar-pr' "mescla: $(printf '%s' "$c" | head -n 1)" "$c"
 done
 # Comando parecido não é o passo
 for c in 'git log --grep commit' 'git show commit' 'git commit-tree abc' 'git status' 'gh pr view 12 --json mergeCommit' 'gh pr list --search create' \
   'gh api repos/a/b/pulls' 'gh api -X GET repos/a/b/pulls -f state=open' 'gh api repos/a/b/pulls/12' 'gh api -X PATCH repos/a/b/pulls/12 -f body=x' \
-  'gh api repos/a/b/pulls/12/merge' 'gh api -X POST repos/a/b/pulls/12/comments -f body=x' 'git merge origin/main' "cat > a.md <<'E'${nl}git commit -m x${nl}E"; do
+  'gh api repos/a/b/pulls/12/merge' 'gh api -X POST repos/a/b/pulls/12/comments -f body=x' 'git merge origin/main' \
+  'gh pr created' 'gh pr merged' 'gh api -X PUT repos/a/b/pulls/12/merges' 'gh api graphql -f query="{ pullRequest(number: 1) { id } }"' \
+  'git commit --help' 'git commit --dry-run' 'gh pr create --help' 'gh pr merge --disable-auto 3' 'git -C commit status'; do
   aviso '' "parecido: $(printf '%s' "$c" | head -n 1)" "$c"
 done
 # Com a skill chamada, cala
 skill base:git-criar-commit >>"$conversa"
 aviso '' 'commit com a skill' 'git commit -m x'
 aviso 'github-criar-pr' 'a skill de um passo não vale para outro' 'gh pr create --fill'
+skill outro:github-criar-pr >>"$conversa"
+aviso 'github-criar-pr' 'skill de outro plugin não vale' 'gh pr create --fill'
 skill github-criar-pr >>"$conversa"; barra base:github-mesclar-pr >>"$conversa"
 aviso '' 'skill sem o prefixo do plugin' 'gh pr create --fill'
 aviso '' 'skill chamada pelo usuário com a barra' 'gh pr merge 12'
+jq -nc '{type:"user",message:{content:[{type:"text",text:"<command-message>base:github-mesclar-pr</command-message>\n<command-name>/base:github-mesclar-pr</command-name>"}]}}' >"$conversa"
+aviso '' 'barra gravada em lista' 'gh pr merge 12'
 # O que veio antes do resumo ou da branch não conta
 { skill base:git-criar-commit; resumo; } >"$conversa"
 aviso 'git-criar-commit' 'skill chamada antes do resumo da conversa' 'git commit -m x'
 skill base:git-criar-commit >>"$conversa"
 aviso '' 'skill chamada de novo depois do resumo' 'git commit -m x'
-for c in 'git switch -c feature/x/1' 'git switch -qc feature/x/1' 'git checkout -b feature/x/1' 'git fetch; gh issue develop 1 --name feature/x/1 --checkout' 'git -C pasta switch --create x'; do
+for c in 'git switch -c feature/x/1' 'git switch -qc feature/x/1' 'git checkout -b feature/x/1' 'git fetch; gh issue develop 1 --name feature/x/1 --checkout' 'git -C pasta switch --create x' \
+  'git -C "a b" switch -c x' 'git switch -q -c x' 'git switch --quiet --create x' 'git checkout --quiet -b x' 'git switch -C x' 'git switch --force-create x' 'git checkout -B x' \
+  'git worktree add -b x ../x' 'gh issue develop --checkout 3 --name x' 'gh issue develop 3 -c' "gh issue develop 3 \\${nl}  --checkout" 'if true; then git switch -c x; fi' \
+  "cat > a <<'E'${nl}texto${nl}E${nl}git switch -c x"; do
   { skill base:git-criar-commit; rodou "$c"; } >"$conversa"
   aviso 'git-criar-commit' "skill chamada antes da branch: $c" 'git commit -m x'
 done
-for c in 'git switch main' 'git checkout x' 'gh issue develop --list 1' 'grep "git switch -c" a.md'; do
+for c in 'git switch main' 'git checkout x' 'gh issue develop --list 1' 'gh issue develop 3 --list' 'gh issue develop 3 --name x' 'grep "git switch -c" a.md' 'echo git switch -c x' \
+  'git switch main; grep -c x a' 'git worktree add ../x' "cat > a.md <<'EOF'${nl}git switch -c exemplo${nl}EOF"; do
   { skill base:git-criar-commit; rodou "$c"; } >"$conversa"
   aviso '' "não cria branch: $c" 'git commit -m x'
 done
@@ -299,6 +325,9 @@ aviso 'git-criar-commit' 'texto que só cita a skill não é chamada' 'git commi
 : >"$conversa"
 aviso '' 'dentro de um agente' 'git commit -m x' '{"agent_id":"a1"}'
 aviso '' 'sem o arquivo da conversa' 'git commit -m x' '{"transcript_path":"/nao/existe.jsonl"}'
+if [ "$(id -u)" -ne 0 ]; then
+  chmod 000 "$conversa"; aviso '' 'conversa que não dá para ler' 'git commit -m x'; chmod 600 "$conversa"
+fi
 aviso '' 'sem o caminho da conversa' 'git commit -m x' '{"transcript_path":null}'
 
 # pre-push do git (proteção local da main)

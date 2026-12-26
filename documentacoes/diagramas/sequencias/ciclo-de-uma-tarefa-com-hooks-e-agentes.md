@@ -43,6 +43,8 @@ sequenceDiagram
     C->>C: executa o plano de QA e escreve no PR o que ele mostrou
     D->>C: pede o merge
     C->>S: github-mesclar-pr
+    C->>H: merge pelo gh, PreToolUse
+    H-->>C: avisa se faltou a skill
     S->>G: CI, checklists, merge e limpeza da branch
     G-->>D: tarefa e PR Concluído, versão publicada se for a última
 ```
