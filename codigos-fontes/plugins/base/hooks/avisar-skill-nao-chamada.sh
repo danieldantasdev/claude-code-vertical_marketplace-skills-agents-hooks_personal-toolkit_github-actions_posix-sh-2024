@@ -73,7 +73,9 @@ chamadas=$(grep -E '"name": ?"(Skill|Bash)"|"compact_boundary"|<command-name>' "
 # a um (ou que vem de variável), deixa a dúvida, e não há como provar nada
 repositorios() {
   ! printf '%s\n' "$COMANDO_SEM_HEREDOC" | sed -E 's/(^|[;&|([:space:]])git[[:space:]]+-C[[:space:]]/\1git /g' |
-    grep -Eq -- '(^|[;&|([:space:]])(-C|-R|--repo|--git-dir|--work-tree|pushd)([[:space:]=]|$)|GIT_DIR=|GIT_WORK_TREE=|gh[[:space:]]+api[[:space:]]' || return 1
+    grep -Eq -e '(^|[;&|([:space:]])((-C|--repo|--git-dir|--work-tree|pushd)([[:space:]=]|$)|-R)' \
+      -e 'GIT_DIR=|GIT_WORK_TREE=|GH_REPO=|gh[[:space:]]+api[[:space:]]|gh[[:space:]]+pr[^;&|]*https://' \
+      -e "[\"'\`](cd|pushd)[[:space:]]" || return 1
   printf '%s\n' "$DIRETORIO" "$(printf '%s\n' "$COMANDO_SEM_HEREDOC" |
     grep -Eo -- "(^|[;&|(]|[[:space:]])(cd|git[[:space:]]+-C)[[:space:]]+(\"[^\"]*\"|'[^']*'|[^[:space:];&|)]+)" |
     sed -E -e 's/^[;&|([:space:]]*(cd|git[[:space:]]+-C)[[:space:]]+//' -e "s/^[\"']//" -e "s/[\"']\$//")" |

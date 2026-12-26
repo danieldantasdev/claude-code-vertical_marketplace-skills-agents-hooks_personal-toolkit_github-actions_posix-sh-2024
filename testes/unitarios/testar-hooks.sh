@@ -360,7 +360,18 @@ passo() { # esperado, descrição, comando do passo
 passo '' 'PR aqui, depois de branch de fora' 'gh pr create --fill'
 passo 'github-criar-pr' 'PR em outro repositório, com -R' 'gh pr create -R a/fora --fill'
 passo 'github-criar-pr' 'PR em outro repositório, com --repo=' 'gh pr create --repo=a/fora --fill'
+passo 'github-criar-pr' 'PR em outro repositório, com -R colado' 'gh pr create -Ra/fora --fill'
+passo 'github-criar-pr' 'PR em outro repositório, com GH_REPO' 'GH_REPO=a/fora gh pr create --fill'
+passo 'github-mesclar-pr' 'merge pela URL do PR' 'gh pr merge https://github.com/a/fora/pull/3 --merge'
+passo '' 'URL fora do comando do PR' 'gh pr create --title t --body x; echo https://exemplo'
 passo 'github-mesclar-pr' 'merge pela API em outro repositório' 'gh api -X PUT repos/a/fora/pulls/3/merge'
+for c in "sh -c 'cd ../fora && git commit -m x'" 'sh -c "cd ../fora && git commit -m x"' 'x=`cd ../fora; git commit -m x`' "sh -c 'pushd ../fora && git commit'" \
+  'true;pushd ../fora;git commit' 'true&&pushd ../fora&&git commit' '(pushd ../fora; git commit)' 'true|pushd ../fora;git commit'; do
+  depois_de 'git-criar-commit' "passo em outro repositório: $c" 'git switch -c docs/ensaio/1' "$c"
+done
+for c in 'true; git -C sub commit -m x' 'true;git -C sub commit -m x' 'true&&git -C sub commit -m x' 'true|git -C sub commit -m x' '(git -C sub commit -m x)'; do
+  depois_de '' "git -C daqui depois de separador: $c" 'git switch -c docs/ensaio/1' "$c"
+done
 depois_de 'git-criar-commit' 'commit com cd para fora de repositório' 'git switch -c docs/ensaio/1' "cd $temp && cd $aqui && git commit -m x"
 depois_de '' 'branch de fora, com cd até aqui no commit' 'git switch -c docs/ensaio/1' "cd $aqui || exit 1; git commit -m x"
 depois_de '' 'commit numa subpasta' 'git switch -c docs/ensaio/1' 'git commit -m x' "$aqui/sub"
