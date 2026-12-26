@@ -4,6 +4,11 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- Em texto que alguém segue, a lista de mudanças tentadas vem de um agente em contexto novo, que recebe só os trechos mudados e não o teste (`github-criar-pr`, `github-mesclar-pr` e `PADROES.md`).
+- O pedido de aprovação que passa do commit (PR, merge ou publicação) já diz o ensaio que o `PADROES.md` pede e o que ele cria e apaga (`git-criar-commit`, `github-criar-pr` e `PADROES.md`), e a `github-mesclar-pr` o confere antes do merge.
+
 ### Corrigido
 
 - Hook `avisar-skill-nao-chamada`: a branch com nome que não existe no repositório do commit, como a de um ensaio, não recomeça mais a contagem das skills chamadas, e o commit seguinte não recebe o aviso sem motivo.

@@ -4,7 +4,7 @@
 - **Tipo:** processo
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/claude-md/CLAUDE.md`
-- **Última conferência:** 2026-12-25
+- **Última conferência:** 2026-12-26
 
 O caminho da mudança está no [fluxo de ponta a ponta](fluxo-de-ponta-a-ponta.md); este documento mostra só as chamadas. O primeiro desenho vai do pedido até começar a mudança:
 
@@ -89,4 +89,4 @@ A lista completa, com o que falta ligar. A regra 45 de arquitetura (`conferir-ch
 | Agente `verificador-de-matematica` | `github-criar-pr`, `github-mesclar-pr` | em PR de livro que muda matemática; no merge, se faltar | |
 | Agente `revisor-do-livro-inteiro` | `github-criar-spec` | no corpo da tarefa de leitura final | |
 
-**Legenda:** Seta cheia: o texto da skill ou da regra manda usar. Seta pontilhada: só oferece ou sugere, ou é o Daniel que pede (o rótulo diz qual). Branch, commit, PR e merge têm as duas coisas: o `CLAUDE.md` global diz que skill usar, e o Daniel dá a partida. O hexágono tracejado é o ponto de partida. Tudo na lista também pode ser pedido diretamente. Estão só na tabela, e não nos desenhos: criar e adotar repositório, o diagnóstico, a passagem de contexto, a organização das sagas, o planejamento de livro, a escrita de matemática, a revisão do livro inteiro e a `github-criar-spec` chamada para dividir uma tarefa ou uma branch grande demais. Citação que não manda usar (como a da `github-mesclar-pr`, que aponta a `git-criar-branch` para desligar uma branch) não entra em lugar nenhum. Os comandos de `bin/` e os hooks também ficaram de fora: os hooks estão em [hooks por momento](hooks-por-momento.md).
+**Legenda:** Seta cheia: o texto da skill ou da regra manda usar. Seta pontilhada: só oferece ou sugere, ou é o Daniel que pede (o rótulo diz qual). Branch, commit, PR e merge têm as duas coisas: o `CLAUDE.md` global diz que skill usar, e o Daniel dá a partida. O hexágono tracejado é o ponto de partida. Tudo na lista também pode ser pedido diretamente. Estão só na tabela, e não nos desenhos: criar e adotar repositório, o diagnóstico, a passagem de contexto, a organização das sagas, o planejamento de livro, a escrita de matemática, a revisão do livro inteiro e a `github-criar-spec` chamada para dividir uma tarefa ou uma branch grande demais. Citação que não manda usar (como a da `github-mesclar-pr`, que aponta a `git-criar-branch` para desligar uma branch) não entra em lugar nenhum. O agente `general-purpose`, que a `github-criar-pr` chama para escrever a lista de mudanças tentadas em texto, é do Claude Code, e não do plugin, e por isso também não entra. Os comandos de `bin/` e os hooks também ficaram de fora: os hooks estão em [hooks por momento](hooks-por-momento.md).
