@@ -25,7 +25,7 @@ tirar_corpos_de_heredoc() {
         print linha[i]
         marca = ""
         if (match(linha[i], /<<-?[ \t]*["'"'"']?[A-Za-z_][A-Za-z0-9_.-]*/) && substr(linha[i], RSTART - 1, 1) != "<" &&
-            linha[i] !~ /(^|[^A-Za-z0-9_.])(sh|bash|zsh|dash|ksh|eval|source)([^A-Za-z0-9_]|$)/) {
+            linha[i] !~ /(^|[^A-Za-z0-9_])(sh|bash|zsh|dash|ksh|eval|source)([^A-Za-z0-9_]|$)/) {
           marca = substr(linha[i], RSTART, RLENGTH)
           sub(/^<<-?[ \t]*["'"'"']?/, "", marca)
         }
@@ -123,7 +123,8 @@ alvos_do_git() {
         if (texto) return
         nova = p == "switch"
         while ((p = palavra()) ~ /^-/) if (p ~ /^-[A-Za-z]*[bB]$/) { p = palavra(); nova = 1; break }
-        if (nova || p ~ /^(main|master)$/) mudou[onde] = p
+        if (nova) mudou[onde] = p
+        else if (p ~ /^(main|master)$/ || branch_de(onde) ~ /^(main|master)$/) delete mudou[onde]
         return
       }
       if (p != ENVIRON["SUBCOMANDO"]) return

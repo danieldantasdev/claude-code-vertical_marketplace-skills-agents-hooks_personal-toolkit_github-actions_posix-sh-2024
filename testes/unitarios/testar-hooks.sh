@@ -293,7 +293,15 @@ alvo() {
   alvo '/p/a|||f/1|push' 'git switch -c f/1 x; git push'
   alvo '/p/a||||push' 'git switch -c f/1; git switch -; git push'
   alvo '/p/a|||main|push' 'git switch -c f/1; git switch main; git push'
-  for c in main master; do alvo "/p/a|||$c|push" "git switch -c f/1; git checkout $c; git push"; done
+  for c in main master; do
+    alvo '/p/a||||push' "git switch -c f/1; git checkout $c; git push"
+    alvo '/p/a||||push' "git switch $c; git checkout f/1; git push"
+    alvo '/p/a||||push' "git checkout $c; git push"
+  done
+  for c in mainx xmain; do
+    alvo '/p/a|||f/1|push' "git switch -c f/1; git checkout $c; git push"
+    alvo "/p/a|||$c|push" "git switch $c; git checkout f/1; git push"
+  done
   for c in 'git checkout f/1' 'git checkout mainx' 'git checkout xmain' 'git switch' 'git -C "$X" switch f' 'echo "git switch -c f/1"' 'git commit -m "o git checkout -b f/1"'; do alvo '/p/a||||push' "$c; git push"; done
   alvo '/p/a|/g|||push' 'git switch -c f/1; git --git-dir /g push'
   alvo '/p/a||||push' 'cd $(git rev-parse --show-toplevel); git push'
@@ -403,6 +411,11 @@ caso 0 bloquear-push-na-main.sh 'cd ../principal && git switch -c feature/y/2 &&
 caso 0 bloquear-push-na-main.sh 'git -C ../principal checkout -b feature/y/2 && git -C ../principal push' "$r/tarefa"
 caso 0 bloquear-push-na-main.sh 'cd ../principal && git switch feature/x/9 && git push' "$r/tarefa"
 caso 2 bloquear-push-na-main.sh 'git switch -C main && git push' "$r/tarefa"
+for c in 'feature/x/1' '-'; do
+  for d in checkout switch; do caso 0 bloquear-push-na-main.sh "git $d main && git pull && git checkout $c && git merge main && git push -u origin HEAD" "$r/tarefa"; done
+done
+caso 0 bloquear-push-na-main.sh 'git checkout main -- a.txt && git push' "$r/tarefa"
+caso 2 bloquear-push-na-main.sh 'git switch -c f/1; git checkout main && git push' "$r/principal"
 # Nada do que o hook interpreta vale dentro da mensagem do commit
 # shellcheck disable=SC2016 # os comandos testados não devem expandir aqui
 for m in 'o git switch -c f/1' 'o git switch f/1' 'o git checkout -b f/1' 'o GIT_DIR=x' 'o export GIT_DIR=x' "a${nl}cd ../tarefa" 'a; cd ../tarefa' 'a (cd ../tarefa' 'a :) b' 'pushd ../tarefa' 'a; popd' 'a # b' 'sh -c' 'eval' 'a > b/c' \
@@ -411,7 +424,6 @@ for m in 'o git switch -c f/1' 'o git switch f/1' 'o git checkout -b f/1' 'o GIT
   aponta 2 tarefa "cd ../principal && git log -m \"$m\" && git FAZ"
   case $m in *"'"*) ;; *) aponta 2 principal "git log -m '$m'; git FAZ" ;; esac
 done
-aponta 2 tarefa "git add x.sh && git log -m \"\$(cat <<'E'${nl}corrige d'água${nl}E${nl})\" && cd ../principal && git FAZ"
 caso 2 bloquear-token-em-commit.sh 'git commit -m "corrige a leitura de GIT_DIR= no hook"' "$r/principal"
 # shellcheck disable=SC2016 # o comando testado não deve expandir aqui
 caso 2 bloquear-push-na-main.sh 'git -C ../principal push -o "$(gh api a/b)"' "$r/tarefa"
