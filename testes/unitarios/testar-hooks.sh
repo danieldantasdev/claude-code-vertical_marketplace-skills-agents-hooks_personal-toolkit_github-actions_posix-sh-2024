@@ -294,36 +294,51 @@ aviso '' 'skill sem o prefixo do plugin' 'gh pr create --fill'
 aviso '' 'skill chamada pelo usuário com a barra' 'gh pr merge 12'
 jq -nc '{type:"user",message:{content:[{type:"text",text:"<command-message>base:github-mesclar-pr</command-message>\n<command-name>/base:github-mesclar-pr</command-name>"}]}}' >"$conversa"
 aviso '' 'barra gravada em lista' 'gh pr merge 12'
-# Branch criada em outro repositório não recomeça a contagem: o campo gitBranch da conversa não muda
-# no resultado do comando. Forma copiada de um registro real do Claude Code 2.1.352
-criou() { # comando, branch antes, branch no resultado, id do comando (padrão c1), id do resultado
-  jq -nc --arg c "$1" --arg a "$2" --arg i "${4:-c1}" '{type:"assistant",gitBranch:$a,message:{content:[{type:"tool_use",id:$i,name:"Bash",input:{command:$c}}]}}'
-  jq -nc --arg d "$3" --arg i "${5:-${4:-c1}}" '{type:"user",gitBranch:$d,message:{role:"user",content:[{tool_use_id:$i,type:"tool_result",content:""}]}}'
+# Branch criada em outro repositório não recomeça a contagem, e na dúvida ela conta
+aqui="$temp/aqui"; fora="$temp/fora"
+for r in "$aqui" "$fora"; do
+  git init -q -b main "$r"; git -C "$r" -c user.name=t -c user.email=t@t commit -q --allow-empty -m a
+done
+git -C "$aqui" switch -q -c feature/daqui/1
+git -C "$aqui" switch -q -c feature/apagada/2
+git -C "$aqui" switch -q main
+git -C "$aqui" branch -q -D feature/apagada/2
+git -C "$aqui" branch -q feature/sem-checkout/3
+git -C "$fora" switch -q -c docs/ensaio/1
+mkdir "$aqui/sub"
+depois_de() { # esperado, descrição, comando que criou a branch [comando do passo] [cwd]
+  { skill base:git-criar-commit; rodou "$3"; } >"$conversa"
+  aviso "$1" "$2" "${4:-git commit -m x}" "$(jq -nc --arg d "${5-$aqui}" '{cwd:$d}')"
 }
-depois_de() { # esperado, descrição, argumentos de criou
-  esperado=$1; descricao=$2; shift 2
-  { skill base:git-criar-commit; criou "$@"; } >"$conversa"
-  aviso "$esperado" "$descricao" 'git commit -m x'
+# shellcheck disable=SC2016 # os comandos trazem as variáveis literais
+{
+depois_de '' 'switch -c num repositório descartável' 'cd $S/ens; git switch -q -c docs/ensaio/1'
+depois_de '' 'checkout -b de fora' 'git checkout -q -b docs/ensaio/1'
+depois_de '' 'switch --create de fora' 'git switch --create docs/ensaio/1'
+depois_de '' 'gh issue develop --name de fora' 'gh issue develop 1 --name docs/ensaio/1 --checkout'
+depois_de '' 'gh issue develop --name= de fora' 'gh issue develop 1 --name=docs/ensaio/1 --checkout'
+depois_de '' 'duas de fora' 'git switch -c docs/ensaio/1; git switch -c docs/ensaio/2'
+depois_de '' 'commit com cd entre aspas simples' 'git switch -c docs/ensaio/1' "cd '$aqui' && git commit -m x"
+depois_de '' 'commit com cd entre aspas duplas' 'git switch -c docs/ensaio/1' "cd \"$aqui\" && git commit -m x"
+depois_de '' 'commit com git -C relativo' 'git switch -c docs/ensaio/1' 'git -C sub commit -m x'
+depois_de 'git-criar-commit' 'worktree novo junto de uma de fora' 'git worktree add ../w -b x && git switch -c docs/ensaio/1'
+depois_de 'git-criar-commit' 'commit com cd para fora de repositório' 'git switch -c docs/ensaio/1' "cd $temp && cd $aqui && git commit -m x"
+depois_de '' 'branch de fora, com cd até aqui no commit' 'git switch -c docs/ensaio/1' "cd $aqui || exit 1; git commit -m x"
+depois_de '' 'commit numa subpasta' 'git switch -c docs/ensaio/1' 'git commit -m x' "$aqui/sub"
+depois_de 'git-criar-commit' 'branch daqui' 'git switch -c feature/daqui/1'
+depois_de 'git-criar-commit' 'branch daqui já apagada, pelo reflog' 'git checkout -b feature/apagada/2'
+depois_de 'git-criar-commit' 'branch daqui sem checkout no reflog' 'gh issue develop 3 --name feature/sem-checkout/3 -c'
+depois_de 'git-criar-commit' 'uma daqui e outra de fora' 'git switch -c docs/ensaio/1; git switch -c feature/daqui/1'
+depois_de 'git-criar-commit' 'nome em variável' 'git switch -c "$tipo/$resumo/$issue"'
+depois_de 'git-criar-commit' 'gh issue develop sem o nome' 'gh issue develop 1 --checkout'
+depois_de 'git-criar-commit' 'worktree novo' 'git worktree add ../w -b docs/ensaio/1'
+depois_de '' 'worktree add só citado num heredoc' "cat > a.md <<'E'${nl}git worktree add${nl}E${nl}git switch -c docs/ensaio/1"
+depois_de 'git-criar-commit' 'commit com cd em variável' 'git switch -c docs/ensaio/1' 'cd "$R" && git commit -m x'
+depois_de 'git-criar-commit' 'sessão fora de repositório' 'git switch -c docs/ensaio/1' 'git commit -m x' "$temp"
+depois_de 'git-criar-commit' 'sem a pasta da conversa' 'git switch -c docs/ensaio/1' 'git commit -m x' ''
+depois_de 'git-criar-commit' 'branch criada no repositório do git -C' 'git switch -c docs/ensaio/1' 'git -C ../fora commit -m x'
+depois_de 'git-criar-commit' 'branch criada no repositório do cd' 'git switch -c docs/ensaio/1' "cd '$fora' && git commit -m x"
 }
-# shellcheck disable=SC2016 # o comando traz as variáveis literais
-depois_de '' 'switch -c num repositório descartável' 'cd $S/ens; git switch -q -c docs/ensaio/1' feature/x/1 feature/x/1
-depois_de '' 'git -C em outro repositório' 'git -C ../outro switch -c x' main main
-depois_de '' 'gh issue develop que não mudou a branch' 'gh issue develop 1 --checkout' main main
-depois_de 'git-criar-commit' 'branch criada aqui' 'git switch -c x' main x
-depois_de 'git-criar-commit' 'git -C no mesmo repositório' 'git -C . switch -c x' main x
-depois_de 'git-criar-commit' 'gh issue develop aqui' 'gh issue develop 1 --checkout' main x
-depois_de 'git-criar-commit' 'worktree novo, que não muda a branch da sessão' 'git worktree add ../w -b x' main main
-depois_de 'git-criar-commit' 'resultado de outro comando não desfaz a criação' 'git switch -c x' main main c1 c2
-depois_de 'git-criar-commit' 'resultado sem a branch' 'git switch -c x' main ''
-depois_de 'git-criar-commit' 'comando sem a branch' 'git switch -c x' '' main
-depois_de 'git-criar-commit' 'comando e resultado sem a branch' 'git switch -c x' '' ''
-# Chamadas em paralelo: a skill entra entre o comando que cria a branch e o resultado dele
-criou 'git switch -c x' main main | { IFS= read -r comando; IFS= read -r resultado; printf '%s\n' "$comando"; skill base:git-criar-commit; printf '%s\n' "$resultado"; } >"$conversa"
-aviso '' 'skill em paralelo com a criação em outro repositório' 'git commit -m x'
-{ skill base:git-criar-commit; rodou 'git switch -c x'; } >"$conversa"
-aviso 'git-criar-commit' 'criação sem resultado na conversa' 'git commit -m x'
-{ criou 'git switch -c x' main x; skill base:git-criar-commit; criou 'git switch -c y' x x c2; } >"$conversa"
-aviso '' 'skill chamada depois da criação daqui e antes da de outro repositório' 'git commit -m x'
 # O que veio antes do resumo ou da branch não conta
 { skill base:git-criar-commit; resumo; } >"$conversa"
 aviso 'git-criar-commit' 'skill chamada antes do resumo da conversa' 'git commit -m x'

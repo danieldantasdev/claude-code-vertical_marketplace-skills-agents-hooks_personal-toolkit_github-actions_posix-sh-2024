@@ -1,8 +1,9 @@
 #!/bin/sh
 # Avisa, sem bloquear, quando o commit, a criação do PR ou o merge roda sem a skill do passo ter
 # sido chamada na conversa. Só conta a chamada feita depois da criação da última branch e do
-# último resumo automático, que tira da conversa o texto da skill. A branch criada em outro
-# repositório não conta: o resultado do comando guarda a mesma branch da conversa (gitBranch).
+# último resumo automático, que tira da conversa o texto da skill. A criação só é ignorada quando
+# há como provar que foi em outro repositório: o nome está escrito no comando e não é branch nem
+# aparece no reflog do repositório do passo. Na dúvida, conta.
 # O aviso chega ao agente junto do resultado do comando. Dentro de um agente (agent_id), sem o
 # arquivo da conversa ou com ele ilegível, não diz nada.
 # shellcheck source=comum.sh
@@ -40,38 +41,65 @@ conversa=$(printf '%s' "$ENTRADA" | jq -r '.transcript_path // empty' 2>/dev/nul
 [ -f "$conversa" ] && [ -r "$conversa" ] || exit 0
 atual=$(printf '%s' "$ENTRADA" | jq -r '.tool_use_id // empty' 2>/dev/null)
 
-# Uma linha por evento: a skill chamada, "inicio" (resumo), "cria" (comando que cria branch) e
-# "fim" (resultado de um comando), os dois últimos com o id e a branch da conversa
-chamadas=$(grep -E '"name": ?"(Skill|Bash)"|"tool_result"|"compact_boundary"|<command-name>' "$conversa" |
+# Uma linha por skill chamada desde a última linha "inicio"
+chamadas=$(grep -E '"name": ?"(Skill|Bash)"|"compact_boundary"|<command-name>' "$conversa" |
   jq -Rr --arg atual "$atual" '
     def sem_texto: gsub("\\\\\n"; " ") | gsub("<<-?[ \t]*[\"\u0027]?(?<m>[A-Za-z_][A-Za-z0-9_.-]*)[^\n]*\n(?:[^\n]*\n)*?[ \t]*\\k<m>(?=\n|$)"; "");
+    # nomes das branches criadas, ou "?" quando algum não está escrito no comando
+    def nomes: sem_texto |
+      if test("worktree[ \t]+add") then "?" else
+        [scan("(?:switch[^\n;&|]*?[ \t](?:-[a-zA-Z]*[cC]|--create|--force-create)|checkout[^\n;&|]*?[ \t]-[a-zA-Z]*[bB]|develop[ \t][^\n;&|]*?--name)(?:[ \t]+|=)([^ \t\n;&|)]+)") | .[0]] |
+        if length == 0 or any(.[]; test("^[A-Za-z0-9_][A-Za-z0-9_./-]*$") | not) then "?" else join(" ") end
+      end;
     def cria_branch: sem_texto | test("(^|[;&|(\n])[ \t]*((then|do|else|env|sudo|[A-Za-z_][A-Za-z0-9_]*=[^ \t\n]*)[ \t]+)*(" +
       "git([ \t]+-C[ \t]+([^ \t\"\u0027]|\"[^\"]*\"|\u0027[^\u0027]*\u0027)+)?[ \t]+" +
         "(switch[^\n;&|]*[ \t](-[a-zA-Z]*[cC]|--create|--force-create)|checkout[^\n;&|]*[ \t]-[a-zA-Z]*[bB]|worktree[ \t]+add[^\n;&|]*[ \t]-[bB])" +
       "|gh[ \t]+issue[ \t]+develop[ \t][^\n;&|]*(--checkout|[ \t]-c))([ \t=\n]|$)");
-    fromjson? | objects | (.gitBranch // "") as $branch |
+    fromjson? | objects |
     if .subtype? == "compact_boundary" then "inicio"
     elif .type == "assistant" then
       .message.content[]? | objects | select(.type == "tool_use" and .id != $atual) |
       if .name == "Skill" then .input.skill // empty
-      elif .name == "Bash" and ((.input.command // "") | cria_branch) then
-        # o worktree novo não muda a branch da conversa
-        "cria\t\(.id)\t\(if .input.command | test("worktree[ \t]+add") then "" else $branch end)"
+      elif .name == "Bash" and ((.input.command // "") | cria_branch) then "cria " + (.input.command | nomes)
       else empty end
     elif .type == "user" then
-      .message.content | if type == "array" then .[] | objects else {text: .} end |
-      if .type? == "tool_result" then "fim\t\(.tool_use_id)\t\($branch)"
-      else .text? // empty | strings | select(startswith("<command-")) |
-        capture("<command-name>/?(?<v>[^<]+)</command-name>") | .v
-      end
+      .message.content | if type == "array" then .[] | .text? // empty else . end | strings |
+      select(startswith("<command-")) | capture("<command-name>/?(?<v>[^<]+)</command-name>") | .v
     else empty end' 2>/dev/null) || exit 0
-# A criação cujo resultado tem a mesma branch do comando não aconteceu neste repositório
-chamadas=$(printf '%s\n' "$chamadas" | awk -F '\t' '
-  $1 == "cria" { linha[++n] = "inicio"; onde[$2] = n; antes[$2] = $3; next }
-  $1 == "fim" { if (antes[$2] != "" && antes[$2] == $3) linha[onde[$2]] = ""; next }
-  { linha[++n] = $0 }
-  END { for (i = 1; i <= n; i++) { if (linha[i] == "inicio") m = 0; else if (linha[i] != "") skill[++m] = linha[i] }
-        for (i = 1; i <= m; i++) print skill[i] }')
+# Repositórios do passo: o da conversa e os citados no comando por cd ou git -C. Caminho que não
+# leva a um repositório (ou que vem de variável) deixa a dúvida, e não há como provar nada
+repositorios() {
+  printf '%s\n' "$DIRETORIO" "$(printf '%s\n' "$COMANDO_SEM_HEREDOC" |
+    grep -Eo -- "(^|[;&|(]|[[:space:]])(cd|git[[:space:]]+-C)[[:space:]]+(\"[^\"]*\"|'[^']*'|[^[:space:];&|)]+)" |
+    sed -E -e 's/^.*(cd|-C)[[:space:]]+//' -e "s/^[\"']//" -e "s/[\"']\$//")" |
+    while IFS= read -r pasta; do
+      case $pasta in '') continue ;; /*) ;; *) pasta=$DIRETORIO/$pasta ;; esac
+      git -C "$pasta" rev-parse --show-toplevel 2>/dev/null || exit 1
+    done
+}
+pastas=$(repositorios) || pastas=""
+
+criada_aqui() { # nomes das branches de um comando, ou "?"
+  [ -n "$pastas" ] || return 0
+  [ "$1" != "?" ] || return 0
+  for nome in $1; do
+    printf '%s\n' "$pastas" | while IFS= read -r pasta; do
+      if git -C "$pasta" rev-parse -q --verify "refs/heads/$nome" >/dev/null 2>&1 ||
+        git -C "$pasta" reflog show --format=%gs HEAD 2>/dev/null |
+        awk -v n="$nome" '$0 ~ /^checkout: / && $NF == n { achou = 1 } END { exit !achou }'; then
+        exit 1
+      fi
+    done || return 0
+  done
+  return 1
+}
+chamadas=$(printf '%s\n' "$chamadas" | while IFS= read -r linha; do
+  case $linha in
+    ("cria "*) criada_aqui "${linha#cria }" && echo inicio ;;
+    (*) printf '%s\n' "$linha" ;;
+  esac
+done)
+chamadas=$(printf '%s\n' "$chamadas" | awk '$0 == "inicio" { n = 0; next } { linha[n++] = $0 } END { for (i = 0; i < n; i++) print linha[i] }')
 
 faltam=""
 for skill in $passos; do
