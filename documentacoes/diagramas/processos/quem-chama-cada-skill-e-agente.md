@@ -74,7 +74,7 @@ A lista completa, com o que falta ligar. A regra 45 de arquitetura (`conferir-ch
 | Agente `implementador` | `git-criar-branch` | oferece em tarefa `execução: autônoma` | |
 | `sessao-criar-passagem` | `CLAUDE.md` global, `sessao-organizar-saga` | oferece ao terminar a tarefa em conversa já resumida, ou na troca de sessão | |
 | `git-criar-commit` | `CLAUDE.md` global, `github-adotar-repositorio` e `github-criar-spec` | regra | |
-| `documentacao-criar-diagramas` | `github-criar-pr` | se houver `documentacoes/diagramas/` | |
+| `documentacao-criar-diagramas` | `github-criar-pr` | se houver `documentacoes/diagramas/` e o diff toca um diagrama ou o que ele descreve | |
 | Agente `revisor-de-texto` | `github-criar-pr`, `github-mesclar-pr` | em PR que muda texto, figura ou referência do livro, salvo mudança mínima; no merge, se faltar | |
 | Agente `revisor-de-codigo` | `github-criar-pr`, `github-mesclar-pr` | obrigatório, salvo mudança mínima; no merge, se faltar | |
 | `github-criar-pr` | `CLAUDE.md` global, `github-adotar-repositorio` e `github-criar-spec` | regra | |

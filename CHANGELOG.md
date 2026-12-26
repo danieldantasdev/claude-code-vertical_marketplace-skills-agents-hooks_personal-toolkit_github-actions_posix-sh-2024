@@ -5,7 +5,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 ## [Não lançado]
 
 ### Alterado
-- A `github-criar-pr` manda chamar a `documentacao-criar-diagramas` quando o diff muda um diagrama ou um caminho que ele descreve.
+- A `github-criar-pr` manda chamar a `documentacao-criar-diagramas` quando o diff muda um diagrama, um caminho que ele descreve ou um arquivo de uma pasta descrita.
 - A `github-mesclar-pr` marca a porta sem volta da publicação no fechamento da versão, com o pedido de merge valendo como a leitura.
 - Nas mudanças tentadas, cada alternativa e cada parte opcional de uma expressão regular, e cada padrão de um `case`, conta como uma condição (`PADROES.md`, o do modelo comum, a `github-criar-pr` e a `github-mesclar-pr`).
 - O `PADROES.md` pede que o teste que simula um registro do Claude Code copie a forma de um real, com a origem dita no PR.

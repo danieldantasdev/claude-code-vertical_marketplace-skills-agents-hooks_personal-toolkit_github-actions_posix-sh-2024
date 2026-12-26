@@ -40,7 +40,7 @@ Tipo fora da tabela (ArchiMate, BPMN, níveis 3 e 4 do C4): não criar; avisar o
 
 ## Atualizar e conferir
 
-- **Antes de abrir um PR:** ver o que o diff muda (`git diff --name-only origin/<base>...HEAD`) e procurar, nos arquivos de `documentacoes/diagramas/`, a linha "Descreve:" que cita esses caminhos. Listar os diagramas tocados e, para cada um, dizer se o desenho continua certo. Os que seguem certos ganham só a data nova; os que mudaram são redesenhados. O resultado vai para o item "Diagramas conferidos" do PR.
+- **Antes de abrir um PR:** ver o que o diff muda (`git diff --name-only origin/<base>...HEAD`) e procurar, nos arquivos de `documentacoes/diagramas/`, a linha "Descreve:" que cita esses caminhos, ou uma pasta que os contém. Listar os diagramas tocados e, para cada um, dizer se o desenho continua certo. Os que seguem certos ganham só a data nova; os que mudaram são redesenhados. O resultado vai para o item "Diagramas conferidos" do PR.
 - **Conferir tudo:** reler cada diagrama contra o código e listar os que divergem. Não alterar sem pedido.
 - Diagrama que deixou de fazer sentido: remover o arquivo e a linha do índice, no mesmo PR.
 

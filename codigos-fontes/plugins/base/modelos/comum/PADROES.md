@@ -56,4 +56,4 @@ Estas regras valem onde o repositório tem scripts de shell.
 
 ## Portas sem volta
 
-Mudanças que não se desfazem com um revert pedem revisão atenta e são marcadas no PR, com o rótulo `revisão: porta sem volta` e a seção "Porta sem volta". Os tipos estão na tabela da skill `github-planejar-qa`; aqui ficam só os exemplos deste repositório (preencher; por exemplo: migração de dados, publicação de uma versão ou de um livro). A publicação da versão é marcada no fechamento dela, pela skill `github-mesclar-pr`, e o pedido de merge dado sabendo que publica vale como a leitura.
+Mudanças que não se desfazem com um revert pedem revisão atenta e são marcadas no PR, com o rótulo `revisão: porta sem volta` e a seção "Porta sem volta". Os tipos estão na tabela da skill `github-planejar-qa`; aqui ficam só os exemplos deste repositório (preencher; por exemplo: migração de dados, publicação de uma versão ou de um livro). A publicação da versão que o fechamento dispara é marcada nele, pela skill `github-mesclar-pr`, e o pedido de merge dado sabendo que publica vale como a leitura.
