@@ -70,6 +70,92 @@ partes_do_comando() {
     grep -E '^(git|gh)([[:space:]]|$)' || true
 }
 
+# alvos_do_git SUBCOMANDO: uma linha para cada "git ... SUBCOMANDO" do comando, na ordem, com quatro
+# campos separados pelo caractere 037: a pasta em que ele roda, o --git-dir, o --work-tree e a chamada
+# a partir do subcomando. A pasta começa na da conversa e segue cd, pushd e git -C, também entre aspas
+# e dentro de ( ). Pasta "?" é repositório desconhecido: caminho com variável, crases ou curinga,
+# "cd -", popd, GIT_DIR ou GIT_WORK_TREE. Uma pasta que não existe sai como está escrita.
+alvos_do_git() {
+  printf '%s\n' "$COMANDO_SEM_HEREDOC" | sed "s/[\"']git[\"']/git/g" |
+    SUBCOMANDO="$1" PASTA="${DIRETORIO:-$PWD}" LC_ALL=C awk '
+    # lê a palavra que começa em i, sem as aspas, e deixa i depois dela
+    function palavra(   c, p, aspa, nivel) {
+      while (substr(t, i, 1) ~ /[ \t]/) i++
+      p = ""; aspa = ""; nivel = 0
+      for (; i <= n; i++) {
+        c = substr(t, i, 1)
+        if (aspa == "" && nivel == 0 && (c == fora || c == "`" && crase || c ~ /[ \t\n;&|()<>]/)) break
+        if (c == "\\" && aspa != "\047") { i++; p = p substr(t, i, 1); continue }
+        if (c == "$" && substr(t, i + 1, 1) == "(" && aspa != "\047") { nivel++; i++; p = p "$("; continue }
+        if (nivel && c == ")") nivel--
+        if (!nivel && aspa == "" && c ~ /["\047]/) { aspa = c; continue }
+        if (!nivel && c == aspa) { aspa = ""; continue }
+        p = p c
+      }
+      return p
+    }
+    function junta(base, caminho) {
+      if (caminho == "" || caminho == "$(git rev-parse --show-toplevel)") return base
+      if (caminho == "~" || caminho ~ /^~\//) return ENVIRON["HOME"] substr(caminho, 2)
+      if (caminho == "-" || caminho ~ /[$`*?[]|^~/) return "?"
+      if (caminho ~ /^\//) return caminho
+      return base == "?" ? "?" : base "/" caminho
+    }
+    function chamada(   onde, dir, arvore, p, resto, f) {
+      onde = pasta; dir = arvore = ""
+      while ((p = palavra()) ~ /^-/) {
+        if (p == "-C") onde = junta(onde, palavra())
+        else if (p == "-c" || p == "--namespace") palavra()
+        else if (p == "--git-dir") dir = palavra()
+        else if (p ~ /^--git-dir=/) dir = substr(p, 11)
+        else if (p == "--work-tree") arvore = palavra()
+        else if (p ~ /^--work-tree=/) arvore = substr(p, 13)
+      }
+      if (p != ENVIRON["SUBCOMANDO"]) return
+      if (dir != "") dir = junta(onde, dir)
+      if (arvore != "") arvore = junta(onde, arvore)
+      if (dir == "?" || arvore == "?" || t ~ /GIT_(DIR|WORK_TREE)=/) onde = "?"
+      resto = substr(t, i)
+      if (match(resto, /[\n;&|]/)) resto = substr(resto, 1, RSTART - 1)
+      if (match(resto, /[^A-Za-z0-9_.-](git|gh)[ \t]/)) resto = substr(resto, 1, RSTART)
+      printf "%s\037%s\037%s\037%s\n", onde, dir, arvore, p resto
+    }
+    { t = t (NR > 1 ? "\n" : "") $0 }
+    END {
+      gsub(/\\\n/, " ", t); n = length(t); pasta = ENVIRON["PASTA"]; fora = ""; nivel = 0
+      comeco = "(^|[;&|({\n\"\047`]|(^|[^A-Za-z0-9_])(if|then|elif|else|while|until|do|command|builtin|!))[ \t]*$"
+      for (i = 1; i <= n; i++) {
+        c = substr(t, i, 1)
+        if (c == "\\") { i++; continue }
+        if (c ~ /["\047]/) { if (fora == "") fora = c; else if (fora == c) fora = ""; continue }
+        if (c == "`") { crase = !crase; continue }
+        if (c == "(") { guardada[++nivel] = pasta; continue }
+        if (c == ")") { if (nivel) pasta = guardada[nivel--]; continue }
+        if (c !~ /[cgp]/ || (i > 1 && substr(t, i - 1, 1) ~ /[A-Za-z0-9_.-]/)) continue
+        if (substr(t, i, 4) ~ /^git[ \t]/) { i += 3; chamada(); i--; continue }
+        if (match(substr(t, i, 6), /^(cd|pushd|popd)([ \t\n;&|)]|$)/) && substr(t, 1, i - 1) ~ comeco) {
+          p = substr(t, i, 4); i += (p ~ /^cd/ ? 2 : p == "popd" ? 4 : 5)
+          if (p == "popd") { pasta = "?"; i--; continue }
+          while ((p = palavra()) ~ /^-[A-Za-z@-]+$/) { }
+          pasta = junta(pasta, p == "" ? "~" : p); i--
+        }
+      }
+    }'
+}
+
+# git_no_alvo LINHA ARGUMENTOS...: roda o git no repositório de uma linha de alvos_do_git
+# (falha quando ele é desconhecido ou a pasta não existe)
+git_no_alvo() (
+  IFS=$(printf '\037') read -r onde dir arvore _ <<ALVO
+$1
+ALVO
+  shift
+  [ "$onde" != "?" ] && cd -- "$onde" 2>/dev/null || exit 1
+  if [ -n "$dir" ]; then set -- --git-dir="$dir" --work-tree="${arvore:-$onde}" "$@"
+  elif [ -n "$arvore" ]; then set -- --work-tree="$arvore" "$@"; fi
+  git "$@" 2>/dev/null
+)
+
 # Bloqueia a chamada: a mensagem vai para o Claude pelo stderr, e o código 2 impede o comando.
 bloquear() {
   printf 'Bloqueado pelo plugin base: %s\n' "$1" >&2

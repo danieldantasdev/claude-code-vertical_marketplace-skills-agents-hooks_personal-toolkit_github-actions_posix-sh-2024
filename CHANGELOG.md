@@ -4,6 +4,11 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Corrigido
+
+- Hooks `bloquear-push-na-main` e `bloquear-token-em-commit`: o push sem a branch escrita e o token são conferidos no repositório que o comando aponta (`cd`, `pushd`, `git -C`, `--git-dir`), e não só no da conversa. O push de uma branch de tarefa em outra pasta deixa de ser barrado porque a conversa está na `main`, e, quando não dá para saber qual é o repositório, os dois deixam passar.
+- Hook `bloquear-token-em-commit`: acha o token também em arquivo novo com acento no nome e em arquivo novo fora da pasta em que o commit roda.
+
 ## [2.36.8] · Regras da retrospectiva da v2.36.7 - 2026-12-26
 
 ### Alterado
