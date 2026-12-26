@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- O `PADROES.md` pede, no hook novo ou mudado cuja decisão depende do repositório, um caso de teste para cada forma de apontar outro, e, no código que depende de quando um campo da conversa guardada muda, a medida em conversas reais.
+
 ### Corrigido
 
 - Hooks `bloquear-push-na-main` e `bloquear-token-em-commit`: o push sem a branch escrita e o token são conferidos no repositório que o comando aponta (`cd`, `pushd`, `git -C`, `--git-dir`), e não só no da conversa. O push de uma branch de tarefa em outra pasta, ou da branch para a qual o mesmo comando acabou de mudar (`git switch`, `git checkout -b`), deixa de ser barrado porque a conversa está na `main`, e, quando não dá para saber qual é o repositório, os dois deixam passar.
