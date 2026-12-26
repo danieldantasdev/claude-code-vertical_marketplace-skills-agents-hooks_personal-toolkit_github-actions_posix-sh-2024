@@ -90,11 +90,25 @@ confere "$(jq -r .enforcement "$GRAVADO") $(tipos)" "active pull_request deletio
 roda dono/repo --aprovacoes 1
 confere "$(jq -c '[[.bypass_actors[].actor_id], .rules[0].parameters.required_approving_review_count, .rules[0].parameters.require_code_owner_review]' "$GRAVADO")" '[[8,5],1,true]' "--aprovacoes muda só o número e soma a exceção do administrador"
 roda dono/repo --aprovacoes 0
-confere "$(jq -c '[[.bypass_actors[].actor_id], .rules[0].parameters.required_approving_review_count]' "$GRAVADO")" '[[8],0]' "--aprovacoes 0 tira a exigência e não mexe nas exceções"
+confere "$(jq -c '[[.bypass_actors[].actor_id], .rules[0].parameters.required_approving_review_count]' "$GRAVADO")" '[[8],0]' "--aprovacoes 0 tira a exigência e mantém a exceção dos outros"
 printf '{"rules":[],"bypass_actors":[{"actor_id":5,"actor_type":"Team","bypass_mode":"always"},{"actor_id":2,"actor_type":"RepositoryRole","bypass_mode":"always"}]}\n' >"$ATUAL"
 roda dono/repo --aprovacoes 1
 confere "$(jq -c '[.bypass_actors[] | [.actor_id, .actor_type]]' "$GRAVADO")" '[[5,"Team"],[2,"RepositoryRole"],[5,"RepositoryRole"]]' "outra equipe ou outro papel não vale como a exceção do administrador"
 confere "$(jq -c '[.rules[] | select(has("parameters")) | .type]' "$GRAVADO")" '["pull_request"]' "--aprovacoes só mexe na regra de PR"
+confere "$(sed -n 's/^Exceções: //p' "$tmp/saida")" "Team 5 (always); RepositoryRole 2 (always); RepositoryRole 5 (pull_request)" "a saída diz as exceções"
+printf '{"rules":[],"bypass_actors":[{"actor_id":5,"actor_type":"RepositoryRole","bypass_mode":"pull_request"},{"actor_id":5,"actor_type":"RepositoryRole","bypass_mode":"always"},{"actor_id":2,"actor_type":"RepositoryRole","bypass_mode":"pull_request"},{"actor_id":5,"actor_type":"Team","bypass_mode":"pull_request"}]}\n' >"$ATUAL"
+roda dono/repo
+confere "$(jq '.bypass_actors | length' "$GRAVADO")" 4 "sem --aprovacoes, nenhuma exceção sai"
+roda dono/repo --aprovacoes 0
+confere "$(jq -c '[.bypass_actors[] | [.actor_id, .actor_type, .bypass_mode]]' "$GRAVADO")" '[[5,"RepositoryRole","always"],[2,"RepositoryRole","pull_request"],[5,"Team","pull_request"]]' "--aprovacoes 0 tira só a exceção que o --aprovacoes 1 cria"
+for fora in '~DEFAULT_BRANCH' refs/heads/main; do
+  printf '{"conditions":{"ref_name":{"include":["~ALL"],"exclude":["%s"]}},"rules":[]}\n' "$fora" >"$ATUAL"
+  roda dono/repo
+  confere "$s $(gravou) $(grep -c 'deixa a main de fora' "$tmp/erro" || true)" "1 não 1" "ruleset que exclui $fora: erro, sem gravar"
+done
+printf '{"conditions":{},"rules":[]}\n' >"$ATUAL"
+roda dono/repo
+confere "$(jq -c '.conditions.ref_name' "$GRAVADO")" '{"include":["~DEFAULT_BRANCH"],"exclude":[]}' "condições vazias: passa a valer para a branch padrão"
 printf '{"conditions":{"ref_name":{"include":["refs/heads/release"],"exclude":[]}},"bypass_actors":[{"actor_id":5,"actor_type":"RepositoryRole","bypass_mode":"always"}],"rules":[]}\n' >"$ATUAL"
 roda dono/repo --aprovacoes 1
 confere "$(jq -c '[.conditions.ref_name.include, .bypass_actors]' "$GRAVADO")" '[["refs/heads/release","~DEFAULT_BRANCH"],[{"actor_id":5,"actor_type":"RepositoryRole","bypass_mode":"always"}]]' "a branch padrão entra se faltar, e a exceção do administrador não se repete"

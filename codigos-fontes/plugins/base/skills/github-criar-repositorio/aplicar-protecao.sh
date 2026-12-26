@@ -7,7 +7,7 @@
 # A checagem nova tem de vir do GitHub Actions e não pede a branch atualizada com a main; a que já existe fica como está.
 # Exigir uma checagem que não roda em todo PR trava o merge.
 # Aprovações exigidas: 0 no ruleset novo, porque o GitHub não deixa o autor aprovar o próprio PR.
-# Com --aprovacoes 1, o dono do repositório (admin) pode mesclar pelo bypass do ruleset.
+# Com --aprovacoes 1, o dono do repositório (admin) pode mesclar pelo bypass do ruleset, que --aprovacoes 0 tira de novo.
 # Pode rodar de novo: num ruleset que já existe, acrescenta o que falta e mantém o resto como está (opções das regras,
 # outras regras, exceções e branches). Só muda o que uma opção pedir, e deixa o ruleset ativo.
 # Requer GitHub Pro (ou repositório público): no plano Free, repositório privado não aceita rulesets.
@@ -92,7 +92,8 @@ corpo=$(printf '%s' "$atual" | jq --arg nome "$nome" --arg aprov "$aprovacoes" -
       }}
     ] as $padrao
   | (.rules | map(select(.type != "required_status_checks"))) as $mantidas
-  | (.conditions // {ref_name: {include: [], exclude: []}}) as $condicoes
+  | {ref_name: {include: (.conditions.ref_name.include // []), exclude: (.conditions.ref_name.exclude // [])}} as $condicoes
+  | if any($condicoes.ref_name.exclude[]; IN("~DEFAULT_BRANCH", "refs/heads/main")) then error("o ruleset deixa a main de fora (exclude); corrija no GitHub") else . end
   | {
       name: $nome,
       target: "branch",
@@ -100,7 +101,9 @@ corpo=$(printf '%s' "$atual" | jq --arg nome "$nome" --arg aprov "$aprovacoes" -
       conditions: ($condicoes | if any(.ref_name.include[]; IN("~DEFAULT_BRANCH", "~ALL")) then . else .ref_name.include += ["~DEFAULT_BRANCH"] end),
       bypass_actors: ((.bypass_actors // [])
         | if ($aprov | tonumber? // 0) > 0 and (any(.[]; .actor_type == "RepositoryRole" and .actor_id == 5) | not)
-          then . + [{actor_id: 5, actor_type: "RepositoryRole", bypass_mode: "pull_request"}] else . end),
+          then . + [{actor_id: 5, actor_type: "RepositoryRole", bypass_mode: "pull_request"}]
+          elif ($aprov | tonumber? // 1) == 0
+          then map(select([.actor_id, .actor_type, .bypass_mode] != [5, "RepositoryRole", "pull_request"])) else . end),
       rules: (($mantidas + ($padrao | map(select(.type as $t | $mantidas | any(.[]; .type == $t) | not))))
         | map(if .type == "pull_request" and $aprov != "" then .parameters.required_approving_review_count = ($aprov | tonumber) else . end)
         + (if ($checagens | length) > 0
@@ -119,6 +122,7 @@ printf '%s\n%s\n' "$atual" "$corpo" | jq -rs '
   def lista: if length > 0 then join("; ") else "nenhuma" end;
   (.[0] | nomes) as $antes | (.[1] | nomes) as $depois
   | "Aprovações exigidas: \(.[1].rules[] | select(.type == "pull_request") | .parameters.required_approving_review_count)",
+    "Exceções: \(.[1].bypass_actors | map("\(.actor_type) \(.actor_id) (\(.bypass_mode))") | lista)",
     "Checagens mantidas: \($antes - ($antes - $depois) | lista)",
     "Checagens novas: \($depois - $antes | lista)",
     "Checagens tiradas: \($antes - $depois | lista)"'
