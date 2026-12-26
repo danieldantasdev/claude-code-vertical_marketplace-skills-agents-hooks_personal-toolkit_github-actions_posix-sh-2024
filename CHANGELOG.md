@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.36.8] · Regras da retrospectiva da v2.36.7 - 2026-12-26
+
 ### Alterado
 
 - Em texto que alguém segue, a lista de mudanças tentadas vem de um agente em contexto novo, que recebe só os trechos mudados e não o teste (`github-criar-pr`, `github-mesclar-pr` e `PADROES.md`).
