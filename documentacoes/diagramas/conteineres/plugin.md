@@ -19,7 +19,7 @@ C4Container
 
     Container_Boundary(plugin, "Plugin base") {
         System_Ext(claude, "Claude Code", "Carrega o plugin e segue o que ele manda")
-        Container(hooks, "Hooks", "sh", "Bloqueiam co-autoria, rodapé de IA, no-verify, token e push na main; ativam os githooks")
+        Container(hooks, "Hooks", "sh", "Bloqueiam co-autoria, rodapé de IA, no-verify, token e push na main; avisam da skill não chamada; ativam os githooks")
         Container(skills, "Skills", "SKILL.md", "Instruções por tipo de trabalho: tarefa, branch, commit, PR, merge, spec, diagramas")
         Container(agentes, "Agentes", "agents/*.md", "implementador, diagnosticador-de-repositorio, pesquisador-de-fontes, verificador-de-fatos, verificador-de-matematica, revisor-de-codigo, revisor-de-texto e revisor-do-livro-inteiro")
         Container(comandos, "Comandos", "sh em bin/", "Campos de issue, ligação à issue-mãe, Project, versão, changelog, atualização do plugin na máquina, contagem de usos e o loop; falam com o GitHub pelo gh (o plugin-atualizar, com o claude)")

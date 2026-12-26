@@ -27,7 +27,7 @@ sequenceDiagram
     C->>S: git-criar-commit
     S-->>D: mensagem para confirmar
     C->>H: git commit, PreToolUse
-    H-->>C: bloqueia co-autoria, rodapé, verificações puladas e token
+    H-->>C: bloqueia co-autoria, rodapé, verificações puladas e token, e avisa se faltou a skill
     C->>S: github-criar-pr
     C->>C: confere cada item da tarefa contra o diff
     opt mudança que não é mínima
@@ -38,11 +38,13 @@ sequenceDiagram
     C->>S: github-planejar-qa, se muda comportamento
     S-->>D: título, descrição com o plano de QA e milestone para confirmar
     C->>H: git push e gh pr create, PreToolUse
-    H-->>C: bloqueia push na main e rodapé de atribuição
+    H-->>C: bloqueia push na main e rodapé de atribuição, e avisa se faltou a skill
     S->>G: PR com Closes, milestone e Status Em revisão
     C->>C: executa o plano de QA e escreve no PR o que ele mostrou
     D->>C: pede o merge
     C->>S: github-mesclar-pr
+    C->>H: merge pelo gh, PreToolUse
+    H-->>C: avisa se faltou a skill
     S->>G: CI, checklists, merge e limpeza da branch
     G-->>D: tarefa e PR Concluído, versão publicada se for a última
 ```

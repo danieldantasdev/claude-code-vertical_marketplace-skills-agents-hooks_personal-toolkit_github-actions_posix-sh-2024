@@ -4,6 +4,9 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Adicionado
+- Hook `avisar-skill-nao-chamada`: o commit, a criação do PR ou o merge feito sem a skill do passo ter sido chamada, desde a criação da branch ou o último resumo automático da conversa, rende um aviso ao agente. Ele não bloqueia o comando.
+
 ## [2.36.5] · Regras da retrospectiva da v2.36.4 - 2026-12-25
 
 ### Corrigido

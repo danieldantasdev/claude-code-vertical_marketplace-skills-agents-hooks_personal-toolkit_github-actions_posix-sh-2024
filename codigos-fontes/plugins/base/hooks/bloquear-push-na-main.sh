@@ -10,16 +10,7 @@
 ler_entrada
 mensagem="não envie, force nem apague a main. Crie uma branch de tarefa (skill git-criar-branch) e abra um PR (skill github-criar-pr)."
 
-# Uma parte por linha: separa em ; & | e quebras de linha, abre uma parte nova em cada palavra
-# git ou gh solta e fica só com as que começam por git ou gh (depois de espaços, parênteses,
-# chaves, variáveis de ambiente, sudo, command ou exec).
-partes=$(printf '%s\n' "$COMANDO_SEM_HEREDOC" | tr ';' '\n' | tr '&' '\n' | tr '|' '\n' |
-  sed -E -e "s/[\"'](git|gh|push)[\"']/\\1/g" |
-  sed -E -e 's/(^|[^[:alnum:]_.-])(git|gh)([[:space:]])/\1\
-\2\3/g' |
-  sed -E -e 's/^[[:space:](){}!]*//' -e ':a' -e 's/^[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+//' -e 'ta' \
-    -e 's/^(sudo|command|exec|time)[[:space:]]+//' |
-  grep -E '^(git|gh)([[:space:]]|$)' || true)
+partes=$(partes_do_comando)
 [ -n "$partes" ] || exit 0
 
 parte_contem() { printf '%s\n' "$partes" | grep -Eiq -- "$1"; }
