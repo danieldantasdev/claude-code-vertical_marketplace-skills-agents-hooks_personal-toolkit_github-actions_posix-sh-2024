@@ -41,6 +41,6 @@ Cada problema encontrado vira uma tarefa (skill `github-criar-tarefa`), ligada �
 
 ## Regras
 
-- PR com o rótulo `revisão: porta sem volta` só é mesclado com o Daniel tendo lido a seção da porta sem volta.
+- PR com o rótulo `revisão: porta sem volta` só é mesclado com o Daniel tendo lido a seção da porta sem volta. A da publicação da versão só aparece depois deste plano, no fechamento: quem a marca é a `github-mesclar-pr`, e o pedido de merge dado sabendo que publica vale como a leitura.
 - O plano é escrito antes de testar, não depois.
 - Tudo em português.

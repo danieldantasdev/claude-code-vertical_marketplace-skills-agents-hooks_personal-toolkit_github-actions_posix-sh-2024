@@ -1220,5 +1220,30 @@ for frase in \
 done
 if [ -z "$faltou" ]; then ok "cada alternativa conta como condição, e o registro simulado copia um real"; else falha "regras de teste da v2.36.7 ausentes:$faltou"; fi
 
+# 68. A github-criar-pr manda chamar a documentacao-criar-diagramas quando o diff toca um diagrama ou o que ele descreve, e a porta sem volta da publicação é marcada pela github-mesclar-pr no fechamento da versão, com a github-planejar-qa e os dois PADROES.md dizendo o mesmo. A regra confere o texto, e não se a skill foi chamada
+faltou=""
+linha=$(sed -n '/^[0-9]*\. \*\*Documentação em dia\*\*/,/^[0-9]*\. \*\*Testes em dia\*\*/p' "$base/skills/github-criar-pr/SKILL.md" | grep -F -- '- diagramas:') || linha=""
+# shellcheck disable=SC2016 # crases do Markdown
+printf '%s\n' "$linha" | grep -qF -- 'o diff que muda um arquivo de lá, ou um caminho citado na linha "Descreve:" de algum, pede a skill `documentacao-criar-diagramas`: chamá-la, sem conferir de memória, e seguir "Atualizar e conferir"; o que mudou é redesenhado' || faltou="$faltou (github-criar-pr: chamada dos diagramas)"
+linha=$(sed -n '/^[0-9]*\. \*\*Fechar a versão no último PR da milestone\*\*/,/^## Mesclar e limpar/p' "$base/skills/github-mesclar-pr/SKILL.md" | grep -F -- '**Porta sem volta da publicação:**') || linha=""
+# shellcheck disable=SC2016 # crases do Markdown
+for frase in \
+  'escrever no PR a seção `## Porta sem volta` (a versão publicada e como seria desfazer à mão) e pôr o rótulo `revisão: porta sem volta`' \
+  '(`gh api -X POST "repos/$dono_repo/issues/$pr/labels" -f "labels[]=revisão: porta sem volta"`)' \
+  'O pedido de merge do usuário, dado sabendo que o merge publica a versão, vale como a leitura' \
+  '`Leitura: pedido de merge com publicação, AAAA-MM-DD`, sem pedir outra confirmação.' \
+  'Se o pedido veio sem ele saber que publica, dizer o que será publicado e esperar o sim.' \
+  'Porta sem volta de outro tipo no mesmo PR continua pedindo a leitura da seção.'; do
+  printf '%s\n' "$linha" | grep -qF -- "$frase" || faltou="$faltou (github-mesclar-pr: $frase)"
+done
+sed -n '/^## Antes de mesclar/,/^## Mesclar e limpar/p' "$base/skills/github-mesclar-pr/SKILL.md" | grep -F -- 'ele leu a seção "Porta sem volta"' | grep -qF -- 'segue o que diz "Fechar a versão no último PR da milestone"' || faltou="$faltou (github-mesclar-pr: remissão na conferência)"
+# shellcheck disable=SC2016 # crases do Markdown
+sed -n '/^## Regras/,$p' "$base/skills/github-planejar-qa/SKILL.md" | grep -qF -- 'quem a marca é a `github-mesclar-pr`, e o pedido de merge dado sabendo que publica vale como a leitura.' || faltou="$faltou (github-planejar-qa: Regras)"
+for padroes in PADROES.md "$base/modelos/comum/PADROES.md"; do
+  # shellcheck disable=SC2016 # crases do Markdown
+  awk '$0 == "## Portas sem volta" { d = 1; next } /^## / { d = 0 } d' "$padroes" | grep -qF -- 'pela skill `github-mesclar-pr`, e o pedido de merge dado sabendo que publica vale como a leitura.' || faltou="$faltou ($padroes: Portas sem volta)"
+done
+if [ -z "$faltou" ]; then ok "diagramas chamados pela skill, e porta sem volta da publicação marcada no fechamento"; else falha "passos das skills da v2.36.7 ausentes:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

@@ -36,7 +36,7 @@ O segundo vai da mudança pronta até a retrospectiva:
 flowchart TD
     mudanca{{"Mudança pronta"}} -.->|Daniel pede| commit["git-criar-commit"]
     commit -.->|Daniel pede| pr["github-criar-pr"]
-    pr -->|"o diff toca um diagrama"| diagramas["documentacao-criar-diagramas"]
+    pr -->|"o diff toca um diagrama ou o que ele descreve"| diagramas["documentacao-criar-diagramas"]
     pr -->|"termo novo ou trocado"| glossario["documentacao-manter-glossario"]
     pr -->|"1º, texto, figura ou referência mudou"| fatos["Agente verificador-de-fatos"]
     pr -->|"2º, matemática mudou"| contas["Agente verificador-de-matematica"]
