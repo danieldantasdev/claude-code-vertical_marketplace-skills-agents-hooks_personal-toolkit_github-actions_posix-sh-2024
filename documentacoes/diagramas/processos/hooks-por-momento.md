@@ -4,7 +4,7 @@
 - **Tipo:** processo
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `codigos-fontes/plugins/base/hooks/`, `codigos-fontes/plugins/base/modelos/comum/.githooks/pre-push`
-- **Última conferência:** 2026-12-25
+- **Última conferência:** 2026-12-26
 
 ```mermaid
 flowchart LR

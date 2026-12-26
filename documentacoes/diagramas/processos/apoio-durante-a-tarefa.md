@@ -4,7 +4,7 @@
 - **Tipo:** processo
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/plugins/base/hooks/`
-- **Última conferência:** 2026-12-25
+- **Última conferência:** 2026-12-26
 
 Estas peças não são um passo fixo do caminho: entram quando a situação pede. O caminho em si está em [da tarefa ao release](da-tarefa-ao-release.md), e a lista de todas as skills e agentes, com quem chama cada um, em [quem chama cada skill e cada agente](quem-chama-cada-skill-e-agente.md).
 

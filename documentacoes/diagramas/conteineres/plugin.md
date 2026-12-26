@@ -4,7 +4,7 @@
 - **Tipo:** contêineres
 - **Assunto:** plugin
 - **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/plugins/base/hooks/`, `codigos-fontes/plugins/base/bin/`, `codigos-fontes/plugins/base/loop/`
-- **Última conferência:** 2026-12-25
+- **Última conferência:** 2026-12-26
 
 ```mermaid
 ---
