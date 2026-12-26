@@ -24,7 +24,7 @@ flowchart TD
     conferencia --> merge["Merge e limpeza<br/>github-mesclar-pr"]
     merge --> ultima{"Última tarefa<br/>da milestone?"}
     ultima -->|não| fim(["Tarefa concluída"])
-    ultima -->|sim| versao["Versão fechada no CHANGELOG<br/>e no número do plugin,<br/>antes do merge"]
+    ultima -->|sim| versao["Versão fechada no CHANGELOG<br/>e no número do plugin, com a<br/>porta sem volta marcada no PR,<br/>antes do merge"]
     versao --> publicar["Workflow publicar<br/>tag, release e milestone fechada"]
     publicar --> central{"Repositório<br/>central?"}
     central -->|não| fim
