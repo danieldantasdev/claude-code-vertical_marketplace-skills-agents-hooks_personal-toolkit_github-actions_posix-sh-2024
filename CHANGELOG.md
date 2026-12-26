@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.36.7] · Regras da retrospectiva da v2.36.6 - 2026-12-25
+
 ### Alterado
 - A `github-criar-pr` manda chamar a `documentacao-criar-diagramas` quando o diff muda um diagrama, um caminho que ele descreve ou um arquivo de uma pasta descrita.
 - A `github-mesclar-pr` marca a porta sem volta da publicação no fechamento da versão, com o pedido de merge valendo como a leitura.
