@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.37.0] · Checagens do CI na proteção da main - 2026-12-26
+
 ### Adicionado
 
 - O repositório público novo já nasce com a `main` exigindo o CI verde: só mescla com as checagens do seu tipo aprovadas.

@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.36.10 · Regras da retrospectiva da v2.36.9 passou a pedir, no PR que muda o código de um hook, a comparação da versão da `main` com a da branch antes da revisão de código.
+- Nenhuma versão em andamento: a v2.37.0 · Checagens do CI na proteção da main passou a criar o repositório público já exigindo o CI verde para mesclar, e a proteção que já existe não perde mais nada quando o script roda de novo.
 
 ## Próximo
 
