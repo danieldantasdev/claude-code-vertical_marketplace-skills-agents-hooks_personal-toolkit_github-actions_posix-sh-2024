@@ -225,7 +225,7 @@ o core.hooksPath aponta para .githooks
 FIM'
 
 # alvos_do_git (comum.sh): onde roda cada "git push" do comando, com a conversa em /p/a. Cada alvo sai
-# como pasta|--git-dir|--work-tree|chamada; "?" é repositório desconhecido
+# como pasta|--git-dir|--work-tree|branch criada antes|chamada; "?" é repositório desconhecido
 alvo() {
   # shellcheck disable=SC1091,SC2034 # quem lê as variáveis é o comum.sh
   obtido=$(HOME=/casa DIRETORIO=/p/a COMANDO_SEM_HEREDOC=$2 && export HOME && . "$hooks/comum.sh" && alvos_do_git push | tr '\037\n' '| ')
@@ -238,49 +238,87 @@ alvo() {
 }
 # shellcheck disable=SC2016,SC2088 # os comandos testados não devem expandir aqui
 {
-  alvo '/p/a|||push' 'git push'
-  alvo '/p/a/b|||push' 'cd b; git push'
+  alvo '/p/a||||push' 'git push'
+  alvo '/p/a/b||||push' 'cd b; git push'
   # cd reconhecido depois de cada palavra e de cada sinal que começa um comando
   for c in 'if cd b; then git push; fi' 'if true; then cd b; git push; fi' 'if x; then y; elif cd b; then git push; fi' 'if x; then y; else cd b; git push; fi' \
     'while cd b; do git push; done' 'until cd b; do git push; done' 'for i in 1; do cd b; git push; done' 'command cd b; git push' 'builtin cd b; git push' \
-    '! cd b; git push' "x${nl}cd b${nl}git push" 'true|cd b;git push' 'true&&cd b;git push' '{ cd b;git push; }' 'cd b|git push' "cd b${nl}git push"; do
-    alvo '/p/a/b|||push' "$c"
+    '! cd b; git push' 'time cd b; git push' 'A=1 B=2 cd b; git push' 'case a in a) cd b; git push;; esac' 'cd b; \git push' "x${nl}cd b${nl}git push" 'true|cd b;git push' 'true&&cd b;git push' '{ cd b;git push; }' 'cd b|git push' "cd b${nl}git push"; do
+    alvo '/p/a/b||||push' "$c"
   done
-  alvo '/p/a/b|||push`' '`cd b; git push`'
-  alvo '/p/a|||push' 'echo cd b; git push'
-  alvo '/p/a|||push' 'abcd b; git push'
+  alvo '/p/a/b||||push`' '`cd b; git push`'
+  alvo '/p/a||||push' 'echo cd b; git push'
+  alvo '/p/a||||push' 'abcd b; git push'
   # aspas, barra invertida e $( )
-  alvo '/p/a/b c|||push' 'cd "b c"; git push'
-  alvo "/p/a/b\"c|||push" "cd 'b\"c'; git push"
-  alvo "/p/a/b'c|||push" "cd \"b'c\"; git push"
-  alvo '/p/a/b|||push' 'sh -c "cd b"; git push'
-  alvo '/p/a/b|||push' 'echo \"; sh -c "cd b"; git push'
-  alvo '/p/a|||push' 'cd $(git rev-parse --show-toplevel); git push'
-  alvo '/p/a/x|||push' 'cd "$(git rev-parse --show-toplevel)" && cd x && git push'
-  alvo '?|||push' 'cd "$(dirname "$(pwd)")/x y"; git push'
-  alvo '/p/a|||push' '(cd b); git push'
-  alvo '/p/a/b|||push)' '(cd b; (cd c); git push)'
+  alvo '/p/a/b c||||push' 'cd "b c"; git push'
+  alvo "/p/a/b\"c||||push" "cd 'b\"c'; git push"
+  alvo "/p/a/b'c||||push" "cd \"b'c\"; git push"
+  alvo '/p/a/b||||push' 'eval "cd b"; git push'
+  alvo '/p/a/b||||push' 'echo \"; eval "cd b"; git push'
+  # o texto entre aspas só é comando depois de sh -c ou eval, ou dentro de $( )
+  for c in 'sh -c "cd b; git push"' "bash -c 'cd b; git push'" 'zsh -lc "cd b; git push"' 'dash -e -c "cd b; git push"' 'ksh -c "cd b; git push"' '/bin/sh -c "cd b; git push"'; do
+    alvo "/p/a/b||||push${c#"${c%?}"}" "$c"
+  done
+  alvo '/p/a/b||||push)"' 'x="$(cd b; git push)"'
+  alvo '/p/a/b||||push`"' 'x="`cd b; git push`"'
+  for c in 'sh -c "cd b"' 'echo "x; cd b"' "echo 'x; cd b'" "git commit -m \"t${nl}cd b\"" 'echo "(cd b"' "echo '\$(cd b'" "echo '\`cd b'" 'x="$(cd b)"' 'x="`cd b`"' 'echo `cd b`' "echo x # don't${nl}(cd b)" \
+    "echo 'a\\'; (cd b)" 'export X="GIT_DIR=x"' 'echo "GIT_DIR="' 'GIT_DIR=x git status' 'GIT_WORK_TREE=x' 'echo "$GIT_DIR"' '(export GIT_DIR=x)' 'x=$(GIT_DIR=x git log)'; do
+    alvo '/p/a||||push' "$c; git push"
+  done
+  alvo '/p/a/b||||push' "echo x # don't${nl}cd b; git push"
+  alvo '/p/a/b||||push' 'echo a#"b"; cd b; git push'
+  alvo '/p/a/b||||push' "echo 'a\\'; cd b; git push"
+  alvo '/p/a/b||||push' "echo \"it's\"; cd b; git push"
+  for c in 'cd b>x' 'cd b<x'; do alvo '/p/a/b||||push' "$c; git push"; done
+  for c in 'echo "x; cd b; git push"' 'sh -x "cd b; git push"' 'perl -c "cd b; git push"'; do alvo '/p/a||||push"' "$c"; done
+  for c in 'GIT_DIR=x true&git push' 'GIT_DIR=x true|git push' "GIT_DIR=x true${nl}git push" 'MEU_GIT_DIR=x git push' 'echo GIT_DIR git push'; do alvo '/p/a||||push' "$c"; done
+  alvo '/p/a/b||||push)' '(cd b && echo "x :)" && git push)'
+  alvo '/p/a||||push' 'git commit -m "leia GIT_DIR= e GIT_WORK_TREE="; git push'
+  alvo '/p/a||||push -m GIT_DIR=x' 'git push -m GIT_DIR=x'
+  alvo '?||||push' 'export GIT_DIR=x; git status; git push'
+  alvo '?||||push' 'A=1 GIT_DIR=x git push'
+  # a branch criada antes no mesmo comando
+  for c in 'switch -c' 'switch -C' 'switch -qc' 'switch --create' 'switch --force-create' 'checkout -b' 'checkout -B' 'checkout -q -b'; do
+    alvo '/p/a|||f/1|push' "git $c f/1; git push"
+  done
+  alvo '/p/a/b|||f/1|push' 'git -C b switch -c f/1 && cd b && git push'
+  alvo '/p/a||||push' 'git -C b switch -c f/1; git push'
+  alvo '/p/a||||push' 'git switch -c f/1; git switch main; git push'
+  alvo '/p/a||||push' 'git switch f/1; git push'
+  alvo '/p/a|/g|||push' 'git switch -c f/1; git --git-dir /g push'
+  alvo '/p/a||||push' 'cd $(git rev-parse --show-toplevel); git push'
+  alvo '/p/a/x||||push' 'cd "$(git rev-parse --show-toplevel)" && cd x && git push'
+  alvo '?||||push' 'cd "$(dirname "$(pwd)")/x y"; git push'
+  alvo '/p/a||||push' '(cd b); git push'
+  alvo '/p/a/b||||push)' '(cd b; (cd c); git push)'
   # pastas: pessoal, absoluta e desconhecida
-  alvo '/casa|||push' 'cd; git push'
-  alvo '/casa|||push' 'cd ~; git push'
-  alvo '/casa/x|||push' 'cd ~/x; git push'
-  alvo '?|||push' 'cd ~ana; git push'
-  alvo '/x|||push' 'cd /x; git push'
-  for c in 'cd -' 'cd "$X"' 'cd `x`' 'cd x*' 'cd x?' 'cd [x]' 'pushd b; popd' 'cd "$X"; cd b' 'cd "$X"; pushd b'; do alvo '?|||push' "$c; git push"; done
-  alvo '/x|||push' 'cd "$X"; cd /x; git push'
+  alvo '/casa||||push' 'cd; git push'
+  alvo '/casa||||push' 'cd ~; git push'
+  for c in '~/x' '$HOME/x' '"${HOME}/x"' '"$HOME"/x'; do alvo '/casa/x||||push' "cd $c; git push"; done
+  for c in '$PWD' '"$PWD"' '"${PWD}/"' '"$(pwd)"' '$HOME/../p/a'; do
+    case $c in *HOME*) alvo '/casa/../p/a||||push' "cd $c; git push" ;; *) alvo '/p/a||||push' "cd $c; git push" ;; esac
+  done
+  alvo '/p/a/b/c||||push' 'cd b; cd "$PWD/c"; git push'
+  alvo '?||||push' 'cd "$PWDX/c"; git push'
+  alvo '?||||push' 'cd "$HOMEX"; git push'
+  alvo '?||||push' 'cd "$X"; cd "$PWD/c"; git push'
+  alvo '?||||push' 'cd ~ana; git push'
+  alvo '/x||||push' 'cd /x; git push'
+  for c in 'cd -' 'cd "$X"' 'cd `x`' 'cd x*' 'cd x?' 'cd [x]' 'pushd b; popd' 'cd "$X"; cd b' 'cd "$X"; pushd b'; do alvo '?||||push' "$c; git push"; done
+  alvo '/x||||push' 'cd "$X"; cd /x; git push'
   # opções do git
-  alvo '/p/a/b/c|||push' 'git -C b -C c push'
-  alvo '/p/a/b|||push' 'git -c x.y=z --namespace n -C b push'
-  alvo '/p/a/b|/p/a/b/g|/p/a/b/t|push' 'git -C b --git-dir g --work-tree t push'
-  alvo '/p/a|/g|/t|push' 'git --git-dir=/g --work-tree=/t push'
+  alvo '/p/a/b/c||||push' 'git -C b -C c push'
+  alvo '/p/a/b||||push' 'git -c x.y=z --namespace n --config-env a.b=C -C b push'
+  alvo '/p/a/b|/p/a/b/g|/p/a/b/t||push' 'git -C b --git-dir g --work-tree t push'
+  alvo '/p/a|/g|/t||push' 'git --git-dir=/g --work-tree=/t push'
   for c in 'git --git-dir "$X" push' 'git --work-tree "$X" push' 'GIT_DIR=x git push' 'GIT_WORK_TREE=x git push'; do
-    case $c in *--git-dir*) alvo '?|?||push' "$c" ;; *--work*) alvo '?||?|push' "$c" ;; *) alvo '?|||push' "$c" ;; esac
+    case $c in *--git-dir*) alvo '?|?|||push' "$c" ;; *--work*) alvo '?||?||push' "$c" ;; *) alvo '?||||push' "$c" ;; esac
   done
   # a chamada termina no separador ou no git seguinte; outro subcomando e outro programa não contam
-  for c in ';' '&&' '|' "$nl"; do alvo '/p/a|||push o' "git push o$c echo a/b"; done
-  alvo '/p/a|||push "$(' 'git push "$(git -C a/b branch)"'
-  alvo '/p/a|||push /p/a/b|||push o' 'git push; git -C b push o'
-  alvo '/p/a|||push' 'git log push; meugit push; git push'
+  for c in ';' '&&' '|' "$nl"; do alvo '/p/a||||push o' "git push o$c echo a/b"; done
+  alvo '/p/a||||push "$(' 'git push "$(git -C a/b branch)"'
+  alvo '/p/a||||push /p/a/b||||push o' 'git push; git -C b push o'
+  alvo '/p/a||||push' 'git log push; meugit push; git push'
 }
 
 # O repositório que o comando aponta, e não só o da conversa: "tarefa" está numa branch de tarefa, e
@@ -314,7 +352,8 @@ aponta() {
     'cd .. && git -C principal FAZ' 'git status; git -C ../principal FAZ' 'git FAZ; git -C ../principal FAZ' 'git -C ../principal FAZ; git FAZ' \
     '"git" -C ../principal FAZ' 'git -C ../principal "FAZ"' 'git -C "$(git rev-parse --show-toplevel)" -C ../principal FAZ' \
     'git --git-dir=../principal/.git --work-tree=../principal FAZ' 'git --git-dir ../principal/.git --work-tree ../principal FAZ' \
-    'git -C ../principal --git-dir=.git FAZ'; do
+    'git -C ../principal --git-dir=.git FAZ' 'git --work-tree=../principal -C ../principal FAZ' '(cd ../principal && echo "1) x" && git FAZ)' \
+    '(cd ../principal && git status -m "fix :)" && git FAZ)' 'cd ../principal && git FAZ 2>/dev/null' 'cd ../principal && git FAZ > /tmp/x.log'; do
     aponta 2 tarefa "$c"
   done
   # aponta a branch de tarefa, com a conversa na main; ou cita a outra pasta sem ir a ela
@@ -328,7 +367,8 @@ aponta() {
   done
   # continua na main da conversa
   for c in 'git FAZ' 'cd sub && git FAZ' 'cd "$(git rev-parse --show-toplevel)" && git FAZ' '(cd ../tarefa && git status); git FAZ' 'sh -c "git FAZ"' \
-    'if true; then git FAZ; fi' 'echo a | xargs git FAZ' 'git -C ../tarefa status; git FAZ'; do
+    'cd "$PWD" && git FAZ' 'git -C "$(pwd)" FAZ' 'echo "GIT_WORK_TREE="; git FAZ' 'cd ../tarefa && GIT_DIR=.git git status; cd ../principal && git FAZ' \
+    "git log -m \"titulo${nl}cd ../tarefa\" && git FAZ" 'git --work-tree=. FAZ' 'if true; then git FAZ; fi' 'echo a | xargs git FAZ' 'git -C ../tarefa status; git FAZ'; do
     aponta 2 principal "$c"
   done
   # sem como saber qual é o repositório, passa
@@ -348,6 +388,13 @@ if [ "$localidade" = nenhuma ]; then unset LC_ALL; else LC_ALL=$localidade; fi
 caso 2 bloquear-push-na-main.sh 'git -C "../com espaço" push origin main' "$r/tarefa"
 caso 0 bloquear-push-na-main.sh 'cd ../principal && git push origin docs/x/2' "$r/tarefa"
 caso 2 bloquear-push-na-main.sh 'git push origin docs/x/2; git -C ../principal push' "$r/tarefa"
+caso 0 bloquear-push-na-main.sh 'git push origin docs/x/2 2>/dev/null' "$r/principal"
+caso 0 bloquear-push-na-main.sh 'cd ../principal && git switch -c feature/y/2 && git push -u origin HEAD' "$r/tarefa"
+caso 0 bloquear-push-na-main.sh 'git -C ../principal checkout -b feature/y/2 && git -C ../principal push' "$r/tarefa"
+caso 2 bloquear-push-na-main.sh 'git switch -C main && git push' "$r/tarefa"
+caso 2 bloquear-token-em-commit.sh 'git commit -m "corrige a leitura de GIT_DIR= no hook"' "$r/principal"
+# shellcheck disable=SC2016 # o comando testado não deve expandir aqui
+caso 2 bloquear-push-na-main.sh 'git -C ../principal push -o "$(gh api a/b)"' "$r/tarefa"
 # shellcheck disable=SC2016 # o comando testado não deve expandir aqui
 caso 2 bloquear-push-na-main.sh 'git -C ../principal push origin "$(git -C a/b branch --show-current)"' "$r/tarefa"
 git -C "$r/principal" add config.env

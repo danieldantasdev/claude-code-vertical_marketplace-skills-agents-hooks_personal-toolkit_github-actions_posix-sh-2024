@@ -70,70 +70,102 @@ partes_do_comando() {
     grep -E '^(git|gh)([[:space:]]|$)' || true
 }
 
-# alvos_do_git SUBCOMANDO: uma linha para cada "git ... SUBCOMANDO" do comando, na ordem, com quatro
-# campos separados pelo caractere 037: a pasta em que ele roda, o --git-dir, o --work-tree e a chamada
-# a partir do subcomando. A pasta começa na da conversa e segue cd, pushd e git -C, também entre aspas
-# e dentro de ( ). Pasta "?" é repositório desconhecido: caminho com variável, crases ou curinga,
-# "cd -", popd, GIT_DIR ou GIT_WORK_TREE. Uma pasta que não existe sai como está escrita.
+# alvos_do_git SUBCOMANDO: uma linha para cada "git ... SUBCOMANDO" do comando, na ordem, com cinco
+# campos separados pelo caractere 037: a pasta em que ele roda, o --git-dir, o --work-tree, a branch
+# que o mesmo comando criou antes nessa pasta e a chamada a partir do subcomando. A pasta começa na da
+# conversa e segue cd, pushd e git -C, também dentro de ( ). O texto entre aspas só vale como comando
+# depois de sh -c ou eval e dentro de $( ). Pasta "?" é repositório desconhecido: caminho com variável
+# (salvo PWD e HOME), crases ou curinga, "cd -", popd, GIT_DIR ou GIT_WORK_TREE. Uma pasta que não
+# existe sai como está escrita.
 alvos_do_git() {
   printf '%s\n' "$COMANDO_SEM_HEREDOC" | sed "s/[\"']git[\"']/git/g" |
     SUBCOMANDO="$1" PASTA="${DIRETORIO:-$PWD}" LC_ALL=C awk '
     # lê a palavra que começa em i, sem as aspas, e deixa i depois dela
-    function palavra(   c, p, aspa, nivel) {
+    function palavra(   c, p, aspa, dentro) {
       while (substr(t, i, 1) ~ /[ \t]/) i++
-      p = ""; aspa = ""; nivel = 0
+      p = ""; aspa = ""; dentro = 0
       for (; i <= n; i++) {
         c = substr(t, i, 1)
-        if (aspa == "" && nivel == 0 && (c == fora || c == "`" && crase || c ~ /[ \t\n;&|()<>]/)) break
+        if (aspa == "" && dentro == 0 && (c == fim || c ~ /[ \t\n;&|()<>]/)) break
         if (c == "\\" && aspa != "\047") { i++; p = p substr(t, i, 1); continue }
-        if (c == "$" && substr(t, i + 1, 1) == "(" && aspa != "\047") { nivel++; i++; p = p "$("; continue }
-        if (nivel && c == ")") nivel--
-        if (!nivel && aspa == "" && c ~ /["\047]/) { aspa = c; continue }
-        if (!nivel && c == aspa) { aspa = ""; continue }
+        if (c == "$" && substr(t, i + 1, 1) == "(" && aspa != "\047") { dentro++; i++; p = p "$("; continue }
+        if (dentro && c == ")") dentro--
+        if (aspa == "" && c ~ /["\047]/) { aspa = c; continue }
+        if (c == aspa) { aspa = ""; continue }
         p = p c
       }
       return p
     }
     function junta(base, caminho) {
       if (caminho == "" || caminho == "$(git rev-parse --show-toplevel)") return base
-      if (caminho == "~" || caminho ~ /^~\//) return ENVIRON["HOME"] substr(caminho, 2)
+      if (match(caminho, /^([$]PWD|[$][{]PWD[}]|[$][(]pwd[)])(\/|$)/)) return junta(base, substr(caminho, RLENGTH + 1))
+      if (match(caminho, /^(~|[$]HOME|[$][{]HOME[}])(\/|$)/)) return junta(ENVIRON["HOME"], substr(caminho, RLENGTH + 1))
       if (caminho == "-" || caminho ~ /[$`*?[]|^~/) return "?"
       if (caminho ~ /^\//) return caminho
       return base == "?" ? "?" : base "/" caminho
     }
-    function chamada(   onde, dir, arvore, p, resto, f) {
+    function chamada(   onde, dir, arvore, p, resto) {
       onde = pasta; dir = arvore = ""
       while ((p = palavra()) ~ /^-/) {
         if (p == "-C") onde = junta(onde, palavra())
-        else if (p == "-c" || p == "--namespace") palavra()
+        else if (p == "-c" || p == "--namespace" || p == "--config-env") palavra()
         else if (p == "--git-dir") dir = palavra()
         else if (p ~ /^--git-dir=/) dir = substr(p, 11)
         else if (p == "--work-tree") arvore = palavra()
         else if (p ~ /^--work-tree=/) arvore = substr(p, 13)
       }
+      if (p == "switch" || p == "checkout") {
+        delete criada[onde]
+        while ((p = palavra()) ~ /^-/) if (p ~ /^(-[A-Za-z]*[cCbB]|--create|--force-create)$/) criada[onde] = palavra()
+        return
+      }
       if (p != ENVIRON["SUBCOMANDO"]) return
       if (dir != "") dir = junta(onde, dir)
       if (arvore != "") arvore = junta(onde, arvore)
-      if (dir == "?" || arvore == "?" || t ~ /GIT_(DIR|WORK_TREE)=/) onde = "?"
+      if (dir == "?" || arvore == "?" || ambiente || exportada) onde = "?"
       resto = substr(t, i)
       if (match(resto, /[\n;&|]/)) resto = substr(resto, 1, RSTART - 1)
       if (match(resto, /[^A-Za-z0-9_.-](git|gh)[ \t]/)) resto = substr(resto, 1, RSTART)
-      printf "%s\037%s\037%s\037%s\n", onde, dir, arvore, p resto
+      printf "%s\037%s\037%s\037%s\037%s\n", onde, dir, arvore, (dir == "" ? criada[onde] : ""), p resto
+    }
+    # abre um trecho que termina em FECHA; em TEXTO nada é comando, e o que ISOLA não muda a pasta de fora
+    function abre(fecha, eh_texto, isola) {
+      nivel++
+      antes_fim[nivel] = fim; antes_texto[nivel] = texto; antes_pasta[nivel] = pasta; antes_exportada[nivel] = exportada; isolado[nivel] = isola
+      fim = fecha; texto = eh_texto
+    }
+    function fecha_trecho() {
+      if (isolado[nivel]) { pasta = antes_pasta[nivel]; exportada = antes_exportada[nivel] }
+      fim = antes_fim[nivel]; texto = antes_texto[nivel]; nivel--
     }
     { t = t (NR > 1 ? "\n" : "") $0 }
     END {
-      gsub(/\\\n/, " ", t); n = length(t); pasta = ENVIRON["PASTA"]; fora = ""; nivel = 0
-      comeco = "(^|[;&|({\n\"\047`]|(^|[^A-Za-z0-9_])(if|then|elif|else|while|until|do|command|builtin|!))[ \t]*$"
+      gsub(/\\\n/, " ", t); n = length(t); pasta = ENVIRON["PASTA"]
+      fim = ""; texto = nivel = ambiente = exportada = 0
+      comeco = "(^|[;&|(){\n\"\047`]|(^|[^A-Za-z0-9_])(if|then|elif|else|while|until|do|command|builtin|time|!))[ \t]*([A-Za-z_][A-Za-z0-9_]*=[^ \t;&|()]*[ \t]+)*$"
       for (i = 1; i <= n; i++) {
-        c = substr(t, i, 1)
-        if (c == "\\") { i++; continue }
-        if (c ~ /["\047]/) { if (fora == "") fora = c; else if (fora == c) fora = ""; continue }
-        if (c == "`") { crase = !crase; continue }
-        if (c == "(") { guardada[++nivel] = pasta; continue }
-        if (c == ")") { if (nivel) pasta = guardada[nivel--]; continue }
-        if (c !~ /[cgp]/ || (i > 1 && substr(t, i - 1, 1) ~ /[A-Za-z0-9_.-]/)) continue
-        if (substr(t, i, 4) ~ /^git[ \t]/) { i += 3; chamada(); i--; continue }
-        if (match(substr(t, i, 6), /^(cd|pushd|popd)([ \t\n;&|)]|$)/) && substr(t, 1, i - 1) ~ comeco) {
+        c = substr(t, i, 1); anterior = i > 1 ? substr(t, i - 1, 1) : "\n"
+        if (c == "\\" && !(fim == "\047" && substr(t, i + 1, 1) == "\047")) { if (substr(t, i + 1, 4) !~ /^git[ \t]/) i++; continue }
+        if (c == fim) { fecha_trecho(); continue }
+        if (c == "`" && !(texto && fim == "\047")) { abre("`", 0, 1); continue }
+        if (c == "(" && (!texto || fim == "\"" && anterior == "$")) { abre(")", 0, 1); continue }
+        if (c == "g" && anterior !~ /[A-Za-z0-9_.-]/ && substr(t, i, 4) ~ /^git[ \t]/) { i += 3; chamada(); i--; continue }
+        if (texto) continue
+        if (c ~ /["\047]/) {
+          perto = substr(t, i > 200 ? i - 200 : 1, i > 200 ? 200 : i - 1)
+          if (perto ~ /(^|[^A-Za-z0-9_])eval[ \t]+$/) abre(c, 0, 0)
+          else abre(c, perto !~ /(^|[^A-Za-z0-9_])(ba|z|da|k)?sh([ \t]+-[^ \t]+)*[ \t]+-[A-Za-z]*c[ \t]+$/, 1)
+          continue
+        }
+        if (c == "#" && anterior ~ /[ \t\n;]/) { while (i < n && substr(t, i + 1, 1) != "\n") i++; continue }
+        if (c ~ /[;&|\n]/) { ambiente = 0; continue }
+        if (anterior ~ /[A-Za-z0-9_.-]/) continue
+        if (substr(t, i, 14) ~ /^GIT_(DIR|WORK_TREE)=/) {
+          if (substr(t, 1, i - 1) ~ /export[ \t]+$/) exportada = 1
+          else ambiente = 1
+          continue
+        }
+        if (c ~ /[cp]/ && match(substr(t, i, 6), /^(cd|pushd|popd)([ \t\n;&|)`"\047]|$)/) && substr(t, 1, i - 1) ~ comeco) {
           p = substr(t, i, 4); i += (p ~ /^cd/ ? 2 : p == "popd" ? 4 : 5)
           if (p == "popd") { pasta = "?"; i--; continue }
           while ((p = palavra()) ~ /^-[A-Za-z@-]+$/) { }

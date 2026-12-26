@@ -16,7 +16,7 @@ if comando_contem "$padrao"; then
 fi
 
 command -v git >/dev/null 2>&1 || exit 0
-[ -n "$alvos" ] || alvos=$(printf '%s\037\037\037' "${DIRETORIO:-$PWD}")
+[ -n "$alvos" ] || alvos=${DIRETORIO:-$PWD}
 achado=$(printf '%s\n' "$alvos" | while IFS= read -r alvo; do
   topo=$(git_no_alvo "$alvo" rev-parse --show-toplevel) || continue
   if { git_no_alvo "$alvo" diff --cached; git_no_alvo "$alvo" diff; } | grep -E '^\+' | grep -Eq -- "$padrao"; then

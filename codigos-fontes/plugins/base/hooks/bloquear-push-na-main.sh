@@ -6,7 +6,7 @@
 # xargs, por exemplo), sem o corpo dos heredocs que só gravam texto. Um texto entre aspas que
 # traga "git push ... main" é lido como chamada; o texto que só cita o push, sem o comando, não.
 # No push sem a branch escrita, vale a do repositório que o comando aponta (cd, pushd, git -C,
-# --git-dir). Na dúvida (caminho com variável, por exemplo), deixa passar.
+# --git-dir) ou a que o próprio comando criou antes nela. Na dúvida (caminho com variável, por exemplo), deixa passar.
 # shellcheck source=comum.sh
 . "$(dirname -- "$0")/comum.sh"
 ler_entrada
@@ -40,7 +40,7 @@ done | grep -q bloquear && bloquear "$aviso_hookspath"
 
 pushes=$(printf '%s\n' "$partes" | grep -Ei '^git([[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+|-[^[:space:]]+))*[[:space:]]+push([[:space:]]|$)' || true)
 alvos=$(alvos_do_git push)
-pushes=$(printf '%s\n' "$pushes" "$(printf '%s\n' "$alvos" | sed -n "s/^.*$(printf '\037')/git /p")" | grep . || true)
+pushes=$(printf '%s\n' "$pushes" "$(printf '%s\n' "$alvos" | sed -n "s/^.*$(printf '\037')//p")" | grep . || true)
 [ -n "$pushes" ] || exit 0
 # --mirror e --all enviam todos os ramos, a main entre eles
 if printf '%s\n' "$pushes" | grep -Eiq '[[:space:]]--(mirror|all)([[:space:]]|$)'; then
@@ -49,11 +49,13 @@ fi
 if printf '%s\n' "$pushes" | grep -Eiq '([[:space:]]|:|\+|refs/heads/)["'"'"']?(main|master)([^[:alnum:]_./-]|$)'; then
   bloquear "$mensagem"
 fi
-[ -n "$alvos" ] || alvos=$(printf '%s\037\037\037%s' "${DIRETORIO:-$PWD}" "$pushes" | tr '\n' ' ')
+[ -n "$alvos" ] || alvos=$(printf '%s\037\037\037\037%s' "${DIRETORIO:-$PWD}" "$pushes" | tr '\n' ' ')
 printf '%s\n' "$alvos" | while IFS= read -r alvo; do
-  case $(git_no_alvo "$alvo" symbolic-ref --quiet --short HEAD) in
+  ramo_atual=$(printf '%s\n' "$alvo" | cut -d "$(printf '\037')" -f 4)
+  [ -n "$ramo_atual" ] || ramo_atual=$(git_no_alvo "$alvo" symbolic-ref --quiet --short HEAD)
+  case $ramo_atual in
     main|master)
-      printf '%s\n' "${alvo##*"$(printf '\037')"}" |
+      printf '%s\n' "${alvo##*"$(printf '\037')"}" | sed -E 's/[<>]+[[:space:]]*[^[:space:]]+//g' |
         grep -Eq 'push.*[[:space:]][^[:space:]-][^[:space:]]*/[^[:space:]]+' || echo bloquear ;;
   esac
 done | grep -q bloquear && bloquear "$mensagem"
