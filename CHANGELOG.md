@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Corrigido
+
+- A página da coleção do livro novo não sugere mais que alguma saga da lista já tem livro publicado.
+
 ## [2.38.0] · Coleções e sagas - 2026-12-28
 
 ### Adicionado
