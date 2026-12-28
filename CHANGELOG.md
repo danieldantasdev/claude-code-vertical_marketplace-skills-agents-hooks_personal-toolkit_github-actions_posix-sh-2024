@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.38.0] · Coleções e sagas - 2026-12-28
+
 ### Adicionado
 
 - As sagas de livros passam a se reunir em coleções: a lista mostra a coleção de cada saga, e o volume novo sabe a que coleção pertence.

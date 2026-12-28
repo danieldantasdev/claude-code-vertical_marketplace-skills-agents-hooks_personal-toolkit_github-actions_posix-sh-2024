@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- v2.38.0 · Coleções e sagas: a lista das sagas ganha as coleções e entra inteira no repositório, as sessões dos livros passam a ter três níveis, e o livro mostra a coleção, a saga e o volume.
+- Nenhuma versão em andamento: a v2.38.0 · Coleções e sagas pôs a lista completa das sagas no repositório, reunida em coleções, separou as sessões dos livros em três níveis e passou a mostrar no livro novo a coleção, a saga e o volume.
 
 ## Próximo
 
