@@ -9,10 +9,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 - As sagas de livros passam a se reunir em coleções: a lista mostra a coleção de cada saga, e o volume novo sabe a que coleção pertence.
 - Um volume pode entrar na lista das sagas com o ano "a conferir".
 - A lista das sagas traz o plano completo: 19 coleções, 127 sagas e 5.880 volumes, 424 deles com o ano já conferido na fonte.
+- O README dos livros mostra cada coleção num bloco que abre e fecha, e cada coleção tem uma página com as suas sagas e quantos anos faltam conferir.
 
 ### Alterado
 
 - A `sessao-organizar-saga` não abre volume de uma coleção que ainda tem ano a conferir, e a conferência da lista acusa se isso acontecer.
+- A lista das sagas mudou de `documentacoes/sagas/` para `documentacoes/livros/`, com uma pasta por coleção. A `sessao-organizar-saga` de uma versão anterior do plugin não a encontra: é preciso atualizar.
 - As 3 sagas antigas foram distribuídas pelas novas: o C# passa a ser o volume 94 da saga 21, e o .NET, o volume 28 da saga 23, números ainda provisórios. As fronteiras apontam para os volumes novos, e os assuntos que não tinham volume próprio agora têm.
 
 ## [2.37.0] · Checagens do CI na proteção da main - 2026-12-26

@@ -25,7 +25,7 @@ O livro novo nasce com as regras gerais que os livros do C# e do .NET aprenderam
 
 Desde 27/12/2026, as sagas se reúnem em coleções (#334), e a lista tem três níveis: coleção › saga › volume. "Série" foi descartada porque é o nome do campo da KDP, que recebe a saga. Um volume pode entrar na lista com o ano a conferir, mas só se abre depois de conferidos os anos de toda a coleção, porque um ano errado muda a ordem dos volumes.
 
-No mesmo dia, o Daniel aprovou o plano completo, com 19 coleções, 127 sagas e 5.880 volumes, que substitui as 3 sagas iniciais (#335). Produtos e assuntos diferentes ficam em volumes separados, mesmo quando são próximos.
+No mesmo dia, o Daniel aprovou o plano completo, com 19 coleções, 127 sagas e 5.880 volumes, que substitui as 3 sagas iniciais (#335). Produtos e assuntos diferentes ficam em volumes separados, mesmo quando são próximos. A lista saiu de `documentacoes/sagas/` para `documentacoes/livros/`, com uma pasta por coleção e um arquivo por saga, porque 127 arquivos numa pasta só não se leem.
 
 Isso troca, para os livros, a regra da `github-criar-spec` de que a spec concluída não vira documento no repositório. O [ADR015](ADR015-specs-versionadas-no-repositorio.md) faz a troca para todos os repositórios.
 
@@ -37,4 +37,4 @@ Isso troca, para os livros, a regra da `github-criar-spec` de que a spec conclu�
 - Em PR que muda texto do livro (`.qmd`: capítulo, apêndice, introdução), em figura do miolo ou no `referencias.bib`, salvo mudança mínima, o `verificador-de-fatos` e o `revisor-de-texto` são obrigatórios antes de abrir o PR, com o `verificador-de-matematica` entre os dois quando houver matemática, seguidos do `revisor-de-codigo`, obrigatório em toda mudança que não seja mínima (#248). Mudança em fórmula, conta ou demonstração nunca é mínima.
 - O verificador de fatos reduz o erro de fato, mas não alcança fonte impressa ou paga; essas ficam marcadas e com o Daniel.
 - Abrir sessões depende do aplicativo do Claude; fora dele, a skill entrega o texto para colar numa sessão nova.
-- A lista das sagas, com as fronteiras e os termos comuns, fica em `documentacoes/sagas/` deste repositório (#239). Ele é público (ADR003), e o Daniel aceitou que o plano dos livros fique visível: um repositório privado só para isso seria mais um a manter. O que foi publicado não se recolhe, mesmo que a visibilidade mude depois.
+- A lista das sagas, com as fronteiras e os termos comuns, fica em `documentacoes/livros/` deste repositório (#239). Ele é público (ADR003), e o Daniel aceitou que o plano dos livros fique visível: um repositório privado só para isso seria mais um a manter. O que foi publicado não se recolhe, mesmo que a visibilidade mude depois.
