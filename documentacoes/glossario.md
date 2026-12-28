@@ -38,10 +38,11 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Coleção | Conjunto de sagas do mesmo assunto; é o nível mais alto da lista: coleção › saga › volume | bloco, série |
 | Saga | Conjunto de livros sobre um mesmo tema amplo, com volumes em ordem cronológica de assunto; pertence a uma coleção | série (essa é a da KDP) |
 | Volume | Um livro de uma saga, com um assunto só e um repositório próprio | tomo, edição |
-| Lista das sagas | A pasta `documentacoes/livros/` do repositório central: as coleções, os volumes de cada saga com o marco e a situação, as fronteiras, os assuntos sem volume próprio, os termos comuns e o limite de volumes abertos; só a sessão da saga a muda, por PR | catálogo, plano das sagas |
+| Lista das sagas | A pasta `documentacoes/livros/` do repositório central: as coleções, os volumes de cada saga com o marco e a situação, as fronteiras, os assuntos sem volume próprio, os termos comuns e o limite de volumes abertos; só a sessão da coleção e a da saga a mudam, cada uma na sua parte, por PR | catálogo, plano das sagas |
 | Marco | O acontecimento que o ano de um volume representa, com a fonte em que foi conferido, ou "a conferir" enquanto ela não existe; define a posição do volume na lista das sagas | milestone (essa é a versão no GitHub) |
 | Fronteira | O limite entre dois volumes que tratam de assuntos próximos: o que um conta e o outro só cita; fica em `documentacoes/livros/README.md` | divisa, escopo do volume |
-| Sessão da saga | Conversa do Claude Code que coordena uma saga: escolhe o próximo volume com o Daniel, cuida das fronteiras entre volumes e abre as sessões dos volumes; não escreve capítulo (ADR014) | sessão centralizadora |
+| Sessão da coleção | Conversa do Claude Code que coordena uma coleção: confere os anos, cuida da ordem das sagas e das fronteiras entre elas e abre as sessões das sagas; na coleção de uma saga só, faz também o papel da sessão da saga (ADR014) | sessão centralizadora |
+| Sessão da saga | Conversa do Claude Code que coordena uma saga: escolhe o próximo volume com o Daniel, cuida das fronteiras entre os volumes dela, abre as sessões dos volumes e devolve o andamento à sessão da coleção; não escreve capítulo (ADR014) | sessão centralizadora |
 | Sessão do volume | Conversa do Claude Code que planeja e escreve um volume, dentro do repositório dele, e devolve o andamento à sessão da saga (ADR014) | sessão do livro |
 | Leitura final | Última tarefa da milestone de um livro: começa pela revisão do livro inteiro e termina com o Daniel lendo o livro completo e aprovando a versão que vai a release | revisão final |
 | Revisão do livro inteiro | Leitura do livro completo, na ordem, pelo agente `revisor-do-livro-inteiro`, em contexto novo, para comparar um capítulo com o outro; vem antes de o Daniel ler | revisão geral |
@@ -63,7 +64,7 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Protótipo | Variante descartável, numa branch `prototipo/...` que nunca é mesclada, construída para tomar uma decisão (skill `alinhamento-criar-prototipo`) | POC, spike |
 | Passagem de contexto | Documento curto que deixa outra conversa continuar o trabalho, guardado num comentário da tarefa; com o sim do Daniel, a sessão seguinte já abre por ele, com o mesmo nome e o mesmo papel (skill `sessao-criar-passagem`) | handoff |
 | Sessão seguinte | A mesma sessão do Claude Code numa conversa limpa, aberta pela passagem de contexto, com o mesmo nome e o mesmo papel | sessão nova, sessão filha |
-| Sessões ligadas | As sessões que devolvem o andamento a uma sessão e a que recebe o dela, como a da saga e as dos volumes | sessões vinculadas |
+| Sessões ligadas | As sessões que devolvem o andamento a uma sessão e a que recebe o dela, como, para a da saga, as dos volumes e a da coleção | sessões vinculadas |
 | Reprodução | O menor caso que faz um erro acontecer, transformado em teste antes da correção; em instrução de agente ou de skill, é um ensaio (skill `codigo-diagnosticar-erro`) | repro |
 | Loop autônomo | O comando `tarefas-executar`, que faz as tarefas autônomas uma por volta, num container, e entrega cada uma num PR em rascunho (ADR007) | Ralph, loop noturno |
 | Fila | As tarefas que o loop autônomo pode pegar numa volta: abertas, com `execução: autônoma`, sem bloqueio, sem decisão pendente e sem branch | backlog |

@@ -10,13 +10,13 @@ O desenho está no diagrama [produção de livros por dentro](../diagramas/conte
 Planejar, pesquisar, escrever e conferir um livro depende hoje de decisões guardadas em conversas. Com vários livros em sequência, cada sessão nova recomeça do zero e o erro de fato se multiplica.
 
 ## Solução
-O plugin `base` passa a trazer o caminho de um livro, do tema ao EPUB: spec do livro aprovada pelo autor, fontes levantadas antes da escrita, uma tarefa por capítulo, verificação de fatos em contexto limpo e sessões organizadas por saga e por volume.
+O plugin `base` passa a trazer o caminho de um livro, do tema ao EPUB: spec do livro aprovada pelo autor, fontes levantadas antes da escrita, uma tarefa por capítulo, verificação de fatos em contexto limpo e sessões organizadas por coleção, por saga e por volume.
 
 ## Histórias de uso
 1. Como autor, quero aprovar a spec do livro antes de qualquer capítulo.
 2. Como autor, quero saber o que cada fonte sustenta e o que ninguém leu.
 3. Como autor, quero uma conferência de fatos feita por quem não escreveu o texto.
-4. Como autor, quero uma sessão por saga que coordene as sessões dos volumes.
+4. Como autor, quero uma sessão por coleção que coordene as das sagas, e uma por saga que coordene as dos volumes.
 5. Como autor, quero que a matemática siga sempre o mesmo roteiro e que alguém refaça as contas e as demonstrações; e que quem não domina a parte formal acompanhe o livro pelas imagens e pelos exemplos.
 6. Como autor, quero que alguém leia o livro inteiro antes de mim e aponte contradição e repetição.
 7. Como autor, quero que o livro novo nasça com as regras que os anteriores aprenderam.
@@ -36,8 +36,9 @@ O plugin `base` passa a trazer o caminho de um livro, do tema ao EPUB: spec do l
 - Tarefas de capítulo são `execução: com humano`, para não irem ao `implementador`, que não conhece a conversa do volume.
 - A matemática tem três partes: o formato e as regras no modelo de livro, o roteiro de escrita na skill e a conferência no agente. A fórmula sai como texto, e todo conceito se escreve em duas leituras (ADR016). O roteiro tem oito passos, da pergunta ao exercício com resolução, e diz que figura serve a cada caso e quando ela engana.
 - O modelo de linguagem definido numa skill só vale quando o usuário a chama pelo nome; quando o próprio Claude a chama, muda só o esforço de raciocínio. Os dois duram um turno: no seguinte, voltam os da sessão (documentação do Claude Code e teste na versão 2.1.352, dezembro de 2026). Por isso, quem garante o modelo de linguagem é a sugestão da tarefa, que a `git-criar-branch` aplica.
-- A lista tem três níveis: coleção › saga › volume. O plano aprovado em 27/12/2026 tem 19 coleções, e a escrita segue a ordem delas. O volume pode entrar com o marco "a conferir", mas nenhum se abre numa coleção que ainda tem um assim: a sessão da saga para antes de escolher, e o `conferir-sagas.sh` acusa. A conferência dos anos é uma tarefa por coleção. "Sem fonte" é o ano procurado e não confirmado, e não impede.
+- A lista tem três níveis: coleção › saga › volume. O plano aprovado em 27/12/2026 tem 19 coleções, e a escrita segue a ordem delas. O volume pode entrar com o marco "a conferir", mas nenhum se abre numa coleção que ainda tem um assim: a sessão da coleção não abre a da saga, a da saga para antes de escolher, e o `conferir-sagas.sh` acusa. A conferência dos anos é uma tarefa por coleção. "Sem fonte" é o ano procurado e não confirmado, e não impede.
 - A lista das sagas, com as coleções, o marco de cada volume, as fronteiras, os assuntos sem volume próprio e os termos comuns, fica em `documentacoes/livros/` do repositório central, com uma pasta por coleção e um arquivo por saga, e no máximo 2 volumes ficam abertos ao mesmo tempo.
+- As sessões têm os mesmos três níveis da lista. A da coleção cuida dos anos, da ordem das sagas, dos termos e das fronteiras entre sagas; a da saga, dos volumes dela; a do volume escreve. O andamento sobe um nível por vez, e a coleção de uma saga só tem uma sessão que faz os dois papéis. Uma sessão só abre outra num turno começado pelo autor, porque o aplicativo recusa abrir num turno que outra sessão começou.
 - As regras gerais dos livros do C# e do .NET vão para o modelo de livro.
 - O autor aprova em dois pontos: a spec do livro e a versão final.
 - A arquitetura é desenhada e aprovada antes da implementação.

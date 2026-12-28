@@ -27,6 +27,7 @@ Curto, para ser lido em um minuto, sem repetir o que já está na tarefa, na spe
 **Perguntas abertas:** o que depende do Daniel.
 **Onde está:** arquivos, comandos e links que a próxima conversa vai usar.
 **Sessões ligadas:** a quem esta sessão devolve o andamento e quais devolvem a ela, pelo nome; "nenhuma", se não houver.
+**Papel no livro:** só em sessão de livro: coleção, saga ou volume, com o nome da coleção e o da saga (skill `sessao-organizar-saga`, "Papel de cada sessão").
 ```
 
 ## Passos
@@ -36,7 +37,7 @@ Curto, para ser lido em um minuto, sem repetir o que já está na tarefa, na spe
 3. Guardar no lugar certo e devolver o link ou o caminho.
 4. Abrir a sessão seguinte, pela seção abaixo, se o usuário já disse sim a isso; se ele só pediu a passagem, perguntar antes. Com um não, nada é criado: devolver a frase de continuação e seguir aqui.
 
-A frase de continuação é a que abre a próxima conversa: "Continue a tarefa #12 a partir da passagem de contexto no último comentário" ou, sem tarefa, "Continue o trabalho a partir da passagem de contexto em `<caminho do arquivo>`".
+A frase de continuação é a que abre a próxima conversa: "Continue a tarefa #12 a partir da passagem de contexto no último comentário" ou, sem tarefa, "Continue o trabalho a partir da passagem de contexto em `<caminho do arquivo>`". Na sessão da coleção e na da saga, ela termina com "e siga a skill `sessao-organizar-saga`", porque a conversa limpa não sabe que coordena.
 
 ## Abrir a sessão seguinte
 
@@ -47,7 +48,7 @@ A sessão seguinte é a mesma sessão numa conversa limpa, com o mesmo nome e o 
 3. **Soltar** a sessão seguinte com `detach_session`, salvo em worktree, para ela não ficar aninhada nesta nem devolver o andamento para cá.
 4. **Conferir** com `get_session` da sessão seguinte: nome, pasta e, fora de worktree, `detached`. O pedido aceito não prova que valeu. Com algo errado, parar antes de renomear e dizer ao usuário.
 5. **Renomear esta** com `set_session_title` em `self`: o nome mais "(até a N)", com o número da última tarefa em que se trabalhou aqui, terminada ou não. Sem nenhuma, "(anterior)".
-6. **Passar as ligações:** avisar cada sessão que devolve a esta, com `SendMessage`, de que o andamento agora vai para a sessão seguinte, com o código dela. A quem esta devolve, avisar a troca.
+6. **Passar as ligações:** avisar cada sessão que devolve a esta, com `SendMessage`, de que o andamento agora vai para a sessão seguinte, com o código dela. A quem esta devolve, avisar a troca, também com o código. A sessão da saga faz as duas coisas: avisa as dos volumes abertos e a da coleção.
 7. **Devolver o link** da sessão seguinte e, salvo em worktree, oferecer arquivar esta; arquivar só com o sim do usuário.
 
 - Daqui em diante, só a sessão seguinte mexe na pasta: esta não edita, não troca de branch e não faz commit.

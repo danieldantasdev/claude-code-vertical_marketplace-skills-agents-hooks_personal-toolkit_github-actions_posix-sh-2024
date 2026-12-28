@@ -27,6 +27,8 @@ Desde 27/12/2026, as sagas se reúnem em coleções (#334), e a lista tem três 
 
 No mesmo dia, o Daniel aprovou o plano completo, com 19 coleções, 127 sagas e 5.880 volumes, que substitui as 3 sagas iniciais (#335). Produtos e assuntos diferentes ficam em volumes separados, mesmo quando são próximos. A lista saiu de `documentacoes/sagas/` para `documentacoes/livros/`, com uma pasta por coleção e um arquivo por saga, porque 127 arquivos numa pasta só não se leem.
 
+Com até 15 sagas por coleção, as sessões passam a ter três níveis (#358): uma por coleção, que confere os anos e cuida do que passa de uma saga para outra, uma por saga e uma por volume. Sem a da coleção, as sagas dividiriam entre si a conferência dos anos e as fronteiras, sem ninguém para decidir a ordem delas. Na coleção de uma saga só, uma sessão faz os dois papéis, porque duas coordenariam a mesma coisa. O custo é mais uma sessão para acompanhar e mais uma parada, já que uma sessão só abre outra num turno começado pelo Daniel.
+
 Isso troca, para os livros, a regra da `github-criar-spec` de que a spec concluída não vira documento no repositório. O [ADR015](ADR015-specs-versionadas-no-repositorio.md) faz a troca para todos os repositórios.
 
 ## Consequências

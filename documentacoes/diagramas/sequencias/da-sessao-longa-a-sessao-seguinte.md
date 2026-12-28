@@ -4,7 +4,7 @@
 - **Tipo:** sequência
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `codigos-fontes/plugins/base/skills/sessao-criar-passagem/`, `codigos-fontes/claude-md/CLAUDE.md`
-- **Última conferência:** 2026-12-24
+- **Última conferência:** 2026-12-27
 
 ```mermaid
 sequenceDiagram
@@ -33,4 +33,4 @@ sequenceDiagram
     end
 ```
 
-**Legenda:** a passagem é guardada antes de a sessão seguinte abrir, porque é por ela que a seguinte começa. N, no nome da antiga, é o número da última tarefa em que se trabalhou nela. Sessões ligadas são as que devolvem o andamento à antiga e a que recebe o dela, como a sessão da saga e as dos volumes. A antiga só é arquivada com o sim do Daniel. Fora do aplicativo não há como abrir a sessão: a antiga devolve a frase para o Daniel colar.
+**Legenda:** a passagem é guardada antes de a sessão seguinte abrir, porque é por ela que a seguinte começa. N, no nome da antiga, é o número da última tarefa em que se trabalhou nela. Sessões ligadas são as que devolvem o andamento à antiga e a que recebe o dela, como, para a sessão da saga, as dos volumes e a da coleção. A antiga só é arquivada com o sim do Daniel. Fora do aplicativo não há como abrir a sessão: a antiga devolve a frase para o Daniel colar.

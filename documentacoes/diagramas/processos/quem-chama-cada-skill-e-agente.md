@@ -81,7 +81,7 @@ A lista completa, com o que falta ligar. A regra 45 de arquitetura (`conferir-ch
 | `github-planejar-qa` | `github-criar-pr`, `github-mesclar-pr` | se muda comportamento; o merge não segue sem o plano ou a dispensa | |
 | `github-mesclar-pr` | `CLAUDE.md` global | regra, com pedido do Daniel | |
 | `github-fazer-retrospectiva` | `github-mesclar-pr` | sugere ao fechar a milestone | |
-| `sessao-organizar-saga` | `CLAUDE.md` global | regra, em volume novo ou andamento das sagas | |
+| `sessao-organizar-saga` | `CLAUDE.md` global | regra, em volume novo, sessão de coleção ou de saga e andamento delas | |
 | `livro-planejar-volume` | `sessao-organizar-saga`, `alinhamento-entrevistar-mudanca` | no texto que abre a sessão do volume; para um livro inteiro | |
 | `livro-escrever-matematica` | `github-criar-spec` | no corpo da tarefa do capítulo com matemática | |
 | Agente `pesquisador-de-fontes` | `livro-planejar-volume` | um por capítulo, depois da entrevista | |
