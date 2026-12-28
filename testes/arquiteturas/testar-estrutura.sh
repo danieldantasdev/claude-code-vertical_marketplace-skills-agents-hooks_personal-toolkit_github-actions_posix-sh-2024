@@ -763,6 +763,7 @@ exige_em() { # arquivo, começo e fim do trecho e a frase que ele precisa ter
   exige_em documentacoes/livros/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'Com um volume já aberto, a coleção não recebe volume novo com o marco "a conferir".'
   exige_em documentacoes/livros/README.md '^- \*\*Número do volume' '^## Coleções' 'é provisório enquanto a coleção tiver ano "a conferir", e mesmo depois um volume novo pode deslocar os seguintes.'
   exige_em documentacoes/livros/README.md '^- \*\*Número do volume' '^## Coleções' 'O número só vai para capa ou painel com o sim do Daniel.'
+  exige_em documentacoes/livros/README.md '^- \*\*Número do volume' '^## Coleções' 'Exceção, decidida pelo Daniel em 28/12/2026: o 94 (C#, saga 21) e o 28 (.NET, saga 23) são definitivos e não mudam, mesmo que a lista mude em volta deles.'
   exige_em documentacoes/especificacoes/producao-de-livros-em-escala.md '^- A lista tem três níveis' '^- A lista das sagas' 'O plano aprovado em 27/12/2026 tem 19 coleções, e a escrita segue a ordem delas.'
   exige_em documentacoes/livros/README.md '^## Fronteiras' '^| Assunto' 'O volume da saga 1 conta a ideia e como ela nasceu; a saga do assunto conta cada caso. Volume novo sobre assunto que já está numa fronteira pede reler a divisão da linha, e não só o número.'
   exige_em documentacoes/livros/README.md '^## Coleções' '^<details>' 'A coleção reúne as sagas de um mesmo assunto: coleção › saga › volume. O plano, com 19 coleções, foi aprovado pelo Daniel em 27/12/2026.'

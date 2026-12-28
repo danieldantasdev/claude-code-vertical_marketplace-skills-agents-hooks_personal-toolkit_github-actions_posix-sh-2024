@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- Os números do C# (94) e do .NET (28) na lista das sagas passam a ser definitivos.
+
 ### Corrigido
 
 - A página da coleção do livro novo não sugere mais que alguma saga da lista já tem livro publicado.
