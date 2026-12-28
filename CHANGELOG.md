@@ -12,6 +12,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 - O README dos livros mostra cada coleção num bloco que abre e fecha, e cada coleção tem o seu README, com as sagas dela e quantos anos faltam conferir.
 - As sessões dos livros passam a ter três níveis: a da coleção confere os anos e coordena as sagas, a da saga coordena os volumes, e a do volume escreve. Na lista do aplicativo, cada uma fica aninhada na do nível de cima. A coleção de uma saga só tem uma sessão para os dois papéis.
 - A passagem de contexto de uma sessão de livro diz o papel dela, a coleção e a saga. A sessão de um livro e a aninhada recomeçam nelas mesmas, com `/clear`, para não sair do lugar na lista.
+- A lista das sagas fixa a tradução de CLR ("ambiente comum de execução de linguagens") e de COM ("modelo de objetos componentes").
 
 ### Alterado
 

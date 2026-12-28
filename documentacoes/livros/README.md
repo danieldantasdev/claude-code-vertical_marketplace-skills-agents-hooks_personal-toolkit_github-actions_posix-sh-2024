@@ -407,5 +407,5 @@ Os termos que aparecem em mais de um volume. O glossário de cada livro segue es
 | SDK (*software development kit*) | kit de desenvolvimento de software | |
 | DLR (*Dynamic Language Runtime*) | ambiente de execução de linguagens dinâmicas | |
 | Ecma (*Ecma International*) | "Ecma" para a organização; "ECMA" só no número do padrão, como ECMA-334 | ECMA para a organização |
-| CLR (*Common Language Runtime*) | A decidir: "ambiente de execução comum de linguagens" (C#) ou "ambiente comum de execução de linguagens" (.NET) | |
-| COM (*Component Object Model*) | A decidir: "modelo de objetos de componentes" (C#) ou "modelo de objetos componentes" (.NET) | |
+| CLR (*Common Language Runtime*) | ambiente comum de execução de linguagens | ambiente de execução comum de linguagens |
+| COM (*Component Object Model*) | modelo de objetos componentes | modelo de objetos de componentes |
