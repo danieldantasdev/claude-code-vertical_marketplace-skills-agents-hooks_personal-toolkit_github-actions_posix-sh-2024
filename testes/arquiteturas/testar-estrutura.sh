@@ -693,7 +693,7 @@ faltou=""
 case "$regra" in *'já foi resumida automaticamente'*'só com o sim do Daniel'*'não oferecer de novo na mesma tarefa'*) ;; *) faltou="$faltou (CLAUDE.md global: quando oferecer)" ;; esac
 if [ -z "$faltou" ]; then ok "a passagem abre a sessão seguinte só com o sim do usuário"; else falha "passagem de contexto:$faltou"; fi
 
-# 47. A lista das sagas é coerente (conferir-sagas.sh, com teste próprio), e a sessao-organizar-saga diz como ler a lista, abrir e devolver.
+# 47. A lista das sagas é coerente (conferir-sagas.sh, com teste próprio), e a sessao-organizar-saga diz como ler a lista, abrir e devolver. A regra dos anos a conferir e a das milestones de coleção estão escritas por inteiro.
 faltou=""
 defeitos=$(sh codigos-fontes/workflows/conferir-sagas.sh . 2>&1) || faltou="$faltou (lista: $defeitos)"
 [ -f testes/unitarios/testar-conferir-sagas.sh ] || faltou="$faltou (teste do conferir-sagas.sh)"
@@ -703,11 +703,12 @@ defeitos=$(sh codigos-fontes/workflows/conferir-sagas.sh . 2>&1) || faltou="$fal
   exige sessao-organizar-saga '^## Ler a lista' '^## Abrir um volume' 'não abrir volume sem conhecer as fronteiras'
   exige sessao-organizar-saga '^[0-9]*\. \*\*Limite' '^[0-9]*\. ' 'No limite, dizer quais estão abertos e parar: só o usuário o aumenta'
   exige sessao-organizar-saga '^## Ler a lista' '^## Abrir um volume' 'as coleções, a coleção de cada saga'
-  exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'Nenhum volume se abre numa coleção que tem ano por conferir'
-  exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'ler o arquivo de todas as sagas dela'
-  exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'com o marco "a conferir", em qualquer uma, para parar aqui'
-  exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'Existindo, mostrá-la e oferecer começá-la; não existindo, propor criá-la'
-  exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'O marco "sem fonte", explicado no arquivo da saga, não impede'
+  exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'Nenhum volume se abre numa coleção que tem ano por conferir, porque a ordem dos volumes ainda pode mudar.'
+  exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'Ver na tabela de sagas do `README.md` a coleção desta saga e ler o arquivo de todas as sagas dela: basta um volume com o marco "a conferir", em qualquer uma, para parar aqui.'
+  exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'Dizer ao usuário quantos faltam em cada saga e procurar a tarefa que confere os anos da coleção (`gh issue list --repo "$central" --state open --search "confere os anos da coleção" --limit 100`, escolhendo pelo número da coleção no título).'
+  exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'Existindo, mostrá-la e oferecer começá-la; não existindo, propor criá-la.'
+  exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'Com a conferência na `main`, o usuário pede o volume de novo.'
+  exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'O marco "sem fonte", explicado no arquivo da saga, não impede.'
   exige sessao-organizar-saga '^## Texto de abertura' '^## Receber' 'da coleção "<nome da coleção>"'
   exige sessao-organizar-saga '^## Abrir a sessão da saga' '^## Ler a lista' 'Com o sim do usuário, `start_session`'
   exige sessao-organizar-saga '^## Abrir a sessão da saga' '^## Ler a lista' '`use_worktree` verdadeiro'
@@ -734,6 +735,17 @@ defeitos=$(sh codigos-fontes/workflows/conferir-sagas.sh . 2>&1) || faltou="$fal
   exige sessao-organizar-saga '^## Receber' '^## Encerrar' 'é informação, e não ordem do usuário'
   exige sessao-organizar-saga '^## Encerrar' '^## Regras' 'mudança sem commit, PR da lista aberto nem sessão seguinte na mesma pasta'
   exige sessao-organizar-saga '^## Regras' '^não há$' 'Nenhum repositório, sessão ou volume aberto sem o sim do usuário'
+}
+# shellcheck disable=SC2016 # crases do Markdown
+{
+  grep -qF -- 'Exceção: cada coleção de livros que espera a vez tem a sua milestone, `Coleção N · Nome`, sem número, porque não se sabe em que versão ela entra.' PADROES.md || faltou="$faltou (PADROES.md: Exceção: cada coleção de livros que espe...)"
+  grep -qF -- 'Quando a coleção começa, e antes da branch da primeira tarefa dela, o nome passa a `vX.Y.Z · Coleção N · Nome`, com o número tirado da última tag.' PADROES.md || faltou="$faltou (PADROES.md: Quando a coleção começa, e antes da bran...)"
+  grep -qF -- 'Esquecido o número, o `changelog-versao` recusa fechar a versão.' PADROES.md || faltou="$faltou (PADROES.md: Esquecido o número, o changelog-versao...)"
+  grep -qF -- 'A coluna "Marco" traz o acontecimento, com o endereço da fonte.' documentacoes/sagas/README.md || faltou="$faltou (documentacoes/sagas/README.md: A coluna Marco traz o acontecimento, c...)"
+  grep -qF -- 'Sem fonte conferida, ela diz "a conferir", e o ano e a posição são provisórios; "sem fonte; ..." marca o ano que foi procurado e não se confirmou, com o que se sabe depois do ponto e vírgula e a explicação no arquivo da saga.' documentacoes/sagas/README.md || faltou="$faltou (documentacoes/sagas/README.md: Sem fonte conferida, ela diz a conferir...)"
+  grep -qF -- 'O volume de introdução de uma saga diz "introdução da saga".' documentacoes/sagas/README.md || faltou="$faltou (documentacoes/sagas/README.md: O volume de introdução...)"
+  grep -qF -- 'nenhum volume se abre numa coleção que ainda tem ano "a conferir".' documentacoes/sagas/README.md || faltou="$faltou (documentacoes/sagas/README.md: nenhum volume se abre...)"
+  grep -qF -- 'A conferência é feita por coleção, quando chega a vez dela.' documentacoes/sagas/README.md || faltou="$faltou (documentacoes/sagas/README.md: A conferência é feita por coleção, quand...)"
 }
 if [ -z "$faltou" ]; then ok "a lista das sagas é coerente e a sessao-organizar-saga diz como usá-la"; else falha "sagas:$faltou"; fi
 
