@@ -4,16 +4,20 @@
 - **Tipo:** processo
 - **Assunto:** produção de livros
 - **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/plugins/base/modelos/livro/quarto/`
-- **Última conferência:** 2026-12-27
+- **Última conferência:** 2026-12-28
 
 É a primeira metade do caminho; a segunda está em [do capítulo ao livro publicado](do-capitulo-ao-livro.md). As peças e o lugar de cada uma estão em [produção de livros por dentro](../conteineres/producao-de-livros.md).
 
 ```mermaid
 flowchart TD
-    subgraph saga["Sessão da saga: sessao-organizar-saga"]
+    subgraph colecao["Sessão da coleção: sessao-organizar-saga"]
         anos{"Coleção com os<br/>anos conferidos?"}
-        anos -->|"não: mostra ou propõe<br/>a tarefa que os confere"| espera(["O volume não se abre"])
-        anos -->|sim| escolhe{{"Daniel escolhe o volume"}}
+        anos -->|"não: mostra ou propõe<br/>a tarefa que os confere"| espera(["Nenhuma saga se abre"])
+        anos -->|sim| qual{{"Daniel escolhe a saga"}}
+    end
+
+    subgraph saga["Sessão da saga: sessao-organizar-saga"]
+        escolhe{{"Daniel escolhe o volume"}}
         escolhe --> repo{{"Daniel confirma o repositório<br/>github-criar-repositorio"}}
         repo --> sagas["Põe o volume e as fronteiras<br/>na lista das sagas, por PR"]
         sagas --> mesclar{{"Daniel pede o merge da lista"}}
@@ -32,12 +36,13 @@ flowchart TD
         lista --> tarefas["Uma tarefa por capítulo<br/>e a tarefa de leitura final"]
     end
 
+    qual -->|abre a sessão da saga| escolhe
     abre --> entrevista
     arquivo -.->|"devolve: spec aprovada"| saga
     tarefas --> fim(["Do capítulo ao livro publicado"])
 
     classDef humano stroke-dasharray: 5 5
-    class escolhe,repo,mesclar,aprova,merge,lista humano
+    class qual,escolhe,repo,mesclar,aprova,merge,lista humano
 ```
 
-**Legenda:** com 2 volumes abertos, a sessão da saga para antes da escolha. A coleção tem os anos conferidos quando nenhum volume dela, em nenhuma saga, está "a conferir". Losango é decisão, e o hexágono tracejado é o ponto em que só o Daniel decide. As molduras dizem em que sessão o passo acontece e que skill a conduz. Seta pontilhada é a informação que volta à sessão da saga, que confere as fronteiras antes do merge. A fonte que o pesquisador não consegue abrir (livro impresso, artigo pago) aparece na spec como "não li" e fica com o Daniel. A entrevista pergunta o nível de matemática, a spec diz que capítulos têm, e a tarefa deles manda usar a skill `livro-escrever-matematica`.
+**Legenda:** com 2 volumes abertos, a sessão da saga para antes da escolha, e a da coleção não abre outra saga, salvo a que já tem volume aberto e está sem sessão. Na coleção de uma saga só, a sessão da coleção faz também os passos da saga. A sessão da saga confere os anos de novo antes de abrir um volume. A coleção tem os anos conferidos quando nenhum volume dela, em nenhuma saga, está "a conferir". Losango é decisão, e o hexágono tracejado é o ponto em que só o Daniel decide. As molduras dizem em que sessão o passo acontece e que skill a conduz. Seta pontilhada é a informação que volta à sessão da saga, que confere as fronteiras antes do merge. A fonte que o pesquisador não consegue abrir (livro impresso, artigo pago) aparece na spec como "não li" e fica com o Daniel. A entrevista pergunta o nível de matemática, a spec diz que capítulos têm, e a tarefa deles manda usar a skill `livro-escrever-matematica`.
