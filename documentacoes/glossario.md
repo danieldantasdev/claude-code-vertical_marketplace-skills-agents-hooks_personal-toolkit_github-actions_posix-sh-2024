@@ -36,6 +36,7 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Plano das figuras | No livro, o `documentacoes/plano-das-figuras.md`: cada figura de cada capítulo, decidida antes do desenho, como "fazer", "opcional" ou "não fazer" | roteiro de imagens |
 | Plano de lançamento | No livro, o `documentacoes/plano-de-lancamento.md`: o que fazer antes, no dia e depois da publicação, com quem faz e de que decisão depende | plano de marketing |
 | Coleção | Conjunto de sagas do mesmo assunto; é o nível mais alto da lista: coleção › saga › volume | bloco, série |
+| Página da coleção | No livro, o `codigos-fontes/colecao.qmd`, depois do prefácio: a coleção, a saga, o volume e as sagas da coleção | página da série |
 | Saga | Conjunto de livros sobre um mesmo tema amplo, com volumes em ordem cronológica de assunto; pertence a uma coleção | série (essa é a da KDP) |
 | Volume | Um livro de uma saga, com um assunto só e um repositório próprio | tomo, edição |
 | Lista das sagas | A pasta `documentacoes/livros/` do repositório central: as coleções, os volumes de cada saga com o marco e a situação, as fronteiras, os assuntos sem volume próprio, os termos comuns e o limite de volumes abertos; só a sessão da coleção e a da saga a mudam, cada uma na sua parte, por PR | catálogo, plano das sagas |

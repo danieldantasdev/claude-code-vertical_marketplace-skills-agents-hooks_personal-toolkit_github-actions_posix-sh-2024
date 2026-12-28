@@ -202,6 +202,10 @@ confere "$(grep -c '^<rect width="1600" height="190" fill="#ff8800"/>$' "$tmp/qu
 confere "$(grep -c '^.faixa{fill:#102030}$' "$tmp/quadrado.svg")" 1 "o texto da faixa usa a cor do fundo do livro"
 confere "$(grep -c 'class="sans faixa".*>COLEÇÃO</text>$' "$tmp/quadrado.svg")" 1 "a faixa traz a palavra COLEÇÃO"
 confere "$(grep -c 'class="sans faixa".*>A ORIGEM</text>$' "$tmp/quadrado.svg")" 1 "a faixa traz o nome da coleção"
+for texto in "Título um" "Título dois" Apoio Autora; do
+  confere "$(grep -c "^<text x=.*>$texto</text>$" "$tmp/quadrado.svg")" 1 "a capa traz o texto $texto"
+done
+confere "$(grep -c '^<text>codigo do volume</text>$' "$tmp/quadrado.svg")" 1 "a capa traz a arte do livro"
 confere "$(grep -c '^<text x="150" y="2362".*>HISTÓRIAS DA COMPUTAÇÃO</text>$' "$tmp/quadrado.svg")" 1 "a saga fica embaixo"
 confere "$(grep -c '^<text x="1450" y="2470".*> </text>$' "$tmp/quadrado.svg")" 1 "sem a confirmação, o lugar do número fica vazio"
 confere "$(grep -c '#[0-9A-Fa-f]\{6\}' "$raiz/codigos-fontes/testes-de-livro/modelo-da-capa.svg")" 0 "o modelo da capa não fixa cor nenhuma"

@@ -8,6 +8,6 @@ Cada livro conta a história de um assunto. Os livros de um mesmo tema formam um
 
 ## As sagas da coleção {.unnumbered .unlisted}
 
-Esta é a lista planejada em (preencher o mês e o ano); nem todas as sagas já têm livro publicado.
+Esta era a lista em (preencher o mês e o ano); nem todas as sagas tinham livro publicado.
 
-1. (preencher uma saga por linha, na ordem da lista das sagas)
+- (preencher uma saga por linha, na ordem da lista das sagas)
