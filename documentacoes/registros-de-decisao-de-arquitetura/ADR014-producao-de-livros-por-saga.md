@@ -25,6 +25,8 @@ O livro novo nasce com as regras gerais que os livros do C# e do .NET aprenderam
 
 Desde 27/12/2026, as sagas se reúnem em coleções (#334), e a lista tem três níveis: coleção › saga › volume. "Série" foi descartada porque é o nome do campo da KDP, que recebe a saga. Um volume pode entrar na lista com o ano a conferir, mas só se abre depois de conferidos os anos de toda a coleção, porque um ano errado muda a ordem dos volumes.
 
+No mesmo dia, o Daniel aprovou o plano completo, com 19 coleções, 127 sagas e 5.880 volumes, que substitui as 3 sagas iniciais (#335). Produtos e assuntos diferentes ficam em volumes separados, mesmo quando são próximos.
+
 Isso troca, para os livros, a regra da `github-criar-spec` de que a spec concluída não vira documento no repositório. O [ADR015](ADR015-specs-versionadas-no-repositorio.md) faz a troca para todos os repositórios.
 
 ## Consequências
