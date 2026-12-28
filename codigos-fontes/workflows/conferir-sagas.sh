@@ -4,6 +4,7 @@
 # Cada coleção é uma pasta, colecoes/NN-nome/, com um README.md e um arquivo por saga: todo .md dela, menos o
 # README.md, é um arquivo de saga. O README geral e o da coleção repetem o nome e a contagem de cada saga, e os
 # dois precisam bater com os arquivos.
+# O nome da pasta só é conferido pelo número, e a numeração das sagas pode ter falhas: os dois passam sem aviso.
 # Todo volume diz o marco: com a fonte, "a conferir" ou "sem fonte". Coleção com ano a conferir não pode ter
 # volume aberto.
 # Marco com endereço que diz de outro jeito que falta conferir ("a confirmar", por exemplo) passa sem aviso.
@@ -48,6 +49,7 @@ defeitos=$(awk -F' *[|] *' '
     if (resto ~ /[Vv]ol(s\.|\.|ume)/) print tabela " cita volume depois dos dois-pontos: " celula
   }
   function listada(base, saga, celula, volumes,   alvo, rotulo) {
+    if (vista[caminho, saga]++) print caminho ": a saga " saga " aparece duas vezes"
     alvo = celula; sub(/.*\(/, "", alvo); sub(/\).*/, "", alvo); alvo = base alvo
     rotulo = celula; sub(/^\[/, "", rotulo); sub(/\]\(.*/, "", rotulo)
     if (de[alvo] != saga) { print caminho ": a saga " saga " aponta para " alvo ", que não é dela"; return }
@@ -58,6 +60,10 @@ defeitos=$(awk -F' *[|] *' '
     caminho = FILENAME; partes = split(caminho, parte, "/"); geral = partes == 1
     indice = !geral && parte[partes] == "README.md"; saga = ""; ultimo = 0; secao = ""
     numero = parte[2]; sub(/-.*/, "", numero); numero += 0
+    if (!geral) {
+      if ((numero in pasta) && pasta[numero] != parte[2]) print "a coleção " numero " tem duas pastas: " pasta[numero] " e " parte[2]
+      pasta[numero] = parte[2]
+    }
   }
   /^## / { secao = $0 }
 
@@ -67,7 +73,6 @@ defeitos=$(awk -F' *[|] *' '
     pasta_da[saga] = numero; sagas_da[numero]++
   }
   !geral && !indice && $2 ~ /^[0-9]+$/ {
-    if (saga == "") { if (!ultimo) print caminho ": sem a linha \"Saga\" antes da tabela"; ultimo++; next }
     ultimo++; total[saga] = ultimo; tema[saga, $2] = $3; volumes_da[numero]++
     if ($2 != ultimo) print caminho ": esperado o volume " ultimo ", veio " $2
     if ($5 !~ /^(Ideia|Aberto|Escrito|Publicado)$/) print caminho ", vol. " $2 ": situação desconhecida: " $5
@@ -102,6 +107,7 @@ defeitos=$(awk -F' *[|] *' '
     sub(/^[0-9]+ sagas?, /, "", contagem); diz_volumes[dona] = contagem + 0
     sub(/<\/strong>.*/, "", texto); colecao[dona] = texto
   }
+  /^\[README da coleção\]\(/ { alvo_da[dona] = $0; sub(/^[^(]*\(/, "", alvo_da[dona]); sub(/\).*/, "", alvo_da[dona]) }
   secao == "## Coleções" && $2 ~ /^[0-9]+$/ {
     listadas++
     if (dona == "") print "README: a saga " $2 " está fora do bloco de uma coleção"
@@ -123,12 +129,14 @@ defeitos=$(awk -F' *[|] *' '
       if (!(dona in sagas_da)) { print "README: a coleção " dona " não tem nenhuma saga"; continue }
       if (diz_sagas[dona] != sagas_da[dona]) print "README: a coleção " dona " diz " diz_sagas[dona] " sagas, e a pasta tem " sagas_da[dona]
       if (diz_volumes[dona] != volumes_da[dona]) print "README: a coleção " dona " diz " diz_volumes[dona] " volumes, e a pasta tem " volumes_da[dona]
+      if (alvo_da[dona] != "colecoes/" pasta[dona] "/README.md") print "README: a coleção " dona " não aponta para o README da pasta dela"
       if (titulo[dona] != "" && titulo[dona] != colecao[dona]) print "README: a coleção \"" colecao[dona] "\" se chama \"" titulo[dona] "\" na pasta dela"
     }
+    for (i = 1; i < ARGC; i++) if (ARGV[i] !~ /README\.md$/ && de[ARGV[i]] == "") print ARGV[i] ": sem a linha \"Saga\" antes da tabela"
     for (dona in sagas_da) {
       if (colecoes && !(dona in colecao)) print "README: falta a coleção " dona
       if (titulo[dona] == "") print "a coleção " dona " está sem o README.md com o título \"Coleção N · Nome\""
-      else if (na_pagina[dona] != sagas_da[dona]) print "a página da coleção " dona " lista " na_pagina[dona] + 0 " sagas, e a pasta tem " sagas_da[dona]
+      else if (na_pagina[dona] != sagas_da[dona]) print "o README da coleção " dona " lista " na_pagina[dona] + 0 " sagas, e a pasta tem " sagas_da[dona]
       if (a_conferir[dona] && abertos_da[dona]) print "a coleção " dona " tem volume aberto e " a_conferir[dona] " com o ano a conferir"
     }
     if (!assuntos) print "README sem a seção \"Assuntos sem volume próprio\""

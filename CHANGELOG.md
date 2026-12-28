@@ -9,7 +9,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 - As sagas de livros passam a se reunir em coleções: a lista mostra a coleção de cada saga, e o volume novo sabe a que coleção pertence.
 - Um volume pode entrar na lista das sagas com o ano "a conferir".
 - A lista das sagas traz o plano completo: 19 coleções, 127 sagas e 5.880 volumes, 424 deles com o ano já conferido na fonte.
-- O README dos livros mostra cada coleção num bloco que abre e fecha, e cada coleção tem uma página com as suas sagas e quantos anos faltam conferir.
+- O README dos livros mostra cada coleção num bloco que abre e fecha, e cada coleção tem o seu README, com as sagas dela e quantos anos faltam conferir.
 
 ### Alterado
 

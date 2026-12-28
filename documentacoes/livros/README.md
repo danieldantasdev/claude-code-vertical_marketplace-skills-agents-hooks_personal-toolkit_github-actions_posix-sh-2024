@@ -16,7 +16,7 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 <details>
 <summary><strong>Coleção 1 · A origem</strong> (1 saga, 95 volumes)</summary>
 
-[Página da coleção](colecoes/01-a-origem/README.md)
+[README da coleção](colecoes/01-a-origem/README.md)
 
 | Saga | Nome | Volumes |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 <details>
 <summary><strong>Coleção 2 · A teoria e os algoritmos</strong> (4 sagas, 165 volumes)</summary>
 
-[Página da coleção](colecoes/02-a-teoria-e-os-algoritmos/README.md)
+[README da coleção](colecoes/02-a-teoria-e-os-algoritmos/README.md)
 
 | Saga | Nome | Volumes |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 <details>
 <summary><strong>Coleção 3 · A máquina</strong> (13 sagas, 474 volumes)</summary>
 
-[Página da coleção](colecoes/03-a-maquina/README.md)
+[README da coleção](colecoes/03-a-maquina/README.md)
 
 | Saga | Nome | Volumes |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 <details>
 <summary><strong>Coleção 4 · O sistema e as linguagens</strong> (5 sagas, 373 volumes)</summary>
 
-[Página da coleção](colecoes/04-o-sistema-e-as-linguagens/README.md)
+[README da coleção](colecoes/04-o-sistema-e-as-linguagens/README.md)
 
 | Saga | Nome | Volumes |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 <details>
 <summary><strong>Coleção 5 · As ferramentas de quem programa</strong> (10 sagas, 541 volumes)</summary>
 
-[Página da coleção](colecoes/05-as-ferramentas-de-quem-programa/README.md)
+[README da coleção](colecoes/05-as-ferramentas-de-quem-programa/README.md)
 
 | Saga | Nome | Volumes |
 | --- | --- | --- |
@@ -99,7 +99,7 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 <details>
 <summary><strong>Coleção 6 · O projeto de software</strong> (6 sagas, 303 volumes)</summary>
 
-[Página da coleção](colecoes/06-o-projeto-de-software/README.md)
+[README da coleção](colecoes/06-o-projeto-de-software/README.md)
 
 | Saga | Nome | Volumes |
 | --- | --- | --- |
@@ -115,7 +115,7 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 <details>
 <summary><strong>Coleção 7 · Os dados e os formatos</strong> (5 sagas, 284 volumes)</summary>
 
-[Página da coleção](colecoes/07-os-dados-e-os-formatos/README.md)
+[README da coleção](colecoes/07-os-dados-e-os-formatos/README.md)
 
 | Saga | Nome | Volumes |
 | --- | --- | --- |
@@ -130,7 +130,7 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 <details>
 <summary><strong>Coleção 8 · As redes e a internet</strong> (14 sagas, 461 volumes)</summary>
 
-[Página da coleção](colecoes/08-as-redes-e-a-internet/README.md)
+[README da coleção](colecoes/08-as-redes-e-a-internet/README.md)
 
 | Saga | Nome | Volumes |
 | --- | --- | --- |
@@ -154,7 +154,7 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 <details>
 <summary><strong>Coleção 9 · Os frameworks</strong> (3 sagas, 137 volumes)</summary>
 
-[Página da coleção](colecoes/09-os-frameworks/README.md)
+[README da coleção](colecoes/09-os-frameworks/README.md)
 
 | Saga | Nome | Volumes |
 | --- | --- | --- |
@@ -167,7 +167,7 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 <details>
 <summary><strong>Coleção 10 · A nuvem e a operação</strong> (6 sagas, 233 volumes)</summary>
 
-[Página da coleção](colecoes/10-a-nuvem-e-a-operacao/README.md)
+[README da coleção](colecoes/10-a-nuvem-e-a-operacao/README.md)
 
 | Saga | Nome | Volumes |
 | --- | --- | --- |
@@ -183,7 +183,7 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 <details>
 <summary><strong>Coleção 11 · A segurança</strong> (4 sagas, 149 volumes)</summary>
 
-[Página da coleção](colecoes/11-a-seguranca/README.md)
+[README da coleção](colecoes/11-a-seguranca/README.md)
 
 | Saga | Nome | Volumes |
 | --- | --- | --- |
@@ -197,7 +197,7 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 <details>
 <summary><strong>Coleção 12 · A inteligência artificial e os robôs</strong> (7 sagas, 344 volumes)</summary>
 
-[Página da coleção](colecoes/12-a-inteligencia-artificial-e-os-robos/README.md)
+[README da coleção](colecoes/12-a-inteligencia-artificial-e-os-robos/README.md)
 
 | Saga | Nome | Volumes |
 | --- | --- | --- |
@@ -214,7 +214,7 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 <details>
 <summary><strong>Coleção 13 · A pessoa e o computador</strong> (5 sagas, 136 volumes)</summary>
 
-[Página da coleção](colecoes/13-a-pessoa-e-o-computador/README.md)
+[README da coleção](colecoes/13-a-pessoa-e-o-computador/README.md)
 
 | Saga | Nome | Volumes |
 | --- | --- | --- |
@@ -229,7 +229,7 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 <details>
 <summary><strong>Coleção 14 · A imagem, o som e os jogos</strong> (15 sagas, 959 volumes)</summary>
 
-[Página da coleção](colecoes/14-a-imagem-o-som-e-os-jogos/README.md)
+[README da coleção](colecoes/14-a-imagem-o-som-e-os-jogos/README.md)
 
 | Saga | Nome | Volumes |
 | --- | --- | --- |
@@ -254,7 +254,7 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 <details>
 <summary><strong>Coleção 15 · Os negócios</strong> (6 sagas, 209 volumes)</summary>
 
-[Página da coleção](colecoes/15-os-negocios/README.md)
+[README da coleção](colecoes/15-os-negocios/README.md)
 
 | Saga | Nome | Volumes |
 | --- | --- | --- |
@@ -270,7 +270,7 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 <details>
 <summary><strong>Coleção 16 · A indústria, o governo e a saúde</strong> (6 sagas, 148 volumes)</summary>
 
-[Página da coleção](colecoes/16-a-industria-o-governo-e-a-saude/README.md)
+[README da coleção](colecoes/16-a-industria-o-governo-e-a-saude/README.md)
 
 | Saga | Nome | Volumes |
 | --- | --- | --- |
@@ -286,7 +286,7 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 <details>
 <summary><strong>Coleção 17 · A ciência e o ensino</strong> (5 sagas, 183 volumes)</summary>
 
-[Página da coleção](colecoes/17-a-ciencia-e-o-ensino/README.md)
+[README da coleção](colecoes/17-a-ciencia-e-o-ensino/README.md)
 
 | Saga | Nome | Volumes |
 | --- | --- | --- |
@@ -301,7 +301,7 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 <details>
 <summary><strong>Coleção 18 · O dia a dia</strong> (3 sagas, 122 volumes)</summary>
 
-[Página da coleção](colecoes/18-o-dia-a-dia/README.md)
+[README da coleção](colecoes/18-o-dia-a-dia/README.md)
 
 | Saga | Nome | Volumes |
 | --- | --- | --- |
@@ -314,7 +314,7 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 <details>
 <summary><strong>Coleção 19 · A sociedade e os lugares</strong> (9 sagas, 564 volumes)</summary>
 
-[Página da coleção](colecoes/19-a-sociedade-e-os-lugares/README.md)
+[README da coleção](colecoes/19-a-sociedade-e-os-lugares/README.md)
 
 | Saga | Nome | Volumes |
 | --- | --- | --- |
@@ -368,7 +368,7 @@ O que cada volume conta e o que só cita. Assunto que dois volumes disputam ganh
 | C e Unix | Saga 21, vol. 36 (C): a linguagem | Saga 19, vol. 14 (Unix): o sistema e a sua reescrita em C |
 | Shell e Unix | Saga 21, vol. 35 (O shell de Thompson): a linguagem de comandos do primeiro Unix | Saga 19, vol. 14 (Unix): só cita o shell como parte do sistema |
 | Inteligência artificial | Saga 1, vol. 67 (A ideia de inteligência artificial): a ideia e o nascimento da área | Saga 73: a área inteira, técnica por técnica |
-| IA generativa | Saga 73: as técnicas, até o Transformer | Saga 74: os modelos de linguagem |
+| IA generativa | Saga 73: as técnicas, com a geração de imagem | Saga 74: os modelos de linguagem |
 | Ferramentas de inteligência artificial | Saga 73: a técnica | Saga 75, vol. 32 (TensorFlow) e vol. 33 (PyTorch): a ferramenta |
 | Interface como produto | Saga 1, vol. 73 (Interação humano-computador): a interação | Saga 9, vol. 29 (Macintosh): a interface gráfica como produto |
 | Imagem e motor de jogos | Saga 1, vol. 78 (Computação gráfica): a imagem | Saga 98, vol. 55 (Unity): o motor de jogos |
