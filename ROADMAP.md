@@ -4,10 +4,11 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.37.0 · Checagens do CI na proteção da main passou a criar o repositório público já exigindo o CI verde para mesclar, e a proteção que já existe não perde mais nada quando o script roda de novo.
+- v2.38.0 · Coleções e sagas: a lista das sagas ganha as coleções e entra inteira no repositório, e o livro mostra a coleção, a saga e o volume.
 
 ## Próximo
 
+- v2.38.1 · Coleção 1 · A origem: os anos dos volumes conferidos na fonte, antes de abrir o volume 1.
 - Usar o kit no primeiro repositório de livro (modelo `livro/quarto`) e ajustar o que faltar.
 
 ## Depois

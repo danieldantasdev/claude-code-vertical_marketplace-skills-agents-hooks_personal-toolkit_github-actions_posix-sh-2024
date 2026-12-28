@@ -35,10 +35,11 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Sumário | No livro, o `documentacoes/sumario.md`: as milestones, o que cada uma entrega e até quando; os capítulos ficam na spec do livro | cronograma, índice |
 | Plano das figuras | No livro, o `documentacoes/plano-das-figuras.md`: cada figura de cada capítulo, decidida antes do desenho, como "fazer", "opcional" ou "não fazer" | roteiro de imagens |
 | Plano de lançamento | No livro, o `documentacoes/plano-de-lancamento.md`: o que fazer antes, no dia e depois da publicação, com quem faz e de que decisão depende | plano de marketing |
-| Saga | Coleção de livros sobre um mesmo tema amplo, com volumes em ordem cronológica de assunto | série (essa é a da KDP) |
+| Coleção | Conjunto de sagas do mesmo assunto; é o nível mais alto da lista: coleção › saga › volume | bloco, série |
+| Saga | Conjunto de livros sobre um mesmo tema amplo, com volumes em ordem cronológica de assunto; pertence a uma coleção | série (essa é a da KDP) |
 | Volume | Um livro de uma saga, com um assunto só e um repositório próprio | tomo, edição |
-| Lista das sagas | A pasta `documentacoes/sagas/` do repositório central: os volumes de cada saga com o marco e a situação, as fronteiras, os assuntos sem volume próprio, os termos comuns e o limite de volumes abertos; só a sessão da saga a muda, por PR | catálogo, plano das sagas |
-| Marco | O acontecimento que o ano de um volume representa, com a fonte em que foi conferido; define a posição do volume na lista das sagas | milestone (essa é a versão no GitHub) |
+| Lista das sagas | A pasta `documentacoes/sagas/` do repositório central: as coleções, os volumes de cada saga com o marco e a situação, as fronteiras, os assuntos sem volume próprio, os termos comuns e o limite de volumes abertos; só a sessão da saga a muda, por PR | catálogo, plano das sagas |
+| Marco | O acontecimento que o ano de um volume representa, com a fonte em que foi conferido, ou "a conferir" enquanto ela não existe; define a posição do volume na lista das sagas | milestone (essa é a versão no GitHub) |
 | Fronteira | O limite entre dois volumes que tratam de assuntos próximos: o que um conta e o outro só cita; fica em `documentacoes/sagas/README.md` | divisa, escopo do volume |
 | Sessão da saga | Conversa do Claude Code que coordena uma saga: escolhe o próximo volume com o Daniel, cuida das fronteiras entre volumes e abre as sessões dos volumes; não escreve capítulo (ADR014) | sessão centralizadora |
 | Sessão do volume | Conversa do Claude Code que planeja e escreve um volume, dentro do repositório dele, e devolve o andamento à sessão da saga (ADR014) | sessão do livro |
@@ -67,7 +68,7 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Loop autônomo | O comando `tarefas-executar`, que faz as tarefas autônomas uma por volta, num container, e entrega cada uma num PR em rascunho (ADR007) | Ralph, loop noturno |
 | Fila | As tarefas que o loop autônomo pode pegar numa volta: abertas, com `execução: autônoma`, sem bloqueio, sem decisão pendente e sem branch | backlog |
 | Volta | Uma execução do agente dentro do loop autônomo, numa tarefa da fila; termina num PR em rascunho, numa branch local (modo com humano), numa pergunta na tarefa ou descartada | iteração, rodada |
-| Milestone | Conjunto de tarefas que vira uma versão `vX.Y.Z · Tema`, com tag e release | sprint |
+| Milestone | Conjunto de tarefas que vira uma versão `vX.Y.Z · Tema`, com tag e release; a de uma coleção que espera a vez ainda não tem o número (`PADROES.md`, "GitHub") | sprint |
 | Tag principal | A tag móvel `v1`, `v2`... do repositório central, que aponta para a última versão compatível e que os workflows dos repositórios chamam (`@v2`) | tag vigente, tag major |
 | Diagrama de arquitetura | Desenho em Mermaid, em `documentacoes/diagramas/`, que documenta o projeto (processo, estrutura, trocas, estados, dados, linha do tempo); não é a figura do miolo de um livro (ADR012) | figura (essa é a do miolo), esquema, mapa |
 | Figura | Imagem do miolo de um livro (SVG e PNG, com legenda, fonte e `fig-alt`), no estilo da seção "Estilo das figuras" do `PADROES.md` do livro | diagrama (esse é o de arquitetura) |

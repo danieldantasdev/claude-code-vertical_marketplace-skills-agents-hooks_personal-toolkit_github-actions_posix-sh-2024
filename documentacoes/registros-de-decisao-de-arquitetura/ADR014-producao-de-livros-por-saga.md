@@ -23,6 +23,8 @@ A matemática, que pesa nos primeiros volumes, tem três partes: o formato da f�
 
 O livro novo nasce com as regras gerais que os livros do C# e do .NET aprenderam, levadas ao modelo de repositório (#253). Antes da leitura final do Daniel, o agente `revisor-do-livro-inteiro` (#254) lê o livro completo em contexto novo, porque os outros revisores olham um PR por vez e não comparam um capítulo com o outro.
 
+Desde 27/12/2026, as sagas se reúnem em coleções (#334), e a lista tem três níveis: coleção › saga › volume. "Série" foi descartada porque é o nome do campo da KDP, que recebe a saga. Um volume pode entrar na lista com o ano a conferir, mas só se abre depois de conferidos os anos de toda a coleção, porque um ano errado muda a ordem dos volumes.
+
 Isso troca, para os livros, a regra da `github-criar-spec` de que a spec concluída não vira documento no repositório. O [ADR015](ADR015-specs-versionadas-no-repositorio.md) faz a troca para todos os repositórios.
 
 ## Consequências

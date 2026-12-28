@@ -4,7 +4,7 @@
 - **Tipo:** dados
 - **Assunto:** publicação
 - **Descreve:** `CHANGELOG.md`, `codigos-fontes/plugins/base/bin/versao-publicar`, `codigos-fontes/plugins/base/bin/changelog-versao`, `codigos-fontes/workflows/conferir-versao-do-plugin.sh`
-- **Última conferência:** 2026-12-26
+- **Última conferência:** 2026-12-27
 
 ```mermaid
 erDiagram
@@ -33,4 +33,4 @@ erDiagram
     }
 ```
 
-**Legenda:** uma milestone `vX.Y.Z · Tema` agrupa as tarefas e, quando a última fecha, vira a seção fechada do CHANGELOG, que recebe a tag e gera o release; no fim, o `versao-publicar` fecha a milestone. No repositório que publica um plugin, o número dele é o da última versão fechada; no central, o CI confere. A tag principal (`v2`) é a que os livros chamam e a única que se move. Nos livros, o release também leva o EPUB e o PDF. Fica de fora o repositório de cada livro, que tem as próprias milestones e tags, sem tag principal.
+**Legenda:** uma milestone `vX.Y.Z · Tema` agrupa as tarefas e, quando a última fecha, vira a seção fechada do CHANGELOG, que recebe a tag e gera o release; no fim, o `versao-publicar` fecha a milestone. A milestone de uma coleção de livros que espera a vez, `Coleção N · Nome`, só ganha o número da versão quando a coleção começa. No repositório que publica um plugin, o número dele é o da última versão fechada; no central, o CI confere. A tag principal (`v2`) é a que os livros chamam e a única que se move. Nos livros, o release também leva o EPUB e o PDF. Fica de fora o repositório de cada livro, que tem as próprias milestones e tags, sem tag principal.
