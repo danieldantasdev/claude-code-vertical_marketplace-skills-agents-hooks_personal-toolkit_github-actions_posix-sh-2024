@@ -753,7 +753,21 @@ exige_em() { # arquivo, começo e fim do trecho e a frase que ele precisa ter
   exige_em documentacoes/sagas/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'nenhum volume se abre numa coleção que ainda tem ano "a conferir".'
   exige_em documentacoes/sagas/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'A conferência é feita por coleção, quando chega a vez dela.'
   exige_em documentacoes/sagas/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'Com um volume já aberto, a coleção não recebe volume novo com o marco "a conferir".'
+  exige_em documentacoes/sagas/README.md '^- \*\*Número do volume' '^| Saga' 'é provisório enquanto a coleção tiver ano "a conferir", e mesmo depois um volume novo pode deslocar os seguintes.'
+  exige_em documentacoes/sagas/README.md '^- \*\*Número do volume' '^| Saga' 'O número só vai para capa ou painel com o sim do Daniel.'
+  exige_em documentacoes/especificacoes/producao-de-livros-em-escala.md '^- A lista tem três níveis' '^- A lista das sagas' 'O plano aprovado em 27/12/2026 tem 19 coleções, e a escrita segue a ordem delas.'
+  exige_em documentacoes/sagas/README.md '^## Coleções' '^| Coleção' 'A coleção reúne as sagas de um mesmo assunto: coleção › saga › volume. O plano, com 19 coleções, foi aprovado pelo Daniel em 27/12/2026.'
+  exige_em documentacoes/registros-de-decisao-de-arquitetura/ADR014-producao-de-livros-por-saga.md '^No mesmo dia, o Daniel aprovou' '^Isso troca' 'Produtos e assuntos diferentes ficam em volumes separados, mesmo quando são próximos.'
+  exige_em documentacoes/sagas/historias-das-linguagens-de-programacao.md '^A ordem segue' '^Exceções' 'O volume 1 é a introdução da saga e fica fora da cronologia.'
+  for arquivo in dos-frameworks-de-interface dos-frameworks-de-servidor dos-frameworks-de-navegador; do
+    exige_em "documentacoes/sagas/historias-$arquivo.md" '^A ordem segue' '^| Volume' 'Quando houve prévia ou uso interno antes, vale o que chegou ao público.'
+  done
 }
+for arquivo in documentacoes/sagas/historias-*.md; do
+  for frase in 'A ordem segue a primeira versão ou publicação documentada do assunto, com o mês como desempate.' 'A coluna "Marco" diz o que o ano representa e onde ele foi conferido; com "a conferir", o ano e a posição são provisórios.'; do
+    grep -qF -- "$frase" "$arquivo" || faltou="$faltou ($arquivo: $frase)"
+  done
+done
 if [ -z "$faltou" ]; then ok "a lista das sagas é coerente e a sessao-organizar-saga diz como usá-la"; else falha "sagas:$faltou"; fi
 
 # 48. O PADROES.md do modelo livro/quarto traz as regras gerais dos livros já feitos, com regra e conferência em toda linha, sem citar nada de um livro só, e diz a situação de cada conferência de texto
