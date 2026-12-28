@@ -39,7 +39,7 @@ Exceções à regra e escolhas de marco:
 | 25 | Zend Engine | 1999 | Ideia | | a conferir |
 | 26 | HotSpot | 1999 | Ideia | | a conferir |
 | 27 | Java ME | 1999 | Ideia | | a conferir |
-| 28 | .NET | 2000 | Escrito | `livro_ciencia-da-computacao_saga-historias-plataformas_historia-do-dotnet_quarto_markdown_kindle-kdp` | [anúncio, 22 jun. 2000](https://news.microsoft.com/2000/06/22/microsoft-unveils-vision-for-next-generation-internet/) |
+| 28 | .NET | 2000 | Escrito | `livro_ciencia-da-computacao_saga-historias-ambientes_historia-do-dotnet_quarto_markdown_kindle-kdp` | [anúncio, 22 jun. 2000](https://news.microsoft.com/2000/06/22/microsoft-unveils-vision-for-next-generation-internet/) |
 | 29 | Mono | 2001 | Ideia | | [anúncio, 30 jun. 2001](https://www.mono-project.com/docs/about-mono/history/) |
 | 30 | JRuby | 2001 | Ideia | | a conferir |
 | 31 | Parrot | 2001 | Ideia | | a conferir |
