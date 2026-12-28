@@ -4,7 +4,7 @@
 - **Tipo:** processo
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/plugins/base/hooks/`
-- **Última conferência:** 2026-12-27
+- **Última conferência:** 2026-12-28
 
 Estas peças não são um passo fixo do caminho: entram quando a situação pede. O caminho em si está em [da tarefa ao release](da-tarefa-ao-release.md), e a lista de todas as skills e agentes, com quem chama cada um, em [quem chama cada skill e cada agente](quem-chama-cada-skill-e-agente.md).
 
@@ -12,11 +12,12 @@ Estas peças não são um passo fixo do caminho: entram quando a situação pede
 flowchart LR
     tarefa["Tarefa em andamento"] -.->|"oferecido em execução: autônoma"| impl["Agente implementador"]
     impl -.->|indica o que revisar| revisor["Agente revisor-de-codigo"]
-    tarefa -.->|"oferecida ao terminar a tarefa, se a conversa<br/>já foi resumida, ou ao mudar de sessão"| continuar{"Daniel quer<br/>outra sessão?"}
+    tarefa -.->|"oferecida ao terminar a tarefa, se a conversa<br/>já foi resumida, ou ao mudar de sessão"| continuar{"Daniel quer uma<br/>conversa limpa?"}
     continuar -->|sim| passagem["sessao-criar-passagem<br/>comentário na tarefa"]
-    passagem --> nova["Sessão seguinte aberta,<br/>com o mesmo nome"]
+    passagem -->|"sessão de livro ou aninhada"| limpar["Mesma sessão,<br/>depois do /clear"]
+    passagem -->|demais sessões| nova["Sessão seguinte aberta,<br/>com o mesmo nome"]
     nova -.->|"só com o sim do Daniel"| arquivar["Sessão antiga arquivada"]
-    continuar -->|não| segue["Segue na mesma sessão"]
+    continuar -->|não| segue["Segue na mesma conversa"]
     tarefa -->|bugfix ou hotfix| erro["codigo-diagnosticar-erro<br/>teste, causa e correção"]
     tarefa -->|antes do PR| diagramas["documentacao-criar-diagramas"]
     tarefa -->|"termo novo ou trocado, antes do PR"| glossario["documentacao-manter-glossario"]

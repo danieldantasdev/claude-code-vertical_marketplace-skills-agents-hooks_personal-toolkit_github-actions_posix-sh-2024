@@ -64,7 +64,7 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Protótipo | Variante descartável, numa branch `prototipo/...` que nunca é mesclada, construída para tomar uma decisão (skill `alinhamento-criar-prototipo`) | POC, spike |
 | Passagem de contexto | Documento curto que deixa outra conversa continuar o trabalho, guardado num comentário da tarefa; com o sim do Daniel, a sessão seguinte já abre por ele, com o mesmo nome e o mesmo papel (skill `sessao-criar-passagem`) | handoff |
 | Sessão aninhada | Sessão do Claude Code que aparece dentro de outra na lista do aplicativo, como a do volume na da saga e a da saga na da coleção; nasce assim quando a outra a abre, ou o Daniel a põe lá em "Aninhar em" | subsessão |
-| Sessão seguinte | A mesma sessão do Claude Code numa conversa limpa, aberta pela passagem de contexto, com o mesmo nome e o mesmo papel; a sessão aninhada não abre outra: recomeça nela mesma, com `/clear` | sessão nova, sessão filha |
+| Sessão seguinte | A mesma sessão do Claude Code numa conversa limpa, aberta pela passagem de contexto, com o mesmo nome e o mesmo papel; a de um livro e a aninhada não abrem outra: recomeçam nelas mesmas, com `/clear` | sessão nova, sessão filha |
 | Sessões ligadas | As sessões que devolvem o andamento a uma sessão e a que recebe o dela, como, para a da saga, as dos volumes e a da coleção | sessões vinculadas |
 | Reprodução | O menor caso que faz um erro acontecer, transformado em teste antes da correção; em instrução de agente ou de skill, é um ensaio (skill `codigo-diagnosticar-erro`) | repro |
 | Loop autônomo | O comando `tarefas-executar`, que faz as tarefas autônomas uma por volta, num container, e entrega cada uma num PR em rascunho (ADR007) | Ralph, loop noturno |

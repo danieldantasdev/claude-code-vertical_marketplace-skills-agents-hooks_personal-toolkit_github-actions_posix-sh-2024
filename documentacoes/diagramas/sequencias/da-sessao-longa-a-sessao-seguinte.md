@@ -14,11 +14,11 @@ sequenceDiagram
     participant N as Sessão seguinte
     participant L as Sessões ligadas
 
-    A->>D: Terminou a tarefa e a conversa já foi resumida: continuar em outra sessão?
+    A->>D: Terminou a tarefa e a conversa já foi resumida: continuar numa conversa limpa?
     alt não
         D-->>A: Não
         A->>A: Segue aqui e não oferece de novo nesta tarefa
-    else sim, sessão aninhada ou com outras dentro
+    else sim, sessão de livro ou aninhada
         D-->>A: Sim
         A->>A: Confere o estado real no git e nos testes
         A->>D: Mostra a passagem de contexto
@@ -42,4 +42,4 @@ sequenceDiagram
     end
 ```
 
-**Legenda:** a passagem é guardada antes de a sessão seguinte abrir, porque é por ela que a seguinte começa. N, no nome da antiga, é o número da última tarefa em que se trabalhou nela. Sessões ligadas são as que devolvem o andamento à antiga e a que recebe o dela, como, para a sessão da saga, as dos volumes e a da coleção. Sessão aninhada é a que está dentro de outra na lista do aplicativo, como a do volume na da saga e a da saga na da coleção. Ela e a que tem outras dentro recomeçam na mesma sessão, que mantém o código e o lugar; por isso as ligadas não são avisadas. A antiga só é arquivada com o sim do Daniel. Fora do aplicativo não há como abrir a sessão: a antiga devolve a frase para o Daniel colar.
+**Legenda:** a passagem é guardada antes de a sessão seguinte abrir, porque é por ela que a seguinte começa. N, no nome da antiga, é o número da última tarefa em que se trabalhou nela. Sessões ligadas são as que devolvem o andamento à antiga e a que recebe o dela, como, para a sessão da saga, as dos volumes e a da coleção. Sessão aninhada é a que está dentro de outra na lista do aplicativo, como a do volume na da saga e a da saga na da coleção. Ela, a que tem outras dentro e qualquer sessão de livro recomeçam na mesma sessão, que mantém o código e o lugar; por isso as ligadas não são avisadas. A antiga só é arquivada com o sim do Daniel. Fora do aplicativo não há como abrir a sessão: a antiga devolve a frase para o Daniel colar.
