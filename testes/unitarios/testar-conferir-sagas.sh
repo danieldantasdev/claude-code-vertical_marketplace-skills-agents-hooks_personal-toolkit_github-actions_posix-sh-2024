@@ -70,10 +70,11 @@ montar; trocar README.md 's/^## Coleções/## Grupos/'; caso 1 'sem a tabela da 
 for marco in '' 'artigo de 1960' 'sem fonte' 'sem fonte;' 'introdução da saga' 'ver introdução da saga' 'introdução da saga toda' '[artigo](ideias.md)'; do
   montar; trocar linguas.md "s/| a conferir |/| $marco |/"; caso 1 'linguas.md, vol. 2: marco sem fonte' "marco escrito como: ${marco:-(vazio)}"
 done
-for marco in 'por conferir' 'a conferir depois' 'quase a conferir' '[artigo](https://a.b), a conferir' '[artigo](https://a.b), por conferir' 'não conferido; ver [artigo](https://a.b)' 'Não conferida: [página](https://a.b)' 'por conferir, sem fonte; nada'; do
+for marco in 'A conferir' 'A conferir; [artigo](https://a.b)' 'Por conferir: [artigo](https://a.b)' 'por conferir' 'a conferir depois' 'quase a conferir' '[artigo](https://a.b), a conferir' '[artigo](https://a.b), por conferir' 'não conferido; ver [artigo](https://a.b)' 'Não conferida: [página](https://a.b)' 'por conferir, sem fonte; nada'; do
   montar; trocar linguas.md "s#| a conferir |#| $marco |#"; caso 1 'linguas.md, vol. 2: o marco diz que falta conferir' "marco escrito como: $marco"
 done
 montar; trocar linguas.md 's#| a conferir |#| [artigo](https://a.b), conferido no original |#'; caso 0 "" "com fonte e a palavra conferido"
+montar; trocar linguas.md 's#| a conferir |#| programa para conferir provas: [artigo](https://a.b) |#'; caso 0 "" "com fonte e a expressão para conferir"
 montar; trocar linguas.md 's/| a conferir |/| sem fonte; não conferido no original |/'; caso 0 "" "sem fonte, com a explicação"
 montar; trocar ideias.md 's/| introdução da saga |/| introdução da saga toda |/'; caso 1 'ideias.md, vol. 1: marco sem fonte' "introdução com outro texto"
 montar; trocar linguas.md 's/| a conferir |/| a conferir; talvez 2007 |/'; caso 0 "" "a conferir com uma nota"

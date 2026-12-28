@@ -752,7 +752,7 @@ exige_em() { # arquivo, começo e fim do trecho e a frase que ele precisa ter
   exige_em documentacoes/sagas/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'O volume de introdução de uma saga diz "introdução da saga".'
   exige_em documentacoes/sagas/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'nenhum volume se abre numa coleção que ainda tem ano "a conferir".'
   exige_em documentacoes/sagas/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'A conferência é feita por coleção, quando chega a vez dela.'
-  exige_em documentacoes/sagas/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'Com um volume já aberto, a coleção só recebe volume novo com o marco conferido.'
+  exige_em documentacoes/sagas/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'Com um volume já aberto, a coleção não recebe volume novo com o marco "a conferir".'
 }
 if [ -z "$faltou" ]; then ok "a lista das sagas é coerente e a sessao-organizar-saga diz como usá-la"; else falha "sagas:$faltou"; fi
 

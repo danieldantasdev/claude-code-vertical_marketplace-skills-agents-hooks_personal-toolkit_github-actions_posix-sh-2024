@@ -4,7 +4,7 @@ A lista dos livros planejados, por coleção e por saga, com o que fica em cada 
 
 - **Volumes abertos ao mesmo tempo:** no máximo 2, somando as sagas. O gargalo é a revisão do Daniel, e só ele muda esse número.
 - **Ordem dos volumes:** a da primeira versão ou publicação documentada do assunto, com o mês como desempate; sem mês conhecido, o volume vai para o fim do ano. A coluna "Marco" traz o acontecimento, com o endereço da fonte. Sem fonte conferida, ela diz "a conferir", e o ano e a posição são provisórios; "sem fonte; ..." marca o ano que foi procurado e não se confirmou, com o que se sabe depois do ponto e vírgula e a explicação no arquivo da saga. O volume de introdução de uma saga diz "introdução da saga".
-- **Anos antes da escrita:** nenhum volume se abre numa coleção que ainda tem ano "a conferir". A conferência é feita por coleção, quando chega a vez dela. Com um volume já aberto, a coleção só recebe volume novo com o marco conferido.
+- **Anos antes da escrita:** nenhum volume se abre numa coleção que ainda tem ano "a conferir". A conferência é feita por coleção, quando chega a vez dela. Com um volume já aberto, a coleção não recebe volume novo com o marco "a conferir".
 - **Número do volume:** os anos foram conferidos em 25/12/2026, menos o de Objective-C, que deixa provisórios os números 18 a 20 da saga 2. Um volume novo ainda pode deslocar os seguintes. O número só vai para capa ou painel com o sim do Daniel.
 
 | Saga | Nome | Volumes | Coleção |

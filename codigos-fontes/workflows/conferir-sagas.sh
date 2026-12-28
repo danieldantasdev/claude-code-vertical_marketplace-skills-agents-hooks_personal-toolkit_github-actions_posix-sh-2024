@@ -3,6 +3,7 @@
 # repositório em todo volume começado, limite de volumes abertos, contagem do README e fronteiras.
 # Toda saga pertence a uma coleção da tabela "Coleções", e todo volume diz o marco: com a fonte, "a conferir"
 # ou "sem fonte". Coleção com ano a conferir não pode ter volume aberto.
+# Marco com endereço que diz de outro jeito que falta conferir ("a confirmar", por exemplo) passa sem aviso.
 # A fronteira cita o número e o tema do volume, "Saga 1, vol. 12 (Compiladores): ...", e os dois precisam
 # bater: assim, um volume novo no meio da lista não desloca as fronteiras em silêncio.
 # O mesmo vale para a coluna "Onde entra" dos assuntos sem volume próprio.
@@ -51,7 +52,7 @@ defeitos=$(awk -F' *[|] *' '
     if ($5 == "Aberto") { abertos++; aberta[saga]++ }
     if ($7 ~ /^a conferir($|;)/) pendentes[saga]++
     else if ($7 ~ /^sem fonte; ./ || ($2 == 1 && $7 == "introdução da saga")) next
-    else if ($7 ~ /(a|por) conferir|ão conferid/) print arquivo ", vol. " $2 ": o marco diz que falta conferir, mas não começa por \"a conferir\""
+    else if ($7 ~ /(^|[^A-Za-z])([Aa]|[Pp]or) conferir|ão conferid/) print arquivo ", vol. " $2 ": o marco diz que falta conferir, mas não começa por \"a conferir\""
     else if ($7 !~ /\]\(https?:/) print arquivo ", vol. " $2 ": marco sem fonte e sem \"a conferir\""
   }
   arquivo != "README.md" { next }
