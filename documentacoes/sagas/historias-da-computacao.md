@@ -12,7 +12,7 @@ Exceções à regra e escolhas de marco:
 - **O paradoxo de Russell:** o ano é o da publicação. Russell o achou em 1901 e o contou a Frege por carta em 1902.
 - **Algoritmos:** o assunto é muito antigo. O volume está na posição da sua fase moderna, a do programa guardado na memória.
 - **A ideia de rede:** o marco é a ideia da comutação de pacotes. A ARPANET, de 1969, tem volume próprio na saga 46.
-- **A ciência da computação como disciplina:** o marco é o departamento de Purdue. O diploma de Cambridge, de 1953, tem volume próprio na saga 115.
+- **A ciência da computação como disciplina:** o marco é o departamento de Purdue. O departamento e o diploma de Cambridge, de 1953, têm volumes próprios na saga 115; este conta como a área virou disciplina.
 - **A interface gráfica:** o ano é o do Xerox Alto, que era de uso interno, porque foi ali que o assunto nasceu.
 - **A ideia de criptografia de chave pública:** o marco é o artigo de Diffie e Hellman. O serviço secreto britânico chegou antes à ideia, em segredo.
 - **A ideia de sistema distribuído:** o marco é o artigo de Lamport, que deu a base teórica do assunto. Há trabalhos anteriores, como o de Farber, de 1970, que o poriam antes de A ideia de microprocessador.
@@ -94,7 +94,7 @@ Exceções à regra e escolhas de marco:
 | 73 | Interação humano-computador | 1960 | Ideia | | [artigo de Licklider, mar. 1960](https://groups.csail.mit.edu/medg/people/psz/Licklider.html) |
 | 74 | A ideia de rede | 1960 | Ideia | | [relatório de Baran, 27 maio 1960](https://www.computerhistory.org/collections/catalog/102724338) |
 | 75 | A robótica | 1961 | Ideia | | a conferir |
-| 76 | A ciência da computação como disciplina | 1962 | Ideia | | [departamento de Purdue, 1962](https://www.cs.purdue.edu/history/index.html) |
+| 76 | A ciência da computação como disciplina | 1962 | Ideia | | [departamento de Purdue, out. 1962](https://www.cs.purdue.edu/history/index.html) |
 | 77 | Engelbart e a ampliação do intelecto humano | 1962 | Ideia | | [relatório, out. 1962](https://www.dougengelbart.org/content/view/138/000/) |
 | 78 | Computação gráfica | 1963 | Ideia | | [tese do Sketchpad, jan. 1963](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-574.pdf) |
 | 79 | A ideia de banco de dados | 1963 | Ideia | | [protótipo do IDS, de Bachman, 1963](https://web.archive.org/web/2025/https://cacm.acm.org/opinion/how-charles-bachman-invented-the-dbms-a-foundation-of-our-digital-world/) |

@@ -11,8 +11,8 @@ A ordem segue a primeira versão ou publicação documentada do assunto, com o m
 | 2 | O teste de Turing | 1950 | Ideia | | [artigo na Mind, out. 1950](https://courses.cs.umbc.edu/471/papers/turing.pdf) |
 | 3 | SNARC | 1951 | Ideia | | a conferir |
 | 4 | O experimento Georgetown–IBM | 1954 | Ideia | | a conferir |
-| 5 | Logic Theorist | 1956 | Ideia | | [relatório, 12 jul. 1956](https://purl.stanford.edu/ct530kb5673) |
-| 6 | O programa de damas de Samuel | 1956 | Ideia | | [demonstração na televisão, 24 fev. 1956](https://people.csail.mit.edu/brooks/idocs/Samuel.pdf) |
+| 5 | O programa de damas de Samuel | 1956 | Ideia | | [demonstração na televisão, 24 fev. 1956](https://people.csail.mit.edu/brooks/idocs/Samuel.pdf) |
+| 6 | Logic Theorist | 1956 | Ideia | | [relatório, 12 jul. 1956](https://purl.stanford.edu/ct530kb5673) |
 | 7 | A conferência de Dartmouth | 1956 | Ideia | | a conferir |
 | 8 | Perceptron | 1957 | Ideia | | [relatório de Rosenblatt, jan. 1957](https://websites.umass.edu/brain-wars/files/2016/03/rosenblatt-1957.pdf) |
 | 9 | O Solucionador Geral de Problemas (GPS) | 1957 | Ideia | | a conferir |

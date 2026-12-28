@@ -15,9 +15,9 @@ Exceções à regra e escolhas de marco:
 | 2 | ColdFusion | 1995 | Ideia | | [lançamento, 2 jul. 1995](https://coldfusion.adobe.com/2015/07/twenty-years-of-making-web-happen-happy-birthday-coldfusion/) |
 | 3 | CGI.pm | 1995 | Ideia | | a conferir |
 | 4 | WebObjects | 1996 | Ideia | | a conferir |
-| 5 | ASP | 1996 | Ideia | | [lançamento, 10 dez. 1996](https://news.microsoft.com/source/1996/12/10/microsoft-ships-internet-information-server-3-0) |
-| 6 | LiveWire | 1996 | Ideia | | a conferir |
-| 7 | Os servlets Java | 1996 | Ideia | | [apresentação no JavaOne, maio 1996](https://www.eclipse.org/community/eclipse_newsletter/2020/february/3.php) |
+| 5 | Os servlets Java | 1996 | Ideia | | [apresentação no JavaOne, maio 1996](https://www.eclipse.org/community/eclipse_newsletter/2020/february/3.php) |
+| 6 | ASP | 1996 | Ideia | | [lançamento, 10 dez. 1996](https://news.microsoft.com/source/1996/12/10/microsoft-ships-internet-information-server-3-0) |
+| 7 | LiveWire | 1996 | Ideia | | a conferir |
 | 8 | Zope | 1998 | Ideia | | a conferir |
 | 9 | EJB e o J2EE | 1998 | Ideia | | a conferir |
 | 10 | WebSphere | 1998 | Ideia | | a conferir |

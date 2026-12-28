@@ -29,14 +29,14 @@ A ordem segue a primeira versão ou publicação documentada do assunto, com o m
 | 20 | LXD | 2014 | Ideia | | a conferir |
 | 21 | Docker Compose | 2014 | Ideia | | a conferir |
 | 22 | Kubernetes | 2014 | Ideia | | [primeiro commit, 6 jun. 2014](https://kubernetes.io/blog/2024/06/06/10-years-of-kubernetes/) |
-| 23 | Helm | 2015 | Ideia | | [versão 0.1.0, 4 nov. 2015](https://api.github.com/repos/helm/helm-classic/releases?per_page=100) |
-| 24 | A CNCF | 2015 | Ideia | | a conferir |
-| 25 | runc | 2015 | Ideia | | a conferir |
-| 26 | containerd | 2015 | Ideia | | a conferir |
-| 27 | GKE e o Kubernetes gerenciado | 2015 | Ideia | | a conferir |
-| 28 | CNI e a rede dos contêineres | 2015 | Ideia | | a conferir |
-| 29 | Singularity | 2015 | Ideia | | a conferir |
-| 30 | Borg | 2015 | Ideia | | [artigo do Google, abr. 2015](https://kubernetes.io/blog/2015/04/borg-predecessor-to-kubernetes/) |
+| 23 | Borg | 2015 | Ideia | | [artigo do Google, abr. 2015](https://kubernetes.io/blog/2015/04/borg-predecessor-to-kubernetes/) |
+| 24 | Helm | 2015 | Ideia | | [versão 0.1.0, 4 nov. 2015](https://api.github.com/repos/helm/helm-classic/releases?per_page=100) |
+| 25 | A CNCF | 2015 | Ideia | | a conferir |
+| 26 | runc | 2015 | Ideia | | a conferir |
+| 27 | containerd | 2015 | Ideia | | a conferir |
+| 28 | GKE e o Kubernetes gerenciado | 2015 | Ideia | | a conferir |
+| 29 | CNI e a rede dos contêineres | 2015 | Ideia | | a conferir |
+| 30 | Singularity | 2015 | Ideia | | a conferir |
 | 31 | OCI, a padronização dos contêineres | 2015 | Ideia | | a conferir |
 | 32 | Nomad | 2015 | Ideia | | a conferir |
 | 33 | Os operadores | 2016 | Ideia | | a conferir |

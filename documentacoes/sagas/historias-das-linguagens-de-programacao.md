@@ -10,6 +10,7 @@ Exceções à regra e escolhas de marco:
 - **Assembly:** o marco é o relatório de Andrew Booth e Kathleen Britten, de 1947, que fala em código; chamá-lo de linguagem de montagem é leitura posterior. As [ordens iniciais do EDSAC](https://www.cl.cam.ac.uk/~mr10/Edsac/edsacposter.pdf) são de maio de 1949.
 - **Plankalkül:** o ano é o do primeiro artigo. O manuscrito, de 1945, ficou inédito.
 - **Simula I:** o marco é o compilador da Simula 1, e não a Simula 67.
+- **FLOW-MATIC:** o ano é o do manual. A linguagem começou antes, por volta de 1955, e o compilador chegou ao público em 1958.
 - **APL:** o marco é o APL\360, o primeiro posto em uso geral na IBM. O livro de Iverson, de 1962, trazia só a notação e poria o volume antes de BASIC; a primeira implementação é de 1965.
 - **O shell de Thompson:** o volume trata do primeiro shell do Unix. O Bourne shell e o Bash têm volume próprio.
 - **ML:** o projeto começou em 1973, mas a primeira publicação encontrada é de 1978.

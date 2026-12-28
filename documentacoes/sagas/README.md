@@ -174,42 +174,53 @@ A coleção reúne as sagas de um mesmo assunto: coleção › saga › volume. 
 
 ## Fronteiras
 
-O que cada volume conta e o que só cita. Assunto que dois volumes disputam ganha uma linha aqui antes de qualquer um dos dois o escrever. Cada volume é citado pelo número e pelo tema, para a conferência (`conferir-sagas.sh`) acusar a fronteira que ficou para trás quando a lista mudar de ordem.
+O que cada volume conta e o que só cita. Assunto que dois volumes disputam ganha uma linha aqui antes de qualquer um dos dois o escrever. Cada volume é citado pelo número e pelo tema, para a conferência (`conferir-sagas.sh`) acusar a fronteira que ficou para trás quando a lista mudar de ordem. O volume da saga 1 conta a ideia e como ela nasceu; a saga do assunto conta cada caso. Volume novo sobre assunto que já está numa fronteira pede reler a divisão da linha, e não só o número.
 
 | Assunto | Um volume trata de | O outro trata de |
 | --- | --- | --- |
 | Nuvem | Saga 65, vol. 1 (A ideia da nuvem): a ideia de computação em nuvem; os fornecedores e os seus serviços ficam no resto da saga | Saga 1, vol. 92 (A ideia de sistema distribuído): a ideia de sistema distribuído |
-| Contêineres | Saga 64, vol. 13 (Docker): a imagem e o contêiner | Saga 64, vol. 22 (Kubernetes) e vol. 27 (GKE e o Kubernetes gerenciado): a orquestração, no primeiro, e o serviço gerenciado, no segundo |
+| Contêineres | Saga 64, vol. 13 (Docker): a imagem e o contêiner | Saga 64, vol. 22 (Kubernetes) e vol. 28 (GKE e o Kubernetes gerenciado): a orquestração, no primeiro, e o serviço gerenciado, no segundo |
 | Dados | Saga 1, vol. 79 (A ideia de banco de dados): a ideia e os modelos de dados | Saga 21, vol. 40 (SQL): a linguagem SQL |
+| Bancos de dados | Saga 1, vol. 79 (A ideia de banco de dados): a ideia e os modelos de dados | Saga 40: cada banco de dados e cada modelo em detalhe |
 | Objetos e tabelas | Saga 60, vol. 14 (Hibernate): o mapeamento entre objetos e tabelas | Saga 1, vol. 79 (A ideia de banco de dados): só cita esse mapeamento |
 | Algoritmos e estruturas de dados | Saga 1, vol. 59 (Algoritmos): as técnicas e o custo de cada uma | Saga 1, vol. 66 (Estruturas de dados): como os dados são organizados na memória |
+| Cada algoritmo | Saga 1, vol. 59 (Algoritmos): a visão geral das técnicas | Saga 3: cada algoritmo em detalhe |
+| Cada estrutura de dados | Saga 1, vol. 66 (Estruturas de dados): a visão geral | Saga 4: cada estrutura em detalhe |
 | O que se pode calcular | Saga 1, vol. 51 (A máquina de Turing) e vol. 52 (O problema da parada): o que uma máquina consegue ou não calcular | Saga 2, vol. 17 (A pergunta P contra NP): quanto custa calcular |
-| Compiladores | Saga 1, vol. 64 (Compiladores): como se traduz um programa | Saga 21: cada linguagem só cita o seu, salvo o vol. 94 (C#), que conta o Roslyn (linha "Roslyn") |
+| Compiladores | Saga 1, vol. 64 (Compiladores): como se traduz um programa | Saga 21: cada linguagem só cita o seu, salvo o vol. 94 (C#), que mostra o Roslyn (linha "Roslyn") |
+| Cada compilador | Saga 1, vol. 64 (Compiladores): como se traduz um programa | Saga 22: a história de cada compilador |
 | Comutação de pacotes e ARPANET | Saga 1, vol. 74 (A ideia de rede): a ideia da comutação de pacotes | Saga 46, vol. 2 (ARPANET): a rede construída com ela |
-| ARPANET e internet | Saga 46, vol. 2 (ARPANET): a rede até a chegada do TCP/IP | Saga 1, vol. 90 (A internet): do TCP/IP em diante |
+| ARPANET e internet | Saga 46, vol. 2 (ARPANET): a rede até a chegada do TCP/IP | Saga 1, vol. 90 (A internet): a internet como um todo, do TCP/IP em diante |
+| Internet e TCP/IP | Saga 1, vol. 90 (A internet): só apresenta o TCP/IP | Saga 47, vol. 5 (TCP) e vol. 12 (A virada para o TCP/IP): o protocolo, no primeiro, e a troca de protocolo da ARPANET, no segundo |
 | Invenção da web | Saga 49, vol. 1 (A invenção da web): Berners-Lee e a proposta da web; o HTTP, o HTML e os navegadores são contados à parte | Saga 1, vol. 90 (A internet): só cita a web como o uso que popularizou a rede |
-| Primeiros computadores | Saga 1, vol. 56 (Os primeiros computadores): as máquinas e quem as construiu | Saga 1, vol. 57 (Arquitetura de computadores): o modelo do programa guardado na memória e o que veio dele |
+| Primeiros computadores | Saga 1, vol. 56 (Os primeiros computadores): como surgiram, vistos em conjunto, e quem os construiu | Saga 1, vol. 57 (Arquitetura de computadores): o modelo do programa guardado na memória e o que veio dele |
+| Cada computador | Saga 1, vol. 56 (Os primeiros computadores): como surgiram, vistos em conjunto, e quem os construiu | Saga 7: cada máquina em detalhe |
 | Arquitetura e máquinas | Saga 1, vol. 57 (Arquitetura de computadores): a arquitetura | Saga 7, vol. 39 (System/360): a máquina como plataforma |
 | Processador e máquinas | Saga 1, vol. 88 (A ideia de microprocessador): o processador | Saga 9, vol. 18 (IBM PC) e vol. 29 (Macintosh): cada máquina como plataforma |
-| Sistemas | Saga 1, vol. 68 (A ideia de sistema operacional): como um sistema operacional funciona | Saga 19, vol. 14 (Unix), vol. 29 (Windows 1.0) e vol. 41 (Linux): a história de cada sistema |
+| Sistemas | Saga 1, vol. 68 (A ideia de sistema operacional): como um sistema operacional funciona | Saga 19, vol. 14 (Unix), vol. 28 (Mac OS clássico), vol. 29 (Windows 1.0) e vol. 41 (Linux): a história de cada sistema |
 | C e Unix | Saga 21, vol. 36 (C): a linguagem | Saga 19, vol. 14 (Unix): o sistema e a sua reescrita em C |
 | Shell e Unix | Saga 21, vol. 35 (O shell de Thompson): a linguagem de comandos do primeiro Unix | Saga 19, vol. 14 (Unix): só cita o shell como parte do sistema |
-| Inteligência artificial | Saga 1, vol. 67 (A ideia de inteligência artificial): a ideia e o nascimento da área | Saga 75, vol. 32 (TensorFlow) e vol. 33 (PyTorch): as ferramentas |
+| Inteligência artificial | Saga 1, vol. 67 (A ideia de inteligência artificial): a ideia e o nascimento da área | Saga 73: a área inteira, técnica por técnica |
+| IA generativa | Saga 73: as técnicas, até o Transformer | Saga 74: os modelos de linguagem |
+| Ferramentas de inteligência artificial | Saga 73: a técnica | Saga 75, vol. 32 (TensorFlow) e vol. 33 (PyTorch): a ferramenta |
 | Interface como produto | Saga 1, vol. 73 (Interação humano-computador): a interação | Saga 9, vol. 29 (Macintosh): a interface gráfica como produto |
 | Imagem e motor de jogos | Saga 1, vol. 78 (Computação gráfica): a imagem | Saga 98, vol. 55 (Unity): o motor de jogos |
 | Smalltalk e MVC | Saga 21, vol. 37 (Smalltalk): a linguagem e os objetos como modo de programar | Saga 35, vol. 3 (MVC): o padrão, do Smalltalk à web |
 | Interface gráfica da Xerox | Saga 1, vol. 89 (A interface gráfica): a invenção da interface gráfica no Xerox PARC | Saga 21, vol. 37 (Smalltalk): só cita a interface em que a linguagem nasceu |
 | JavaScript | Saga 21, vol. 89 (JavaScript): a linguagem | Saga 23, vol. 44 (V8) e vol. 47 (Node.js): o motor, no primeiro, e o servidor, no segundo |
+| JavaScript e navegador | Saga 21, vol. 89 (JavaScript): a linguagem | Saga 50, vol. 6 (Netscape): o navegador em que ela nasceu |
 | Linguagens de celular | Saga 21, vol. 61 (Objective-C), vol. 110 (Kotlin) e vol. 118 (Swift): a linguagem | Saga 19, vol. 78 (iOS) e vol. 79 (Android): a plataforma que a adotou |
 | Ruby e Rails | Saga 21, vol. 90 (Ruby): a linguagem | Saga 60, vol. 20 (Ruby on Rails): o framework que a adotou |
 | Dart e Flutter | Saga 21, vol. 111 (Dart): a linguagem | Saga 59, vol. 34 (Flutter): o framework que a adotou |
 | Java | Saga 21, vol. 87 (Java): a linguagem | Saga 23, vol. 16 (Plataforma Java): a plataforma |
 | C# e .NET | Saga 21, vol. 94 (C#): a linguagem | Saga 23, vol. 28 (.NET): a plataforma |
-| Roslyn | Saga 21, vol. 94 (C#): o compilador por dentro | Saga 23, vol. 28 (.NET): só como marco da abertura do .NET |
+| Roslyn | Saga 21, vol. 94 (C#): o compilador por dentro | Saga 22, vol. 56 (Roslyn): a história do projeto; o funcionamento, só cita |
+| Roslyn e .NET | Saga 22, vol. 56 (Roslyn): a história do projeto | Saga 23, vol. 28 (.NET): só como marco da abertura do .NET |
 | CLR e DLR | Saga 23, vol. 28 (.NET): como funcionam | Saga 21, vol. 94 (C#): só remissão |
 | Git | Saga 30, vol. 24 (Git): a ferramenta | Saga 1, vol. 84 (Engenharia de software): o controle de versão como prática |
 | Git e GitHub | Saga 30, vol. 24 (Git): a ferramenta | Saga 31, vol. 16 (GitHub): o serviço |
 | Git e Linux | Saga 30, vol. 24 (Git): como o Git nasceu e cresceu | Saga 19, vol. 41 (Linux): só cita que ele nasceu para o kernel |
+| Purdue | Saga 1, vol. 76 (A ciência da computação como disciplina): como a área virou disciplina | Saga 115, vol. 5 (O primeiro departamento de ciência da computação): a história do departamento |
 
 ## Assuntos sem volume próprio
 
