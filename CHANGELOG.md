@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Adicionado
+
+- O PDF do livro novo abre com a capa em página inteira, quando ela existe, com a faixa da coleção até as bordas.
+
 ### Corrigido
 
 - A página da coleção do livro novo não sugere mais que alguma saga da lista já tem livro publicado.

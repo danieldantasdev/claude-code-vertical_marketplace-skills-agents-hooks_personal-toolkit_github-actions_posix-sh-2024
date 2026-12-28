@@ -415,6 +415,8 @@ A capa de todo volume segue o mesmo desenho, que o Daniel escolheu em 28/12/2026
 
 **Gerar:** copiar para a pasta `codigos-fontes/capa/` do livro o `gerar-capa.sh` e o `modelo-da-capa.svg`, que ficam em `codigos-fontes/testes-de-livro/`, este com o nome `modelo.svg`, e as fontes da capa do livro do C#, com as licenças. No `dados.env` do volume, `LINHA_TOPO` é o nome da coleção e `SAGA`, o da saga, os dois em maiúsculas, e `VOLUME` fica com um espaço (`" "`) até o número ser confirmado. A arte vai no `codigo.svg`. Título de uma linha só leva um espaço em `TITULO_2`, e o subtítulo sobe no `modelo.svg` do livro. Contando os espaços, linha de título com mais de 9 letras, subtítulo com mais de 33 ou nome de saga com mais de 38 costuma pedir letra menor no mesmo arquivo. A largura muda de letra para letra: abrir a imagem gerada e conferir que nenhum texto passa do fim da linha que fica acima da saga e que o nome da coleção não encosta na palavra "COLEÇÃO".
 
+**No PDF:** o `_quarto.yml` do modelo de livro já abre o PDF com a capa em página inteira, antes da folha de rosto. Em cada livro, trocar nele o caminho `capa/volume-N/capa.jpg` e as cores `fundocapa`, a do fundo, e `faixacolecao`, a da faixa. A página A5 é mais larga que a capa: o fundo cobre as sobras dos lados, e um retângulo leva a faixa até as bordas. Sem o arquivo da capa, o PDF sai sem ela. O EPUB que vai à KDP continua sem a capa dentro.
+
 ## Termos
 
 Os termos que aparecem em mais de um volume. O glossário de cada livro segue esta tabela e acrescenta os que são só dele. "A decidir" marca o termo que dois livros já traduzem de jeitos diferentes: quem decide é o Daniel.

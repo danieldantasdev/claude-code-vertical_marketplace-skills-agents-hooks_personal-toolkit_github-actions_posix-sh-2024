@@ -120,6 +120,12 @@ confere "$(grep -c 'nem todas as sagas tinham livro publicado' "$saida/livro/qua
 confere "$(grep -c '^| Coleção | (preencher; aparece na capa' "$saida/livro/quarto/documentacoes/publicacao-kdp.md")$(grep -c '^| Série e volume | (preencher: a saga, .*só depois do sim do autor) |$' "$saida/livro/quarto/documentacoes/publicacao-kdp.md")" 11 "livro/quarto: a ficha da KDP separa a coleção da série e do volume"
 confere "$(grep -c '^| Número do volume confirmado pelo autor (livro de saga): com o sim, gravar a data na especificação' "$saida/livro/quarto/documentacoes/plano-de-lancamento.md")" 1 "livro/quarto: o plano de lançamento pede o sim para o número do volume"
 confere "$(grep -c '^Preencher a página da coleção em .*livro fora das sagas, apagá-la' "$raiz/codigos-fontes/plugins/base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt")" 1 "livro/quarto: a lista do que mudar pede a página da coleção"
+confere "$(grep -cF '\newcommand{\arquivocapa}{capa/volume-N/capa.jpg}' "$saida/livro/quarto/codigos-fontes/_quarto.yml")" 1 "livro/quarto: o PDF tem o caminho da capa para trocar"
+confere "$(grep -cF '\AtBeginDocument{\IfFileExists{\arquivocapa}{%' "$saida/livro/quarto/codigos-fontes/_quarto.yml")" 1 "livro/quarto: o PDF só põe a capa quando o arquivo existe"
+confere "$(grep -cF '\fill[faixacolecao] (current page.north west) rectangle' "$saida/livro/quarto/codigos-fontes/_quarto.yml")" 1 "livro/quarto: a faixa vai até as bordas da página"
+confere "$(grep -cF 'epub-cover-image' "$saida/livro/quarto/codigos-fontes/_quarto.yml")" 0 "livro/quarto: o EPUB da KDP sai sem a capa dentro"
+confere "$(grep -c 'trocar o caminho e as cores da capa do PDF' "$raiz/codigos-fontes/plugins/base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt")" 1 "livro/quarto: a lista do que mudar pede a capa do PDF"
+confere "$(grep -c 'O PDF abre com a capa quando ela existe' "$saida/livro/quarto/CLAUDE.md")" 1 "livro/quarto: o CLAUDE.md fala da capa no PDF"
 planos="sumario plano-das-figuras plano-de-lancamento"
 for plano in $planos; do
   arquivo=$saida/livro/quarto/documentacoes/$plano.md
