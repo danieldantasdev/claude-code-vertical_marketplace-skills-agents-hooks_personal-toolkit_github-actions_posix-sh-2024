@@ -1,5 +1,5 @@
 Preencher a especificação em `documentacoes/especificacoes/especificacao-do-livro.md` e aprová-la antes do primeiro capítulo
-Preencher a página da coleção em `codigos-fontes/colecao.qmd` ou, em livro fora das sagas, apagá-la com a linha dela no `codigos-fontes/_quarto.yml`
+Preencher a página da coleção em `codigos-fontes/colecao.qmd` ou, em livro fora das sagas, apagá-la como manda a seção "Coleção, saga e volume" da especificação
 Preencher as milestones em `documentacoes/sumario.md` e, antes de desenhar, o `documentacoes/plano-das-figuras.md`
 Trocar o título do livro em `codigos-fontes/_quarto.yml` (hoje é o nome do repositório) e escrever o prefácio em `codigos-fontes/index.qmd`
 Fazer a capa em `codigos-fontes/capa/`, em volume de saga como na seção "Capa" do `documentacoes/livros/README.md` do repositório central, e descomentar a entrada `capa-do-epub` no `livro.yml` e no `publicar.yml`
