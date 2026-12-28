@@ -36,7 +36,7 @@ Exceções à regra e escolhas de marco:
 | 15 | SQL | 1974 | Ideia | | [artigo do SEQUEL, maio 1974](https://research.ibm.com/publications/sequel-a-struciured-english-query-language) |
 | 16 | ML | 1978 | Ideia | | [artigo na POPL, jan. 1978](https://api.crossref.org/works/10.1145/512760.512773) |
 | 17 | Ada | 1980 | Ideia | | [manual de referência, jul. 1980](https://archive.org/stream/mil-std-ada/Image072917172043.merged_djvu.txt) |
-| 18 | Objective-C | 1984 | Ideia | | não conferido; só a precursora, de 1983, [foi confirmada](https://web.archive.org/web/2022id_/https://medium.com/chmcore/a-short-history-of-objective-c-aff9d2bde8dd) |
+| 18 | Objective-C | 1984 | Ideia | | sem fonte; só a precursora, de 1983, [foi confirmada](https://web.archive.org/web/2022id_/https://medium.com/chmcore/a-short-history-of-objective-c-aff9d2bde8dd) |
 | 19 | MATLAB | 1984 | Ideia | | [PC-MATLAB, dez. 1984](https://www.mathworks.com/company/technical-articles/a-brief-history-of-matlab.html) |
 | 20 | C++ | 1985 | Ideia | | [primeira versão comercial, out. 1985](https://web.archive.org/web/2020id_/https://www.stroustrup.com/hopl2.pdf) |
 | 21 | Erlang | 1987 | Ideia | | [primeira implementação, 1987](https://erlang.org/download/armstrong_thesis_2003.pdf) |
