@@ -4,7 +4,7 @@
 - **Tipo:** sequência
 - **Assunto:** publicação
 - **Descreve:** `.github/workflows/publicar.yml`
-- **Última conferência:** 2026-12-21
+- **Última conferência:** 2026-12-28
 
 ```mermaid
 sequenceDiagram

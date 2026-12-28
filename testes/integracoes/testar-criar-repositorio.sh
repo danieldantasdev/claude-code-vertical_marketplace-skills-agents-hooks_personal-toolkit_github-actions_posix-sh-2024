@@ -121,6 +121,28 @@ confere "$(grep -c '^| Coleção | (preencher; aparece na capa' "$saida/livro/qu
 confere "$(grep -c '^| Número do volume confirmado pelo autor (livro de saga): com o sim, gravar a data na especificação' "$saida/livro/quarto/documentacoes/plano-de-lancamento.md")" 1 "livro/quarto: o plano de lançamento pede o sim para o número do volume"
 confere "$(grep -c '^Preencher a página da coleção em .*livro fora das sagas, apagá-la' "$raiz/codigos-fontes/plugins/base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt")" 1 "livro/quarto: a lista do que mudar pede a página da coleção"
 confere "$(sed -n '/^## Estrutura do capítulo$/,/^## Matemática$/p' "$saida/livro/quarto/PADROES.md" | grep -cxF '| Volume de outra saga também só aparece como remissão: a primeira no texto corrido de cada capítulo traz título, volume e saga (como em "*Título*, volume N da saga *Nome da saga*"); nas seguintes basta "volume N" ou, sem número confirmado, o título, e o resumo pode repetir o título e a saga. Volume sem número confirmado é citado sem o número, e a remissão não diz o que o outro livro contém nem se já foi publicado | Ler cada menção a livro de outra saga; o número só vale se a lista das sagas o declara definitivo ou com a data em "Número confirmado pelo autor em", na especificação daquele livro |' )" 1 "livro/quarto: o PADROES.md diz como citar um volume de outra saga"
+# shellcheck disable=SC2016
+confere "$(sed -n '/^    include-in-header:$/,$p' "$saida/livro/quarto/codigos-fontes/_quarto.yml")" '    include-in-header:
+      - text: |
+          \usepackage{tikz}
+          \newcommand{\arquivocapa}{capa/volume-N/capa.jpg}
+          \definecolor{fundocapa}{HTML}{FFFFFF}
+          \definecolor{faixacolecao}{HTML}{333333}
+          \AtBeginDocument{\IfFileExists{\arquivocapa}{%
+            \thispagestyle{empty}%
+            \pagecolor{fundocapa}%
+            \begin{tikzpicture}[remember picture,overlay]
+            \fill[faixacolecao] (current page.north west) rectangle ([yshift=-0.07422\paperheight]current page.north east);
+            \node[inner sep=0pt] at (current page.center) {\includegraphics[height=\paperheight]{\arquivocapa}};
+            \end{tikzpicture}%
+            \clearpage
+            \nopagecolor
+            \setcounter{page}{1}}{}}' "livro/quarto: o PDF abre com a capa quando o arquivo existe, com a faixa até as bordas"
+confere "$(grep -cF 'epub-cover-image' "$saida/livro/quarto/codigos-fontes/_quarto.yml")" 0 "livro/quarto: o EPUB da KDP sai sem a capa dentro"
+# shellcheck disable=SC2016
+confere "$(grep -cxF 'Fazer a capa em `codigos-fontes/capa/`, em volume de saga como na seção "Capa" do `documentacoes/livros/README.md` do repositório central, e descomentar a entrada `capa-do-epub` no `livro.yml` e no `publicar.yml`, trocando nela o caminho; no `_quarto.yml`, trocar o caminho e as cores da capa do PDF (em capa sem faixa, a cor da faixa é a do fundo)' "$raiz/codigos-fontes/plugins/base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt")" 1 "livro/quarto: a lista do que mudar pede a capa do PDF"
+# shellcheck disable=SC2016
+confere "$(grep -cxF -- '- **Capa no PDF:** o PDF abre com a capa quando ela existe: trocar o caminho e as cores no `include-in-header` do `codigos-fontes/_quarto.yml`; em capa sem faixa, `faixacolecao` leva a cor de `fundocapa`. Caminho errado não dá aviso: abrir o PDF e conferir a capa.' "$saida/livro/quarto/CLAUDE.md")" 1 "livro/quarto: o CLAUDE.md fala da capa no PDF"
 planos="sumario plano-das-figuras plano-de-lancamento"
 for plano in $planos; do
   arquivo=$saida/livro/quarto/documentacoes/$plano.md
@@ -154,7 +176,7 @@ confere "$(sh "$raiz/codigos-fontes/testes-de-livro/regra-08-diagramas.sh" "$sai
 confere "$(existe "$saida/livro/quarto" codigos-fontes/templates/ajustar-epub.sh)" sim "livro/quarto: traz o ajustar-epub.sh"
 confere "$(cmp -s "$saida/livro/quarto/codigos-fontes/templates/ajustar-epub.sh" "$raiz/codigos-fontes/testes-de-livro/ajustar-epub.sh" && echo igual || echo diferente)" igual "livro/quarto: o ajustar-epub.sh do livro é igual ao do central"
 confere "$(grep -c '^  post-render: templates/ajustar-epub.sh$' "$saida/livro/quarto/codigos-fontes/_quarto.yml")" 1 "livro/quarto: o _quarto.yml liga o ajustar-epub no post-render"
-confere "$(grep -c '^      # capa-do-epub: capa/capa.jpg$' "$saida/livro/quarto/.github/workflows/livro.yml" "$saida/livro/quarto/.github/workflows/publicar.yml" | grep -c ':1$')" 2 "livro/quarto: livro.yml e publicar.yml trazem a capa-do-epub comentada"
+confere "$(grep -c '^      # capa-do-epub: capa/volume-N/capa.jpg$' "$saida/livro/quarto/.github/workflows/livro.yml" "$saida/livro/quarto/.github/workflows/publicar.yml" | grep -c ':1$')" 2 "livro/quarto: livro.yml e publicar.yml trazem a capa-do-epub comentada"
 confere "$(grep -c '^      capa-do-epub:' "$saida/livro/quarto/.github/workflows/livro.yml" "$saida/livro/quarto/.github/workflows/publicar.yml" | grep -c ':0$')" 2 "livro/quarto: a capa-do-epub nasce desligada"
 confere "$(grep -c '^## O que não escrever aqui$' "$saida/livro/quarto/documentacoes/publicacao-kdp.md")" 1 "livro/quarto: o publicacao-kdp.md sai com a seção da regra"
 confere "$(grep -c 'o ASIN do livro' "$saida/livro/quarto/documentacoes/publicacao-kdp.md")" 1 "livro/quarto: o publicacao-kdp.md proíbe o ASIN em repositório público"

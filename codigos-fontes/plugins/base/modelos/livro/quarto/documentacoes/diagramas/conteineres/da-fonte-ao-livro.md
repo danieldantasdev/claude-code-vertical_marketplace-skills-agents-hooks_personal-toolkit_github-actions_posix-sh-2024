@@ -16,7 +16,7 @@ flowchart TD
         quarto["Quarto<br/>_quarto.yml: ordem dos capítulos e formatos EPUB e PDF"]
         css["Estilo do EPUB<br/>templates/epub.css"]
         ajuste["Ajuste do EPUB<br/>templates/ajustar-epub.sh, ligado por post-render"]
-        capa["Capa<br/>capa/, fora do livro até a entrada capa-do-epub ser ligada"]
+        capa["Capa<br/>capa/, no PDF quando o arquivo existe e no EPUB só com a entrada capa-do-epub"]
     end
 
     livro["Livro gerado<br/>_book/: o EPUB, já ajustado, e o PDF"]
@@ -29,7 +29,7 @@ flowchart TD
     quarto --> livro
     ajuste --> livro
     exemplos -.->|só citados| texto
-    capa -.->|só no EPUB com capa| livro
+    capa -.->|no PDF e no EPUB com capa| livro
 ```
 
-**Legenda:** cada caixa é uma pasta ou um arquivo de `codigos-fontes/`; a caixa solta é a saída. Seta cheia é o que entra no livro, e a tracejada é o que só se relaciona com ele: os exemplos de código são citados no texto, sem entrar no EPUB, e a capa só entra no EPUB com a capa dentro, que serve para leitura (a capa que vai à KDP é enviada à parte). O ajuste do EPUB roda depois do `quarto render` e só mexe em EPUB (entre outras coisas, agrupa o índice pelas partes do `_quarto.yml`); no PDF não faz nada. As listas de `scripts/` alimentam as conferências de texto e ficam de fora deste desenho.
+**Legenda:** cada caixa é uma pasta ou um arquivo de `codigos-fontes/`; a caixa solta é a saída. Seta cheia é o que entra no livro, e a tracejada é o que só se relaciona com ele: os exemplos de código são citados no texto, sem entrar no EPUB, e a capa entra no PDF, em página inteira, quando o arquivo existe, e no EPUB com a capa dentro, que serve para leitura (o EPUB que vai à KDP sai sem ela, e a capa é enviada à parte). O ajuste do EPUB roda depois do `quarto render` e só mexe em EPUB (entre outras coisas, agrupa o índice pelas partes do `_quarto.yml`); no PDF não faz nada. As listas de `scripts/` alimentam as conferências de texto e ficam de fora deste desenho.

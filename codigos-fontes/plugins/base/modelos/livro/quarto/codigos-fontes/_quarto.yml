@@ -27,3 +27,19 @@ format:
     documentclass: scrbook
     papersize: a5
     toc: true
+    include-in-header:
+      - text: |
+          \usepackage{tikz}
+          \newcommand{\arquivocapa}{capa/volume-N/capa.jpg}
+          \definecolor{fundocapa}{HTML}{FFFFFF}
+          \definecolor{faixacolecao}{HTML}{333333}
+          \AtBeginDocument{\IfFileExists{\arquivocapa}{%
+            \thispagestyle{empty}%
+            \pagecolor{fundocapa}%
+            \begin{tikzpicture}[remember picture,overlay]
+            \fill[faixacolecao] (current page.north west) rectangle ([yshift=-0.07422\paperheight]current page.north east);
+            \node[inner sep=0pt] at (current page.center) {\includegraphics[height=\paperheight]{\arquivocapa}};
+            \end{tikzpicture}%
+            \clearpage
+            \nopagecolor
+            \setcounter{page}{1}}{}}
