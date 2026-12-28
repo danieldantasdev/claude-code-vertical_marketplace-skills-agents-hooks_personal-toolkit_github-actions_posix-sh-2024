@@ -4,7 +4,7 @@
 - **Tipo:** processo
 - **Assunto:** produção de livros
 - **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/plugins/base/modelos/livro/quarto/`
-- **Última conferência:** 2026-12-27
+- **Última conferência:** 2026-12-28
 
 É a primeira metade do caminho; a segunda está em [do capítulo ao livro publicado](do-capitulo-ao-livro.md). As peças e o lugar de cada uma estão em [produção de livros por dentro](../conteineres/producao-de-livros.md).
 
@@ -45,4 +45,4 @@ flowchart TD
     class qual,escolhe,repo,mesclar,aprova,merge,lista humano
 ```
 
-**Legenda:** com 2 volumes abertos, a sessão da saga para antes da escolha. Na coleção de uma saga só, a sessão da coleção faz também os passos da saga. A sessão da saga confere os anos de novo antes de abrir um volume. A coleção tem os anos conferidos quando nenhum volume dela, em nenhuma saga, está "a conferir". Losango é decisão, e o hexágono tracejado é o ponto em que só o Daniel decide. As molduras dizem em que sessão o passo acontece e que skill a conduz. Seta pontilhada é a informação que volta à sessão da saga, que confere as fronteiras antes do merge. A fonte que o pesquisador não consegue abrir (livro impresso, artigo pago) aparece na spec como "não li" e fica com o Daniel. A entrevista pergunta o nível de matemática, a spec diz que capítulos têm, e a tarefa deles manda usar a skill `livro-escrever-matematica`.
+**Legenda:** com 2 volumes abertos, a sessão da saga para antes da escolha, e a da coleção não abre outra saga, salvo a que já tem volume aberto e está sem sessão. Na coleção de uma saga só, a sessão da coleção faz também os passos da saga. A sessão da saga confere os anos de novo antes de abrir um volume. A coleção tem os anos conferidos quando nenhum volume dela, em nenhuma saga, está "a conferir". Losango é decisão, e o hexágono tracejado é o ponto em que só o Daniel decide. As molduras dizem em que sessão o passo acontece e que skill a conduz. Seta pontilhada é a informação que volta à sessão da saga, que confere as fronteiras antes do merge. A fonte que o pesquisador não consegue abrir (livro impresso, artigo pago) aparece na spec como "não li" e fica com o Daniel. A entrevista pergunta o nível de matemática, a spec diz que capítulos têm, e a tarefa deles manda usar a skill `livro-escrever-matematica`.
