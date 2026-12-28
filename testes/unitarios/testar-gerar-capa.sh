@@ -193,6 +193,19 @@ confere "$(grep -c 'url(data:font/ttf;base64,' "$tmp/quadrado.svg")" 1 "a altern
 confere "$(grep -c 'fill="#000000"/>' "$tmp/quadrado.svg")" 1 "a alternativa usa o fundo preto do quadrado"
 confere "$([ -f "$capa/alternativas/teste.jpg" ] && echo sim || echo nao)" sim "grava a prévia da alternativa"
 
+# O modelo da capa dos volumes novos, com os dados como a seção "Capa" da lista das sagas manda
+cp "$raiz/codigos-fontes/testes-de-livro/modelo-da-capa.svg" "$capa/modelo.svg"
+sed -e 's/^LINHA_TOPO=.*/LINHA_TOPO="A ORIGEM"/' -e 's/^SAGA=.*/SAGA="HISTÓRIAS DA COMPUTAÇÃO"/' -e 's/^VOLUME=.*/VOLUME=" "/' "$capa/volume-t/dados.env" >"$tmp/dados.env"
+cp "$tmp/dados.env" "$capa/volume-t/dados.env"
+roda "$capa" volume-t; confere "$status:$(grep -c '@@' "$tmp/quadrado.svg")" "0:0" "o modelo da capa gera sem marca sobrando e sem o número do volume"
+confere "$(grep -c '^<rect width="1600" height="190" fill="#ff8800"/>$' "$tmp/quadrado.svg")" 1 "a faixa da coleção usa a cor de destaque do livro"
+confere "$(grep -c '^.faixa{fill:#102030}$' "$tmp/quadrado.svg")" 1 "o texto da faixa usa a cor do fundo do livro"
+confere "$(grep -c 'class="sans faixa".*>COLEÇÃO</text>$' "$tmp/quadrado.svg")" 1 "a faixa traz a palavra COLEÇÃO"
+confere "$(grep -c 'class="sans faixa".*>A ORIGEM</text>$' "$tmp/quadrado.svg")" 1 "a faixa traz o nome da coleção"
+confere "$(grep -c '^<text x="150" y="2362".*>HISTÓRIAS DA COMPUTAÇÃO</text>$' "$tmp/quadrado.svg")" 1 "a saga fica embaixo"
+confere "$(grep -c '^<text x="1450" y="2470".*> </text>$' "$tmp/quadrado.svg")" 1 "sem a confirmação, o lugar do número fica vazio"
+confere "$(grep -c '#[0-9A-Fa-f]\{6\}' "$raiz/codigos-fontes/testes-de-livro/modelo-da-capa.svg")" 0 "o modelo da capa não fixa cor nenhuma"
+
 # Sem o qlmanage: só vale onde o sistema não tem o de verdade (o Linux do CI); no macOS o caso não afirma nada
 rm -f "$tmp/bin/qlmanage"
 mkdir -p "$tmp/sem-ql"; cp "$tmp/bin/sips" "$tmp/sem-ql/"

@@ -6,6 +6,7 @@ O que falta fazer antes, no dia e depois da publicação. Na preparação do env
 
 | Passo | Quem | Depende de |
 | --- | --- | --- |
+| Capa feita como na seção "Capa" da lista das sagas (`documentacoes/livros/README.md` do repositório central), com as cores escolhidas pelo autor | autor | título e subtítulo decididos |
 | Leitura final do livro, também no Kindle Previewer | autor | (preencher: `#N` da tarefa de leitura final) |
 | Fechar a versão da milestone no último PR dela (skill `github-mesclar-pr`), o que gera a tag e o release com o EPUB e o PDF | autor | leitura final feita |
 | Preencher o painel com os textos do [publicacao-kdp.md](publicacao-kdp.md) | autor | (preencher) |

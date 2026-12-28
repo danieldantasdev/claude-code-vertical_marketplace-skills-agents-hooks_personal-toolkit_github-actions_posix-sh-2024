@@ -33,7 +33,9 @@ quarto preview             # pré-visualiza com recarga automática
 ## Onde cada coisa roda
 
 - **Build em cada PR:** `.github/workflows/livro.yml`, job `construir` (chama o `modelo-livro-quarto.yml` do central; as opções estão no cabeçalho dele).
-- **Testes em cada PR:** `.github/workflows/livro.yml`, job `testes` (chama o `modelo-testes-livro.yml`; as regras 01 a 09 estão em `codigos-fontes/testes-de-livro/` do repositório central, junto do `gerar-capa.sh`, opcional: o modelo não o traz).
+- **Testes em cada PR:** `.github/workflows/livro.yml`, job `testes` (chama o `modelo-testes-livro.yml`; as regras 01 a 09 estão em `codigos-fontes/testes-de-livro/` do repositório central, junto do `gerar-capa.sh` e do `modelo-da-capa.svg`, que o modelo de repositório não traz).
+- **Página da coleção:** `codigos-fontes/colecao.qmd`, depois do prefácio, mostra a coleção, a saga, o volume e as sagas da coleção. Os dados vêm da seção "Coleção, saga e volume" da especificação; livro fora das sagas não tem a página.
+- **Capa:** segue a seção "Capa" do `documentacoes/livros/README.md` do repositório central: a coleção numa faixa no alto, a saga embaixo e cores próprias de cada livro, escolhidas pelo autor.
 - **Fórmulas:** saem como texto (MathML) no EPUB e pelo LaTeX no PDF; as regras estão na seção "Matemática" do [PADROES.md](PADROES.md). O CI reprova a fórmula quebrada; na máquina: `sh <clone-do-central>/codigos-fontes/testes-de-livro/conferir-formulas-do-epub.sh codigos-fontes/_book/<livro>.epub`.
 - **Conferências de texto em cada PR:** `.github/workflows/livro.yml`, entrada `conferencias` do job `testes` (os `conferir-*.sh` do central). Nascem ligadas `termos`, `aspas`, `siglas`, `versoes`, `fontes` e `referencias`; quando ligar cada uma das outras quatro está na seção "Conferências de texto" do [PADROES.md](PADROES.md).
 - **Conferências de texto na máquina:** `sh <clone-do-central>/codigos-fontes/testes-de-livro/executar-conferencias.sh . termos aspas siglas versoes fontes referencias`, na raiz do livro.

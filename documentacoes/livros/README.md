@@ -398,6 +398,23 @@ Assunto grande que não ganha livro: diz em que volume ele entra, para a sessão
 
 Nenhum por enquanto.
 
+## Capa
+
+A capa de todo volume segue o mesmo desenho, que o Daniel escolheu em 28/12/2026 (#336). As capas do C# e do .NET são anteriores e mudam pela tarefa de cada livro.
+
+| Parte | Como é |
+| --- | --- |
+| Coleção | Numa faixa colorida no alto, de ponta a ponta: a palavra "COLEÇÃO" à esquerda e o nome dela à direita |
+| Título e subtítulo | Abaixo da faixa, iguais aos dos dados da KDP |
+| Arte | No meio, própria de cada livro e ligada ao assunto dele: código, objeto, diagrama ou gravura |
+| Saga | Embaixo, acima do nome do autor |
+| Número do volume | Fica de fora até o Daniel confirmar o número daquele livro; depois, à direita do nome do autor |
+| Cores | Próprias de cada livro. O roxo é o do C# e do .NET, e não o padrão da coleção |
+
+**Escolher as cores:** a partir do assunto do livro, mostrar ao Daniel duas ou três combinações na capa inteira, também em miniatura, com uma recomendada e o motivo. Quem escolhe é ele. A faixa usa a cor de destaque, e o texto dela, a cor do fundo; o contraste entre as duas, e entre o texto e o fundo, é de pelo menos 4,5 para 1. Comparar com as capas já feitas da mesma coleção, para dois livros vizinhos não se confundirem.
+
+**Gerar:** copiar para a pasta `codigos-fontes/capa/` do livro o `gerar-capa.sh` e o `modelo-da-capa.svg`, que ficam em `codigos-fontes/testes-de-livro/`, este com o nome `modelo.svg`, e as fontes da capa do livro do C#, com as licenças. No `dados.env` do volume, `LINHA_TOPO` é o nome da coleção em maiúsculas, `SAGA` é o da saga e `VOLUME` fica com um espaço (`" "`) até o número ser confirmado. A arte vai no `codigo.svg`. Linha de título com mais de 10 letras, ou nome de saga com mais de 38, pede letra menor no `modelo.svg` do livro: sem isso, o texto passa da borda. Abrir a imagem gerada e conferir.
+
 ## Termos
 
 Os termos que aparecem em mais de um volume. O glossário de cada livro segue esta tabela e acrescenta os que são só dele. "A decidir" marca o termo que dois livros já traduzem de jeitos diferentes: quem decide é o Daniel.

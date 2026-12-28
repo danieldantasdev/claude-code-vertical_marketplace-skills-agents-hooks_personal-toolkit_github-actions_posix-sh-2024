@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 2560" width="1600" height="2560">
+<defs>
+<style>
+@font-face{font-family:"Source Serif 4";src:url(data:font/ttf;base64,@@FONTE_SERIF@@);font-weight:200 900}
+@font-face{font-family:"Inter";src:url(data:font/ttf;base64,@@FONTE_SANS@@);font-weight:100 900}
+@font-face{font-family:"JetBrains Mono";src:url(data:font/ttf;base64,@@FONTE_MONO@@);font-weight:100 800}
+.serif{font-family:"Source Serif 4",serif;font-weight:700;fill:@@TINTA@@}
+.sans{font-family:"Inter",sans-serif;fill:@@TINTA@@}
+.mono{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:52px;fill:@@TINTA@@;white-space:pre}
+.num{font-family:"JetBrains Mono",monospace;font-size:40px;fill:@@NUMERO@@;text-anchor:end}
+.dest{fill:@@DESTAQUE@@}
+.faixa{fill:@@FUNDO@@}
+.com{fill:@@COMENTARIO@@}
+.tr-dest{stroke:@@DESTAQUE@@}
+.tr-filete{stroke:@@FILETE@@}
+.realce{opacity:@@REALCE@@}
+</style>
+</defs>
+<title>@@TITULO_1@@ @@TITULO_2@@</title>
+<rect width="1600" height="2560" fill="@@FUNDO@@"/>
+<rect width="1600" height="190" fill="@@DESTAQUE@@"/>
+<text x="150" y="115" class="sans faixa" style="font-size:34px;font-weight:500;letter-spacing:5px">COLEÇÃO</text>
+<text x="1450" y="117" text-anchor="end" class="sans faixa" style="font-size:46px;font-weight:700;letter-spacing:5px">@@LINHA_TOPO@@</text>
+<text x="150" y="470" class="serif" style="font-size:270px">@@TITULO_1@@</text>
+<text x="150" y="720" class="serif" style="font-size:270px">@@TITULO_2@@</text>
+<text x="150" y="840" class="sans" style="font-size:80px;font-weight:400">@@APOIO@@</text>
+
+@@CODIGO@@
+
+<line x1="150" y1="2290" x2="1450" y2="2290" stroke="@@DESTAQUE@@" stroke-width="3"/>
+<text x="150" y="2362" class="sans dest" style="font-size:42px;font-weight:600;letter-spacing:8px">@@SAGA@@</text>
+<text x="1450" y="2470" text-anchor="end" class="sans dest" style="font-size:42px;font-weight:600;letter-spacing:8px">@@VOLUME@@</text>
+<text x="150" y="2470" class="sans" style="font-size:66px;font-weight:600;letter-spacing:6px">@@AUTOR@@</text>
+</svg>

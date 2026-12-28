@@ -12,6 +12,7 @@ book:
   author: "danieldantasdev"
   chapters:
     - index.qmd
+    - colecao.qmd
     - capitulos/01-introducao.qmd
     - referencias.qmd
 

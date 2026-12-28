@@ -33,7 +33,8 @@ O EPUB de `quarto render --to epub`, em `codigos-fontes/_book/`, sem a capa dent
 | --- | --- |
 | Título | (preencher) |
 | Subtítulo | (preencher) |
-| Série e volume | (preencher) |
+| Coleção | (preencher; não vai ao painel, que não tem campo para ela: aparece na capa e na página `codigos-fontes/colecao.qmd`) |
+| Série e volume | (preencher: a saga, que a KDP chama de série, e o número do volume, só depois do sim do autor) |
 | Autor | (preencher) |
 | Idioma | (preencher) |
 | Edição | (preencher) |

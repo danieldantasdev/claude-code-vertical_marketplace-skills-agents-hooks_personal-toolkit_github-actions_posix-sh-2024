@@ -1,0 +1,13 @@
+# A coleção deste livro {.unnumbered}
+
+- **Coleção:** (preencher)
+- **Saga:** (preencher)
+- **Volume:** (preencher)
+
+Cada livro conta a história de um assunto. Os livros de um mesmo tema formam uma saga, e as sagas próximas formam uma coleção. Cada livro pode ser lido sozinho.
+
+## As sagas da coleção {.unnumbered .unlisted}
+
+Esta é a lista planejada em (preencher o mês e o ano); nem todas as sagas já têm livro publicado.
+
+1. (preencher uma saga por linha, na ordem da lista das sagas)

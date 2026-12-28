@@ -107,6 +107,16 @@ done
 confere "$(grep -c '(preencher)' "$saida/livro/quarto/$espec" | awk '{ print ($1 > 0) }')$(grep '^É a spec do livro' "$saida/livro/quarto/$espec" | grep -c '(preencher')" 10 "livro/quarto: preenchida, a especificação não deixa marcador na instrução"
 confere "$(grep -c '^\[documentacoes/especificacoes/especificacao-do-livro.md\]' "$saida/livro/quarto/CLAUDE.md")" 1 "livro/quarto: o CLAUDE.md aponta para a especificação"
 confere "$(grep -c '^Preencher a especificação' "$raiz/codigos-fontes/plugins/base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt")" 1 "livro/quarto: a lista do que mudar pede para preencher a especificação"
+for campo in Coleção Saga Volume; do
+  confere "$(sed -n '/^## Coleção, saga e volume$/,/^## Público$/p' "$saida/livro/quarto/$espec" | grep -c "^- \*\*$campo:\*\* (preencher")" 1 "livro/quarto: a especificação tem o campo $campo"
+  confere "$(grep -c "^- \*\*$campo:\*\* (preencher)$" "$saida/livro/quarto/codigos-fontes/colecao.qmd")" 1 "livro/quarto: a página da coleção tem o campo $campo"
+done
+confere "$(grep -c '^- \*\*Número confirmado pelo autor em:\*\* ainda não (sem a data, o número não aparece' "$saida/livro/quarto/$espec")" 1 "livro/quarto: o número do volume nasce sem a confirmação do autor"
+confere "$(sed -n '/^    - index.qmd$/{n;p;}' "$saida/livro/quarto/codigos-fontes/_quarto.yml")" "    - colecao.qmd" "livro/quarto: a página da coleção vem logo depois do prefácio"
+confere "$(sh "$raiz/codigos-fontes/testes-de-livro/regra-03-capitulos.sh" "$saida/livro/quarto" codigos-fontes >/dev/null 2>&1 && echo passa || echo falha)" passa "livro/quarto: a regra 3 dos capítulos passa com a página da coleção"
+confere "$(grep -c '^## As sagas da coleção {.unnumbered .unlisted}$' "$saida/livro/quarto/codigos-fontes/colecao.qmd")" 1 "livro/quarto: a página lista as sagas da coleção"
+confere "$(grep -c '^| Coleção | (preencher; não vai ao painel' "$saida/livro/quarto/documentacoes/publicacao-kdp.md")$(grep -c '^| Série e volume | (preencher: a saga, .*só depois do sim do autor) |$' "$saida/livro/quarto/documentacoes/publicacao-kdp.md")" 11 "livro/quarto: a ficha da KDP separa a coleção da série e do volume"
+confere "$(grep -c '^Preencher a página da coleção em .*livro fora das sagas, apagá-la' "$raiz/codigos-fontes/plugins/base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt")" 1 "livro/quarto: a lista do que mudar pede a página da coleção"
 planos="sumario plano-das-figuras plano-de-lancamento"
 for plano in $planos; do
   arquivo=$saida/livro/quarto/documentacoes/$plano.md
@@ -321,7 +331,7 @@ for tipo in comum backend/dotnet frontend/node livro/quarto; do
 done
 confere "$(grep -c '\.NET' "$saida/corpo-backend-dotnet.md")" 1 "backend/dotnet: a tarefa traz o item do projeto .NET"
 confere "$(grep -c 'projeto Node' "$saida/corpo-frontend-node.md")" 1 "frontend/node: a tarefa traz o item do projeto Node"
-confere "$(grep -c '_quarto\.yml' "$saida/corpo-livro-quarto.md")" 1 "livro/quarto: a tarefa traz o item do título do livro"
+confere "$(grep -c 'Trocar o título do livro em .codigos-fontes/_quarto\.yml.' "$saida/corpo-livro-quarto.md")" 1 "livro/quarto: a tarefa traz o item do título do livro"
 confere "$(grep -cE '\.NET|projeto Node|_quarto\.yml' "$saida/corpo-comum.md" || true)" 0 "sem tipo: a tarefa não traz item de outro modelo"
 confere "$(grep -cE '\.NET|_quarto\.yml' "$saida/corpo-frontend-node.md" || true)" 0 "frontend/node: a tarefa não traz item de outro modelo"
 tail -1 "$saida/corpo-comum.md" | grep -q 'Conferir que nenhum' && ultimo=sim || ultimo=não

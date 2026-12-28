@@ -3,9 +3,18 @@
 - **Issue-mãe:** (preencher: `[#N](endereço da issue)`)
 - **Situação:** em andamento
 - **Aprovada pelo autor em:** (preencher a data)
-- **Descreve:** `codigos-fontes/index.qmd`, `codigos-fontes/capitulos/`, `codigos-fontes/apendices/`, `codigos-fontes/figuras/`, `codigos-fontes/_quarto.yml`
+- **Descreve:** `codigos-fontes/index.qmd`, `codigos-fontes/colecao.qmd`, `codigos-fontes/capitulos/`, `codigos-fontes/apendices/`, `codigos-fontes/figuras/`, `codigos-fontes/_quarto.yml`
 
 É a spec do livro: o que ele é, antes de existir capítulo. O autor a aprova antes da primeira linha de texto, e o livro que mudar muda este arquivo no mesmo PR. Cada campo marcado entre parênteses pede texto; o que não se aplica sai, com o motivo em "Decisões".
+
+## Coleção, saga e volume
+
+Os nomes são os da lista das sagas do repositório central. Livro fora das sagas: escrever "Livro fora das sagas" e apagar os campos, o `codigos-fontes/colecao.qmd` e a linha dele no `codigos-fontes/_quarto.yml`.
+
+- **Coleção:** (preencher)
+- **Saga:** (preencher)
+- **Volume:** (preencher: o tema e o número na lista)
+- **Número confirmado pelo autor em:** ainda não (sem a data, o número não aparece na capa, na página da coleção nem na KDP)
 
 ## Público
 
