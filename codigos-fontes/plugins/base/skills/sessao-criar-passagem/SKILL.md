@@ -1,6 +1,6 @@
 ---
 name: sessao-criar-passagem
-description: Escreve uma passagem de contexto, um documento curto com o que outra conversa precisa para continuar o trabalho sem reler esta (objetivo, estado, decisões, próximos passos e onde está cada coisa), guarda-a na tarefa e, com o sim do usuário, abre a sessão seguinte já com ela ou, em sessão aninhada, pede à de cima que a abra. Use ao terminar uma tarefa numa conversa que já foi resumida automaticamente, antes de trocar de conversa ou de agente, ou quando o usuário pedir uma passagem ou um resumo para continuar depois.
+description: Escreve uma passagem de contexto, um documento curto com o que outra conversa precisa para continuar o trabalho sem reler esta (objetivo, estado, decisões, próximos passos e onde está cada coisa), guarda-a na tarefa e, com o sim do usuário, abre a sessão seguinte já com ela ou, em sessão aninhada, recomeça na mesma. Use ao terminar uma tarefa numa conversa que já foi resumida automaticamente, antes de trocar de conversa ou de agente, ou quando o usuário pedir uma passagem ou um resumo para continuar depois.
 ---
 
 # Passagem de contexto
@@ -35,7 +35,7 @@ Curto, para ser lido em um minuto, sem repetir o que já está na tarefa, na spe
 1. Conferir o estado real antes de escrever: `git status`, `git log origin/main..HEAD`, testes. Escrever o que é, não o que se lembra.
 2. Escrever a passagem e mostrar ao usuário.
 3. Guardar no lugar certo e devolver o link ou o caminho.
-4. Abrir a sessão seguinte, pela seção abaixo (na sessão de livro aninhada em outra e na da coleção, "Trocar a sessão aninhada"), se o usuário já disse sim a isso; se ele só pediu a passagem, perguntar antes. Com um não, nada é criado: devolver a frase de continuação e seguir aqui.
+4. Abrir a sessão seguinte, pela seção abaixo (na sessão aninhada em outra ou que tem outras aninhadas nela, "Recomeçar na mesma sessão"), se o usuário já disse sim a isso; se ele só pediu a passagem, perguntar antes. Com um não, nada é criado: devolver a frase de continuação e seguir aqui.
 
 A frase de continuação é a que abre a próxima conversa: "Continue a tarefa #12 a partir da passagem de contexto no último comentário" ou, sem tarefa, "Continue o trabalho a partir da passagem de contexto em `<caminho do arquivo>`". Na sessão da coleção e na da saga, ela termina com "e siga a skill `sessao-organizar-saga`", porque a conversa limpa não sabe que coordena.
 
@@ -57,16 +57,14 @@ A sessão seguinte é a mesma sessão numa conversa limpa, com o mesmo nome e o 
 - Falhou ao abrir: não renomear nada, dizer o motivo e devolver a frase de continuação.
 - Fora do aplicativo (terminal, por exemplo) não há `start_session`: devolver a frase de continuação para o usuário colar numa conversa nova.
 
-## Trocar a sessão aninhada
+## Recomeçar na mesma sessão
 
-Para a sessão de livro que está dentro de outra (`nestedUnder`, em `get_session` com `self`): a do volume na da saga, a da saga na da coleção. Aberta por ela mesma, a seguinte nasceria dentro da antiga, e só o usuário consegue mudar uma sessão de lugar. Por isso quem abre a seguinte é a sessão de cima.
+Só na sessão aninhada em outra (`nestedUnder`, em `get_session` com `self`; sem o campo, `parentSessionId`, com `detached` falso) ou que tem outras aninhadas nela (as que trazem o código desta em `nestedUnder`, em `list_sessions` com `limit` 200), como as dos livros. A sessão seguinte nasceria dentro desta e sairia do lugar, e as aninhadas ficariam na antiga. Com o `/clear`, a sessão é a mesma: ficam o código, o nome, a pasta, a branch e o lugar na lista.
 
-1. **Na sessão que vai ser trocada:** com a passagem guardada, mandar à de cima, com `SendMessage`, a frase de continuação, o código desta e o das aninhadas nela, e pedir ao usuário que escreva lá "Abrir a seguinte da `<nome desta>`". Parar aí: não abrir, renomear nem arquivar nada. Na da saga, antes de tudo, conferir que não há mudança sem commit nem commit sem enviar, porque a seguinte nasce em outro worktree; havendo, dizer ao usuário e resolver primeiro.
-2. **Na sessão de cima,** só com esse pedido do usuário escrito nela: `start_session` com os mesmos campos da abertura daquele nível (skill `sessao-organizar-saga`, "Iniciar" para a saga e "Abrir a sessão" para o volume), mas com a frase de continuação no `prompt`, seguida do código desta sessão e dos códigos das ligadas. É troca, e não volume novo: não conta no limite nem repete o repositório e a lista. Conferir como na abertura, inclusive se nasceu aninhada.
-3. **Conferida a nova,** a de cima renomeia a antiga com `set_session_title` (o nome mais "(até a N)" ou "(anterior)"), avisa cada sessão aninhada na antiga, com o código da nova, e pede ao usuário que as mude para a nova, em "Aninhar em".
-4. **Arquivar a antiga** só com o sim do usuário e com nenhuma sessão aberta ainda aninhada nela, porque o aplicativo arquiva junto as que já pararam.
-
-**A da coleção** fica no topo e não tem sessão de cima: ela mesma abre a seguinte, por "Abrir a sessão seguinte", mas com `use_worktree` verdadeiro, porque a que divide o worktree com outra não se solta. Valem para ela a conferência de mudança sem commit e os dois últimos passos.
+1. **Preparar a frase de continuação** num bloco só, para copiar. Os códigos `local_...` das sessões ligadas vão no fim dela, e não no comentário da tarefa.
+2. **Pedir ao usuário** que copie a frase, digite `/clear` nesta sessão e, em seguida, cole a frase aqui mesmo. Antes de pedir, conferir que a passagem está guardada e que não há comando rodando em segundo plano.
+3. **Parar aí.** Não abrir, renomear, soltar nem arquivar sessão, e não avisar as ligadas: o código desta não muda.
+4. **Na conversa limpa,** conferir com `get_session` em `self` o nome, a pasta, o modelo, o esforço e o `nestedUnder`. Fora do lugar, dizer ao usuário, que a move em "Aninhar em".
 
 ## Regras
 

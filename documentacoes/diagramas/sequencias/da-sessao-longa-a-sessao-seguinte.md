@@ -18,13 +18,15 @@ sequenceDiagram
     alt não
         D-->>A: Não
         A->>A: Segue aqui e não oferece de novo nesta tarefa
-    else sim, sessão de livro aninhada
+    else sim, sessão aninhada ou com outras dentro
         D-->>A: Sim
-        A->>T: Mostra a passagem ao Daniel e a guarda
-        A->>L: Manda à sessão de cima a frase de continuação e os códigos
-        D->>L: Pede à sessão de cima que abra a seguinte
-        L->>N: Abre aninhada nela, confere e renomeia a antiga
-        N->>T: Lê a passagem e começa pelos próximos passos
+        A->>A: Confere o estado real no git e nos testes
+        A->>D: Mostra a passagem de contexto
+        A->>T: Guarda a passagem num comentário
+        A->>D: Entrega a frase de continuação e pede o /clear
+        D->>A: Limpa a conversa e cola a frase, na mesma sessão
+        A->>A: Confere o nome, a pasta e o lugar na lista
+        A->>T: Lê a passagem e começa pelos próximos passos
     else sim, demais sessões
         D-->>A: Sim
         A->>A: Confere o estado real no git e nos testes
@@ -40,4 +42,4 @@ sequenceDiagram
     end
 ```
 
-**Legenda:** a passagem é guardada antes de a sessão seguinte abrir, porque é por ela que a seguinte começa. N, no nome da antiga, é o número da última tarefa em que se trabalhou nela. Sessões ligadas são as que devolvem o andamento à antiga e a que recebe o dela, como, para a sessão da saga, as dos volumes e a da coleção. Sessão aninhada é a que está dentro de outra na lista do aplicativo: a do volume na da saga, e a da saga na da coleção. A de cima é uma das ligadas, e é ela quem abre a seguinte, para que nasça no mesmo lugar; as que estavam dentro da antiga, o Daniel muda para a nova. A antiga só é arquivada com o sim do Daniel. Fora do aplicativo não há como abrir a sessão: a antiga devolve a frase para o Daniel colar.
+**Legenda:** a passagem é guardada antes de a sessão seguinte abrir, porque é por ela que a seguinte começa. N, no nome da antiga, é o número da última tarefa em que se trabalhou nela. Sessões ligadas são as que devolvem o andamento à antiga e a que recebe o dela, como, para a sessão da saga, as dos volumes e a da coleção. Sessão aninhada é a que está dentro de outra na lista do aplicativo, como a do volume na da saga e a da saga na da coleção. Ela e a que tem outras dentro recomeçam na mesma sessão, que mantém o código e o lugar; por isso as ligadas não são avisadas. A antiga só é arquivada com o sim do Daniel. Fora do aplicativo não há como abrir a sessão: a antiga devolve a frase para o Daniel colar.
