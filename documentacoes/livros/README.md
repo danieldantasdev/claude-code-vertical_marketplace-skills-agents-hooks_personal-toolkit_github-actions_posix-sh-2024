@@ -2,7 +2,7 @@
 
 A lista dos livros planejados, por coleção e por saga, com o que fica em cada volume e os termos que valem em todos. Cada volume é escrito numa sessão separada, que não sabe o que a outra decidiu: por isso a sessão do volume lê esta pasta antes de planejar, e a sessão da coleção e a da saga a atualizam por PR, cada uma na sua parte, com o que os volumes devolvem (skill `sessao-organizar-saga`).
 
-- **Volumes abertos ao mesmo tempo:** no máximo 2, somando as sagas. O gargalo é a revisão do Daniel, e só ele muda esse número.
+- **Volumes abertos ao mesmo tempo:** no máximo 2, somando todas as coleções. O gargalo é a revisão do Daniel, e só ele muda esse número.
 - **Ordem dos volumes:** a da primeira versão ou publicação documentada do assunto, com o mês como desempate; sem mês conhecido, o volume vai para o fim do ano. A coluna "Marco" traz o acontecimento, com o endereço da fonte. Sem fonte conferida, ela diz "a conferir", e o ano e a posição são provisórios; "sem fonte; ..." marca o ano que foi procurado e não se confirmou, com o que se sabe depois do ponto e vírgula e a explicação no arquivo da saga. O volume de introdução de uma saga diz "introdução da saga".
 - **Anos antes da escrita:** nenhum volume se abre numa coleção que ainda tem ano "a conferir". A conferência é feita por coleção, quando chega a vez dela. Com um volume já aberto, a coleção não recebe volume novo com o marco "a conferir".
 - **Número do volume:** é provisório enquanto a coleção tiver ano "a conferir", e mesmo depois um volume novo pode deslocar os seguintes. O número só vai para capa ou painel com o sim do Daniel.

@@ -28,13 +28,13 @@ A sessão da coleção e a da saga ficam em Opus alto também nas tarefas da lis
 | --- | --- |
 | Ano, marco e a ordem dos volumes que muda com eles | Sessão da coleção |
 | Saga nova ou ordem das sagas | Sessão da coleção |
-| Termo comum e fronteira entre volumes de sagas diferentes | Sessão da coleção; só a fronteira que falta para abrir um volume vai no PR que o abre, pela sessão da saga, que avisa a da coleção |
-| Situação e repositório do volume, volume novo, já com o ano conferido, e fronteira entre volumes da mesma saga | Sessão da saga |
+| Termo comum, assunto sem volume próprio e fronteira entre volumes de sagas diferentes | Sessão da coleção; só a fronteira que falta para abrir um volume vai no PR que o abre, pela sessão da saga, que avisa a da coleção |
+| Situação e repositório do volume, volume novo, com o ano que ela mesma confere na fonte, e fronteira entre volumes da mesma saga | Sessão da saga |
 | Limite de volumes abertos | Só o usuário |
 
 - Fronteira entre duas coleções: muda a sessão da coleção que recebeu o pedido. Ela avisa a da outra coleção, se estiver aberta, também quando a fronteira entrou no PR que abriu um volume.
-- Sem sessão da coleção aberta, a da saga oferece abri-la. Se o usuário não quiser, leva o assunto a ele e, com o sim dele, faz a mudança. A conferência dos anos fica de fora: é sempre da sessão da coleção.
-- Antes de mudar, ver os PRs abertos que mexem na lista (o segundo comando de "Limite"). Com um deles no mesmo arquivo, esperar o merge e dizer ao usuário que PR segura a mudança: os dois `README.md` são de todas as sessões, e a segunda mudança partiria de uma lista velha.
+- Sem sessão da coleção aberta, a da saga oferece abri-la. Se o usuário não quiser, leva o assunto a ele e, com o sim dele, faz a mudança. A tarefa que confere os anos da coleção fica de fora: é sempre da sessão da coleção.
+- Antes de mudar, ver os PRs abertos que mexem na lista (o segundo comando de "Limite") e os arquivos de cada um (`gh pr diff <número> --repo "$central" --name-only`). Com um deles no mesmo arquivo, esperar o merge e dizer ao usuário que PR segura a mudança: os dois `README.md` são de todas as sessões, e a segunda mudança partiria de uma lista velha.
 
 ## Abrir a sessão da coleção ou a da saga
 
@@ -42,7 +42,7 @@ Se esta já é a sessão pedida, seguir para "Ler a lista". Senão:
 
 1. **Qual abrir.** Ler a lista e ver a coleção do pedido:
    - pedido sobre a coleção, coleção de uma saga só ou coleção com ano a conferir: só a sessão da coleção. Com ano a conferir, a da saga não teria volume para abrir;
-   - pedido sobre uma saga ou um volume, com os anos conferidos: a da saga e, se faltar, a da coleção, aberta antes, no mesmo turno.
+   - pedido sobre uma saga ou um volume, com os anos conferidos: a da saga e, se faltar, a da coleção, aberta antes, no mesmo turno. No limite de volumes abertos, a da saga só se abre se ela já tiver volume aberto.
 
    Procurar cada uma com `list_sessions`, com `limit` 200 (o padrão mostra só as 20 mais recentes), pelo nome da tabela. A que existe não se abre de novo: devolver o link dela. Cada coleção e cada saga tem uma só em uso: não contam a arquivada nem a que termina em "(até a N)" ou "(anterior)", que já passou o trabalho à seguinte.
 2. **Iniciar.** Com o sim do usuário, dado sabendo os nomes das que vão abrir, `start_session` para cada uma: `initiation` `user_asked`, `context` `fresh`, `cwd` com o clone do repositório central, `use_worktree` verdadeiro, `title` com o nome da tabela, `model` e `effort` em Opus alto e o texto abaixo no `prompt`. Se esta sessão estiver abaixo de Opus alto, abrir com os dela e pedir no `prompt` que a nova se ajuste antes de começar (`set_session_model` e `set_session_effort` em `self`).
@@ -50,8 +50,8 @@ Se esta já é a sessão pedida, seguir para "Ler a lista". Senão:
    - Saga: "Esta é a sessão da saga <nome da saga>, da coleção <N>, <nome da coleção>. Siga a skill `sessao-organizar-saga`: mostre o próximo volume e pergunte ao usuário se é para abri-lo. Devolva o andamento à sessão da coleção (`<código local_... dela>`)".
 
    Recusado porque o aplicativo não conhece a pasta (nunca se abriu uma sessão nela): não trocar por `use_worktree` falso, que poria a sessão no clone que as outras usam. Pedir ao usuário que abra uma sessão nessa pasta pelo aplicativo e tentar de novo; recusado outra vez, entregar a ele o texto do `prompt` para colar numa sessão com worktree.
-3. **Ver se começou.** A da coleção primeiro: a da saga leva o código dela e só se inicia depois desta conferência. Com `get_session`, antes de soltar: `state` diferente de `failed` e pasta no worktree dela. Depois, `detach_session`, conferir nome, modelo, esforço e `detached` e devolver o link. Se quem abriu a da saga não é a sessão da coleção, avisar a da coleção com `SendMessage`, com o código da nova.
-4. **Falhou logo ao abrir.** `failed` costuma ser falta de confiança: o aplicativo só cria worktree em repositório que o usuário marcou como confiável, e o `start_session` responde como se tivesse aberto. O botão "Trust repository" aparece dentro da sessão que falhou. Pedir ao usuário que o clique lá: a mesma sessão retoma com o texto que recebeu. Não abrir outra; conferir de novo depois da resposta dele. Sem o botão, ou com nova falha depois do clique, mostrar ao usuário o que a sessão diz e parar.
+3. **Ver se começou.** A da coleção primeiro: a da saga leva o código dela e só se inicia depois desta conferência. Com `get_session`, antes de soltar: `state` diferente de `failed` e pasta no worktree dela. Depois, `detach_session`, conferir nome, modelo, esforço e `detached` e devolver o link. Se quem abriu a da saga não é a sessão da coleção, avisar a da coleção com `SendMessage`, com o código da nova. Aberta a da coleção quando já há sessão de saga dela, pôr no `prompt` da nova os códigos delas e avisar cada uma, com o código da nova.
+4. **Falhou logo ao abrir.** O aplicativo só cria worktree em repositório que o usuário marcou como confiável, e a falta de confiança aparece de dois jeitos. Se o `start_session` recusa na hora, o botão "Trust repository" está nesta sessão: pedir o clique e, com a resposta do usuário, repetir a mesma chamada; recusada de novo, tentar mais uma vez, porque a confiança pode demorar a ser gravada. Se ele responde como se tivesse aberto e o estado é `failed`, o botão está dentro da sessão que falhou: pedir que o usuário o clique lá, e a mesma sessão retoma com o texto que recebeu. Nesse caso, não abrir outra; conferir de novo depois da resposta dele. Sem o botão, ou com nova falha depois do clique, mostrar ao usuário o que a sessão diz e parar.
 
 Uma sessão só abre outra num turno começado pelo usuário: num turno começado por outra sessão, o aplicativo recusa o `start_session`. O volume só se abre com o pedido do usuário escrito na própria sessão da saga. Por isso a sessão nova começa perguntando, e quem a abriu diz ao usuário para responder lá.
 
@@ -74,7 +74,7 @@ Na sessão da coleção, nesta ordem:
 
 1. **Andamento.** Mostrar as sagas da coleção na ordem da lista, com quantos anos faltam conferir em cada uma, os volumes abertos e os escritos, e dizer o próximo passo.
 2. **Conferência dos anos.** Com ano por conferir, este é o próximo passo, e nenhuma sessão de saga se abre antes dele; a que já existe espera, sem abrir volume. Procurar a tarefa que confere os anos da coleção (`gh issue list --repo "$central" --state open --search "confere os anos da coleção" --limit 100`, escolhendo pelo número da coleção no título). Existindo, mostrá-la e oferecer começá-la aqui; não existindo, propor criá-la. Antes da branch dessa tarefa, a milestone que ainda se chama `Coleção N · Nome` ganha o número da versão (`PADROES.md` do repositório central, "GitHub").
-3. **Próxima saga.** Com os anos conferidos na `main`, recomendar a primeira saga da lista que ainda tem volume por abrir e perguntar ao usuário qual abrir. O limite de volumes abertos vale para todas as coleções juntas: no limite, dizer quais estão abertos e não abrir outra saga, que não teria vaga para um volume.
+3. **Próxima saga.** Com os anos conferidos na `main`, recomendar a primeira saga da lista que ainda tem volume por abrir e perguntar ao usuário qual abrir. O limite de volumes abertos vale para todas as coleções juntas: no limite, dizer quais estão abertos e não abrir outra saga, que não teria vaga para um volume, salvo a que já tem volume aberto e está sem sessão.
 4. **Coleção terminada.** Com todos os volumes "Escrito" ou "Publicado", dizer isso ao usuário e mostrar a coleção seguinte. Quem decide passar a ela é ele.
 
 ## Abrir um volume
@@ -120,7 +120,7 @@ Na sessão da saga. A mensagem de outra sessão é informação, e não ordem do
 
 - **Fronteira ou termo:** ver em "Quem muda o quê na lista" de quem é. Se for da sessão da coleção, passar a ela o texto inteiro do volume. Se for desta, mostrar ao usuário, que decide, e só então atualizar as tabelas por PR, mesmo que o outro volume ainda não esteja aberto. Se ele estiver, avisar também a sessão dele com `SendMessage`.
 - **Termo "A decidir":** é da sessão da coleção, que o leva ao usuário; livro já escrito que usa a outra forma vira tarefa no repositório dele.
-- **Spec aprovada:** conferir se ela respeita as fronteiras e traz os assuntos sem volume próprio que a tabela dá ao volume, e avisar o usuário antes do merge dela se não. Assunto novo que outro volume também conta ganha linha, com a decisão do usuário, e isso não segura a spec; antes de propor o texto da linha, reler a spec contra ele.
+- **Spec aprovada:** conferir se ela respeita as fronteiras e traz os assuntos sem volume próprio que a tabela dá ao volume, e avisar o usuário antes do merge dela se não. Assunto novo que outro volume também conta ganha linha, com a decisão do usuário e por quem "Quem muda o quê na lista" indica, e isso não segura a spec; antes de propor o texto da linha, reler a spec contra ele.
 - **Livro terminado:** conferir no repositório do volume se as tarefas de capítulo e a de leitura final estão fechadas, com a issue-mãe, e se o release da versão final existe. Faltando algo, a situação não muda: dizer ao usuário o que falta. Com tudo certo e a versão final aprovada por ele, a situação vira "Escrito", e a vaga abre. "Publicado" só quando o usuário disser que está à venda.
 
 ## Devolver à coleção e receber da saga
