@@ -2,7 +2,7 @@
 
 - **Issue-mãe:** [#237](https://github.com/danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024/issues/237)
 - **Situação:** em vigor
-- **Descreve:** `documentacoes/sagas/`, `codigos-fontes/plugins/base/skills/sessao-organizar-saga/`, `codigos-fontes/plugins/base/skills/livro-planejar-volume/`, `codigos-fontes/plugins/base/skills/livro-escrever-matematica/`, `codigos-fontes/plugins/base/agents/pesquisador-de-fontes.md`, `codigos-fontes/plugins/base/agents/verificador-de-fatos.md`, `codigos-fontes/plugins/base/agents/verificador-de-matematica.md`, `codigos-fontes/plugins/base/agents/revisor-do-livro-inteiro.md`, `codigos-fontes/plugins/base/modelos/livro/quarto/`
+- **Descreve:** `documentacoes/livros/`, `codigos-fontes/plugins/base/skills/sessao-organizar-saga/`, `codigos-fontes/plugins/base/skills/livro-planejar-volume/`, `codigos-fontes/plugins/base/skills/livro-escrever-matematica/`, `codigos-fontes/plugins/base/agents/pesquisador-de-fontes.md`, `codigos-fontes/plugins/base/agents/verificador-de-fatos.md`, `codigos-fontes/plugins/base/agents/verificador-de-matematica.md`, `codigos-fontes/plugins/base/agents/revisor-do-livro-inteiro.md`, `codigos-fontes/plugins/base/modelos/livro/quarto/`
 
 O desenho está no diagrama [produção de livros por dentro](../diagramas/conteineres/producao-de-livros.md), e a decisão, no [ADR014](../registros-de-decisao-de-arquitetura/ADR014-producao-de-livros-por-saga.md).
 
@@ -36,8 +36,8 @@ O plugin `base` passa a trazer o caminho de um livro, do tema ao EPUB: spec do l
 - Tarefas de capítulo são `execução: com humano`, para não irem ao `implementador`, que não conhece a conversa do volume.
 - A matemática tem três partes: o formato e as regras no modelo de livro, o roteiro de escrita na skill e a conferência no agente. A fórmula sai como texto, e todo conceito se escreve em duas leituras (ADR016). O roteiro tem oito passos, da pergunta ao exercício com resolução, e diz que figura serve a cada caso e quando ela engana.
 - O modelo de linguagem definido numa skill só vale quando o usuário a chama pelo nome; quando o próprio Claude a chama, muda só o esforço de raciocínio. Os dois duram um turno: no seguinte, voltam os da sessão (documentação do Claude Code e teste na versão 2.1.352, dezembro de 2026). Por isso, quem garante o modelo de linguagem é a sugestão da tarefa, que a `git-criar-branch` aplica.
-- A lista tem três níveis: coleção › saga › volume. O volume pode entrar com o marco "a conferir", mas nenhum se abre numa coleção que ainda tem um assim: a sessão da saga para antes de escolher, e o `conferir-sagas.sh` acusa. A conferência dos anos é uma tarefa por coleção. "Sem fonte" é o ano procurado e não confirmado, e não impede.
-- A lista das sagas, com as coleções, o marco de cada volume, as fronteiras, os assuntos sem volume próprio e os termos comuns, fica em `documentacoes/sagas/` do repositório central, e no máximo 2 volumes ficam abertos ao mesmo tempo.
+- A lista tem três níveis: coleção › saga › volume. O plano aprovado em 27/12/2026 tem 19 coleções, e a escrita segue a ordem delas. O volume pode entrar com o marco "a conferir", mas nenhum se abre numa coleção que ainda tem um assim: a sessão da saga para antes de escolher, e o `conferir-sagas.sh` acusa. A conferência dos anos é uma tarefa por coleção. "Sem fonte" é o ano procurado e não confirmado, e não impede.
+- A lista das sagas, com as coleções, o marco de cada volume, as fronteiras, os assuntos sem volume próprio e os termos comuns, fica em `documentacoes/livros/` do repositório central, com uma pasta por coleção e um arquivo por saga, e no máximo 2 volumes ficam abertos ao mesmo tempo.
 - As regras gerais dos livros do C# e do .NET vão para o modelo de livro.
 - O autor aprova em dois pontos: a spec do livro e a versão final.
 - A arquitetura é desenhada e aprovada antes da implementação.

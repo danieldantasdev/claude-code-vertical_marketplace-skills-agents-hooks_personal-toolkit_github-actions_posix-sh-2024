@@ -693,23 +693,30 @@ faltou=""
 case "$regra" in *'já foi resumida automaticamente'*'só com o sim do Daniel'*'não oferecer de novo na mesma tarefa'*) ;; *) faltou="$faltou (CLAUDE.md global: quando oferecer)" ;; esac
 if [ -z "$faltou" ]; then ok "a passagem abre a sessão seguinte só com o sim do usuário"; else falha "passagem de contexto:$faltou"; fi
 
-# 47. A lista das sagas é coerente (conferir-sagas.sh, com teste próprio), e a sessao-organizar-saga diz como ler a lista, abrir e devolver. A regra dos anos a conferir e a das milestones de coleção estão escritas por inteiro.
+# 47. A lista das sagas é coerente (conferir-sagas.sh, com teste próprio), e a sessao-organizar-saga diz como ler a lista, abrir e devolver. A regra dos anos a conferir, a das milestones de coleção, a do número do volume, a da ordem das coleções, a das fronteiras e a abertura de cada arquivo de saga estão escritas por inteiro.
 faltou=""
 defeitos=$(sh codigos-fontes/workflows/conferir-sagas.sh . 2>&1) || faltou="$faltou (lista: $defeitos)"
 [ -f testes/unitarios/testar-conferir-sagas.sh ] || faltou="$faltou (teste do conferir-sagas.sh)"
 # shellcheck disable=SC2016 # crases do Markdown e variável do comando documentado
 {
-  exige sessao-organizar-saga '^## Ler a lista' '^## Abrir um volume' 'gh api "repos/$central/contents/documentacoes/sagas/README.md"'
+  exige sessao-organizar-saga '^## Ler a lista' '^## Abrir um volume' 'gh api "repos/$central/contents/documentacoes/livros/README.md"'
   exige sessao-organizar-saga '^## Ler a lista' '^## Abrir um volume' 'não abrir volume sem conhecer as fronteiras'
   exige sessao-organizar-saga '^[0-9]*\. \*\*Limite' '^[0-9]*\. ' 'No limite, dizer quais estão abertos e parar: só o usuário o aumenta'
   exige sessao-organizar-saga '^## Ler a lista' '^## Abrir um volume' 'as coleções, a coleção de cada saga'
+  exige sessao-organizar-saga '^## Ler a lista' '^## Abrir um volume' 'o caminho de cada arquivo, a partir de `documentacoes/livros/`, que se lê do mesmo jeito. Cada coleção tem uma pasta em `colecoes/`, com um `README.md`, que diz quantos anos faltam conferir em cada saga, e um arquivo por saga.'
+  exige sessao-organizar-saga '^[0-9]*\. \*\*Limite' '^[0-9]*\. ' 'O primeiro comando roda no clone do repositório central e mostra os volumes abertos na `main` (saída 1, sem nenhuma linha, quer dizer nenhum); o segundo, os PRs abertos que mexem na lista:'
+  exige sessao-organizar-saga '^[0-9]*\. \*\*Limite' '^[0-9]*\. ' "git fetch -q origin main && git grep -E '^\| [0-9]+ \|.*\| Aberto \|' origin/main -- documentacoes/livros/colecoes"
+  exige sessao-organizar-saga '^[0-9]*\. \*\*Limite' '^[0-9]*\. ' 'startswith("documentacoes/livros/")'
+  exige sessao-organizar-saga '^[0-9]*\. \*\*Escolher' '^[0-9]*\. ' 'as contagens dos dois `README.md`, o geral e o da coleção, e as fronteiras mudam junto'
+  exige sessao-organizar-saga '^## Texto de abertura' '^## Receber' 'contents/documentacoes/livros/README.md" -H "Accept: application/vnd.github.raw", e do mesmo jeito o arquivo desta saga, <caminho completo, a partir de documentacoes/>.'
   exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'Nenhum volume se abre numa coleção que tem ano por conferir, porque a ordem dos volumes ainda pode mudar.'
-  exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'Ver na tabela de sagas do `README.md` a coleção desta saga e ler o arquivo de todas as sagas dela: basta um volume com o marco "a conferir", em qualquer uma, para parar aqui.'
+  exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'Ver no `README.md` geral a coleção desta saga e ler o README da coleção: basta uma saga com a coluna "Anos a conferir" acima de zero, mesmo que não seja esta, para parar aqui.'
   exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'Dizer ao usuário quantos faltam em cada saga e procurar a tarefa que confere os anos da coleção (`gh issue list --repo "$central" --state open --search "confere os anos da coleção" --limit 100`, escolhendo pelo número da coleção no título).'
   exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'Existindo, mostrá-la e oferecer começá-la; não existindo, propor criá-la.'
   exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'Antes da branch dessa tarefa, a milestone que ainda se chama `Coleção N · Nome` ganha o número da versão (`PADROES.md` do repositório central, "GitHub").'
   exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'Com a conferência na `main`, o usuário pede o volume de novo.'
   exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'O marco "sem fonte", explicado no arquivo da saga, não impede.'
+  exige livro-planejar-volume '^[0-9]*\. \*\*Saga' '^[0-9]*\. ' 'o `README.md` geral e o arquivo da saga.'
   exige sessao-organizar-saga '^## Texto de abertura' '^## Receber' 'da coleção "<nome da coleção>"'
   exige sessao-organizar-saga '^## Abrir a sessão da saga' '^## Ler a lista' 'Com o sim do usuário, `start_session`'
   exige sessao-organizar-saga '^## Abrir a sessão da saga' '^## Ler a lista' '`use_worktree` verdadeiro'
@@ -747,13 +754,28 @@ exige_em() { # arquivo, começo e fim do trecho e a frase que ele precisa ter
   exige_em PADROES.md '^## GitHub' '^## Skills' 'Quando a coleção começa, e antes da branch da primeira tarefa dela, o nome passa a `vX.Y.Z · Coleção N · Nome`, com o número tirado da última tag.'
   exige_em PADROES.md '^## GitHub' '^## Skills' 'Esquecido o número, o `changelog-versao` recusa fechar a versão.'
   exige_em PADROES.md '^## GitHub' '^## Skills' 'Ele vê se há milestone, e não como ela se chama.'
-  exige_em documentacoes/sagas/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'A coluna "Marco" traz o acontecimento, com o endereço da fonte.'
-  exige_em documentacoes/sagas/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'Sem fonte conferida, ela diz "a conferir", e o ano e a posição são provisórios; "sem fonte; ..." marca o ano que foi procurado e não se confirmou, com o que se sabe depois do ponto e vírgula e a explicação no arquivo da saga.'
-  exige_em documentacoes/sagas/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'O volume de introdução de uma saga diz "introdução da saga".'
-  exige_em documentacoes/sagas/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'nenhum volume se abre numa coleção que ainda tem ano "a conferir".'
-  exige_em documentacoes/sagas/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'A conferência é feita por coleção, quando chega a vez dela.'
-  exige_em documentacoes/sagas/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'Com um volume já aberto, a coleção não recebe volume novo com o marco "a conferir".'
+  exige_em documentacoes/livros/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'A coluna "Marco" traz o acontecimento, com o endereço da fonte.'
+  exige_em documentacoes/livros/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'Sem fonte conferida, ela diz "a conferir", e o ano e a posição são provisórios; "sem fonte; ..." marca o ano que foi procurado e não se confirmou, com o que se sabe depois do ponto e vírgula e a explicação no arquivo da saga.'
+  exige_em documentacoes/livros/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'O volume de introdução de uma saga diz "introdução da saga".'
+  exige_em documentacoes/livros/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'nenhum volume se abre numa coleção que ainda tem ano "a conferir".'
+  exige_em documentacoes/livros/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'A conferência é feita por coleção, quando chega a vez dela.'
+  exige_em documentacoes/livros/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'Com um volume já aberto, a coleção não recebe volume novo com o marco "a conferir".'
+  exige_em documentacoes/livros/README.md '^- \*\*Número do volume' '^## Coleções' 'é provisório enquanto a coleção tiver ano "a conferir", e mesmo depois um volume novo pode deslocar os seguintes.'
+  exige_em documentacoes/livros/README.md '^- \*\*Número do volume' '^## Coleções' 'O número só vai para capa ou painel com o sim do Daniel.'
+  exige_em documentacoes/especificacoes/producao-de-livros-em-escala.md '^- A lista tem três níveis' '^- A lista das sagas' 'O plano aprovado em 27/12/2026 tem 19 coleções, e a escrita segue a ordem delas.'
+  exige_em documentacoes/livros/README.md '^## Fronteiras' '^| Assunto' 'O volume da saga 1 conta a ideia e como ela nasceu; a saga do assunto conta cada caso. Volume novo sobre assunto que já está numa fronteira pede reler a divisão da linha, e não só o número.'
+  exige_em documentacoes/livros/README.md '^## Coleções' '^<details>' 'A coleção reúne as sagas de um mesmo assunto: coleção › saga › volume. O plano, com 19 coleções, foi aprovado pelo Daniel em 27/12/2026.'
+  exige_em documentacoes/registros-de-decisao-de-arquitetura/ADR014-producao-de-livros-por-saga.md '^No mesmo dia, o Daniel aprovou' '^Isso troca' 'Produtos e assuntos diferentes ficam em volumes separados, mesmo quando são próximos.'
+  exige_em documentacoes/livros/colecoes/04-o-sistema-e-as-linguagens/historias-das-linguagens-de-programacao.md '^A ordem segue' '^Exceções' 'O volume 1 é a introdução da saga e fica fora da cronologia.'
+  for arquivo in dos-frameworks-de-interface dos-frameworks-de-servidor dos-frameworks-de-navegador; do
+    exige_em "documentacoes/livros/colecoes/09-os-frameworks/historias-$arquivo.md" '^A ordem segue' '^| Volume' 'Quando houve prévia ou uso interno antes, vale o que chegou ao público.'
+  done
 }
+for arquivo in documentacoes/livros/colecoes/*/historias-*.md; do
+  for frase in 'A ordem segue a primeira versão ou publicação documentada do assunto, com o mês como desempate.' 'A coluna "Marco" diz o que o ano representa e onde ele foi conferido; com "a conferir", o ano e a posição são provisórios.'; do
+    grep -qF -- "$frase" "$arquivo" || faltou="$faltou ($arquivo: $frase)"
+  done
+done
 if [ -z "$faltou" ]; then ok "a lista das sagas é coerente e a sessao-organizar-saga diz como usá-la"; else falha "sagas:$faltou"; fi
 
 # 48. O PADROES.md do modelo livro/quarto traz as regras gerais dos livros já feitos, com regra e conferência em toda linha, sem citar nada de um livro só, e diz a situação de cada conferência de texto

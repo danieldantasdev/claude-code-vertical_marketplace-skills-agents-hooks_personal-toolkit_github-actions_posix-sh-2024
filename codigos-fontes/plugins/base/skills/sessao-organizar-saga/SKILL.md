@@ -5,7 +5,7 @@ description: Coordena uma saga de livros numa sessão própria - mostra o que es
 
 # Organizar a saga e os seus volumes
 
-Uma sessão por saga coordena; uma sessão por volume escreve (ADR014 do repositório central). O que uma precisa saber da outra fica em arquivo, e não na conversa: a pasta `documentacoes/sagas/` do repositório central guarda a lista dos volumes, as fronteiras entre eles e os termos comuns. A lista tem três níveis: a coleção reúne sagas do mesmo assunto, a saga reúne volumes, e cada volume é um livro.
+Uma sessão por saga coordena; uma sessão por volume escreve (ADR014 do repositório central). O que uma precisa saber da outra fica em arquivo, e não na conversa: a pasta `documentacoes/livros/` do repositório central guarda a lista dos volumes, as fronteiras entre eles e os termos comuns. A lista tem três níveis: a coleção reúne sagas do mesmo assunto, a saga reúne volumes, e cada volume é um livro.
 
 ## Papel de cada sessão
 
@@ -39,21 +39,22 @@ Sempre da `main` no GitHub, que é a versão que vale, e não de memória nem de
 
 ```sh
 central=danieldantasdev/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024
-gh api "repos/$central/contents/documentacoes/sagas/README.md" -H "Accept: application/vnd.github.raw"
+gh api "repos/$central/contents/documentacoes/livros/README.md" -H "Accept: application/vnd.github.raw"
 ```
 
-O `README.md` traz as coleções, a coleção de cada saga, o limite de volumes abertos, as fronteiras, os assuntos sem volume próprio, os termos e o nome do arquivo de cada saga, que se lê do mesmo jeito. Sem conseguir ler, parar e avisar: não abrir volume sem conhecer as fronteiras.
+O `README.md` traz as coleções, a coleção de cada saga, o limite de volumes abertos, as fronteiras, os assuntos sem volume próprio, os termos e o caminho de cada arquivo, a partir de `documentacoes/livros/`, que se lê do mesmo jeito. Cada coleção tem uma pasta em `colecoes/`, com um `README.md`, que diz quantos anos faltam conferir em cada saga, e um arquivo por saga. Sem conseguir ler, parar e avisar: não abrir volume sem conhecer as fronteiras.
 
 ## Abrir um volume
 
 1. **Preparo.** Conferir se a skill `livro-planejar-volume` está entre as disponíveis. Sem ela, parar aqui e dizer ao usuário: o repositório ficaria criado, e uma vaga ocupada, sem ninguém para planejar o livro.
-2. **Limite.** Contar os volumes com a situação "Aberto" em todas as sagas, mais os que um PR ainda não mesclado abre. PRs abertos que mexem na lista:
+2. **Limite.** Contar os volumes com a situação "Aberto" em todas as sagas, mais os que um PR ainda não mesclado abre. O primeiro comando roda no clone do repositório central e mostra os volumes abertos na `main` (saída 1, sem nenhuma linha, quer dizer nenhum); o segundo, os PRs abertos que mexem na lista:
    ```sh
-   gh pr list --repo "$central" --state open --limit 100 --json number,title,files --jq '.[] | select(any(.files[]; .path | startswith("documentacoes/sagas/"))) | "\(.number) \(.title)"'
+   git fetch -q origin main && git grep -E '^\| [0-9]+ \|.*\| Aberto \|' origin/main -- documentacoes/livros/colecoes
+   gh pr list --repo "$central" --state open --limit 100 --json number,title,files --jq '.[] | select(any(.files[]; .path | startswith("documentacoes/livros/"))) | "\(.number) \(.title)"'
    ```
    Em cada um, `gh pr diff <número> --repo "$central" | grep -E '^\+\| [0-9]+ \|.*\| Aberto \|'` mostra os volumes que ele abre. No limite, dizer quais estão abertos e parar: só o usuário o aumenta.
-3. **Anos da coleção.** Nenhum volume se abre numa coleção que tem ano por conferir, porque a ordem dos volumes ainda pode mudar. Ver na tabela de sagas do `README.md` a coleção desta saga e ler o arquivo de todas as sagas dela: basta um volume com o marco "a conferir", em qualquer uma, para parar aqui. Dizer ao usuário quantos faltam em cada saga e procurar a tarefa que confere os anos da coleção (`gh issue list --repo "$central" --state open --search "confere os anos da coleção" --limit 100`, escolhendo pelo número da coleção no título). Existindo, mostrá-la e oferecer começá-la; não existindo, propor criá-la. Antes da branch dessa tarefa, a milestone que ainda se chama `Coleção N · Nome` ganha o número da versão (`PADROES.md` do repositório central, "GitHub"). Com a conferência na `main`, o usuário pede o volume de novo. O marco "sem fonte", explicado no arquivo da saga, não impede.
-4. **Escolher.** Mostrar os próximos da lista, com uma recomendação e o motivo. Quem escolhe é o usuário, nesta sessão: o sim repassado por outra não vale. O sim para o volume cobre a tarefa, o commit e o PR da lista; o repositório e o merge têm confirmação própria. Tema fora da lista entra nela primeiro, com o marco conferido na fonte, a posição e as fronteiras; os volumes seguintes mudam de número, e a contagem e as fronteiras do `README.md` mudam junto (`conferir-sagas.sh` acusa a que ficar para trás).
+3. **Anos da coleção.** Nenhum volume se abre numa coleção que tem ano por conferir, porque a ordem dos volumes ainda pode mudar. Ver no `README.md` geral a coleção desta saga e ler o README da coleção: basta uma saga com a coluna "Anos a conferir" acima de zero, mesmo que não seja esta, para parar aqui. Dizer ao usuário quantos faltam em cada saga e procurar a tarefa que confere os anos da coleção (`gh issue list --repo "$central" --state open --search "confere os anos da coleção" --limit 100`, escolhendo pelo número da coleção no título). Existindo, mostrá-la e oferecer começá-la; não existindo, propor criá-la. Antes da branch dessa tarefa, a milestone que ainda se chama `Coleção N · Nome` ganha o número da versão (`PADROES.md` do repositório central, "GitHub"). Com a conferência na `main`, o usuário pede o volume de novo. O marco "sem fonte", explicado no arquivo da saga, não impede.
+4. **Escolher.** Mostrar os próximos da lista, com uma recomendação e o motivo. Quem escolhe é o usuário, nesta sessão: o sim repassado por outra não vale. O sim para o volume cobre a tarefa, o commit e o PR da lista; o repositório e o merge têm confirmação própria. Tema fora da lista entra nela primeiro, com o marco conferido na fonte, a posição e as fronteiras; os volumes seguintes mudam de número, e as contagens dos dois `README.md`, o geral e o da coleção, e as fronteiras mudam junto (`conferir-sagas.sh` acusa a que ficar para trás).
 5. **Fronteiras.** Procurar os volumes vizinhos que tratam do mesmo assunto, em qualquer saga. Disputa sem linha na tabela, ou duas linhas que se contradizem, é decidida com o usuário agora. Sem linha e sem disputa, o texto de abertura diz "nenhuma linha da tabela cita este volume" e nomeia os volumes vizinhos pelo tema.
 6. **Repositório.** Criar com a skill `github-criar-repositorio`, tipo `livro/quarto`, com a confirmação que ela pede e com `--destino` no caminho completo de uma pasta nova ao lado dos outros repositórios. Sem o `--destino`, o livro nasceria dentro do worktree da saga e sumiria com ele. O script já deixa o clone pronto: não clonar de novo.
 7. **Lista.** Pôr o volume como "Aberto", com o repositório e as fronteiras novas, num PR do repositório central (tarefa, branch, commit e PR pelas skills de sempre). A sessão do volume não abre antes do merge, porque ela lê a lista da `main`.
@@ -65,7 +66,7 @@ O `README.md` traz as coleções, a coleção de cada saga, o limite de volumes 
 ```text
 Esta é a sessão do volume "<tema>", volume <N> da saga "<nome da saga>", da coleção "<nome da coleção>". Ela planeja e escreve só este livro, neste repositório.
 
-Antes de planejar, leia a lista das sagas: gh api "repos/<central>/contents/documentacoes/sagas/README.md" -H "Accept: application/vnd.github.raw", e do mesmo jeito o arquivo <arquivo da saga>. Siga as fronteiras e os termos de lá.
+Antes de planejar, leia a lista das sagas: gh api "repos/<central>/contents/documentacoes/livros/README.md" -H "Accept: application/vnd.github.raw", e do mesmo jeito o arquivo desta saga, <caminho completo, a partir de documentacoes/>. Siga as fronteiras e os termos de lá.
 
 Fronteiras deste volume: <as linhas da tabela que o citam, copiadas inteiras; sem linha, dizer isso e nomear os volumes vizinhos>.
 
