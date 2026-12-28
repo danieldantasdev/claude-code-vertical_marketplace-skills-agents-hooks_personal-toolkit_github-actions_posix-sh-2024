@@ -693,7 +693,7 @@ faltou=""
 case "$regra" in *'já foi resumida automaticamente'*'só com o sim do Daniel'*'não oferecer de novo na mesma tarefa'*) ;; *) faltou="$faltou (CLAUDE.md global: quando oferecer)" ;; esac
 if [ -z "$faltou" ]; then ok "a passagem abre a sessão seguinte só com o sim do usuário"; else falha "passagem de contexto:$faltou"; fi
 
-# 47. A lista das sagas é coerente (conferir-sagas.sh, com teste próprio), e a sessao-organizar-saga diz como ler a lista, abrir e devolver. A regra dos anos a conferir e a das milestones de coleção estão escritas por inteiro.
+# 47. A lista das sagas é coerente (conferir-sagas.sh, com teste próprio), e a sessao-organizar-saga diz como ler a lista, abrir e devolver. A regra dos anos a conferir, a das milestones de coleção, a do número do volume, a da ordem das coleções, a das fronteiras e a abertura de cada arquivo de saga estão escritas por inteiro.
 faltou=""
 defeitos=$(sh codigos-fontes/workflows/conferir-sagas.sh . 2>&1) || faltou="$faltou (lista: $defeitos)"
 [ -f testes/unitarios/testar-conferir-sagas.sh ] || faltou="$faltou (teste do conferir-sagas.sh)"
@@ -756,6 +756,7 @@ exige_em() { # arquivo, começo e fim do trecho e a frase que ele precisa ter
   exige_em documentacoes/sagas/README.md '^- \*\*Número do volume' '^| Saga' 'é provisório enquanto a coleção tiver ano "a conferir", e mesmo depois um volume novo pode deslocar os seguintes.'
   exige_em documentacoes/sagas/README.md '^- \*\*Número do volume' '^| Saga' 'O número só vai para capa ou painel com o sim do Daniel.'
   exige_em documentacoes/especificacoes/producao-de-livros-em-escala.md '^- A lista tem três níveis' '^- A lista das sagas' 'O plano aprovado em 27/12/2026 tem 19 coleções, e a escrita segue a ordem delas.'
+  exige_em documentacoes/sagas/README.md '^## Fronteiras' '^| Assunto' 'O volume da saga 1 conta a ideia e como ela nasceu; a saga do assunto conta cada caso. Volume novo sobre assunto que já está numa fronteira pede reler a divisão da linha, e não só o número.'
   exige_em documentacoes/sagas/README.md '^## Coleções' '^| Coleção' 'A coleção reúne as sagas de um mesmo assunto: coleção › saga › volume. O plano, com 19 coleções, foi aprovado pelo Daniel em 27/12/2026.'
   exige_em documentacoes/registros-de-decisao-de-arquitetura/ADR014-producao-de-livros-por-saga.md '^No mesmo dia, o Daniel aprovou' '^Isso troca' 'Produtos e assuntos diferentes ficam em volumes separados, mesmo quando são próximos.'
   exige_em documentacoes/sagas/historias-das-linguagens-de-programacao.md '^A ordem segue' '^Exceções' 'O volume 1 é a introdução da saga e fica fora da cronologia.'
