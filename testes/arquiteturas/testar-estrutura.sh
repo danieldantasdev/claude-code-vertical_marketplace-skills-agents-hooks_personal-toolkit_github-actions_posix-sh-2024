@@ -372,7 +372,7 @@ cmp -s "$livro/codigos-fontes/templates/ajustar-epub.sh" codigos-fontes/testes-d
 [ -x "$livro/codigos-fontes/templates/ajustar-epub.sh" ] || faltou="$faltou templates/ajustar-epub.sh(sem permissão de execução)"
 grep -q '^  post-render: templates/ajustar-epub.sh$' "$livro/codigos-fontes/_quarto.yml" || faltou="$faltou _quarto.yml(post-render)"
 for fluxo in livro publicar; do
-  grep -q '^      # capa-do-epub: capa/capa.jpg$' "$livro/.github/workflows/$fluxo.yml" || faltou="$faltou $fluxo.yml(capa-do-epub comentada)"
+  grep -q '^      # capa-do-epub: capa/volume-N/capa.jpg$' "$livro/.github/workflows/$fluxo.yml" || faltou="$faltou $fluxo.yml(capa-do-epub comentada)"
   grep -q '^      capa-do-epub:' "$livro/.github/workflows/$fluxo.yml" && faltou="$faltou $fluxo.yml(capa-do-epub ligada sem capa)"
 done
 kdp=$livro/documentacoes/publicacao-kdp.md
@@ -1483,7 +1483,7 @@ done <<'X'
 | Cores | Próprias de cada livro. O roxo é o do C# e do .NET, e não o padrão da coleção |
 **Escolher as cores:** a partir do assunto do livro, mostrar ao Daniel duas ou três combinações na capa inteira, também em miniatura, com uma recomendada e o motivo. Quem escolhe é ele. A faixa usa a cor de destaque, e o texto dela, a cor do fundo; o contraste entre as duas, e entre o texto e o fundo, é de pelo menos 4,5 para 1. Comparar com as capas já feitas da mesma coleção, para dois livros vizinhos não se confundirem.
 **Gerar:** copiar para a pasta `codigos-fontes/capa/` do livro o `gerar-capa.sh` e o `modelo-da-capa.svg`, que ficam em `codigos-fontes/testes-de-livro/`, este com o nome `modelo.svg`, e as fontes da capa do livro do C#, com as licenças. No `dados.env` do volume, `LINHA_TOPO` é o nome da coleção e `SAGA`, o da saga, os dois em maiúsculas, e `VOLUME` fica com um espaço (`" "`) até o número ser confirmado. A arte vai no `codigo.svg`. Título de uma linha só leva um espaço em `TITULO_2`, e o subtítulo sobe no `modelo.svg` do livro. Contando os espaços, linha de título com mais de 9 letras, subtítulo com mais de 33 ou nome de saga com mais de 38 costuma pedir letra menor no mesmo arquivo. A largura muda de letra para letra: abrir a imagem gerada e conferir que nenhum texto passa do fim da linha que fica acima da saga e que o nome da coleção não encosta na palavra "COLEÇÃO".
-**No PDF:** o `_quarto.yml` do modelo de livro já abre o PDF com a capa em página inteira, antes da folha de rosto. Em cada livro, trocar nele o caminho `capa/volume-N/capa.jpg` e as cores `fundocapa`, a do fundo, e `faixacolecao`, a da faixa. A página A5 é mais larga que a capa: o fundo cobre as sobras dos lados, e um retângulo leva a faixa até as bordas. Sem o arquivo da capa, o PDF sai sem ela. O EPUB que vai à KDP continua sem a capa dentro.
+**No PDF:** o `_quarto.yml` do modelo de livro já abre o PDF com a capa em página inteira, antes da folha de rosto. Em cada livro, trocar nele o caminho `capa/volume-N/capa.jpg` e as cores `fundocapa`, a do fundo, e `faixacolecao`, a da faixa. A página A5 é mais larga que a capa: o fundo cobre as sobras dos lados, e um retângulo leva a faixa até as bordas. Em capa sem faixa, `faixacolecao` leva a cor de `fundocapa`. Sem o arquivo da capa, o PDF sai sem ela, e um caminho errado não dá aviso: abrir o PDF e conferir a capa. O EPUB que vai à KDP continua sem a capa dentro.
 X
 if [ -z "$faltou" ]; then ok "a lista das sagas diz como é a capa de todo volume"; else falha "seção Capa da lista das sagas sem:$faltou"; fi
 

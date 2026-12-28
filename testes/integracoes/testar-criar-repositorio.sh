@@ -137,12 +137,11 @@ confere "$(sed -n '/^    include-in-header:$/,$p' "$saida/livro/quarto/codigos-f
             \clearpage
             \nopagecolor
             \setcounter{page}{1}}{}}' "livro/quarto: o PDF abre com a capa quando o arquivo existe, com a faixa até as bordas"
-# shellcheck disable=SC2016
 confere "$(grep -cF 'epub-cover-image' "$saida/livro/quarto/codigos-fontes/_quarto.yml")" 0 "livro/quarto: o EPUB da KDP sai sem a capa dentro"
 # shellcheck disable=SC2016
-confere "$(grep -cxF 'Fazer a capa em `codigos-fontes/capa/`, em volume de saga como na seção "Capa" do `documentacoes/livros/README.md` do repositório central, e descomentar a entrada `capa-do-epub` no `livro.yml` e no `publicar.yml`; no `_quarto.yml`, trocar o caminho e as cores da capa do PDF' "$raiz/codigos-fontes/plugins/base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt")" 1 "livro/quarto: a lista do que mudar pede a capa do PDF"
+confere "$(grep -cxF 'Fazer a capa em `codigos-fontes/capa/`, em volume de saga como na seção "Capa" do `documentacoes/livros/README.md` do repositório central, e descomentar a entrada `capa-do-epub` no `livro.yml` e no `publicar.yml`; no `_quarto.yml`, trocar o caminho e as cores da capa do PDF (em capa sem faixa, a cor da faixa é a do fundo)' "$raiz/codigos-fontes/plugins/base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt")" 1 "livro/quarto: a lista do que mudar pede a capa do PDF"
 # shellcheck disable=SC2016
-confere "$(grep -cxF -- '- **Capa:** em volume de saga, segue a seção "Capa" do `documentacoes/livros/README.md` do repositório central: a coleção numa faixa no alto, a saga embaixo e cores próprias de cada livro, escolhidas pelo autor. O PDF abre com a capa quando ela existe: trocar o caminho e as cores no `include-in-header` do `codigos-fontes/_quarto.yml`.' "$saida/livro/quarto/CLAUDE.md")" 1 "livro/quarto: o CLAUDE.md fala da capa no PDF"
+confere "$(grep -cxF -- '- **Capa no PDF:** o PDF abre com a capa quando ela existe: trocar o caminho e as cores no `include-in-header` do `codigos-fontes/_quarto.yml`; em capa sem faixa, `faixacolecao` leva a cor de `fundocapa`. Caminho errado não dá aviso: abrir o PDF e conferir a capa.' "$saida/livro/quarto/CLAUDE.md")" 1 "livro/quarto: o CLAUDE.md fala da capa no PDF"
 planos="sumario plano-das-figuras plano-de-lancamento"
 for plano in $planos; do
   arquivo=$saida/livro/quarto/documentacoes/$plano.md
@@ -176,7 +175,7 @@ confere "$(sh "$raiz/codigos-fontes/testes-de-livro/regra-08-diagramas.sh" "$sai
 confere "$(existe "$saida/livro/quarto" codigos-fontes/templates/ajustar-epub.sh)" sim "livro/quarto: traz o ajustar-epub.sh"
 confere "$(cmp -s "$saida/livro/quarto/codigos-fontes/templates/ajustar-epub.sh" "$raiz/codigos-fontes/testes-de-livro/ajustar-epub.sh" && echo igual || echo diferente)" igual "livro/quarto: o ajustar-epub.sh do livro é igual ao do central"
 confere "$(grep -c '^  post-render: templates/ajustar-epub.sh$' "$saida/livro/quarto/codigos-fontes/_quarto.yml")" 1 "livro/quarto: o _quarto.yml liga o ajustar-epub no post-render"
-confere "$(grep -c '^      # capa-do-epub: capa/capa.jpg$' "$saida/livro/quarto/.github/workflows/livro.yml" "$saida/livro/quarto/.github/workflows/publicar.yml" | grep -c ':1$')" 2 "livro/quarto: livro.yml e publicar.yml trazem a capa-do-epub comentada"
+confere "$(grep -c '^      # capa-do-epub: capa/volume-N/capa.jpg$' "$saida/livro/quarto/.github/workflows/livro.yml" "$saida/livro/quarto/.github/workflows/publicar.yml" | grep -c ':1$')" 2 "livro/quarto: livro.yml e publicar.yml trazem a capa-do-epub comentada"
 confere "$(grep -c '^      capa-do-epub:' "$saida/livro/quarto/.github/workflows/livro.yml" "$saida/livro/quarto/.github/workflows/publicar.yml" | grep -c ':0$')" 2 "livro/quarto: a capa-do-epub nasce desligada"
 confere "$(grep -c '^## O que não escrever aqui$' "$saida/livro/quarto/documentacoes/publicacao-kdp.md")" 1 "livro/quarto: o publicacao-kdp.md sai com a seção da regra"
 confere "$(grep -c 'o ASIN do livro' "$saida/livro/quarto/documentacoes/publicacao-kdp.md")" 1 "livro/quarto: o publicacao-kdp.md proíbe o ASIN em repositório público"
