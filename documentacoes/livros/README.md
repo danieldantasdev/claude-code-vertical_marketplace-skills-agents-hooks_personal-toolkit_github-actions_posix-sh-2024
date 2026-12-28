@@ -5,7 +5,7 @@ A lista dos livros planejados, por coleção e por saga, com o que fica em cada 
 - **Volumes abertos ao mesmo tempo:** no máximo 2, somando todas as coleções. O gargalo é a revisão do Daniel, e só ele muda esse número.
 - **Ordem dos volumes:** a da primeira versão ou publicação documentada do assunto, com o mês como desempate; sem mês conhecido, o volume vai para o fim do ano. A coluna "Marco" traz o acontecimento, com o endereço da fonte. Sem fonte conferida, ela diz "a conferir", e o ano e a posição são provisórios; "sem fonte; ..." marca o ano que foi procurado e não se confirmou, com o que se sabe depois do ponto e vírgula e a explicação no arquivo da saga. O volume de introdução de uma saga diz "introdução da saga".
 - **Anos antes da escrita:** nenhum volume se abre numa coleção que ainda tem ano "a conferir". A conferência é feita por coleção, quando chega a vez dela. Com um volume já aberto, a coleção não recebe volume novo com o marco "a conferir".
-- **Número do volume:** é provisório enquanto a coleção tiver ano "a conferir", e mesmo depois um volume novo pode deslocar os seguintes. O número só vai para capa ou painel com o sim do Daniel.
+- **Número do volume:** é provisório enquanto a coleção tiver ano "a conferir", e mesmo depois um volume novo pode deslocar os seguintes. O número só vai para capa ou painel com o sim do Daniel. Exceção, decidida pelo Daniel em 28/12/2026: o 94 (C#, saga 21) e o 28 (.NET, saga 23) são definitivos e não mudam, mesmo que a lista mude em volta deles. Mudança na lista que deslocaria um deles vai ao Daniel antes.
 
 ## Coleções
 
@@ -400,7 +400,7 @@ Nenhum por enquanto.
 
 ## Capa
 
-A capa de todo volume segue o mesmo desenho, que o Daniel escolheu em 28/12/2026 (#336). As capas do C# e do .NET são anteriores e mudam pela tarefa de cada livro.
+A capa de todo volume segue o mesmo desenho, que o Daniel escolheu em 28/12/2026 (#336).
 
 | Parte | Como é |
 | --- | --- |

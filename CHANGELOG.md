@@ -6,7 +6,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ### Adicionado
 
+- O livro novo traz a regra de como citar um volume de outra saga.
 - O PDF do livro novo abre com a capa em página inteira, quando ela existe, com a faixa da coleção até as bordas.
+
+### Alterado
+
+- Os números do C# (94) e do .NET (28) na lista das sagas passam a ser definitivos: não mudam mesmo que a lista mude em volta deles, e a skill `sessao-organizar-saga` para e pergunta quando um volume novo deslocaria um deles.
 
 ### Corrigido
 

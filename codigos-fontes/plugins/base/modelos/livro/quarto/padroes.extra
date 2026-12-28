@@ -87,6 +87,7 @@ Mudar o estilo depois de publicar um volume obriga a refazer as figuras publicad
 | O título do apêndice é numerado pelo Quarto: sem "Apêndice A" digitado e sem `.unnumbered` | `grep -n "^# " codigos-fontes/apendices/*.qmd` |
 | O glossário para o leitor traz os termos do `documentacoes/glossario.md` com a mesma definição, sem instrução de quem escreve; os termos que são só do projeto ficam em `codigos-fontes/scripts/glossario-so-do-projeto.txt` | `conferir-glossario.sh` confere os nomes; as definições, só a leitura |
 | Outro volume da saga só aparece como remissão ("fica para o volume sobre X"), sem dizer o que ele contém nem se já foi publicado | Ler cada menção a outro volume |
+| Volume de outra saga também só aparece como remissão: a primeira no texto corrido de cada capítulo traz título, volume e saga (como em "*Título*, volume N da saga *Nome da saga*"); nas seguintes basta "volume N" ou, sem número confirmado, o título, e o resumo pode repetir o título e a saga. Volume sem número confirmado é citado sem o número, e a remissão não diz o que o outro livro contém nem se já foi publicado | Ler cada menção a livro de outra saga; o número só vale se a lista das sagas o declara definitivo ou com a data em "Número confirmado pelo autor em", na especificação daquele livro |
 
 ## Matemática
 
