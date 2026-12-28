@@ -4,6 +4,15 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Adicionado
+
+- As sagas de livros passam a se reunir em coleções: a lista mostra a coleção de cada saga, e o volume novo sabe a que coleção pertence.
+- Um volume pode entrar na lista das sagas com o ano "a conferir".
+
+### Alterado
+
+- A `sessao-organizar-saga` não abre volume de uma coleção que ainda tem ano a conferir, e a conferência da lista acusa se isso acontecer.
+
 ## [2.37.0] · Checagens do CI na proteção da main - 2026-12-26
 
 ### Adicionado

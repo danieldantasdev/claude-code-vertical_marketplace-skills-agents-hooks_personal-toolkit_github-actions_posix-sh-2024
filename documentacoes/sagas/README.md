@@ -1,16 +1,27 @@
 # Sagas
 
-A lista dos livros planejados, por saga, com o que fica em cada volume e os termos que valem em todos. Cada volume é escrito numa sessão separada, que não sabe o que a outra decidiu: por isso a sessão do volume lê esta pasta antes de planejar, e a sessão da saga a atualiza por PR com o que os volumes devolvem (skill `sessao-organizar-saga`).
+A lista dos livros planejados, por coleção e por saga, com o que fica em cada volume e os termos que valem em todos. Cada volume é escrito numa sessão separada, que não sabe o que a outra decidiu: por isso a sessão do volume lê esta pasta antes de planejar, e a sessão da saga a atualiza por PR com o que os volumes devolvem (skill `sessao-organizar-saga`).
 
 - **Volumes abertos ao mesmo tempo:** no máximo 2, somando as sagas. O gargalo é a revisão do Daniel, e só ele muda esse número.
-- **Ordem dos volumes:** a da primeira versão ou publicação documentada do assunto, com o mês como desempate; sem mês conhecido, o volume vai para o fim do ano. Cada volume traz o marco e a fonte, salvo a introdução da saga 2 e o de Objective-C, ainda sem fonte para o ano, e cada exceção é explicada no arquivo da saga. Volume novo entra com o marco já conferido.
+- **Ordem dos volumes:** a da primeira versão ou publicação documentada do assunto, com o mês como desempate; sem mês conhecido, o volume vai para o fim do ano. A coluna "Marco" traz o acontecimento, com o endereço da fonte. Sem fonte conferida, ela diz "a conferir", e o ano e a posição são provisórios; "sem fonte; ..." marca o ano que foi procurado e não se confirmou, com o que se sabe depois do ponto e vírgula e a explicação no arquivo da saga. O volume de introdução de uma saga diz "introdução da saga".
+- **Anos antes da escrita:** nenhum volume se abre numa coleção que ainda tem ano "a conferir". A conferência é feita por coleção, quando chega a vez dela. Com um volume já aberto, a coleção não recebe volume novo com o marco "a conferir".
 - **Número do volume:** os anos foram conferidos em 25/12/2026, menos o de Objective-C, que deixa provisórios os números 18 a 20 da saga 2. Um volume novo ainda pode deslocar os seguintes. O número só vai para capa ou painel com o sim do Daniel.
 
-| Saga | Nome | Volumes |
-| --- | --- | --- |
-| 1 | [Histórias da Computação](historias-da-computacao.md) | 24 |
-| 2 | [Histórias das Linguagens de Programação](historias-das-linguagens-de-programacao.md) | 44 |
-| 3 | [Histórias das Plataformas e Frameworks](historias-das-plataformas-e-frameworks.md) | 31 |
+| Saga | Nome | Volumes | Coleção |
+| --- | --- | --- | --- |
+| 1 | [Histórias da Computação](historias-da-computacao.md) | 24 | 1 |
+| 2 | [Histórias das Linguagens de Programação](historias-das-linguagens-de-programacao.md) | 44 | 4 |
+| 3 | [Histórias das Plataformas e Frameworks](historias-das-plataformas-e-frameworks.md) | 31 | 9 |
+
+## Coleções
+
+A coleção reúne as sagas de um mesmo assunto: coleção › saga › volume. O número segue o plano de 19 coleções aprovado pelo Daniel em 27/12/2026; a tabela traz as que já têm saga nesta pasta.
+
+| Coleção | Nome |
+| --- | --- |
+| 1 | A origem |
+| 4 | O sistema e as linguagens |
+| 9 | Os frameworks |
 
 ## Situações
 
