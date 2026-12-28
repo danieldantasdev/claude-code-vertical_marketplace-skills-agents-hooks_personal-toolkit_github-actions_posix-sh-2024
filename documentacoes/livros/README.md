@@ -398,6 +398,23 @@ Assunto grande que não ganha livro: diz em que volume ele entra, para a sessão
 
 Nenhum por enquanto.
 
+## Capa
+
+A capa de todo volume segue o mesmo desenho, que o Daniel escolheu em 28/12/2026 (#336). As capas do C# e do .NET são anteriores e mudam pela tarefa de cada livro.
+
+| Parte | Como é |
+| --- | --- |
+| Coleção | Numa faixa colorida no alto, de ponta a ponta: a palavra "COLEÇÃO" à esquerda e o nome dela à direita |
+| Título e subtítulo | Abaixo da faixa, iguais aos dos dados da KDP |
+| Arte | No meio, própria de cada livro e ligada ao assunto dele: código, objeto, diagrama ou gravura |
+| Saga | Embaixo, acima do nome do autor |
+| Número do volume | Fica de fora até o Daniel confirmar o número daquele livro; depois, à direita do nome do autor |
+| Cores | Próprias de cada livro. O roxo é o do C# e do .NET, e não o padrão da coleção |
+
+**Escolher as cores:** a partir do assunto do livro, mostrar ao Daniel duas ou três combinações na capa inteira, também em miniatura, com uma recomendada e o motivo. Quem escolhe é ele. A faixa usa a cor de destaque, e o texto dela, a cor do fundo; o contraste entre as duas, e entre o texto e o fundo, é de pelo menos 4,5 para 1. Comparar com as capas já feitas da mesma coleção, para dois livros vizinhos não se confundirem.
+
+**Gerar:** copiar para a pasta `codigos-fontes/capa/` do livro o `gerar-capa.sh` e o `modelo-da-capa.svg`, que ficam em `codigos-fontes/testes-de-livro/`, este com o nome `modelo.svg`, e as fontes da capa do livro do C#, com as licenças. No `dados.env` do volume, `LINHA_TOPO` é o nome da coleção e `SAGA`, o da saga, os dois em maiúsculas, e `VOLUME` fica com um espaço (`" "`) até o número ser confirmado. A arte vai no `codigo.svg`. Título de uma linha só leva um espaço em `TITULO_2`, e o subtítulo sobe no `modelo.svg` do livro. Contando os espaços, linha de título com mais de 9 letras, subtítulo com mais de 33 ou nome de saga com mais de 38 costuma pedir letra menor no mesmo arquivo. A largura muda de letra para letra: abrir a imagem gerada e conferir que nenhum texto passa do fim da linha que fica acima da saga e que o nome da coleção não encosta na palavra "COLEÇÃO".
+
 ## Termos
 
 Os termos que aparecem em mais de um volume. O glossário de cada livro segue esta tabela e acrescenta os que são só dele. "A decidir" marca o termo que dois livros já traduzem de jeitos diferentes: quem decide é o Daniel.
@@ -407,5 +424,5 @@ Os termos que aparecem em mais de um volume. O glossário de cada livro segue es
 | SDK (*software development kit*) | kit de desenvolvimento de software | |
 | DLR (*Dynamic Language Runtime*) | ambiente de execução de linguagens dinâmicas | |
 | Ecma (*Ecma International*) | "Ecma" para a organização; "ECMA" só no número do padrão, como ECMA-334 | ECMA para a organização |
-| CLR (*Common Language Runtime*) | A decidir: "ambiente de execução comum de linguagens" (C#) ou "ambiente comum de execução de linguagens" (.NET) | |
-| COM (*Component Object Model*) | A decidir: "modelo de objetos de componentes" (C#) ou "modelo de objetos componentes" (.NET) | |
+| CLR (*Common Language Runtime*) | ambiente comum de execução de linguagens | ambiente de execução comum de linguagens |
+| COM (*Component Object Model*) | modelo de objetos componentes | modelo de objetos de componentes |

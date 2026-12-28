@@ -18,6 +18,8 @@ Os dois livros da saga têm o seu `codigos-fontes/capa/gerar-capa.sh`: 157 linha
 
 A opção 2. O `gerar-capa.sh` e o seu teste passam a ter a fonte única no repositório central, e o script recebe a pasta da capa como argumento. O que é da saga (`modelo.svg`, fontes, `dados.env`, `codigo.svg` e as alternativas) continua em cada livro, com uma cópia do script em `codigos-fontes/capa/`, que uma regra confere contra a do central. O modelo `livro/quarto` não traz o script nem o `modelo.svg`.
 
+Desde 28/12/2026 (#336), o desenho da capa dos volumes novos também tem a fonte no central, em `testes-de-livro/modelo-da-capa.svg`: com 127 sagas, a capa precisa mostrar a coleção e a saga sempre no mesmo lugar. O livro o copia como `modelo.svg` e pode ajustá-lo (o tamanho da letra de um título longo, por exemplo), e por isso a regra 9 continua a conferir só o script. O script não mudou: a coleção usa a marca `LINHA_TOPO`, que já existia, para não reprovar a cópia dos dois livros prontos.
+
 ## Consequências
 
 - O script tem uma versão só, validada e testada; o livro do C# ganha a leitura segura do `dados.env` e o teste sem escrevê-los.

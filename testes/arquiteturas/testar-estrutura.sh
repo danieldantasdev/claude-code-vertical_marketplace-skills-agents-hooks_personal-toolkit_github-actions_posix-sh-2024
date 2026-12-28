@@ -1029,6 +1029,11 @@ perguntas=$(trecho livro-planejar-volume '^## Entrevistar' '^## Levantar' | sed 
   exige livro-planejar-volume '^[0-9]*\. O merge' '^[0-9]*\. ' 'não mesclar: mostrar ao usuário'
   exige livro-planejar-volume '^[0-9]*\. \*\*Saga' '^[0-9]*\. ' 'que a tabela traz como "A decidir" é do usuário'
   exige sessao-organizar-saga '^[0-9]*\. \*\*Iniciar' '^[0-9]*\. ' 'não trocar por `use_worktree` falso'
+  exige livro-planejar-volume '^[0-9]*\. \*\*Coleção, saga e volume' '^[0-9]*\. ' 'Preencher a seção com esse nome da especificação e o `codigos-fontes/colecao.qmd` com o que a lista diz, sem perguntar: a coleção (só o nome, sem o número dela), a saga, o volume ("tema, número N na lista" na especificação e só o tema na página) e, na página, todas as sagas da coleção, na ordem da lista, com o mês e o ano em que a lista foi lida.'
+  exige livro-planejar-volume '^[0-9]*\. \*\*Coleção, saga e volume' '^[0-9]*\. ' 'O número do volume fica só na especificação: ele entra na página, na capa e na KDP depois do sim do usuário para este livro, com a data em "Número confirmado pelo autor em"; quem pede esse sim é o passo "Número do volume confirmado pelo autor" do `documentacoes/plano-de-lancamento.md`. Com a seção preenchida, tirar dela a instrução do alto. Livro fora das sagas: fazer o que a instrução manda.'
+  exige livro-planejar-volume '^## Conferir' '^## Criar' 'a coleção, a saga e o tema do volume são iguais na especificação, na página `codigos-fontes/colecao.qmd` e na lista das sagas, e o número só está na página se o usuário já o confirmou;'
+  exige livro-planejar-volume '^## Conferir' '^## Criar' 'especificacao-do-livro.md documentacoes/sumario.md codigos-fontes/colecao.qmd'
+  exige livro-planejar-volume '^## Conferir' '^## Criar' 'Em livro fora das sagas, o aviso de que o `colecao.qmd` não existe é o esperado.'
   exige alinhamento-entrevistar-mudanca '^## Num livro' '^## Regras' 'usar a skill `livro-planejar-volume`'
 }
 # os campos que a skill manda gravar existem no modelo de especificação
@@ -1036,6 +1041,16 @@ especificacao=$base/modelos/livro/quarto/documentacoes/especificacoes/especifica
 for campo in '## Público' '## O que o leitor aprende' '## Fora do escopo' '## Nível de matemática' '## Partes e capítulos' '## Decisões' '## Perguntas abertas' '- **Título e subtítulo:** (preencher' '- **Recorte:** (preencher' '- **Termos:** (preencher' '- **O que o livro mostra:** (preencher' '- **Issue-mãe:** (preencher' '- **Aprovada pelo autor em:** (preencher'; do
   grep -qF -- "$campo" "$especificacao" || faltou="$faltou (o modelo de especificação não tem: $campo)"
 done
+while IFS= read -r linha; do
+  grep -qxF -- "$linha" "$especificacao" || faltou="$faltou (o modelo de especificação não tem a linha: $linha)"
+done <<'X'
+Os nomes são os da lista das sagas do repositório central. Livro fora das sagas: deixar aqui só "Livro fora das sagas, porque" com o motivo, e apagar o `codigos-fontes/colecao.qmd`, a linha dele no `codigos-fontes/_quarto.yml` e as outras menções a ele: em "Descreve" acima, no `CLAUDE.md`, na linha "Coleção" do `documentacoes/publicacao-kdp.md` e no diagrama `documentacoes/diagramas/conteineres/da-fonte-ao-livro.md`.
+- **Número confirmado pelo autor em:** ainda não (sem a data, o número não aparece na capa, na página da coleção nem na KDP)
+X
+# shellcheck disable=SC2016 # crases do Markdown
+grep -qxF 'Preencher a página da coleção em `codigos-fontes/colecao.qmd` ou, em livro fora das sagas, apagá-la como manda a seção "Coleção, saga e volume" da especificação' "$base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt" || faltou="$faltou (a lista do que mudar não pede a página da coleção)"
+grep -q '^| Capa feita, em volume de saga, como na seção "Capa"' "$base/modelos/livro/quarto/documentacoes/plano-de-lancamento.md" || faltou="$faltou (o plano de lançamento não limita a capa ao volume de saga)"
+grep -q '^- \*\*Capa:\*\* em volume de saga, segue a seção "Capa"' "$base/modelos/livro/quarto/CLAUDE.md" || faltou="$faltou (o CLAUDE.md do livro não limita a capa ao volume de saga)"
 grep -qxF 'documentacoes/especificacoes/relatorios-de-fontes/' "$base/modelos/livro/quarto/gitignore.extra" || faltou="$faltou (o livro não ignora os relatórios das fontes)"
 antigas=$(git grep -nE 'previst.*#244|#244.*previst' -- "$base" documentacoes README.md || true)
 [ -z "$antigas" ] || faltou="$faltou (ainda prevista em $antigas)"
@@ -1453,6 +1468,23 @@ if [ -z "$faltou" ]; then ok "as sessões dos livros têm três níveis, com pap
 do_plugin=$(jq -r .description codigos-fontes/plugins/base/.claude-plugin/plugin.json) || do_plugin=""
 da_loja=$(jq -r '.plugins[] | select(.name == "base") | .description' .claude-plugin/marketplace.json) || da_loja=""
 if [ -n "$do_plugin" ] && [ "$do_plugin" = "$da_loja" ]; then ok "a descrição do plugin base é a mesma nos dois arquivos"; else falha "a descrição do plugin base difere entre plugin.json e marketplace.json"; fi
+
+# 76. A lista das sagas diz como é a capa de todo volume, com as cores próprias de cada livro e o número só com o sim do Daniel. As linhas são comparadas inteiras
+faltou=""
+capa=$(sed -n '/^## Capa$/,/^## Termos$/p' documentacoes/livros/README.md)
+while IFS= read -r linha; do
+  printf '%s\n' "$capa" | grep -qxF -- "$linha" || faltou="$faltou ($linha)"
+done <<'X'
+| Coleção | Numa faixa colorida no alto, de ponta a ponta: a palavra "COLEÇÃO" à esquerda e o nome dela à direita |
+| Título e subtítulo | Abaixo da faixa, iguais aos dos dados da KDP |
+| Arte | No meio, própria de cada livro e ligada ao assunto dele: código, objeto, diagrama ou gravura |
+| Saga | Embaixo, acima do nome do autor |
+| Número do volume | Fica de fora até o Daniel confirmar o número daquele livro; depois, à direita do nome do autor |
+| Cores | Próprias de cada livro. O roxo é o do C# e do .NET, e não o padrão da coleção |
+**Escolher as cores:** a partir do assunto do livro, mostrar ao Daniel duas ou três combinações na capa inteira, também em miniatura, com uma recomendada e o motivo. Quem escolhe é ele. A faixa usa a cor de destaque, e o texto dela, a cor do fundo; o contraste entre as duas, e entre o texto e o fundo, é de pelo menos 4,5 para 1. Comparar com as capas já feitas da mesma coleção, para dois livros vizinhos não se confundirem.
+**Gerar:** copiar para a pasta `codigos-fontes/capa/` do livro o `gerar-capa.sh` e o `modelo-da-capa.svg`, que ficam em `codigos-fontes/testes-de-livro/`, este com o nome `modelo.svg`, e as fontes da capa do livro do C#, com as licenças. No `dados.env` do volume, `LINHA_TOPO` é o nome da coleção e `SAGA`, o da saga, os dois em maiúsculas, e `VOLUME` fica com um espaço (`" "`) até o número ser confirmado. A arte vai no `codigo.svg`. Título de uma linha só leva um espaço em `TITULO_2`, e o subtítulo sobe no `modelo.svg` do livro. Contando os espaços, linha de título com mais de 9 letras, subtítulo com mais de 33 ou nome de saga com mais de 38 costuma pedir letra menor no mesmo arquivo. A largura muda de letra para letra: abrir a imagem gerada e conferir que nenhum texto passa do fim da linha que fica acima da saga e que o nome da coleção não encosta na palavra "COLEÇÃO".
+X
+if [ -z "$faltou" ]; then ok "a lista das sagas diz como é a capa de todo volume"; else falha "seção Capa da lista das sagas sem:$faltou"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

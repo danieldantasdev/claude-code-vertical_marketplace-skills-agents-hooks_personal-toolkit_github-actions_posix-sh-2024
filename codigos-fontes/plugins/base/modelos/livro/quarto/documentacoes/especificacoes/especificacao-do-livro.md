@@ -3,9 +3,18 @@
 - **Issue-mãe:** (preencher: `[#N](endereço da issue)`)
 - **Situação:** em andamento
 - **Aprovada pelo autor em:** (preencher a data)
-- **Descreve:** `codigos-fontes/index.qmd`, `codigos-fontes/capitulos/`, `codigos-fontes/apendices/`, `codigos-fontes/figuras/`, `codigos-fontes/_quarto.yml`
+- **Descreve:** `codigos-fontes/index.qmd`, `codigos-fontes/colecao.qmd`, `codigos-fontes/capitulos/`, `codigos-fontes/apendices/`, `codigos-fontes/figuras/`, `codigos-fontes/_quarto.yml`
 
 É a spec do livro: o que ele é, antes de existir capítulo. O autor a aprova antes da primeira linha de texto, e o livro que mudar muda este arquivo no mesmo PR. Cada campo marcado entre parênteses pede texto; o que não se aplica sai, com o motivo em "Decisões".
+
+## Coleção, saga e volume
+
+Os nomes são os da lista das sagas do repositório central. Livro fora das sagas: deixar aqui só "Livro fora das sagas, porque" com o motivo, e apagar o `codigos-fontes/colecao.qmd`, a linha dele no `codigos-fontes/_quarto.yml` e as outras menções a ele: em "Descreve" acima, no `CLAUDE.md`, na linha "Coleção" do `documentacoes/publicacao-kdp.md` e no diagrama `documentacoes/diagramas/conteineres/da-fonte-ao-livro.md`.
+
+- **Coleção:** (preencher)
+- **Saga:** (preencher)
+- **Volume:** (preencher: o tema, número N na lista)
+- **Número confirmado pelo autor em:** ainda não (sem a data, o número não aparece na capa, na página da coleção nem na KDP)
 
 ## Público
 
