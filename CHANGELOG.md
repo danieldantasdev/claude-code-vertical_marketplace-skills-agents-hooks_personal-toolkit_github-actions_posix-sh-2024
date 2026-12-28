@@ -8,6 +8,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 - O livro novo traz a regra de como citar um volume de outra saga.
 
+### Alterado
+
+- Os números do C# (94) e do .NET (28) na lista das sagas passam a ser definitivos: não mudam mesmo que a lista mude em volta deles, e a skill `sessao-organizar-saga` para e pergunta quando um volume novo deslocaria um deles.
+
 ### Corrigido
 
 - A página da coleção do livro novo não sugere mais que alguma saga da lista já tem livro publicado.
