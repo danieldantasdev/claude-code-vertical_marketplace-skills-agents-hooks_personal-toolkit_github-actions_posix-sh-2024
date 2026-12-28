@@ -708,6 +708,8 @@ defeitos=$(sh codigos-fontes/workflows/conferir-sagas.sh . 2>&1) || faltou="$fal
   exige sessao-organizar-saga '^[0-9]*\. \*\*Limite' '^[0-9]*\. ' "git fetch -q origin main && git grep -E '^\| [0-9]+ \|.*\| Aberto \|' origin/main -- documentacoes/livros/colecoes"
   exige sessao-organizar-saga '^[0-9]*\. \*\*Limite' '^[0-9]*\. ' 'startswith("documentacoes/livros/")'
   exige sessao-organizar-saga '^[0-9]*\. \*\*Escolher' '^[0-9]*\. ' 'as contagens dos dois `README.md`, o geral e o da coleção, e as fronteiras mudam junto'
+  exige sessao-organizar-saga '^[0-9]*\. \*\*Escolher' '^[0-9]*\. ' 'Número que a lista declara definitivo não muda: se o volume novo o deslocaria, parar antes de mexer na lista e levar ao usuário, que decide.'
+  exige sessao-organizar-saga '^## Regras' '^não há$' '- O número do volume pode mudar quando a lista ganha outro, salvo o que a lista declara definitivo: não vai para nome de repositório, e só vai para capa ou painel com o sim do usuário.'
   exige sessao-organizar-saga '^## Texto de abertura' '^## Receber' 'com a spec aprovada e o PR dela aberto, trazendo o link, ao terminar o livro'
   exige sessao-organizar-saga '^## Texto de abertura' '^## Receber' 'contents/documentacoes/livros/README.md" -H "Accept: application/vnd.github.raw", e do mesmo jeito o arquivo desta saga, <caminho completo, a partir de documentacoes/>.'
   exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'Nenhum volume se abre numa coleção que tem ano por conferir, porque a ordem dos volumes ainda pode mudar.'
@@ -763,7 +765,7 @@ exige_em() { # arquivo, começo e fim do trecho e a frase que ele precisa ter
   exige_em documentacoes/livros/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'Com um volume já aberto, a coleção não recebe volume novo com o marco "a conferir".'
   exige_em documentacoes/livros/README.md '^- \*\*Número do volume' '^## Coleções' 'é provisório enquanto a coleção tiver ano "a conferir", e mesmo depois um volume novo pode deslocar os seguintes.'
   exige_em documentacoes/livros/README.md '^- \*\*Número do volume' '^## Coleções' 'O número só vai para capa ou painel com o sim do Daniel.'
-  exige_em documentacoes/livros/README.md '^- \*\*Número do volume' '^## Coleções' 'Exceção, decidida pelo Daniel em 28/12/2026: o 94 (C#, saga 21) e o 28 (.NET, saga 23) são definitivos e não mudam, mesmo que a lista mude em volta deles.'
+  exige_em documentacoes/livros/README.md '^- \*\*Número do volume' '^## Coleções' 'Exceção, decidida pelo Daniel em 28/12/2026: o 94 (C#, saga 21) e o 28 (.NET, saga 23) são definitivos e não mudam, mesmo que a lista mude em volta deles. Mudança na lista que deslocaria um deles vai ao Daniel antes.'
   exige_em documentacoes/especificacoes/producao-de-livros-em-escala.md '^- A lista tem três níveis' '^- A lista das sagas' 'O plano aprovado em 27/12/2026 tem 19 coleções, e a escrita segue a ordem delas.'
   exige_em documentacoes/livros/README.md '^## Fronteiras' '^| Assunto' 'O volume da saga 1 conta a ideia e como ela nasceu; a saga do assunto conta cada caso. Volume novo sobre assunto que já está numa fronteira pede reler a divisão da linha, e não só o número.'
   exige_em documentacoes/livros/README.md '^## Coleções' '^<details>' 'A coleção reúne as sagas de um mesmo assunto: coleção › saga › volume. O plano, com 19 coleções, foi aprovado pelo Daniel em 27/12/2026.'
@@ -1476,6 +1478,7 @@ capa=$(sed -n '/^## Capa$/,/^## Termos$/p' documentacoes/livros/README.md)
 while IFS= read -r linha; do
   printf '%s\n' "$capa" | grep -qxF -- "$linha" || faltou="$faltou ($linha)"
 done <<'X'
+A capa de todo volume segue o mesmo desenho, que o Daniel escolheu em 28/12/2026 (#336).
 | Coleção | Numa faixa colorida no alto, de ponta a ponta: a palavra "COLEÇÃO" à esquerda e o nome dela à direita |
 | Título e subtítulo | Abaixo da faixa, iguais aos dos dados da KDP |
 | Arte | No meio, própria de cada livro e ligada ao assunto dele: código, objeto, diagrama ou gravura |
