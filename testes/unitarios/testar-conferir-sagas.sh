@@ -67,9 +67,15 @@ montar; trocar README.md 's/^| 4 | As línguas |$/&@| 5 | Vazia |/'; tr '@' '\n'
 montar; trocar README.md 's/^| 4 | As línguas |$/&@&/'; tr '@' '\n' <"$sagas/README.md" >"$tmp/t"; cat "$tmp/t" >"$sagas/README.md"; caso 1 "a coleção 4 aparece duas vezes" "coleção repetida"
 montar; trocar README.md 's/| 4 | As línguas |/| 4 | |/'; caso 1 "a coleção 4 está sem nome" "coleção sem nome"
 montar; trocar README.md 's/^## Coleções/## Grupos/'; caso 1 'sem a tabela da seção "Coleções"' "seção das coleções renomeada"
-for marco in '' 'por conferir' 'artigo de 1960' 'A conferir' 'a conferir depois' 'sem fonte' 'ver introdução da saga' 'introdução da saga toda' 'quase a conferir' '[artigo](ideias.md)'; do
+for marco in '' 'artigo de 1960' 'sem fonte' 'sem fonte;' 'introdução da saga' 'ver introdução da saga' 'introdução da saga toda' '[artigo](ideias.md)'; do
   montar; trocar linguas.md "s/| a conferir |/| $marco |/"; caso 1 'linguas.md, vol. 2: marco sem fonte' "marco escrito como: ${marco:-(vazio)}"
 done
+for marco in 'por conferir' 'a conferir depois' 'quase a conferir' '[artigo](https://a.b), a conferir' '[artigo](https://a.b), por conferir' 'não conferido; ver [artigo](https://a.b)' 'Não conferida: [página](https://a.b)' 'por conferir, sem fonte; nada'; do
+  montar; trocar linguas.md "s#| a conferir |#| $marco |#"; caso 1 'linguas.md, vol. 2: o marco diz que falta conferir' "marco escrito como: $marco"
+done
+montar; trocar linguas.md 's#| a conferir |#| [artigo](https://a.b), conferido no original |#'; caso 0 "" "com fonte e a palavra conferido"
+montar; trocar linguas.md 's/| a conferir |/| sem fonte; não conferido no original |/'; caso 0 "" "sem fonte, com a explicação"
+montar; trocar ideias.md 's/| introdução da saga |/| introdução da saga toda |/'; caso 1 'ideias.md, vol. 1: marco sem fonte' "introdução com outro texto"
 montar; trocar linguas.md 's/| a conferir |/| a conferir; talvez 2007 |/'; caso 0 "" "a conferir com uma nota"
 montar; trocar linguas.md 's/| a conferir |/| sem fonte; ninguém registrou |/'; caso 0 "" "sem fonte e sem nenhum endereço"
 montar; trocar linguas.md 's/| Publicado | r3 |/| Aberto | r3 |/'; caso 1 "a coleção 4 tem volume aberto e 1 com o ano a conferir" "volume aberto antes de conferir os anos da coleção"

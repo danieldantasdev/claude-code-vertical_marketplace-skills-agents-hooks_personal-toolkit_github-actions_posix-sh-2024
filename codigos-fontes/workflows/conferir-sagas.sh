@@ -50,7 +50,9 @@ defeitos=$(awk -F' *[|] *' '
     else if ($5 != "Ideia" && $6 == "") print arquivo ", vol. " $2 ": " $5 " sem repositório"
     if ($5 == "Aberto") { abertos++; aberta[saga]++ }
     if ($7 ~ /^a conferir($|;)/) pendentes[saga]++
-    else if ($7 !~ /\]\(https?:/ && $7 !~ /^(sem fonte;|introdução da saga$)/) print arquivo ", vol. " $2 ": marco sem fonte e sem \"a conferir\""
+    else if ($7 ~ /^sem fonte; ./ || ($2 == 1 && $7 == "introdução da saga")) next
+    else if ($7 ~ /(a|por) conferir|ão conferid/) print arquivo ", vol. " $2 ": o marco diz que falta conferir, mas não começa por \"a conferir\""
+    else if ($7 !~ /\]\(https?:/) print arquivo ", vol. " $2 ": marco sem fonte e sem \"a conferir\""
   }
   arquivo != "README.md" { next }
   /^- \*\*Volumes abertos ao mesmo tempo:\*\* no máximo [0-9]+/ { limite = $0; sub(/.*no máximo /, "", limite); limite += 0 }

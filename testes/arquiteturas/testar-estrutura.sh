@@ -707,6 +707,7 @@ defeitos=$(sh codigos-fontes/workflows/conferir-sagas.sh . 2>&1) || faltou="$fal
   exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'Ver na tabela de sagas do `README.md` a coleção desta saga e ler o arquivo de todas as sagas dela: basta um volume com o marco "a conferir", em qualquer uma, para parar aqui.'
   exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'Dizer ao usuário quantos faltam em cada saga e procurar a tarefa que confere os anos da coleção (`gh issue list --repo "$central" --state open --search "confere os anos da coleção" --limit 100`, escolhendo pelo número da coleção no título).'
   exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'Existindo, mostrá-la e oferecer começá-la; não existindo, propor criá-la.'
+  exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'Antes da branch dessa tarefa, a milestone que ainda se chama `Coleção N · Nome` ganha o número da versão (`PADROES.md` do repositório central, "GitHub").'
   exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'Com a conferência na `main`, o usuário pede o volume de novo.'
   exige sessao-organizar-saga '^[0-9]*\. \*\*Anos da coleção' '^[0-9]*\. ' 'O marco "sem fonte", explicado no arquivo da saga, não impede.'
   exige sessao-organizar-saga '^## Texto de abertura' '^## Receber' 'da coleção "<nome da coleção>"'
@@ -736,16 +737,22 @@ defeitos=$(sh codigos-fontes/workflows/conferir-sagas.sh . 2>&1) || faltou="$fal
   exige sessao-organizar-saga '^## Encerrar' '^## Regras' 'mudança sem commit, PR da lista aberto nem sessão seguinte na mesma pasta'
   exige sessao-organizar-saga '^## Regras' '^não há$' 'Nenhum repositório, sessão ou volume aberto sem o sim do usuário'
 }
+exige_em() { # arquivo, começo e fim do trecho e a frase que ele precisa ter
+  [ "$(grep -c "$2" "$1")" -eq 1 ] || faltou="$faltou ($1: o começo $2 não casa com uma linha só)"
+  sed -n "/$2/,/$3/p" "$1" | grep -qF -- "$4" || faltou="$faltou ($1: $4)"
+}
 # shellcheck disable=SC2016 # crases do Markdown
 {
-  grep -qF -- 'Exceção: cada coleção de livros que espera a vez tem a sua milestone, `Coleção N · Nome`, sem número, porque não se sabe em que versão ela entra.' PADROES.md || faltou="$faltou (PADROES.md: Exceção: cada coleção de livros que espe...)"
-  grep -qF -- 'Quando a coleção começa, e antes da branch da primeira tarefa dela, o nome passa a `vX.Y.Z · Coleção N · Nome`, com o número tirado da última tag.' PADROES.md || faltou="$faltou (PADROES.md: Quando a coleção começa, e antes da bran...)"
-  grep -qF -- 'Esquecido o número, o `changelog-versao` recusa fechar a versão.' PADROES.md || faltou="$faltou (PADROES.md: Esquecido o número, o changelog-versao...)"
-  grep -qF -- 'A coluna "Marco" traz o acontecimento, com o endereço da fonte.' documentacoes/sagas/README.md || faltou="$faltou (documentacoes/sagas/README.md: A coluna Marco traz o acontecimento, c...)"
-  grep -qF -- 'Sem fonte conferida, ela diz "a conferir", e o ano e a posição são provisórios; "sem fonte; ..." marca o ano que foi procurado e não se confirmou, com o que se sabe depois do ponto e vírgula e a explicação no arquivo da saga.' documentacoes/sagas/README.md || faltou="$faltou (documentacoes/sagas/README.md: Sem fonte conferida, ela diz a conferir...)"
-  grep -qF -- 'O volume de introdução de uma saga diz "introdução da saga".' documentacoes/sagas/README.md || faltou="$faltou (documentacoes/sagas/README.md: O volume de introdução...)"
-  grep -qF -- 'nenhum volume se abre numa coleção que ainda tem ano "a conferir".' documentacoes/sagas/README.md || faltou="$faltou (documentacoes/sagas/README.md: nenhum volume se abre...)"
-  grep -qF -- 'A conferência é feita por coleção, quando chega a vez dela.' documentacoes/sagas/README.md || faltou="$faltou (documentacoes/sagas/README.md: A conferência é feita por coleção, quand...)"
+  exige_em PADROES.md '^## GitHub' '^## Skills' 'Exceção: cada coleção de livros que espera a vez tem a sua milestone, `Coleção N · Nome`, sem número, porque não se sabe em que versão ela entra.'
+  exige_em PADROES.md '^## GitHub' '^## Skills' 'Quando a coleção começa, e antes da branch da primeira tarefa dela, o nome passa a `vX.Y.Z · Coleção N · Nome`, com o número tirado da última tag.'
+  exige_em PADROES.md '^## GitHub' '^## Skills' 'Esquecido o número, o `changelog-versao` recusa fechar a versão.'
+  exige_em PADROES.md '^## GitHub' '^## Skills' 'Ele vê se há milestone, e não como ela se chama.'
+  exige_em documentacoes/sagas/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'A coluna "Marco" traz o acontecimento, com o endereço da fonte.'
+  exige_em documentacoes/sagas/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'Sem fonte conferida, ela diz "a conferir", e o ano e a posição são provisórios; "sem fonte; ..." marca o ano que foi procurado e não se confirmou, com o que se sabe depois do ponto e vírgula e a explicação no arquivo da saga.'
+  exige_em documentacoes/sagas/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'O volume de introdução de uma saga diz "introdução da saga".'
+  exige_em documentacoes/sagas/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'nenhum volume se abre numa coleção que ainda tem ano "a conferir".'
+  exige_em documentacoes/sagas/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'A conferência é feita por coleção, quando chega a vez dela.'
+  exige_em documentacoes/sagas/README.md '^- \*\*Ordem dos volumes' '^- \*\*Número do volume' 'Com um volume já aberto, a coleção só recebe volume novo com o marco conferido.'
 }
 if [ -z "$faltou" ]; then ok "a lista das sagas é coerente e a sessao-organizar-saga diz como usá-la"; else falha "sagas:$faltou"; fi
 

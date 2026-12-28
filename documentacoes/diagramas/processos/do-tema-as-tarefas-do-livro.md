@@ -12,7 +12,7 @@
 flowchart TD
     subgraph saga["Sessão da saga: sessao-organizar-saga"]
         anos{"Coleção com os<br/>anos conferidos?"}
-        anos -->|"não: propõe a tarefa que os confere"| espera(["O volume não se abre"])
+        anos -->|"não: mostra ou propõe<br/>a tarefa que os confere"| espera(["O volume não se abre"])
         anos -->|sim| escolhe{{"Daniel escolhe o volume"}}
         escolhe --> repo{{"Daniel confirma o repositório<br/>github-criar-repositorio"}}
         repo --> sagas["Põe o volume e as fronteiras<br/>na lista das sagas, por PR"]
