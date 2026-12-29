@@ -347,9 +347,9 @@ O que cada volume conta e o que só cita. Assunto que dois volumes disputam ganh
 | --- | --- | --- |
 | Nuvem | Saga 65, vol. 1 (A ideia da nuvem): a ideia de computação em nuvem; os fornecedores e os seus serviços ficam no resto da saga | Saga 1, vol. 92 (A ideia de sistema distribuído): a ideia de sistema distribuído |
 | Contêineres | Saga 64, vol. 13 (Docker): a imagem e o contêiner | Saga 64, vol. 22 (Kubernetes) e vol. 28 (GKE e o Kubernetes gerenciado): a orquestração, no primeiro, e o serviço gerenciado, no segundo |
-| Dados | Saga 1, vol. 79 (A ideia de banco de dados): a ideia e os modelos de dados | Saga 21, vol. 40 (SQL): a linguagem SQL |
-| Bancos de dados | Saga 1, vol. 79 (A ideia de banco de dados): a ideia e os modelos de dados | Saga 40: cada banco de dados e cada modelo em detalhe |
-| Objetos e tabelas | Saga 60, vol. 14 (Hibernate): o mapeamento entre objetos e tabelas | Saga 1, vol. 79 (A ideia de banco de dados): só cita esse mapeamento |
+| Dados | Saga 1, vol. 80 (A ideia de banco de dados): a ideia e os modelos de dados | Saga 21, vol. 40 (SQL): a linguagem SQL |
+| Bancos de dados | Saga 1, vol. 80 (A ideia de banco de dados): a ideia e os modelos de dados | Saga 40: cada banco de dados e cada modelo em detalhe |
+| Objetos e tabelas | Saga 60, vol. 14 (Hibernate): o mapeamento entre objetos e tabelas | Saga 1, vol. 80 (A ideia de banco de dados): só cita esse mapeamento |
 | Algoritmos e estruturas de dados | Saga 1, vol. 59 (Algoritmos): as técnicas e o custo de cada uma | Saga 1, vol. 66 (Estruturas de dados): como os dados são organizados na memória |
 | Cada algoritmo | Saga 1, vol. 59 (Algoritmos): a visão geral das técnicas | Saga 3: cada algoritmo em detalhe |
 | Cada estrutura de dados | Saga 1, vol. 66 (Estruturas de dados): a visão geral | Saga 4: cada estrutura em detalhe |
@@ -371,12 +371,13 @@ O que cada volume conta e o que só cita. Assunto que dois volumes disputam ganh
 | IA generativa | Saga 73: as técnicas, com a geração de imagem | Saga 74: os modelos de linguagem |
 | Ferramentas de inteligência artificial | Saga 73: a técnica | Saga 75, vol. 32 (TensorFlow) e vol. 33 (PyTorch): a ferramenta |
 | Interface como produto | Saga 1, vol. 73 (Interação humano-computador): a interação | Saga 9, vol. 29 (Macintosh): a interface gráfica como produto |
-| Imagem e motor de jogos | Saga 1, vol. 78 (Computação gráfica): a imagem | Saga 98, vol. 55 (Unity): o motor de jogos |
+| Imagem e motor de jogos | Saga 1, vol. 79 (Computação gráfica): a imagem | Saga 98, vol. 55 (Unity): o motor de jogos |
 | Smalltalk e MVC | Saga 21, vol. 37 (Smalltalk): a linguagem e os objetos como modo de programar | Saga 35, vol. 3 (MVC): o padrão, do Smalltalk à web |
 | Interface gráfica da Xerox | Saga 1, vol. 89 (A interface gráfica): a invenção da interface gráfica no Xerox PARC | Saga 21, vol. 37 (Smalltalk): só cita a interface em que a linguagem nasceu |
 | JavaScript | Saga 21, vol. 89 (JavaScript): a linguagem | Saga 23, vol. 44 (V8) e vol. 47 (Node.js): o motor, no primeiro, e o servidor, no segundo |
 | JavaScript e navegador | Saga 21, vol. 89 (JavaScript): a linguagem | Saga 50, vol. 6 (Netscape): o navegador em que ela nasceu |
 | Linguagens de celular | Saga 21, vol. 61 (Objective-C), vol. 110 (Kotlin) e vol. 118 (Swift): a linguagem | Saga 19, vol. 78 (iOS) e vol. 79 (Android): a plataforma que a adotou |
+| Computação ubíqua e móvel | Saga 1, vol. 94 (A computação ubíqua): a ideia do computador que some no ambiente | Saga 116: os aparelhos móveis, do Dynabook em diante |
 | Ruby e Rails | Saga 21, vol. 90 (Ruby): a linguagem | Saga 60, vol. 20 (Ruby on Rails): o framework que a adotou |
 | Dart e Flutter | Saga 21, vol. 111 (Dart): a linguagem | Saga 59, vol. 34 (Flutter): o framework que a adotou |
 | Java | Saga 21, vol. 87 (Java): a linguagem | Saga 23, vol. 16 (Plataforma Java): a plataforma |
