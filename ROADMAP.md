@@ -4,11 +4,10 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.38.0 · Coleções e sagas pôs a lista completa das sagas no repositório, reunida em coleções, separou as sessões dos livros em três níveis e passou a mostrar no livro novo a coleção, a saga e o volume.
+- Nenhuma versão em andamento: a v2.38.1 · Coleção 1 · A origem conferiu na fonte os anos da coleção 1 e fechou a ordem dos volumes dela, e pôs as sessões das coleções dentro da `livros-central`.
 
 ## Próximo
 
-- v2.38.1 · Coleção 1 · A origem: os anos dos volumes conferidos na fonte, antes de abrir o volume 1.
 - Usar o kit no primeiro repositório de livro (modelo `livro/quarto`) e ajustar o que faltar.
 
 ## Depois

@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.38.1] · Coleção 1 · A origem - 2026-12-29
+
 ### Adicionado
 
 - O diagrama das sessões do aplicativo, com o que cada uma faz e qual coordena qual.
