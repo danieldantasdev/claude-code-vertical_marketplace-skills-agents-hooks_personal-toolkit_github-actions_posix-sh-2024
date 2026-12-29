@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.40.1] · Mudanças tentadas nos filtros - 2026-12-29
+
 ### Alterado
 
 - Nas mudanças tentadas, cada opção que muda o resultado de um filtro e cada repetição de uma expressão regular também contam como condição (`PADROES.md`, o do modelo comum, a `github-criar-pr` e a `github-mesclar-pr`).
