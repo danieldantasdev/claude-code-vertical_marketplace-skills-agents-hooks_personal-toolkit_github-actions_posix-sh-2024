@@ -28,7 +28,7 @@ sequenceDiagram
         D->>C: a escolha, antes de gravar o que depende dela
         C->>G: escreve a escolha no item da tarefa
     end
-    C->>C: põe a sessão neles, antes de editar
+    C->>C: põe a sessão no modelo e no esforço sugeridos, antes de editar
     C->>S: git-criar-commit
     S-->>D: mensagem para confirmar
     C->>H: git commit, PreToolUse

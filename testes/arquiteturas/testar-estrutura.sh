@@ -1529,7 +1529,7 @@ faltou=""
 }
 if [ -z "$faltou" ]; then ok "os textos sobre diagramas partem da lista do diagramas-listar"; else falha "diagramas-listar ou diagrama tocado sem estar em:$faltou"; fi
 
-# 79. A decisão que é do usuário vem numa pergunta só dela: a git-criar-branch a separa do detalhe técnico antes de escolher quem faz, a github-criar-pr só dá o item como feito com a resposta, e os modelos de PR têm a linha dela. A regra confere o texto, e não se a pergunta foi feita
+# 79. A decisão que é do usuário vem numa pergunta só dela: a git-criar-branch a separa do detalhe técnico antes de escolher quem faz, a github-criar-pr só dá o item como feito com a resposta, os modelos de PR têm a linha dela, e o implementador, o loop, a github-criar-tarefa e a git-criar-commit seguem a mesma divisão. A regra confere o texto, e não se a pergunta foi feita
 faltou=""
 branch=$base/skills/git-criar-branch/SKILL.md
 secao=$(awk '$0 == "## Decisões do usuário" { d = 1 } d && /^## / && $0 != "## Decisões do usuário" { d = 0 } d && NF' "$branch")
@@ -1558,14 +1558,24 @@ X
 )
 [ "$passos" = "$esperados" ] || faltou="$faltou (passos da git-criar-branch)"
 paragrafo=$(cat <<'X'
-   **Decisão do usuário** (skill `git-criar-branch`, "Decisões do usuário"): o item só é "Feito" com a resposta dele a uma pergunta só sobre ela ou com a decisão que ele já tinha dado por conta própria. "Escolhe você" conta como resposta. A linha, que vai também para a seção "Tarefa" do PR, traz a pergunta, se houve, a resposta e o que foi escolhido. Ter aprovado a gravação, o commit ou o PR não vale como resposta, nem não ter comentado a recomendação. O mesmo vale para a decisão dele que o diff toma sem haver item na tarefa. O detalhe técnico que coube ao agente é "Feito" pelo diff, com o motivo na linha. Sem a resposta, perguntar agora, numa mensagem só dela, antes de seguir; se a escolha contrariar o que está gravado, corrigir na branch.
+   **Decisão do usuário** (skill `git-criar-branch`, "Decisões do usuário"): o item só é "Feito" com a resposta dele a uma pergunta só sobre ela ou com a decisão já tomada, que a "Não perguntar de novo" de lá manda respeitar. "Escolhe você" conta como resposta. A linha, que vai também para a seção "Tarefa" do PR, traz a pergunta, se houve, a resposta, o que foi escolhido e a data. Ter aprovado a gravação, o commit ou o PR não vale como resposta, nem não ter comentado a recomendação. O mesmo vale para a decisão dele que o diff toma sem haver item na tarefa. O detalhe técnico que coube ao agente é "Feito" pelo diff, com o motivo na linha. Sem a resposta, perguntar agora, numa mensagem só dela, antes de seguir; se a escolha contrariar o que está gravado, corrigir na branch.
 X
 )
 sed -n '/^[0-9]*\. \*\*Itens da tarefa\*\*/,/^[0-9]*\. \*\*Documentação em dia\*\*/p' "$base/skills/github-criar-pr/SKILL.md" | grep -Fxq -- "$paragrafo" || faltou="$faltou (Itens da tarefa na github-criar-pr)"
-sed -n '/^## Tarefa$/,/^## Como testar$/p' "$base/skills/github-criar-pr/SKILL.md" | grep -Fxq -- '- "item da tarefa": decisão do usuário; a pergunta, a resposta e a data (omitir se não houver)' || faltou="$faltou (descrição na github-criar-pr)"
+sed -n '/^## Tarefa$/,/^## Como testar$/p' "$base/skills/github-criar-pr/SKILL.md" | grep -Fxq -- '- "item da tarefa": decisão do usuário; a pergunta, se houve, a resposta, o que foi escolhido e a data (omitir se não houver)' || faltou="$faltou (descrição na github-criar-pr)"
 for arquivo in .github/pull_request_template.md "$base/modelos/comum/.github/pull_request_template.md"; do
-  sed -n '/^## Tarefa$/,/^## Como testar$/p' "$arquivo" | grep -Fxq -- '- (decisão do usuário: a pergunta, a resposta e a data; apagar se não houver)' || faltou="$faltou ($arquivo)"
+  sed -n '/^## Tarefa$/,/^## Como testar$/p' "$arquivo" | grep -Fxq -- '- (decisão do usuário: a pergunta, se houve, a resposta, o que foi escolhido e a data; apagar se não houver)' || faltou="$faltou ($arquivo)"
 done
+confere() { # confere <arquivo> <início do trecho> <fim do trecho> <frase>
+  sed -n "/$2/,/$3/p" "$1" | grep -qF -- "$4" || faltou="$faltou ($1: $4)"
+}
+confere "$base/agents/implementador.md" '^## Quando faltar uma decisão$' '^## Resultado$' 'Se aparecer uma escolha que a tarefa e a spec não fazem, ver o efeito dela. Se ela muda o jeito de o Daniel trabalhar, o que ele ou o leitor vê e usa, o que ele gasta ou algo sem volta, não escolha: pare, escreva a pergunta com a sua recomendação e devolva-a no resultado, para o Daniel responder na tarefa. Se é detalhe técnico que ele não percebe no uso, escolha e diga no resultado qual foi e o motivo. Na dúvida, é do Daniel.'
+confere "$base/agents/implementador.md" '^## Resultado$' '^## Fim$' '- os detalhes técnicos que você escolheu, com o motivo, se houver;'
+confere "$base/loop/instrucoes.md" '^Faça, nesta ordem:$' '^[0-9]*\. Implemente com testes' 'Se faltar uma decisão que a tarefa e a spec não tomam e que muda o jeito de o Daniel trabalhar, o que ele ou o leitor vê e usa, o que ele gasta ou algo sem volta, não implemente. Termine com a pergunta, com a sua recomendação, entre as marcas <pergunta> e </pergunta>, e com <tarefa>NÚMERO</tarefa>. O detalhe técnico que ele não percebe no uso, escolha você. Na dúvida, é do Daniel.'
+confere "$base/loop/instrucoes.md" '^[0-9]*\. Sua última mensagem' '^## Fim$' 'um resumo curto: o que mudou, os detalhes técnicos que você escolheu, com o motivo, e, uma por linha,'
+confere "$base/skills/github-criar-tarefa/SKILL.md" '^[0-9]*\. \*\*Mostrar ao usuário\*\*' '^[0-9]*\. Se precisar de milestone' 'Com issue-mãe aberta, vai junto a resposta sobre a issue-mãe, já dada: a pergunta tem mensagem própria, antes desta.'
+# shellcheck disable=SC2016 # crases do Markdown
+confere "$base/skills/git-criar-commit/SKILL.md" '^[0-9]*\. \*\*Confirmar\*\*' '^## Regras$' 'Contar no pedido o detalhe técnico que o agente escolheu, com o motivo (skill `git-criar-branch`, "Decisões do usuário").'
 if [ -z "$faltou" ]; then ok "a decisão do usuário é perguntada à parte e cobrada antes do PR"; else falha "decisão do usuário:$faltou"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
