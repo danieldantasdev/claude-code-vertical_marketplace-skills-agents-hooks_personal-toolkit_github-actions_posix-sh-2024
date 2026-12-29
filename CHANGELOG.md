@@ -13,6 +13,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 ### Alterado
 
 - As sessões de coleção, de saga e de volume levam o nome por extenso, como `colecao-a-origem`, `saga-historias-das-linguagens-de-programacao` e `livro-historia-do-csharp`.
+- A sessão de uma coleção de livros fica dentro da `livros-central`, que a abre, e não mais no topo da lista do aplicativo.
+- A saga que já tem livro aberto, escrito ou publicado pode ter sessão antes da conferência dos anos da coleção.
 - Os números do C# (94) e do .NET (28) na lista das sagas passam a ser definitivos: não mudam mesmo que a lista mude em volta deles, e a skill `sessao-organizar-saga` para e pergunta quando um volume novo deslocaria um deles.
 
 ### Corrigido

@@ -6,7 +6,7 @@
 - **Descreve:** `documentacoes/livros/`, `codigos-fontes/plugins/base/skills/sessao-organizar-saga/`, `codigos-fontes/plugins/base/skills/sessao-criar-passagem/`, `documentacoes/registros-de-decisao-de-arquitetura/ADR014-producao-de-livros-por-saga.md`
 - **Última conferência:** 2026-12-28
 
-Retrato das sessões da seção `github` da barra lateral. A sessão central coordena um assunto e repassa o pedido à sessão que o executa, no projeto dela. Nenhuma conferência percebe uma sessão aberta, renomeada ou arquivada: quem muda as sessões atualiza este arquivo. O primeiro desenho mostra as três centrais do topo; os dois seguintes continuam a `open-source-central` e a `projetos-central`, e o último mostra o arranjo previsto para as sessões dos livros.
+Retrato das sessões da seção `github` da barra lateral. A sessão central coordena um assunto e repassa o pedido à sessão que o executa, no projeto dela. Nenhuma conferência percebe uma sessão aberta, renomeada ou arquivada: quem muda as sessões atualiza este arquivo. O primeiro desenho mostra as três centrais do topo; os dois seguintes continuam a `open-source-central` e a `projetos-central`, e o último continua a `livros-central`.
 
 ## As centrais
 
@@ -92,41 +92,45 @@ flowchart TD
 | `meu-github` | O widget `meu-github` | `widgets-central` |
 | `jogos-central` | Os projetos de jogos | `projetos-central` |
 | `livros-central` | Recebe os pedidos sobre os livros e os leva a quem os executa | `projetos-central` |
-| `livro-historia-do-dotnet` | O livro do .NET | `livros-central`, até existir a `saga-historias-dos-ambientes-de-execucao` |
-| `livro-historia-do-csharp` | O livro do C# | `livros-central`, até existir a `saga-historias-das-linguagens-de-programacao` |
+| `colecao-a-origem` | A coleção 1 e a única saga dela | Daniel |
+| `colecao-o-sistema-e-as-linguagens` | A coleção 4: anos, ordem das sagas e fronteiras entre elas | Daniel |
+| `saga-historias-das-linguagens-de-programacao` | Os volumes da saga das linguagens | `colecao-o-sistema-e-as-linguagens` |
+| `saga-historias-dos-ambientes-de-execucao` | Os volumes da saga dos ambientes de execução | `colecao-o-sistema-e-as-linguagens` |
+| `livro-historia-do-csharp` | O livro do C# | `saga-historias-das-linguagens-de-programacao` |
+| `livro-historia-do-dotnet` | O livro do .NET | `saga-historias-dos-ambientes-de-execucao` |
 
 ## Regras entre elas
 
 - A central coordena e repassa; quem executa é a sessão do projeto.
 - Publicar no GitHub, abrir sessão e abrir volume exigem pedido explícito do Daniel. O sim dele repassado por outra sessão não vale.
-- A sessão nova nasce aninhada em quem a cria, salvo a da coleção, que vai para o topo da lista, e, fora de worktree, a sessão seguinte da skill `sessao-criar-passagem`, que sai de dentro da anterior. Pôr uma sessão que já existe dentro de outra só o Daniel faz, pelo menu "Aninhar em". Três níveis de aninhamento funcionam.
+- A sessão nova nasce aninhada em quem a cria, salvo, fora de worktree, a sessão seguinte da skill `sessao-criar-passagem`, que sai de dentro da anterior. Pôr uma sessão que já existe dentro de outra só o Daniel faz, pelo menu "Aninhar em". Cinco níveis de sessão, uma dentro da outra, funcionam: da `projetos-central` ao livro.
 
 ## Os livros
 
-As sessões dos livros seguem a skill `sessao-organizar-saga` ([ADR014](../../registros-de-decisao-de-arquitetura/ADR014-producao-de-livros-por-saga.md)): a coleção em cima, a saga abaixo dela e o volume abaixo da saga. O desenho usa os dois livros que já existem, ambos da coleção 4.
+As sessões dos livros seguem a skill `sessao-organizar-saga` ([ADR014](../../registros-de-decisao-de-arquitetura/ADR014-producao-de-livros-por-saga.md)): a coleção abaixo da `livros-central`, a saga abaixo da coleção e o volume abaixo da saga.
 
 ```mermaid
 flowchart TD
-    daniel(["Daniel"])
-    colecao["colecao-o-sistema-e-as-linguagens<br/>coleção 4"]
+    livros["livros-central<br/>pedidos sobre os livros"]
+    origem["colecao-a-origem<br/>coleção 1"]
+    sistema["colecao-o-sistema-e-as-linguagens<br/>coleção 4"]
     linguagens["saga-historias-das-linguagens-de-programacao"]
     ambientes["saga-historias-dos-ambientes-de-execucao"]
     csharp["livro-historia-do-csharp<br/>volume 94"]
     dotnet["livro-historia-do-dotnet<br/>volume 28"]
 
-    daniel --> colecao
-    colecao --> linguagens
-    colecao --> ambientes
+    livros --> origem
+    livros --> sistema
+    sistema --> linguagens
+    sistema --> ambientes
     linguagens --> csharp
     ambientes --> dotnet
-
-    classDef prevista stroke-dasharray: 5 5
-    class colecao,linguagens,ambientes prevista
 ```
 
-**Legenda:** como nos desenhos de cima, a seta vai de quem coordena a quem responde a ela. A borda tracejada marca a sessão que ainda não existe.
+**Legenda:** neste desenho, a seta mostra o lugar na barra lateral: a sessão de baixo fica aninhada na de cima. A `livros-central` abre a da coleção e lhe repassa pedidos, mas a da coleção responde ao Daniel.
 
-- As sessões da coleção e das sagas ainda não existem, e nenhuma sessão de saga se abre enquanto a coleção tiver ano "a conferir", o que é o caso da coleção 4 em 28/12/2026. Até elas nascerem, `livro-historia-do-csharp` e `livro-historia-do-dotnet` seguem abaixo da `livros-central`; depois, o Daniel as move para as sagas pelo menu "Aninhar em".
-- A sessão da coleção fica no topo da lista, e não abaixo da `livros-central`. Na coleção de uma saga só, a do volume fica aninhada na da coleção.
+- A `colecao-a-origem` faz também o papel da sessão da saga, porque a coleção 1 tem uma saga só. Nesse caso, a do volume fica aninhada na da coleção.
+- As sagas do C# e do .NET têm sessão antes da conferência dos anos da coleção 4 porque já têm livro. Volume novo espera a conferência.
 - A do volume devolve o andamento à da saga, a da saga à da coleção, e a da coleção responde ao Daniel.
 - A lista das sagas muda pela sessão da coleção ou pela da saga; a `livros-central` leva o pedido a elas e não a muda.
+- Cada sessão de coleção e de saga trabalha num worktree próprio do repositório central; a do volume, no repositório do livro.
