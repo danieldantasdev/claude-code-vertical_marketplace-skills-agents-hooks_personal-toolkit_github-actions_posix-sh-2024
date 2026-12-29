@@ -92,7 +92,7 @@ flowchart TD
 | `meu-github` | O widget `meu-github` | `widgets-central` |
 | `jogos-central` | Os projetos de jogos | `projetos-central` |
 | `livros-central` | Recebe os pedidos sobre os livros e os leva a quem os executa | `projetos-central` |
-| `colecao-a-origem` | A coleção 1 e a única saga dela | Daniel |
+| `colecao-a-origem` | A coleção 1: anos, ordem das sagas e fronteiras entre elas | Daniel |
 | `colecao-o-sistema-e-as-linguagens` | A coleção 4: anos, ordem das sagas e fronteiras entre elas | Daniel |
 | `saga-historias-das-linguagens-de-programacao` | Os volumes da saga das linguagens | `colecao-o-sistema-e-as-linguagens` |
 | `saga-historias-dos-ambientes-de-execucao` | Os volumes da saga dos ambientes de execução | `colecao-o-sistema-e-as-linguagens` |
@@ -129,7 +129,7 @@ flowchart TD
 
 **Legenda:** neste desenho, a seta mostra o lugar na barra lateral: a sessão de baixo fica aninhada na de cima. A `livros-central` abre a da coleção e lhe repassa pedidos, mas a da coleção responde ao Daniel.
 
-- A `colecao-a-origem` faz também o papel da sessão da saga, porque a coleção 1 tem uma saga só. Nesse caso, a do volume fica aninhada na da coleção.
+- A coleção 1 tem uma saga só, e a sessão dela, `saga-historias-da-computacao`, ainda não está aberta: nasce da `colecao-a-origem`, com o sim do Daniel, antes do volume 1.
 - As sagas do C# e do .NET têm sessão antes da conferência dos anos da coleção 4 porque já têm livro. Volume novo espera a conferência.
 - A do volume devolve o andamento à da saga, a da saga à da coleção, e a da coleção responde ao Daniel.
 - A lista das sagas muda pela sessão da coleção ou pela da saga; a `livros-central` leva o pedido a elas e não a muda.
