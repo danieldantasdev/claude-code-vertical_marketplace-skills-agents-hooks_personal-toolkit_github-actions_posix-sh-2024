@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.42.4] · Fronteira dos algarismos no mundo islâmico - 2026-12-29
+
 ### Alterado
 
 - A lista dos livros diz quem conta a passagem dos algarismos indianos pelo mundo islâmico: o volume 7 da saga Histórias da Computação, "Al-Khwarizmi e a álgebra". Os volumes 1 e 9 só a citam.

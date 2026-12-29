@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.42.3 · Volume 1 da coleção 1 aberto marca como aberto o primeiro volume da coleção A origem, "Contagem e sistemas de numeração", com o repositório e as fronteiras com os volumes vizinhos.
+- Nenhuma versão em andamento: a v2.42.4 · Fronteira dos algarismos no mundo islâmico diz na lista dos livros que o volume 7 da saga Histórias da Computação conta essa passagem, e que os volumes 1 e 9 só a citam.
 
 ## Próximo
 
