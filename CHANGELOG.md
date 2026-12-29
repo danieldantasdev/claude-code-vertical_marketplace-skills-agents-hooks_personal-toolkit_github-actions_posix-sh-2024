@@ -8,6 +8,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 - A lista dos livros não diz mais que todos os termos valem em todos os volumes e coleções. Onde cada tabela de termos vale está na seção "Termos" do README dos livros.
 
+## [2.42.7] · Ensaio do passo que só lê - 2026-12-29
+
+### Alterado
+
+- Na skill que muda repositório, o ensaio antes do merge pode ser só da leitura mudada quando a mudança é só no que um passo lê, sem tocar no que a skill manda gravar, com o sim do usuário a um pedido que diga isso. Esse ensaio dispensa o repositório descartável e não grava nem avisa ninguém. Vale mesmo que o passo também grave ou que o que ele lê mude o texto gravado depois, mas não quando a leitura decide o que apagar ou sobrescrever.
+
 ## [2.42.6] · Tabelas de termos no planejamento - 2026-12-29
 
 ### Corrigido
