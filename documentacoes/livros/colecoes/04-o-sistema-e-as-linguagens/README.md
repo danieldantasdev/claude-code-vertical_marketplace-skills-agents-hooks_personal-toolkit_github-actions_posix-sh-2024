@@ -1,6 +1,6 @@
 # Coleção 4 · O sistema e as linguagens
 
-As sagas desta coleção. As regras, as fronteiras e os termos, que valem para todas as coleções, estão no [README dos livros](../../README.md).
+As sagas desta coleção. As regras, as fronteiras e os termos de todas as coleções estão no [README dos livros](../../README.md).
 
 | Saga | Nome | Volumes | Anos a conferir |
 | --- | --- | --- | --- |

@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Corrigido
+
+- A lista dos livros não diz mais que todos os termos valem em todos os volumes e coleções. Onde cada tabela de termos vale está na seção "Termos" do README dos livros.
+
 ## [2.42.6] · Tabelas de termos no planejamento - 2026-12-29
 
 ### Corrigido
