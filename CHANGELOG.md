@@ -4,6 +4,11 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- Nas mudanças tentadas, cada opção que muda o resultado de um filtro e cada repetição de uma expressão regular também contam como condição (`PADROES.md`, o do modelo comum, a `github-criar-pr` e a `github-mesclar-pr`).
+- O agente `revisor-de-codigo`, os dois `PADROES.md` e o ADR012 partem da lista do `diagramas-listar`, e o glossário ganha "Diagrama tocado".
+
 ## [2.40.0] · Diagramas tocados - 2026-12-29
 
 ### Adicionado

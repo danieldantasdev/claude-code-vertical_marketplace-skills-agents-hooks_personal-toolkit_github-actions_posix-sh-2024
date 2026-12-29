@@ -1260,7 +1260,7 @@ linha=$(sed -n '/^## Antes de mesclar/,/^## Mesclar e limpar/p' "$base/skills/gi
 # shellcheck disable=SC2016 # crases do Markdown
 for frase in \
   'em todo PR, comparar a lista de "Como testar" com as condições, os filtros e as saídas de erro do diff, com a opção, o valor ou a frase que um teste confere e, em texto que alguém segue, com as condições, ressalvas e exceções da instrução.' \
-  'Conta como condição cada alternativa e cada parte opcional de uma expressão regular, e cada padrão de um `case`.' \
+  'Conta como condição cada alternativa e cada parte opcional de uma expressão regular, e cada padrão de um `case`. Contam também cada opção que muda o resultado de um filtro (o `-x` e o `-F` do `grep`, o `-n 1` do `head`) e cada repetição de uma expressão regular (`+`, `*`); trocar o texto procurado não vale pela opção.' \
   'Faltando a lista, ficando o texto do modelo ou faltando a mudança para algum deles, tentar agora, como na `github-criar-pr` ("Testes em dia"), e completar a seção antes de mesclar.' \
   'O PR que diz não ter o que tentar só passa se o diff confirmar.' \
   'Na branch de outra pessoa, mostrar ao usuário o que falta, em vez de corrigir.'; do
@@ -1271,10 +1271,10 @@ for modelo in .github/pull_request_template.md "$base/modelos/comum/.github/pull
 done
 if [ -z "$faltou" ]; then ok "a github-mesclar-pr compara as mudanças tentadas e os modelos de PR as citam"; else falha "pendências das mudanças tentadas:$faltou"; fi
 
-# 67. Nas mudanças tentadas, cada alternativa de uma expressão regular ou de um case conta como uma condição (PADROES.md, o do modelo comum e a github-criar-pr), e o teste que simula um registro do Claude Code copia a forma de um real (PADROES.md). A regra confere o texto, e não a lista nem a origem: isso é da revisão
+# 67. Nas mudanças tentadas, cada alternativa de uma expressão regular ou de um case, cada repetição e cada opção de um filtro conta como uma condição (PADROES.md, o do modelo comum e a github-criar-pr), e o teste que simula um registro do Claude Code copia a forma de um real (PADROES.md). A regra confere o texto, e não a lista nem a origem: isso é da revisão
 faltou=""
 # shellcheck disable=SC2016 # crases do Markdown
-frase='Cada alternativa (`a|b`, `[bB]`) e cada parte opcional (`-?`) de uma expressão regular, e cada padrão de um `case`, conta como uma condição.'
+frase='Cada alternativa (`a|b`, `[bB]`) e cada parte opcional (`-?`) de uma expressão regular, e cada padrão de um `case`, conta como uma condição. Contam também cada opção que muda o resultado de um filtro (o `-x` e o `-F` do `grep`, o `-n 1` do `head`) e cada repetição de uma expressão regular (`+`, `*`); trocar o texto procurado não vale pela opção.'
 for padroes in PADROES.md "$base/modelos/comum/PADROES.md"; do
   awk '$0 == "## Testes" { d = 1; next } /^## / { d = 0 } d' "$padroes" | grep '^- Antes do PR, muda-se' | grep -qF -- "$frase" || faltou="$faltou ($padroes, regra das mudanças tentadas)"
 done
@@ -1506,6 +1506,18 @@ sed -n '/^## Testes/,/^## Termos/p' PADROES.md | grep -Fxq -- '- Todo teste que 
 # shellcheck disable=SC2016 # as crases fazem parte da frase conferida
 awk '$0 == "## Testes" { d = 1; next } /^## / { d = 0 } d' "$base/modelos/comum/PADROES.md" | grep -Fxq -- '- Teste que confere uma linha ou frase de um arquivo limita a busca à seção que a deve conter (por `sed -n` entre dois títulos), e não ao arquivo inteiro; na cópia mudada, a linha em outra seção ou a coluna vazia faz o teste cair. A busca que prova a ausência de uma frase olha o arquivo inteiro.' || faltou="$faltou (modelo comum)"
 if [ -z "$faltou" ]; then ok "os padrões limitam à seção a busca de frase e ressalvam a de ausência"; else falha "busca por seção ou ressalva da ausência sem estar em:$faltou"; fi
+
+# 78. O revisor-de-codigo, a seção Diagramas dos dois PADROES.md e o ADR012 partem da lista do diagramas-listar, e o glossário diz o que é um diagrama tocado. A regra confere o texto, e não se o comando foi rodado
+faltou=""
+# shellcheck disable=SC2016 # crases do Markdown
+{
+  sed -n '/^Procure, nesta ordem:/,/^Se o repositório não tiver/p' "$base/agents/revisor-de-codigo.md" | grep '^[0-9]*\. Documentação desatualizada:' | grep -qF -- '(comandos, opções, pastas, exemplos). Diagrama tocado, sem o desenho nem a "Última conferência" atualizados: quem os lista é o `diagramas-listar --base "origin/<padrão>"`, do plugin; sem o comando, ou com erro nele, procure na linha "Descreve:" de cada arquivo de `documentacoes/diagramas/` os caminhos que o diff mudou e as pastas que os contêm. Spec de' || faltou="$faltou (revisor-de-codigo)"
+  awk '$0 == "## Diagramas" { d = 1; next } /^## / { d = 0 } d' PADROES.md | grep -Fxq -- '| Mudou a arquitetura ou o processo que um diagrama mostra: o mesmo PR atualiza o diagrama e a data | O `diagramas-listar --base origin/<branch padrão>` lista os diagramas tocados, e o item "Diagramas conferidos" do corpo do PR traz o nome de cada um; o `revisor-de-codigo` confere os da lista contra o diff |' || faltou="$faltou (PADROES.md)"
+  awk '$0 == "## Diagramas" { d = 1; next } /^## / { d = 0 } d' "$base/modelos/comum/PADROES.md" | grep -Fxq -- '| Mudou a arquitetura ou o processo que um diagrama mostra: o mesmo PR atualiza o diagrama e a data | O `diagramas-listar --base origin/<branch padrão>` lista os diagramas tocados, e o item "Diagramas conferidos" do corpo do PR traz o nome de cada um |' || faltou="$faltou (modelo comum)"
+  sed -n '/^## Decisão/,/^## Consequências/p' documentacoes/registros-de-decisao-de-arquitetura/ADR012-*.md | grep -Fxq -- 'A manutenção tem três camadas: o item "Diagramas conferidos" na lista "Documentação" do PR, que parte da lista do comando `diagramas-listar`, a data em cada arquivo e a regra 8 de arquitetura (`testes-de-livro/`), que confere que todo diagrama está no índice e tem a data. Nenhuma delas confere se o desenho está certo; isso continua sendo leitura humana.' || faltou="$faltou (ADR012)"
+  grep -Fxq -- '| Diagrama tocado | Diagrama de arquitetura que a mudança de uma branch altera, ou cuja linha "Descreve:" cita um arquivo mudado ou uma pasta que o contém; quem os lista é o comando `diagramas-listar` | diagrama afetado |' documentacoes/glossario.md || faltou="$faltou (glossário)"
+}
+if [ -z "$faltou" ]; then ok "os textos sobre diagramas partem da lista do diagramas-listar"; else falha "diagramas-listar ou diagrama tocado sem estar em:$faltou"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
