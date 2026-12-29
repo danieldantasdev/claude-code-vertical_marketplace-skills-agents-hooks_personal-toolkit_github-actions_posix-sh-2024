@@ -6,7 +6,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ### Alterado
 
-- O ensaio antes do merge pode ser só do passo mudado quando esse passo apenas lê, sem mudar o que a skill grava, com o seu sim a um pedido que diga isso. Ele dispensa o repositório descartável.
+- O ensaio antes do merge pode ser só do passo mudado quando esse passo apenas lê, sem tocar nos passos que gravam, com o sim do usuário a um pedido que diga isso. Vale mesmo que o que ele lê mude o texto gravado depois, mas não quando a leitura decide o que apagar ou sobrescrever. Esse ensaio dispensa o repositório descartável.
 
 ## [2.42.6] · Tabelas de termos no planejamento - 2026-12-29
 
