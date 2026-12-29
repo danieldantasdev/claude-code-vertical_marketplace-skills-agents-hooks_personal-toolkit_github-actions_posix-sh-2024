@@ -442,7 +442,7 @@ Valem nos volumes da saga 1 que tratam da escrita dos números: "Contagem e sist
 | Termo | Sentido | Evitar |
 | --- | --- | --- |
 | Número | a quantidade, seja qual for a escrita | |
-| Sinal | cada marca usada para escrever um número, em qualquer sistema de numeração | símbolo |
+| Sinal | cada marca usada para escrever um número, em qualquer sistema de numeração | símbolo (para a marca que escreve um número) |
 | Algarismo | cada sinal de 0 a 9 e as formas indianas de que eles vieram | dígito, cifra |
 | Sistema de numeração | as regras para escrever os números | sistema numérico |
 | Base | o tamanho do grupo com que um sistema de numeração conta | |
