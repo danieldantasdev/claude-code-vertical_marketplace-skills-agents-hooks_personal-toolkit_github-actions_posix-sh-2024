@@ -389,6 +389,10 @@ O que cada volume conta e o que só cita. Assunto que dois volumes disputam ganh
 | Git e GitHub | Saga 30, vol. 24 (Git): a ferramenta | Saga 31, vol. 16 (GitHub): o serviço |
 | Git e Linux | Saga 30, vol. 24 (Git): como o Git nasceu e cresceu | Saga 19, vol. 41 (Linux): só cita que ele nasceu para o kernel |
 | Purdue | Saga 1, vol. 76 (A ciência da computação como disciplina): como a área virou disciplina | Saga 115, vol. 5 (O primeiro departamento de ciência da computação): a história do departamento |
+| Contagem e ábaco | Saga 1, vol. 1 (Contagem e sistemas de numeração): como se conta e se escreve o número | Saga 1, vol. 2 (O ábaco): o instrumento e o cálculo com ele |
+| Zero | Saga 1, vol. 1 (Contagem e sistemas de numeração): só o cita, como parte da escrita posicional | Saga 1, vol. 6 (O zero): do sinal de casa vazia ao número |
+| Algarismos indo-arábicos | Saga 1, vol. 1 (Contagem e sistemas de numeração): como nasceram na Índia | Saga 1, vol. 9 (Os algarismos indo-arábicos na Europa: o "Liber Abaci", de Fibonacci): a chegada à Europa |
+| Binário | Saga 1, vol. 1 (Contagem e sistemas de numeração): a ideia de base; só cita o binário | Saga 1, vol. 17 (O sistema binário de Leibniz): o sistema binário |
 
 ## Assuntos sem volume próprio
 

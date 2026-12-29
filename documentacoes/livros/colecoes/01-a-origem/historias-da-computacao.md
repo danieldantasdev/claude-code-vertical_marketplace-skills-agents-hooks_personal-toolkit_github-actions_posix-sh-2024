@@ -31,7 +31,7 @@ Exceções à regra e escolhas de marco:
 
 | Volume | Tema | Surgimento | Situação | Repositório | Marco |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Contagem e sistemas de numeração | c. 20000 a.C. | Ideia | | [osso de Ishango, camadas de 20 a 25 mil anos](https://www.naturalsciences.be/file/cc73d96153bbd5448a56f19d925d05b1379c7f21/369895724a871d793f603e27d8e31fae74fdbf13/inst_202403_brochure_ishango_en_fv.pdf) |
+| 1 | Contagem e sistemas de numeração | c. 20000 a.C. | Aberto | `livro_ciencia-da-computacao_saga-historias-computacao_historia-da-contagem_quarto_kindle-kdp` | [osso de Ishango, camadas de 20 a 25 mil anos](https://www.naturalsciences.be/file/cc73d96153bbd5448a56f19d925d05b1379c7f21/369895724a871d793f603e27d8e31fae74fdbf13/inst_202403_brochure_ishango_en_fv.pdf) |
 | 2 | O ábaco | c. 2300 a.C. | Ideia | | [ábaco dos acádios, c. 2300 a.C.](https://mathshistory.st-andrews.ac.uk/HistTopics/Babylonian_mathematics/) |
 | 3 | A lógica de Aristóteles | séc. IV a.C. | Ideia | | [*Primeiros Analíticos*, de Aristóteles](https://plato.stanford.edu/entries/aristotle/) |
 | 4 | Euclides: a demonstração e o primeiro algoritmo famoso | c. 300 a.C. | Ideia | | [Euclides em Alexandria, c. 300 a.C.](https://mathcs.clarku.edu/~djoyce/elements/Euclid.html) |

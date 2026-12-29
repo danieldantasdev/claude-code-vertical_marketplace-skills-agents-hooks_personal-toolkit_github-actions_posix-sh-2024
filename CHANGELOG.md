@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- O volume 1 da saga Histórias da Computação, "Contagem e sistemas de numeração", fica aberto na lista dos livros, com o seu repositório. Quatro fronteiras novas dizem o que ele conta e o que fica para os volumes do ábaco, do zero, dos algarismos indo-arábicos na Europa e do sistema binário.
+
 ## [2.42.2] · Dispensa da lista com um motivo só - 2026-12-29
 
 ### Corrigido
