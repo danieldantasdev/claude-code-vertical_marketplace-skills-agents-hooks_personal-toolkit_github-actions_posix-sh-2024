@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- A lista dos livros diz quem conta a passagem dos algarismos indianos pelo mundo islâmico: o volume 7 da saga Histórias da Computação, "Al-Khwarizmi e a álgebra". Os volumes 1 e 9 só a citam.
+
 ## [2.42.3] · Volume 1 da coleção 1 aberto - 2026-12-29
 
 ### Alterado
