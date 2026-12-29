@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.42.4 · Fronteira dos algarismos no mundo islâmico diz na lista dos livros que o volume 7 da saga Histórias da Computação conta essa passagem, e que os volumes 1 e 9 só a citam.
+- Nenhuma versão em andamento: a v2.42.4 · Fronteira dos algarismos no mundo islâmico diz na lista dos livros que o volume 7 da saga Histórias da Computação conta a passagem dos algarismos indianos pelo mundo islâmico, e que os volumes 1 e 9 só a citam.
 
 ## Próximo
 
