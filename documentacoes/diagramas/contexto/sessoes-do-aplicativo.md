@@ -99,7 +99,7 @@ flowchart TD
 
 - A central coordena e repassa; quem executa é a sessão do projeto.
 - Publicar no GitHub, abrir sessão e abrir volume exigem pedido explícito do Daniel. O sim dele repassado por outra sessão não vale.
-- A sessão nova nasce aninhada em quem a cria, salvo a da coleção, que vai para o topo da lista, e a sessão seguinte da skill `sessao-criar-passagem`, que sai de dentro da anterior. Pôr uma sessão que já existe dentro de outra só o Daniel faz, pelo menu "Aninhar em". Três níveis de aninhamento funcionam.
+- A sessão nova nasce aninhada em quem a cria, salvo a da coleção, que vai para o topo da lista, e, fora de worktree, a sessão seguinte da skill `sessao-criar-passagem`, que sai de dentro da anterior. Pôr uma sessão que já existe dentro de outra só o Daniel faz, pelo menu "Aninhar em". Três níveis de aninhamento funcionam.
 
 ## Os livros
 
@@ -126,7 +126,7 @@ flowchart TD
 
 **Legenda:** como nos desenhos de cima, a seta vai de quem coordena a quem responde a ela. A borda tracejada marca a sessão que ainda não existe.
 
-- As sessões da coleção e das sagas ainda não existem, e nenhuma sessão de saga se abre com ano "a conferir", como os da coleção 4 hoje. Até elas nascerem, `livro-historia-do-csharp` e `livro-historia-do-dotnet` seguem abaixo da `livros-central`; depois, o Daniel as move para as sagas pelo menu "Aninhar em".
+- As sessões da coleção e das sagas ainda não existem, e nenhuma sessão de saga se abre enquanto a coleção tiver ano "a conferir", o que é o caso da coleção 4 em 28/12/2026. Até elas nascerem, `livro-historia-do-csharp` e `livro-historia-do-dotnet` seguem abaixo da `livros-central`; depois, o Daniel as move para as sagas pelo menu "Aninhar em".
 - A sessão da coleção fica no topo da lista, e não abaixo da `livros-central`. Na coleção de uma saga só, a do volume fica aninhada na da coleção.
 - A do volume devolve o andamento à da saga, a da saga à da coleção, e a da coleção responde ao Daniel.
 - A lista das sagas muda pela sessão da coleção ou pela da saga; a `livros-central` leva o pedido a elas e não a muda.
