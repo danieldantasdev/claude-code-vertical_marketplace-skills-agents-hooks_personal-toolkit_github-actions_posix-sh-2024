@@ -73,7 +73,7 @@ Toda tarefa sugere com que modelo de linguagem e com que esforço de raciocínio
    issue-ligar-mae --listar
    ```
    Havendo uma, perguntar se a tarefa nova é sub-issue dela, com a resposta recomendada: é, se a entrega da issue-mãe só está pronta com ela. A milestone não decide: a issue-mãe pode estar em outra (num livro, fica na última), e a mesma milestone pode ter tarefa de fora da entrega. Só o usuário responde. Havendo mais de uma, perguntar de qual. Erro na consulta não vale como "nenhuma": repetir ou perguntar. Issue-mãe que ainda não tem sub-issue não aparece na lista. A issue-mãe e as tarefas criadas pela `github-criar-spec` pulam este passo, porque ela mesma as liga.
-3. **Mostrar ao usuário** título, corpo, tipo, rótulos, milestone e campos, com o modelo sugerido, o esforço de raciocínio e o motivo, e esperar a confirmação. Com issue-mãe aberta, vai junto a resposta sobre a issue-mãe, ou a pergunta, se ainda não foi feita.
+3. **Mostrar ao usuário** título, corpo, tipo, rótulos, milestone e campos, com o modelo sugerido, o esforço de raciocínio e o motivo, e esperar a confirmação. Com issue-mãe aberta, vai junto a resposta sobre a issue-mãe, já dada: a pergunta tem mensagem própria, antes desta.
 4. Se precisar de milestone nova:
    ```sh
    gh api "repos/{owner}/{repo}/milestones" -f title="$milestone" -f description="$descricao_milestone" -f due_on="${entrega}T23:59:59Z"

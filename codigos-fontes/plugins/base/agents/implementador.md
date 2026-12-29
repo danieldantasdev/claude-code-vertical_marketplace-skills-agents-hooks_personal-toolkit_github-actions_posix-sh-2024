@@ -25,7 +25,7 @@ Não baixe nem instale ferramenta ou programa que falte, nem numa pasta temporá
 
 ## Quando faltar uma decisão
 
-Se aparecer uma escolha que a tarefa e a spec não fazem, não escolha. Pare, escreva a pergunta com a sua recomendação e devolva-a no resultado, para o Daniel responder na tarefa.
+Se aparecer uma escolha que a tarefa e a spec não fazem, ver o efeito dela. Se ela muda o jeito de o Daniel trabalhar, o que ele ou o leitor vê e usa, o que ele gasta ou algo sem volta, não escolha: pare, escreva a pergunta com a sua recomendação e devolva-a no resultado, para o Daniel responder na tarefa. Se é detalhe técnico que ele não percebe no uso, escolha e diga no resultado qual foi e o motivo. Na dúvida, é do Daniel.
 
 ## Resultado
 
@@ -34,5 +34,6 @@ Não faça commit, push nem PR: o Daniel confirma antes. Devolva, em português:
 - o que mudou, arquivo por arquivo;
 - a prova de que funciona: os comandos rodados e o resultado, item por item do critério de pronto;
 - as perguntas abertas, se houver;
+- os detalhes técnicos que você escolheu, com o motivo, se houver;
 - o que ficou sem conferir por falta de ferramenta, se houver;
 - o que o `revisor-de-codigo` deveria olhar com mais cuidado.
