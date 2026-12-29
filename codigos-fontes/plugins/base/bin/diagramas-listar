@@ -38,7 +38,7 @@ diagramas=$(git -c core.quotepath=false ls-tree -r --name-only --full-tree "$ate
 [ -n "$diagramas" ] || { echo "o repositório não tem $pasta/" >&2; exit 0; }
 
 # sem detectar troca de nome, o caminho antigo, que o diagrama cita, também aparece
-mudados=$(git -c core.quotepath=false diff --name-only --no-renames "$base...$ate" 2>/dev/null) ||
+mudados=$(git -c core.quotepath=false diff --name-only --no-renames --no-relative "$base...$ate" 2>/dev/null) ||
   erro "não consegui comparar $base com $ate"
 
 achou=0

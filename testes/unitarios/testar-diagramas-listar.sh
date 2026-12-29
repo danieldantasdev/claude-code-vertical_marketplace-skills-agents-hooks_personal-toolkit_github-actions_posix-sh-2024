@@ -81,6 +81,26 @@ confere "$(nomes --base sem-crases)" "contexto/arquivo.md estados/raiz.md " "cam
 lista --base sem-crases >/dev/null
 confere "$(cat "$dir/erro")" 'aviso: documentacoes/diagramas/dados/sem-crases.md não tem caminho entre crases na linha "Descreve:", e só aparece aqui quando ele mesmo muda' "linha Descreve sem crases é avisada"
 
+g switch -q -C parecidos main
+# shellcheck disable=SC2016 # as crases fazem parte da linha
+diagrama dados/repetido.md '`solto.txt`' 2026-01-08
+# shellcheck disable=SC2016
+printf -- '- **Descreve:** `codigo/a.sh`\n- **Última conferência:** 2025-01-01\n' >>"$repo/documentacoes/diagramas/dados/repetido.md"
+# shellcheck disable=SC2016
+diagrama dados/barras.md '`outros//`' 2026-01-09
+gravar diagramas
+mudar_de() { g switch -q -C "$2" "$1"; mkdir -p "$(dirname "$repo/$3")"; echo mudou >>"$repo/$3"; gravar mudanca; }
+mudar_de parecidos p1 modelos/documentacoes/diagramas/contexto/arquivo.md
+confere "$(nomes --base parecidos)" "" "arquivo com o caminho do diagrama no fim, dentro de outra pasta, não é o diagrama"
+mudar_de parecidos p2 documentacoes/diagramas/contexto/arquivoXmd
+confere "$(nomes --base parecidos)" "" "o ponto do nome do diagrama não vale por qualquer letra"
+mudar_de parecidos p3 solto.txt
+confere "$(lista --base parecidos)" "$(printf 'documentacoes/diagramas/dados/repetido.md\tconferido em 2026-01-08\tcita solto.txt')" "linha repetida no arquivo: valem a primeira data e o primeiro Descreve"
+mudar_de parecidos p4 codigo/a.sh
+confere "$(nomes --base parecidos)" "contexto/arquivo.md estados/raiz.md " "o segundo Descreve não conta"
+mudar_de parecidos p5 outros/ação.md
+confere "$(nomes --base parecidos)" "dados/acento.md dados/barras.md estados/raiz.md " "pasta citada com duas barras no fim"
+
 g switch -q -C renomeado main; g mv codigo/a.sh solto.sh; gravar renomeia
 confere "$(nomes --base main)" "contexto/arquivo.md estados/raiz.md " "arquivo citado que mudou de lugar"
 g switch -q -C apagado main; g rm -q documentacoes/diagramas/contexto/arquivo.md codigo/a.sh; gravar apaga
@@ -98,7 +118,10 @@ confere "$(lista --base main --ate diagrama | head -n 1 | cut -f2)" "conferido e
 confere "$(nomes --base main --ate sem-crases)" "dados/organização.md dados/sem-crases.md " "--ate traz o diagrama que só existe na outra branch"
 repo_inteiro=$repo; repo="$repo/codigo"
 confere "$(nomes --base main --ate pasta)" "estados/raiz.md processos/pasta-sem-barra.md processos/pasta.md " "de dentro de uma subpasta, a lista é a mesma"
+g config diff.relative true
+confere "$(nomes --base main --ate pasta)" "estados/raiz.md processos/pasta-sem-barra.md processos/pasta.md " "de dentro de uma subpasta, com diff.relative ligado"
 repo=$repo_inteiro
+g config --unset diff.relative
 
 g switch -q -C sem-descreve main; printf '# Título\n' >"$repo/documentacoes/diagramas/dados/novo.md"; gravar novo
 confere "$(lista --base main)" "$(printf 'documentacoes/diagramas/dados/novo.md\tsem data de conferência\tmudou na branch')" "diagrama sem data"
