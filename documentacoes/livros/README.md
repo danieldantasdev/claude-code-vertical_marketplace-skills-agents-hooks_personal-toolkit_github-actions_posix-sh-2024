@@ -425,7 +425,7 @@ A capa de todo volume segue o mesmo desenho, que o Daniel escolheu em 28/12/2026
 
 ## Termos
 
-Os termos que aparecem em mais de um volume. O glossário de cada livro segue as tabelas desta seção e acrescenta os que são só dele. "A decidir" marca o termo que dois livros já traduzem de jeitos diferentes: quem decide é o Daniel.
+Os termos que aparecem em mais de um volume. O glossário de cada livro segue as tabelas desta seção que valem para ele e acrescenta os termos que são só dele. A primeira tabela vale para todos os volumes; a de uma subseção, para os que o texto dela nomeia. "A decidir" marca o termo que dois livros já traduzem de jeitos diferentes: quem decide é o Daniel.
 
 | Termo | Tradução ou grafia | Evitar |
 | --- | --- | --- |

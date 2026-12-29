@@ -1,6 +1,6 @@
 # Coleção 13 · A pessoa e o computador
 
-As sagas desta coleção. As regras, as fronteiras e os termos de todas as coleções estão no [README dos livros](../../README.md).
+As sagas desta coleção. As regras, as fronteiras e os termos estão no [README dos livros](../../README.md).
 
 | Saga | Nome | Volumes | Anos a conferir |
 | --- | --- | --- | --- |
