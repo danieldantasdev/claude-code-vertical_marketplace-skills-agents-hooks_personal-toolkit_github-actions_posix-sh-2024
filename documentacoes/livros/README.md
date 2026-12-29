@@ -1,6 +1,6 @@
 # Livros
 
-A lista dos livros planejados, por coleção e por saga, com o que fica em cada volume e os termos que valem em todos. Cada volume é escrito numa sessão separada, que não sabe o que a outra decidiu: por isso a sessão do volume lê esta pasta antes de planejar, e a sessão da coleção e a da saga a atualizam por PR, cada uma na sua parte, com o que os volumes devolvem (skill `sessao-organizar-saga`).
+A lista dos livros planejados, por coleção e por saga, com o que fica em cada volume e os termos comuns a mais de um. Cada volume é escrito numa sessão separada, que não sabe o que a outra decidiu: por isso a sessão do volume lê esta pasta antes de planejar, e a sessão da coleção e a da saga a atualizam por PR, cada uma na sua parte, com o que os volumes devolvem (skill `sessao-organizar-saga`).
 
 - **Volumes abertos ao mesmo tempo:** no máximo 2, somando todas as coleções. O gargalo é a revisão do Daniel, e só ele muda esse número.
 - **Ordem dos volumes:** a da primeira versão ou publicação documentada do assunto, com o mês como desempate; sem mês conhecido, o volume vai para o fim do ano. A coluna "Marco" traz o acontecimento, com o endereço da fonte. A página ligada tem de trazer o acontecimento e a data que o marco afirma. Se ela traz outra data, rever primeiro o ano e a posição do volume. Se o ano fica, ou se a página não abre ou não traz os dois, procurar outra que traga. Sem outra, a nota no arquivo da saga diz o que a página traz e de onde vem o ano, com o endereço; se nenhuma página sustenta o acontecimento e o ano, o marco vira "sem fonte; ...". O mês só entra quando a fonte o diz sem dúvida. Sem fonte conferida, a coluna diz "a conferir", e o ano e a posição são provisórios; "sem fonte; ..." marca o ano que foi procurado e não se confirmou, com o que se sabe depois do ponto e vírgula e a explicação no arquivo da saga. O volume de introdução de uma saga diz "introdução da saga".
@@ -425,7 +425,7 @@ A capa de todo volume segue o mesmo desenho, que o Daniel escolheu em 28/12/2026
 
 ## Termos
 
-Os termos que aparecem em mais de um volume. O glossário de cada livro segue as tabelas desta seção e acrescenta os que são só dele. "A decidir" marca o termo que dois livros já traduzem de jeitos diferentes: quem decide é o Daniel.
+Os termos que aparecem em mais de um volume. O glossário de cada livro segue as tabelas desta seção que valem para ele e acrescenta os termos que são só dele. A primeira tabela vale para todos os volumes; a de uma subseção, para os que o texto dela nomeia. "A decidir" marca o termo que dois livros já traduzem de jeitos diferentes: quem decide é o Daniel.
 
 | Termo | Tradução ou grafia | Evitar |
 | --- | --- | --- |

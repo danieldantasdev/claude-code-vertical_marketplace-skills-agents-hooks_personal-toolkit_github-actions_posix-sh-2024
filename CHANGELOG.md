@@ -4,6 +4,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.42.8] · Frase dos termos na lista dos livros - 2026-12-29
+
+### Corrigido
+
+- A lista dos livros não diz mais que todos os termos valem em todos os volumes e coleções. Onde cada tabela de termos vale está na seção "Termos" do README dos livros.
+
 ## [2.42.7] · Ensaio do passo que só lê - 2026-12-29
 
 ### Alterado

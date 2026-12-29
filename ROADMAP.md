@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.42.7 · Ensaio do passo que só lê deixa o ensaio antes do merge ser só da leitura mudada, sem repositório descartável, quando a mudança é só no que um passo lê.
+- Nenhuma versão em andamento: a v2.42.8 · Frase dos termos na lista dos livros acerta, na lista dos livros, para que volumes vale cada tabela de termos.
 
 ## Próximo
 
