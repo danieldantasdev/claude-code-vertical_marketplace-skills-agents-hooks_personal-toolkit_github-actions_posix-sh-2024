@@ -1,0 +1,77 @@
+#!/bin/sh
+# Lista os diagramas de documentacoes/diagramas/ que a mudança de uma branch toca: os que mudaram
+# nela e os que citam, na linha "Descreve:", um arquivo mudado ou uma pasta que o contém. Compara os
+# commits, a partir de onde a branch saiu da de destino; o que está fora de commit não conta.
+# Não diz se o desenho continua certo: isso é da skill documentacao-criar-diagramas.
+# Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
+# POSIX sh. Requer git.
+#
+# Uso: diagramas-listar --base BRANCH [--ate REF]
+#   --base  branch de destino do PR (por exemplo, origin/main)
+#   --ate   branch ou commit a comparar (padrão: HEAD)
+# Saída: uma linha por diagrama, com o caminho, a data da última conferência e o motivo, separados
+# por tab. Sai com 0, também com a lista vazia, e com 2 quando não conseguiu comparar.
+
+set -eu
+
+erro() { printf 'erro: %s\n' "$1" >&2; exit 2; }
+valor() { [ $# -ge 2 ] && [ -n "$2" ] || erro "a opção $1 precisa de um valor"; }
+
+base="" ate=HEAD
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --base) valor "$@"; base=$2; shift 2 ;;
+    --ate) valor "$@"; ate=$2; shift 2 ;;
+    *) erro "opção desconhecida: $1" ;;
+  esac
+done
+[ -n "$base" ] || erro "informe --base, a branch de destino do PR"
+
+git rev-parse --git-dir >/dev/null 2>&1 || erro "rode dentro de um repositório git"
+for ref in "$base" "$ate"; do
+  git rev-parse --verify --quiet "$ref^{commit}" >/dev/null 2>&1 || erro "branch ou commit não encontrado: $ref"
+done
+
+pasta=documentacoes/diagramas
+diagramas=$(git -c core.quotepath=false ls-tree -r --name-only --full-tree "$ate" -- "$pasta/") ||
+  erro "não consegui listar os diagramas de $ate"
+[ -n "$diagramas" ] || { echo "o repositório não tem $pasta/" >&2; exit 0; }
+
+# sem detectar troca de nome, o caminho antigo, que o diagrama cita, também aparece
+mudados=$(git -c core.quotepath=false diff --name-only --no-renames --no-relative "$base...$ate" 2>/dev/null) ||
+  erro "não consegui comparar $base com $ate"
+
+achou=0
+while IFS= read -r diagrama; do
+  case $diagrama in "$pasta/README.md") continue ;; *.md) ;; *) continue ;; esac
+  texto=$(git show "$ate:$diagrama") || erro "não consegui ler $diagrama"
+  data=$(printf '%s\n' "$texto" | sed -n 's/^- \*\*Última conferência:\*\* *//p' | head -n 1)
+  descreve=$(printf '%s\n' "$texto" | sed -n 's/^- \*\*Descreve:\*\* *//p' | head -n 1 |
+    awk -F '`' '{ for (i = 2; i <= NF; i += 2) print $i }')
+  [ -n "$descreve" ] ||
+    printf 'aviso: %s não tem caminho entre crases na linha "Descreve:", e só aparece aqui quando ele mesmo muda\n' "$diagrama" >&2
+
+  # os arquivos mudados, uma linha vazia e os caminhos citados, um por linha
+  citados=$(printf '%s\n\n%s\n' "$mudados" "$descreve" | awk '
+    !fim && $0 == "" { fim = 1; next }
+    !fim { mudado[++n] = $0; next }
+    {
+      caminho = $0; sub(/\/+$/, "", caminho)
+      for (i = 1; i <= n; i++)
+        if (mudado[i] == caminho || index(mudado[i], caminho "/") == 1) {
+          lista = lista (lista == "" ? "" : ", ") $0; break
+        }
+    }
+    END { print lista }')
+
+  motivo=""
+  if printf '%s\n' "$mudados" | grep -Fxq -- "$diagrama"; then motivo="mudou na branch"; fi
+  [ -z "$citados" ] || motivo="${motivo:+$motivo; }cita $citados"
+  [ -n "$motivo" ] || continue
+  achou=1
+  printf '%s\t%s\t%s\n' "$diagrama" "${data:+conferido em }${data:-sem data de conferência}" "$motivo"
+done <<FIM_LISTA
+$diagramas
+FIM_LISTA
+
+[ "$achou" -eq 1 ] || echo "nenhum diagrama tocado" >&2
