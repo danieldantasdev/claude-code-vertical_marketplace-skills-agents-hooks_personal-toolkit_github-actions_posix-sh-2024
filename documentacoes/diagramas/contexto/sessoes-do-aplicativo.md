@@ -103,7 +103,7 @@ flowchart TD
 
 - A central coordena e repassa; quem executa é a sessão do projeto.
 - Publicar no GitHub, abrir sessão e abrir volume exigem pedido explícito do Daniel. O sim dele repassado por outra sessão não vale.
-- A sessão nova nasce aninhada em quem a cria, salvo, fora de worktree, a sessão seguinte da skill `sessao-criar-passagem`, que sai de dentro da anterior. Pôr uma sessão que já existe dentro de outra só o Daniel faz, pelo menu "Aninhar em". Cinco níveis de aninhamento funcionam, da `projetos-central` ao livro.
+- A sessão nova nasce aninhada em quem a cria, salvo, fora de worktree, a sessão seguinte da skill `sessao-criar-passagem`, que sai de dentro da anterior. Pôr uma sessão que já existe dentro de outra só o Daniel faz, pelo menu "Aninhar em". Cinco níveis de sessão, uma dentro da outra, funcionam: da `projetos-central` ao livro.
 
 ## Os livros
 
