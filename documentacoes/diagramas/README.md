@@ -24,5 +24,5 @@ Os diagramas de arquitetura do repositório, em Mermaid, por tipo de pasta (ADR0
 | Fluxo de trabalho | Sequência | [da-sessao-longa-a-sessao-seguinte](sequencias/da-sessao-longa-a-sessao-seguinte.md) | Quem fala com quem, e em que ordem, quando o trabalho passa de uma sessão longa para uma limpa? | 2026-12-28 |
 | Fluxo de trabalho | Processo | [Adoção](processos/adocao-de-repositorio-existente.md) | Como um repositório que já existe recebe o padrão sem perder o que tem? | 2026-12-28 |
 | Produção de livros | Contêineres | [producao-de-livros](conteineres/producao-de-livros.md) | Que peças produzem um livro, e em que lugar cada uma vive? | 2026-12-29 |
-| Produção de livros | Processo | [do-tema-as-tarefas-do-livro](processos/do-tema-as-tarefas-do-livro.md) | Que passos levam o tema de um volume até as tarefas dos capítulos, e onde o Daniel decide? | 2026-12-28 |
+| Produção de livros | Processo | [do-tema-as-tarefas-do-livro](processos/do-tema-as-tarefas-do-livro.md) | Que passos levam o tema de um volume até as tarefas dos capítulos, e onde o Daniel decide? | 2026-12-29 |
 | Produção de livros | Processo | [do-capitulo-ao-livro](processos/do-capitulo-ao-livro.md) | Que passos levam a tarefa de um capítulo até o livro publicado, e onde o Daniel decide? | 2026-12-28 |

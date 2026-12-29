@@ -14,7 +14,7 @@ Exceções à regra e escolhas de marco:
 - **O sistema binário de Leibniz:** o marco é o primeiro texto que ele publicou sobre o assunto, de 1703 e impresso em 1705. Um manuscrito de 1679, que não saiu na época, já trata dele.
 - **Os computadores humanos e as tábuas matemáticas:** o marco é o cálculo em equipe do cometa de Halley, em 1757. As tábuas de Prony, da década de 1790, entram no volume.
 - **O paradoxo de Russell:** o ano é o da publicação. Russell o achou em 1901 e o contou a Frege por carta em 1902.
-- **O ponto flutuante:** a [página ligada no marco](https://history.computer.org/pioneers/torres.html) confirma a proposta, mas data o texto de 1913. Vale janeiro de 1914, o mês do número da revista em que ele saiu, como mostra a fonte do volume Torres Quevedo e a automática.
+- **O ponto flutuante:** a [página ligada no marco](https://history.computer.org/pioneers/torres.html) confirma a proposta, mas data o texto de 1913. Vale janeiro de 1914, o mês do número da revista em que ele saiu, como mostra a [fonte do volume Torres Quevedo e a automática](https://www.elsevier.es/es-revista-revista-iberoamericana-automatica-e-informatica-331-pdf-download-S1697791207701991).
 - **As máquinas de Post:** o número da revista é de setembro de 1936. O volume fica depois dos de Turing, do mesmo ano e sem mês conferido, porque a máquina de Post se explica por comparação com a de Turing.
 - **Algoritmos:** o assunto é muito antigo. O volume está na posição da sua fase moderna, a do programa guardado na memória.
 - **Os códigos corretores de erros:** o marco é o artigo de Hamming. Um código dele já aparece como exemplo no [artigo de Shannon](https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf), de 1948.
