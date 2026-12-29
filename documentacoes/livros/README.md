@@ -392,6 +392,7 @@ O que cada volume conta e o que só cita. Assunto que dois volumes disputam ganh
 | Contagem e ábaco | Saga 1, vol. 1 (Contagem e sistemas de numeração): como se conta e se escreve o número | Saga 1, vol. 2 (O ábaco): o instrumento e o cálculo com ele |
 | Zero | Saga 1, vol. 1 (Contagem e sistemas de numeração): só o cita, como parte da escrita posicional | Saga 1, vol. 6 (O zero): do sinal de casa vazia ao número |
 | Algarismos indo-arábicos | Saga 1, vol. 1 (Contagem e sistemas de numeração): como nasceram na Índia | Saga 1, vol. 9 (Os algarismos indo-arábicos na Europa: o "Liber Abaci", de Fibonacci): a chegada à Europa |
+| Algarismos indianos no mundo islâmico | Saga 1, vol. 7 (Al-Khwarizmi e a álgebra): como chegaram ao mundo islâmico e foram usados nele | Saga 1, vol. 1 (Contagem e sistemas de numeração) e vol. 9 (Os algarismos indo-arábicos na Europa: o "Liber Abaci", de Fibonacci): só citam a passagem; o primeiro termina na Índia, e o segundo começa na chegada à Europa |
 | Binário | Saga 1, vol. 1 (Contagem e sistemas de numeração): a ideia de base; só cita o binário | Saga 1, vol. 17 (O sistema binário de Leibniz): o sistema binário |
 
 ## Assuntos sem volume próprio

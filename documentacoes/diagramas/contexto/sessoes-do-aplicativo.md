@@ -97,6 +97,7 @@ flowchart TD
 | `saga-historias-da-computacao` | Os volumes da saga da computação | `colecao-a-origem` |
 | `saga-historias-das-linguagens-de-programacao` | Os volumes da saga das linguagens | `colecao-o-sistema-e-as-linguagens` |
 | `saga-historias-dos-ambientes-de-execucao` | Os volumes da saga dos ambientes de execução | `colecao-o-sistema-e-as-linguagens` |
+| `livro-historia-da-contagem-e-sistemas-de-numeracao` | O livro da contagem e dos sistemas de numeração | `saga-historias-da-computacao` |
 | `livro-historia-do-csharp` | O livro do C# | `saga-historias-das-linguagens-de-programacao` |
 | `livro-historia-do-dotnet` | O livro do .NET | `saga-historias-dos-ambientes-de-execucao` |
 
@@ -118,6 +119,7 @@ flowchart TD
     computacao["saga-historias-da-computacao"]
     linguagens["saga-historias-das-linguagens-de-programacao"]
     ambientes["saga-historias-dos-ambientes-de-execucao"]
+    contagem["livro-historia-da-contagem-e-sistemas-de-numeracao<br/>volume 1"]
     csharp["livro-historia-do-csharp<br/>volume 94"]
     dotnet["livro-historia-do-dotnet<br/>volume 28"]
 
@@ -126,13 +128,14 @@ flowchart TD
     origem --> computacao
     sistema --> linguagens
     sistema --> ambientes
+    computacao --> contagem
     linguagens --> csharp
     ambientes --> dotnet
 ```
 
 **Legenda:** neste desenho, a seta mostra o lugar na barra lateral: a sessão de baixo fica aninhada na de cima. A `livros-central` abre a da coleção e lhe repassa pedidos, mas a da coleção responde ao Daniel.
 
-- A coleção 1 tem uma saga só, e mesmo assim a saga tem sessão própria. A do volume 1, `livro-historia-da-contagem-e-sistemas-de-numeracao`, ainda não está aberta: nasce da `saga-historias-da-computacao` depois que a `main` mostra o volume como aberto.
+- A coleção 1 tem uma saga só, e mesmo assim a saga tem sessão própria.
 - As sagas do C# e do .NET têm sessão antes da conferência dos anos da coleção 4 porque já têm livro. Volume novo espera a conferência.
 - A do volume devolve o andamento à da saga, a da saga à da coleção, e a da coleção responde ao Daniel.
 - A lista das sagas muda pela sessão da coleção ou pela da saga; a `livros-central` leva o pedido a elas e não a muda.
