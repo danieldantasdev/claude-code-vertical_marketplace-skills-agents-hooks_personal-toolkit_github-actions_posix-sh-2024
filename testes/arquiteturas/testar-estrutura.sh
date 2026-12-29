@@ -1243,16 +1243,19 @@ awk '$0 == "## Testes" { d = 1; next } /^## / { d = 0 } d' PADROES.md | grep -F 
 sed -n '/^[0-9]*\. \*\*Testes em dia\*\*/,/^[0-9]*\. /p' "$base/skills/github-criar-pr/SKILL.md" | grep -F -- '**Mudanças tentadas, antes da revisão de código:**' | grep -qF -- "$frase" || faltou="$faltou (github-criar-pr, parágrafo das mudanças tentadas)"
 if [ -z "$faltou" ]; then ok "em texto, as mudanças tentadas saem da instrução"; else falha "origem das mudanças tentadas em texto ausente:$faltou"; fi
 
-# 65. O PADROES.md (Nomes e textos) manda conferir a exceção ou dispensa nova contra os outros textos da mesma regra, e diz como conferir. A regra confere o texto, e não se a busca foi feita: isso é da revisão
+# 65. O PADROES.md (Nomes e textos) e o passo "Documentação em dia" da github-criar-pr mandam comparar a regra nova ou mudada, depois de escrita e nos dois sentidos, com os outros textos que dizem a mesma coisa. A regra confere o texto, e não se a comparação foi feita: isso é da revisão
 faltou=""
-linha=$(awk '$0 == "## Nomes e textos" { d = 1; next } /^## / { d = 0 } d' PADROES.md | grep -F -- 'Exceção ou dispensa nova') || linha=""
-# shellcheck disable=SC2016 # crases do Markdown
-for frase in \
-  'Exceção ou dispensa nova, ou alargada, numa regra é procurada no repositório inteiro, nos outros textos que dizem a mesma regra (como `PADROES.md`, skills, agentes, modelos de repositório, testes, README, glossário, diagramas e registros de decisão), e o texto que ela contradiz é ajustado no mesmo PR:' \
-  'Como conferir: para cada exceção ou dispensa que o diff cria ou alarga, o `revisor-de-codigo` busca no repositório as palavras da regra; a busca não vê o texto que diz a mesma regra com outras palavras.'; do
-  printf '%s\n' "$linha" | grep -qF -- "$frase" || faltou="$faltou ($frase)"
-done
-if [ -z "$faltou" ]; then ok "PADROES.md manda conferir a exceção nova contra os outros textos da regra"; else falha "regra da exceção nova ausente:$faltou"; fi
+esperada=$(cat <<'X'
+- Regra nova ou mudada (do `PADROES.md`, de skill, de agente ou do loop autônomo), inclusive a exceção ou dispensa criada ou alargada, é comparada, depois de escrita, com os outros textos que dizem a mesma coisa, no repositório inteiro (como `PADROES.md`, skills, agentes, instruções do loop, modelos de repositório, testes, README, glossário, diagramas e registros de decisão), e o texto que ela contradiz é ajustado no mesmo PR. A comparação vale nos dois sentidos, porque o outro texto pode permitir demais ou proibir demais, e se repete a cada correção da regra: uma dispensa mais larga que a regra e uma exceção que desmentia outros pontos da skill só apareceram na revisão (PRs 302 e 303), e no PR 388, sem comparar de novo com a regra escrita, o `implementador`, o loop autônomo e a `github-criar-tarefa` ficaram contradizendo a regra, e os modelos de PR, com a frase antiga. Como conferir: para cada regra que o diff cria ou muda, o `revisor-de-codigo` busca no repositório as palavras da regra; a busca não vê o texto que diz a mesma regra com outras palavras.
+X
+)
+awk '$0 == "## Nomes e textos" { d = 1; next } /^## / { d = 0 } d' PADROES.md | grep -Fxq -- "$esperada" || faltou="$faltou (linha do PADROES.md)"
+esperada=$(cat <<'X'
+   - regra nova ou mudada: se o diff cria ou muda uma regra do `PADROES.md`, ou uma instrução de skill, de agente ou do loop autônomo, inclusive exceção ou dispensa, comparar o texto pronto, antes da revisão de código, com os outros textos que dizem a mesma coisa (skills, agentes, instruções do loop, modelos de repositório, testes, README, glossário, diagramas e registros de decisão), buscando pelo assunto, e não só pelas palavras da regra, e lendo cada trecho achado. O que permite demais ou proíbe demais é ajustado no mesmo PR; corrigida a regra, comparar de novo;
+X
+)
+sed -n '/^[0-9]*\. \*\*Documentação em dia\*\*/,/^[0-9]*\. /p' "$base/skills/github-criar-pr/SKILL.md" | grep -Fxq -- "$esperada" || faltou="$faltou (passo da github-criar-pr)"
+if [ -z "$faltou" ]; then ok "a regra nova ou mudada é comparada com os outros textos depois de escrita"; else falha "comparação da regra nova ausente:$faltou"; fi
 
 # 66. A github-mesclar-pr compara a lista de mudanças tentadas com o diff antes do merge, e os dois modelos de PR citam a lista em "Como testar". A regra confere o texto, e não se a comparação foi feita
 faltou=""
