@@ -8,9 +8,9 @@ A ordem segue a primeira versão ou publicação documentada do assunto, com o m
 Exceções à regra e escolhas de marco:
 
 - **Contagem e sistemas de numeração:** o ano é o das camadas em que o osso de Ishango foi achado, e não o do próprio osso. Que os riscos dele sejam contagem é uma hipótese. As [tábuas babilônicas](https://mathshistory.st-andrews.ac.uk/HistTopics/Babylonian_mathematics/), de 2000 a.C., já são numeração escrita.
-- **O ábaco:** o ano é o da chegada dos acádios à Mesopotâmia, a quem [os historiadores da Universidade de St Andrews](https://mathshistory.st-andrews.ac.uk/HistTopics/Babylonian_mathematics/) atribuem a invenção. A tábua de contar mais antiga que restou, a de Salamina, é de [cerca de 300 a.C.](https://www.ee.torontomu.ca/~elf/abacus/history.html)
-- **Al-Khwarizmi e a álgebra:** o ano é aproximado, porque a fonte não data o tratado. Ele foi dedicado ao califa al-Mamun, que chegou ao poder em 813.
-- **A régua de cálculo:** o marco é a primeira publicação, a da régua circular de Delamain, em janeiro de 1630. Oughtred escreveu depois que a tinha inventado [mais de doze anos antes, por volta de 1621](https://www.gutenberg.org/cache/epub/42216/pg42216-images.html), e só publicou a sua em 1632.
+- **O ábaco:** o ano é o da chegada à Mesopotâmia dos acádios, a quem [os historiadores da Universidade de St Andrews](https://mathshistory.st-andrews.ac.uk/HistTopics/Babylonian_mathematics/) atribuem a invenção. A tábua de contar mais antiga que restou, a de Salamina, é de [cerca de 300 a.C.](https://www.ee.torontomu.ca/~elf/abacus/history.html)
+- **Al-Khwarizmi e a álgebra:** o ano é aproximado, porque o tratado não tem data certa. Ele foi [dedicado ao califa al-Mamun](https://mathshistory.st-andrews.ac.uk/Biographies/Al-Khwarizmi/), que chegou ao poder em 813.
+- **A régua de cálculo:** o marco é a primeira publicação, a da régua circular de Delamain, com o ano de 1630 impresso no livro. Oughtred escreveu depois que a tinha inventado [mais de doze anos antes, por volta de 1621](https://www.gutenberg.org/cache/epub/42216/pg42216-images.html), e só publicou a sua em 1632.
 - **O sistema binário de Leibniz:** o marco é o primeiro texto que ele publicou sobre o assunto, de 1703 e impresso em 1705. Um manuscrito de 1679, que não saiu na época, já trata dele.
 - **Os computadores humanos e as tábuas matemáticas:** o marco é o cálculo em equipe do cometa de Halley, em 1757. As tábuas de Prony, da década de 1790, entram no volume.
 - **O paradoxo de Russell:** o ano é o da publicação. Russell o achou em 1901 e o contou a Frege por carta em 1902.
@@ -19,7 +19,7 @@ Exceções à regra e escolhas de marco:
 - **Algoritmos:** o assunto é muito antigo. O volume está na posição da sua fase moderna, a do programa guardado na memória.
 - **Os códigos corretores de erros:** o marco é o artigo de Hamming. Um código dele já aparece como exemplo no [artigo de Shannon](https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf), de 1948.
 - **A compressão de dados:** o marco é o artigo de Huffman. O método de Shannon e Fano, anterior, está no [artigo de Shannon](https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf), de 1948.
-- **O MOSFET:** o ano é o do primeiro transistor que funcionou, em 1959. A demonstração, que dá título à página da fonte, é de 1960.
+- **O MOSFET:** o ano é o do primeiro MOSFET que funcionou, em 1959. A demonstração, que dá título à página da fonte, é de 1960.
 - **A ideia de rede:** o marco é a ideia da comutação de pacotes. A ARPANET, de 1969, tem volume próprio na saga 46.
 - **A robótica:** o marco é o primeiro robô industrial em uso. O [pedido de patente](https://patents.google.com/patent/US2988237A/en) de Devol é de 10 de dezembro de 1954.
 - **A ciência da computação como disciplina:** o marco é o departamento de Purdue. O departamento e o diploma de Cambridge, de 1953, têm volumes próprios na saga 115; este conta como a área virou disciplina.
@@ -37,13 +37,13 @@ Exceções à regra e escolhas de marco:
 | 4 | Euclides: a demonstração e o primeiro algoritmo famoso | c. 300 a.C. | Ideia | | [Euclides em Alexandria, c. 300 a.C.](https://mathcs.clarku.edu/~djoyce/elements/Euclid.html) |
 | 5 | O mecanismo de Anticítera | séc. II a.C. | Ideia | | [construção do mecanismo, séc. II a.C.](https://dlib.nyu.edu/awdl/isaw/isaw-papers/4/) |
 | 6 | O zero | 628 | Ideia | | [*Brahmasphutasiddhanta*, de Brahmagupta, 628](https://mathshistory.st-andrews.ac.uk/Biographies/Brahmagupta/) |
-| 7 | Al-Khwarizmi e a álgebra | c. 820 | Ideia | | [tratado de álgebra dedicado ao califa al-Mamun, c. 820](https://mathshistory.st-andrews.ac.uk/Biographies/Al-Khwarizmi/) |
+| 7 | Al-Khwarizmi e a álgebra | c. 820 | Ideia | | [tratado de álgebra, c. 820](https://en.wikipedia.org/wiki/Al-Jabr) |
 | 8 | Os autômatos programáveis, dos Banu Musa a Vaucanson | c. 850 | Ideia | | [*Livro dos Mecanismos Engenhosos*, dos Banu Musa, c. 850](https://www.historyofinformation.com/detail.php?id=590) |
 | 9 | Os algarismos indo-arábicos na Europa: o "Liber Abaci", de Fibonacci | 1202 | Ideia | | [*Liber Abaci*, 1202](https://mathshistory.st-andrews.ac.uk/Biographies/Fibonacci/) |
 | 10 | Ramon Llull e a Ars Magna | 1274 | Ideia | | [*Ars compendiosa inveniendi veritatem*, 1274](https://plato.stanford.edu/entries/llull/) |
 | 11 | Os logaritmos | 1614 | Ideia | | [*Mirifici logarithmorum canonis descriptio*, de Napier, 1614](https://mathshistory.st-andrews.ac.uk/Biographies/Napier/) |
 | 12 | A calculadora de Schickard | 1623 | Ideia | | [carta a Kepler, set. 1623](https://mathshistory.st-andrews.ac.uk/Biographies/Schickard/) |
-| 13 | A régua de cálculo | 1630 | Ideia | | [*Grammelogia*, de Delamain, jan. 1630](https://mathshistory.st-andrews.ac.uk/Biographies/Delamain/) |
+| 13 | A régua de cálculo | 1630 | Ideia | | [*Grammelogia*, de Delamain, 1630](https://mathshistory.st-andrews.ac.uk/Biographies/Delamain/) |
 | 14 | A Pascalina | 1642 | Ideia | | [início da construção, 1642](https://mathshistory.st-andrews.ac.uk/Biographies/Pascal/) |
 | 15 | A característica universal de Leibniz | 1666 | Ideia | | [*De arte combinatoria*, 1666](https://plato.stanford.edu/entries/leibniz/) |
 | 16 | A máquina de calcular de Leibniz | 1673 | Ideia | | [demonstração na Royal Society, jan. 1673](https://mathshistory.st-andrews.ac.uk/Biographies/Leibniz/) |
@@ -76,10 +76,10 @@ Exceções à regra e escolhas de marco:
 | 43 | A lógica combinatória, de Schönfinkel e Curry | 1920 | Ideia | | [palestra de Schönfinkel em Göttingen, 7 dez. 1920](https://writings.stephenwolfram.com/2020/12/where-did-combinators-come-from-hunting-the-story-of-moses-schonfinkel/) |
 | 44 | As tabelas-verdade | 1921 | Ideia | | [artigo de Post, jul. 1921](https://api.crossref.org/works/10.2307/2370324) |
 | 45 | O programa de Hilbert | 1921 | Ideia | | [formulação, 1921](https://plato.stanford.edu/entries/hilbert-program/) |
-| 46 | A teoria dos jogos | 1928 | Ideia | | [artigo de von Neumann, 1928](https://api.crossref.org/works/10.1007/BF01448847) |
+| 46 | A teoria dos jogos | 1928 | Ideia | | [artigo de von Neumann, dez. 1928](https://api.crossref.org/works/10.1007/BF01448847) |
 | 47 | O problema da decisão | 1928 | Ideia | | [livro de Hilbert e Ackermann, 1928](https://plato.stanford.edu/entries/church-turing/) |
 | 48 | Os teoremas da incompletude de Gödel | 1931 | Ideia | | [artigo da incompletude, jan. 1931](https://plato.stanford.edu/entries/goedel-incompleteness/) |
-| 49 | O cálculo lambda | 1932 | Ideia | | [artigo de Church, 1932](https://api.crossref.org/works/10.2307/1968337) |
+| 49 | O cálculo lambda | 1932 | Ideia | | [artigo de Church, abr. 1932](https://api.crossref.org/works/10.2307/1968337) |
 | 50 | As funções recursivas | 1934 | Ideia | | [lições de Gödel em Princeton, 1934](https://plato.stanford.edu/entries/recursive-functions/) |
 | 51 | A máquina de Turing | 1936 | Ideia | | [artigo de Turing, 1936](https://plato.stanford.edu/entries/turing-machine/) |
 | 52 | O problema da parada | 1936 | Ideia | | [artigo de Turing, 1936](https://plato.stanford.edu/entries/turing-machine/) |
