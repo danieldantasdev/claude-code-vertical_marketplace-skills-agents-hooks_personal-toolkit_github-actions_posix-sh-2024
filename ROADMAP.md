@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.42.0 · Decisões perguntadas à parte faz cada decisão do usuário chegar numa pergunta só dela, separada dos pedidos de aprovação.
+- Nenhuma versão em andamento: a v2.42.1 · Regra nova comparada depois de escrita manda comparar a regra nova com os outros textos depois de escrita, no máximo duas vezes antes de perguntar ao Daniel.
 
 ## Próximo
 

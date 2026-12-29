@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.42.1] · Regra nova comparada depois de escrita - 2026-12-29
+
 ### Alterado
 
 - A `github-criar-pr` e o `PADROES.md` passam a mandar comparar a regra nova ou mudada com os outros textos que dizem a mesma coisa depois de escrita, nos dois sentidos (o que permite demais e o que proíbe demais). São duas comparações: se a segunda ainda achar texto contraditório, o agente para e pergunta. Antes, o `PADROES.md` cobrava a busca só para exceção ou dispensa.
