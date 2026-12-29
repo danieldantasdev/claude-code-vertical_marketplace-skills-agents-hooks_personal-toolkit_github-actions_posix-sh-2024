@@ -1352,6 +1352,8 @@ testes='^[0-9]*\. \*\*Testes em dia\*\*'
   tem "$base/skills/github-mesclar-pr/SKILL.md" '^## Regras' '^## ' 'sem o ensaio que o `PADROES.md` pede ou a dispensa que ele permite, nem com o CHANGELOG'
   tem PADROES.md '^## Testes' '^## Termos' 'Por isso, em texto, a lista vem de um agente em contexto novo, que recebe os trechos mudados e não o teste (skill `github-criar-pr`):'
   tem PADROES.md '^## Testes' '^## Termos' 'dispensa o ensaio, com o motivo no PR. O pedido de aprovação que vai além do commit já diz que ensaio falta e o que ele cria e apaga:'
+  tem PADROES.md '^## Testes' '^## Termos' 'Mudança num passo que só lê, sem mudar o que a skill grava, aceita no lugar do ensaio de ponta a ponta o ensaio só desse passo, sem repositório descartável, com o sim do usuário a um pedido que diz isso; o PR registra o sim e o motivo.'
+  tem documentacoes/glossario.md '^| Ensaio |' '^| ' '| Ensaio | Execução para ver o que a peça faz de fato: a mudança, antes do merge, ou o texto antigo de um agente ou de uma skill, para reproduzir um erro. É num repositório descartável, de ponta a ponta na skill que muda repositório, salvo no passo que só lê, como o `PADROES.md` diz |'
 }
 if [ -z "$faltou" ]; then ok "em texto, a lista vem de um agente em contexto novo, e o ensaio entra no pedido de aprovação"; else falha "passos das skills da v2.36.8 ausentes:$faltou"; fi
 

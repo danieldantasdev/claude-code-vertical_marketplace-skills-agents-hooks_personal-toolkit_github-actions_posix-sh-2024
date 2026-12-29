@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- O ensaio antes do merge pode ser só do passo mudado quando esse passo apenas lê, sem mudar o que a skill grava, com o seu sim a um pedido que diga isso. Ele dispensa o repositório descartável.
+
 ## [2.42.6] · Tabelas de termos no planejamento - 2026-12-29
 
 ### Corrigido
