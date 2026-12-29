@@ -1494,9 +1494,13 @@ A capa de todo volume segue o mesmo desenho, que o Daniel escolheu em 28/12/2026
 X
 if [ -z "$faltou" ]; then ok "a lista das sagas diz como é a capa de todo volume"; else falha "seção Capa da lista das sagas sem:$faltou"; fi
 
-# 77. No PADROES.md (Testes), a busca limitada à seção vale para todo teste que confere uma linha ou frase. A regra confere o texto, e não se cada teste a segue: isso é da revisão.
+# 77. No PADROES.md (Testes), o do repositório e o do modelo comum, a busca limitada à seção vale para todo teste que confere uma linha ou frase, e a que prova a ausência olha o arquivo inteiro. A regra confere o texto, e não se cada teste a segue: isso é da revisão.
+faltou=""
 # shellcheck disable=SC2016 # as crases fazem parte da frase conferida
-if sed -n '/^## Testes/,/^## Termos/p' PADROES.md | grep -Fxq -- '- Todo teste que confere uma linha ou frase limita a busca à seção do arquivo que a deve conter (por `sed -n` entre dois títulos), e não ao arquivo inteiro. As mudanças tentadas (a regra acima) incluem a linha em outra tabela, a coluna vazia e a frase revertida; sem elas o teste passa com a linha no lugar errado, como nos PRs 163, 168, 362 e 367.'; then ok "PADROES.md limita à seção a busca de todo teste que confere uma linha ou frase"; else falha "PADROES.md sem a busca por seção para todo teste"; fi
+sed -n '/^## Testes/,/^## Termos/p' PADROES.md | grep -Fxq -- '- Todo teste que confere uma linha ou frase limita a busca à seção do arquivo que a deve conter (por `sed -n` entre dois títulos), e não ao arquivo inteiro. A busca que prova a ausência de uma frase olha o arquivo inteiro. As mudanças tentadas (a regra acima) incluem a linha em outra tabela, a coluna vazia e a frase revertida; sem elas o teste passa com a linha no lugar errado, como nos PRs 163, 168, 362 e 367.' || faltou="$faltou (PADROES.md)"
+# shellcheck disable=SC2016 # as crases fazem parte da frase conferida
+awk '$0 == "## Testes" { d = 1; next } /^## / { d = 0 } d' "$base/modelos/comum/PADROES.md" | grep -Fxq -- '- Teste que confere uma linha ou frase de um arquivo limita a busca à seção que a deve conter (por `sed -n` entre dois títulos), e não ao arquivo inteiro; na cópia mudada, a linha em outra seção ou a coluna vazia faz o teste cair. A busca que prova a ausência de uma frase olha o arquivo inteiro.' || faltou="$faltou (modelo comum)"
+if [ -z "$faltou" ]; then ok "os padrões limitam à seção a busca de frase e ressalvam a de ausência"; else falha "busca por seção ou ressalva da ausência sem estar em:$faltou"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
