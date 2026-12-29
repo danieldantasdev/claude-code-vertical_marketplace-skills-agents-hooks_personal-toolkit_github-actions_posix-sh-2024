@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.42.2] · Dispensa da lista com um motivo só - 2026-12-29
+
 ### Corrigido
 
 - A `github-mesclar-pr` passa a aceitar um só motivo para a lista de mudanças tentadas em texto não vir de um agente em contexto novo, o mesmo da `github-criar-pr`: o agente falhar ou não estar disponível. Antes, a frase dava a entender que qualquer explicação no PR bastava.
