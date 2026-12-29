@@ -6,6 +6,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ### Adicionado
 
+- O mapa das sessões do aplicativo, com o que cada uma faz e qual coordena qual.
 - O livro novo traz a regra de como citar um volume de outra saga.
 - O PDF do livro novo abre com a capa em página inteira, quando ela existe, com a faixa da coleção até as bordas.
 
