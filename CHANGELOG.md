@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- A decisão que é do usuário vem numa pergunta só dela, com as opções e a recomendada: a `git-criar-branch` a separa do detalhe técnico ao começar a tarefa, e a `github-criar-pr` só dá o item como feito com a resposta. Aprovar a gravação, o commit ou o PR não vale como resposta.
+
 ## [2.41.0] · Sessão da saga em toda coleção - 2026-12-29
 
 ### Alterado

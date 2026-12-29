@@ -32,9 +32,10 @@ Duas exceções, feitas por outras ferramentas: `prototipo/{resumo}`, sem tarefa
    projeto-atualizar-tarefa --issue "$url" --status "Em andamento"
    issue-definir-campos --issue "$url" --inicio "$(date +%Y-%m-%d)"
    ```
-7. **Escolher quem faz.** Tarefa com o rótulo `execução: autônoma`: oferecer ao usuário o agente `implementador`, que a faz em contexto novo e devolve o resultado sem commit. Aceito, passar a ele o número da tarefa e o modelo e o esforço sugeridos (`tarefa-ler-sugestao`), e pular os dois passos seguintes; em `bugfix` ou `hotfix`, mandar que siga a skill `codigo-diagnosticar-erro`. Quando ele terminar, conferir a prova que devolveu, mostrar ao usuário e seguir para o commit; pergunta aberta vai para o usuário. Sem o rótulo, ou com a oferta recusada, quem faz é esta sessão.
-8. **Usar o modelo sugerido**, antes de editar qualquer arquivo: seção abaixo.
-9. **Erro começa pela reprodução.** Tarefa `bugfix` ou `hotfix`: seguir a skill `codigo-diagnosticar-erro`, a partir do que a tarefa já traz (a reprodução, em geral), antes de mudar o que está errado. Erro só de escrita, sem nada para rodar, dispensa.
+7. **Perguntar o que é do usuário**, antes de entregar a tarefa ou de gravar o que depende da resposta: seção "Decisões do usuário".
+8. **Escolher quem faz.** Tarefa com o rótulo `execução: autônoma`: oferecer ao usuário o agente `implementador`, que a faz em contexto novo e devolve o resultado sem commit. Aceito, passar a ele o número da tarefa e o modelo e o esforço sugeridos (`tarefa-ler-sugestao`), e pular os dois passos seguintes; em `bugfix` ou `hotfix`, mandar que siga a skill `codigo-diagnosticar-erro`. Quando ele terminar, conferir a prova que devolveu, mostrar ao usuário e seguir para o commit; pergunta aberta vai para o usuário. Sem o rótulo, ou com a oferta recusada, quem faz é esta sessão.
+9. **Usar o modelo sugerido**, antes de editar qualquer arquivo: seção abaixo.
+10. **Erro começa pela reprodução.** Tarefa `bugfix` ou `hotfix`: seguir a skill `codigo-diagnosticar-erro`, a partir do que a tarefa já traz (a reprodução, em geral), antes de mudar o que está errado. Erro só de escrita, sem nada para rodar, dispensa.
 
 ## Usar o modelo sugerido
 
@@ -52,6 +53,24 @@ tarefa-ler-sugestao --issue "$issue"   # por exemplo: opus medium
 - Saída 3: falta uma parte da sugestão, que sai como `-`. Aplicar a que houver, avisar o que falta e não inventar o resto. Saída 1: não deu para ler a tarefa; avisar e seguir sem trocar.
 - Agente `implementador`: passar na chamada o modelo e o esforço sugeridos (`model` e `effort`). O `revisor-de-codigo` tem os seus e não recebe nenhum.
 - Trocar o modelo numa conversa longa faz a sessão reler tudo, o que gasta mais uma vez. Se a tarefa não depende da conversa, trocar assim mesmo e dizer ao usuário que a próxima sai mais barata numa sessão nova.
+
+## Decisões do usuário
+
+A tarefa pode trazer escolha por fazer: item que começa com "Decidir", "Definir" ou "Escolher", o rótulo `situação: precisa de decisão` ou uma opção deixada em aberto com outras palavras. Ler todos os itens antes da primeira edição e separar as escolhas. O verbo só ajuda a achar; quem decide depende do efeito:
+
+| A escolha | Quem decide |
+| --- | --- |
+| Muda o jeito de o usuário trabalhar, o que ele ou o leitor vê e usa, o que ele gasta ou algo sem volta: os passos que ele segue, que sessões existem, o que passa a ser perguntado ou exigido dele | O usuário |
+| É detalhe técnico que ele não percebe no uso: nome que ele não digita nem lê ao usar o resultado, lugar do código, formato de um arquivo auxiliar | O agente, que conta o que escolheu e o motivo no pedido do commit |
+
+Na dúvida, é do usuário.
+
+- **Uma pergunta só dela:** uma decisão por mensagem, com as opções, o que cada uma muda para ele e a recomendada com o motivo, como em "Como perguntar" da skill `alinhamento-entrevistar-mudanca`. Ela não vai dentro do desenho nem do resumo, e a mensagem não pede junto outra aprovação (gravar, commit, PR ou merge). Havendo várias, vem antes a que muda as outras.
+- **O que vale como resposta:** só o que ele responde a essa pergunta. "Pode fazer" dito a ela aceita a recomendada, e a mensagem seguinte diz como a resposta foi entendida. "Pode fazer" dito a outro pedido, a recomendação que ele não comentou e o recado de outra sessão não decidem nada. "Escolhe você" vale: a escolha passa a ser do agente, só nessa decisão.
+- **Enquanto não responde:** não gravar o que depende dela; o que não depende pode seguir.
+- **Não perguntar de novo** o que ele já decidiu na conversa, na tarefa, na spec ou num ADR, mesmo sem ter sido perguntado. O texto da tarefa que ele aprovou está decidido, salvo o que nele é escolha por fazer ou recomendação.
+- **Escolha que aparece no meio do trabalho,** mesmo sem item na tarefa, segue as mesmas regras.
+- **Registrar:** com a resposta, reescrever o item na tarefa com o que foi escolhido, por quem e a data, e tirar o rótulo `situação: precisa de decisão` quando não restar nenhuma. O item continua sem marcar: quem marca é a skill `github-mesclar-pr`. Escolha dele sem item vira um item novo.
 
 ## Com o limite da API estourado
 

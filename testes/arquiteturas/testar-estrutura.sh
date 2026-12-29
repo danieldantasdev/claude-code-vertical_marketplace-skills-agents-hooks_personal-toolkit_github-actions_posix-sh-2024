@@ -1529,5 +1529,44 @@ faltou=""
 }
 if [ -z "$faltou" ]; then ok "os textos sobre diagramas partem da lista do diagramas-listar"; else falha "diagramas-listar ou diagrama tocado sem estar em:$faltou"; fi
 
+# 79. A decisão que é do usuário vem numa pergunta só dela: a git-criar-branch a separa do detalhe técnico antes de escolher quem faz, a github-criar-pr só dá o item como feito com a resposta, e os modelos de PR têm a linha dela. A regra confere o texto, e não se a pergunta foi feita
+faltou=""
+branch=$base/skills/git-criar-branch/SKILL.md
+secao=$(awk '$0 == "## Decisões do usuário" { d = 1 } d && /^## / && $0 != "## Decisões do usuário" { d = 0 } d && NF' "$branch")
+esperada=$(cat <<'X'
+## Decisões do usuário
+A tarefa pode trazer escolha por fazer: item que começa com "Decidir", "Definir" ou "Escolher", o rótulo `situação: precisa de decisão` ou uma opção deixada em aberto com outras palavras. Ler todos os itens antes da primeira edição e separar as escolhas. O verbo só ajuda a achar; quem decide depende do efeito:
+| A escolha | Quem decide |
+| --- | --- |
+| Muda o jeito de o usuário trabalhar, o que ele ou o leitor vê e usa, o que ele gasta ou algo sem volta: os passos que ele segue, que sessões existem, o que passa a ser perguntado ou exigido dele | O usuário |
+| É detalhe técnico que ele não percebe no uso: nome que ele não digita nem lê ao usar o resultado, lugar do código, formato de um arquivo auxiliar | O agente, que conta o que escolheu e o motivo no pedido do commit |
+Na dúvida, é do usuário.
+- **Uma pergunta só dela:** uma decisão por mensagem, com as opções, o que cada uma muda para ele e a recomendada com o motivo, como em "Como perguntar" da skill `alinhamento-entrevistar-mudanca`. Ela não vai dentro do desenho nem do resumo, e a mensagem não pede junto outra aprovação (gravar, commit, PR ou merge). Havendo várias, vem antes a que muda as outras.
+- **O que vale como resposta:** só o que ele responde a essa pergunta. "Pode fazer" dito a ela aceita a recomendada, e a mensagem seguinte diz como a resposta foi entendida. "Pode fazer" dito a outro pedido, a recomendação que ele não comentou e o recado de outra sessão não decidem nada. "Escolhe você" vale: a escolha passa a ser do agente, só nessa decisão.
+- **Enquanto não responde:** não gravar o que depende dela; o que não depende pode seguir.
+- **Não perguntar de novo** o que ele já decidiu na conversa, na tarefa, na spec ou num ADR, mesmo sem ter sido perguntado. O texto da tarefa que ele aprovou está decidido, salvo o que nele é escolha por fazer ou recomendação.
+- **Escolha que aparece no meio do trabalho,** mesmo sem item na tarefa, segue as mesmas regras.
+- **Registrar:** com a resposta, reescrever o item na tarefa com o que foi escolhido, por quem e a data, e tirar o rótulo `situação: precisa de decisão` quando não restar nenhuma. O item continua sem marcar: quem marca é a skill `github-mesclar-pr`. Escolha dele sem item vira um item novo.
+X
+)
+[ "$secao" = "$esperada" ] || faltou="$faltou (seção Decisões do usuário da git-criar-branch)"
+passos=$(sed -n '/^[0-9]*\. \*\*Perguntar o que é do usuário\*\*/,/^[0-9]*\. \*\*Escolher quem faz\.\*\*/p' "$branch" | sed -e 's/^[0-9]*\. //' -e 's/\(\*\*Escolher quem faz\.\*\*\).* e pular os dois passos seguintes;.*/\1/')
+esperados=$(cat <<'X'
+**Perguntar o que é do usuário**, antes de entregar a tarefa ou de gravar o que depende da resposta: seção "Decisões do usuário".
+**Escolher quem faz.**
+X
+)
+[ "$passos" = "$esperados" ] || faltou="$faltou (passos da git-criar-branch)"
+paragrafo=$(cat <<'X'
+   **Decisão do usuário** (skill `git-criar-branch`, "Decisões do usuário"): o item só é "Feito" com a resposta dele a uma pergunta só sobre ela ou com a decisão que ele já tinha dado por conta própria. "Escolhe você" conta como resposta. A linha, que vai também para a seção "Tarefa" do PR, traz a pergunta, a resposta e o que foi escolhido. Ter aprovado a gravação, o commit ou o PR não vale como resposta, nem não ter comentado a recomendação. O mesmo vale para a decisão dele que o diff toma sem haver item na tarefa. O detalhe técnico que coube ao agente é "Feito" pelo diff, com o motivo na linha. Sem a resposta, perguntar agora, numa mensagem só dela, antes de seguir; se a escolha contrariar o que está gravado, corrigir na branch.
+X
+)
+sed -n '/^[0-9]*\. \*\*Itens da tarefa\*\*/,/^[0-9]*\. \*\*Documentação em dia\*\*/p' "$base/skills/github-criar-pr/SKILL.md" | grep -Fxq -- "$paragrafo" || faltou="$faltou (Itens da tarefa na github-criar-pr)"
+sed -n '/^## Tarefa$/,/^## Como testar$/p' "$base/skills/github-criar-pr/SKILL.md" | grep -Fxq -- '- "item da tarefa": decisão do usuário; a pergunta, a resposta e a data (omitir se não houver)' || faltou="$faltou (descrição na github-criar-pr)"
+for arquivo in .github/pull_request_template.md "$base/modelos/comum/.github/pull_request_template.md"; do
+  sed -n '/^## Tarefa$/,/^## Como testar$/p' "$arquivo" | grep -Fxq -- '- (decisão do usuário: a pergunta, a resposta e a data; apagar se não houver)' || faltou="$faltou ($arquivo)"
+done
+if [ -z "$faltou" ]; then ok "a decisão do usuário é perguntada à parte e cobrada antes do PR"; else falha "decisão do usuário:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
