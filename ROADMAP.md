@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.42.3 · Volume 1 da coleção 1 aberto põe na lista o primeiro volume em andamento da coleção A origem, "Contagem e sistemas de numeração", com o repositório e as fronteiras com os volumes vizinhos.
+- Nenhuma versão em andamento: a v2.42.3 · Volume 1 da coleção 1 aberto marca como aberto o primeiro volume da coleção A origem, "Contagem e sistemas de numeração", com o repositório e as fronteiras com os volumes vizinhos.
 
 ## Próximo
 
