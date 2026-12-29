@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- Toda coleção tem a sessão da saga, mesmo quando tem uma saga só: a skill `sessao-organizar-saga` não junta mais os dois papéis na sessão da coleção, e a que já trabalhava com os dois oferece abrir a da saga.
+
 ## [2.40.1] · Mudanças tentadas nos filtros - 2026-12-29
 
 ### Alterado
