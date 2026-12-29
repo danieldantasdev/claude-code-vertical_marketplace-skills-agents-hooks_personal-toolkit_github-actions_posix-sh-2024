@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.40.0] · Diagramas tocados - 2026-12-29
+
 ### Adicionado
 
 - Comando `diagramas-listar --base BRANCH`, que lista os diagramas que a mudança de uma branch toca, com a data da última conferência e o motivo. As skills `github-criar-pr`, `github-mesclar-pr` e `documentacao-criar-diagramas` partem dessa lista, em vez de procurar à mão.

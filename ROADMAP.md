@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.39.0 · Fontes e testes conferidos passou a exigir que a fonte de cada marco dos livros traga o fato e a data, e estendeu a busca por seção a todo teste que confere uma frase.
+- Nenhuma versão em andamento: a v2.40.0 · Diagramas tocados trouxe o comando que lista os diagramas que a mudança de uma branch toca, e as skills de abrir e de mesclar PR partem dessa lista.
 
 ## Próximo
 
