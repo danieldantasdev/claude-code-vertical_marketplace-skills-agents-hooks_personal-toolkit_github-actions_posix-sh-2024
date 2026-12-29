@@ -1496,7 +1496,7 @@ if [ -z "$faltou" ]; then ok "a lista das sagas diz como é a capa de todo volum
 
 # 77. No PADROES.md (Testes), a busca limitada à seção vale para todo teste que confere uma linha ou frase. A regra confere o texto, e não se cada teste a segue: isso é da revisão.
 # shellcheck disable=SC2016 # as crases fazem parte da frase conferida
-if sed -n '/^## Testes/,/^## Termos/p' PADROES.md | grep -qF -- '- Todo teste que confere uma linha ou frase limita a busca à seção do arquivo que a deve conter (por `sed -n` entre dois títulos), e não ao arquivo inteiro.'; then ok "PADROES.md limita à seção a busca de todo teste que confere uma linha ou frase"; else falha "PADROES.md sem a busca por seção para todo teste"; fi
+if sed -n '/^## Testes/,/^## Termos/p' PADROES.md | grep -Fxq -- '- Todo teste que confere uma linha ou frase limita a busca à seção do arquivo que a deve conter (por `sed -n` entre dois títulos), e não ao arquivo inteiro. As mudanças tentadas (a regra acima) incluem a linha em outra tabela, a coluna vazia e a frase revertida; sem elas o teste passa com a linha no lugar errado, como nos PRs 163, 168, 362 e 367.'; then ok "PADROES.md limita à seção a busca de todo teste que confere uma linha ou frase"; else falha "PADROES.md sem a busca por seção para todo teste"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
