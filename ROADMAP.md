@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.41.0 · Sessão da saga em toda coleção deu a toda coleção os mesmos três níveis de sessão, mesmo quando ela tem uma saga só.
+- Nenhuma versão em andamento: a v2.42.0 · Decisões perguntadas à parte faz cada decisão do usuário chegar numa pergunta só dela, separada dos pedidos de aprovação.
 
 ## Próximo
 
