@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.42.2 · Dispensa da lista com um motivo só faz a `github-mesclar-pr` aceitar o mesmo único motivo da `github-criar-pr` para dispensar o agente da lista de mudanças tentadas.
+- Nenhuma versão em andamento: a v2.42.3 · Volume 1 da coleção 1 aberto põe na lista o primeiro volume em andamento da coleção A origem, "Contagem e sistemas de numeração", com o repositório e as fronteiras com os volumes vizinhos.
 
 ## Próximo
 
