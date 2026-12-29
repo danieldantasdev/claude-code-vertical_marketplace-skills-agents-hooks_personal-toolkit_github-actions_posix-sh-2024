@@ -6,7 +6,7 @@
 - **Descreve:** `codigos-fontes/plugins/base/skills/sessao-organizar-saga/`, `codigos-fontes/plugins/base/skills/sessao-criar-passagem/`, `documentacoes/registros-de-decisao-de-arquitetura/ADR014-producao-de-livros-por-saga.md`
 - **Última conferência:** 2026-12-28
 
-Retrato das sessões da seção `github` da barra lateral. A sessão central coordena um assunto e repassa o pedido à sessão que o executa, no projeto dela. Nenhuma conferência percebe uma sessão aberta, renomeada ou arquivada: quem muda as sessões atualiza este arquivo. O primeiro desenho mostra as três centrais do topo; os outros dois continuam a `open-source-central` e a `projetos-central`.
+Retrato das sessões da seção `github` da barra lateral. A sessão central coordena um assunto e repassa o pedido à sessão que o executa, no projeto dela. Nenhuma conferência percebe uma sessão aberta, renomeada ou arquivada: quem muda as sessões atualiza este arquivo. O primeiro desenho mostra as três centrais do topo; os dois seguintes continuam a `open-source-central` e a `projetos-central`, e o último mostra as sessões dos livros.
 
 ## As centrais
 
@@ -59,8 +59,6 @@ flowchart TD
     livros["livros-central<br/>pedidos sobre os livros"]
     plugin["plugin-central<br/>repositório central"]
     github["meu-github"]
-    dotnet["livro-dotnet"]
-    csharp["livro-csharp"]
 
     projetos --> ferramentas
     projetos --> widgets
@@ -68,8 +66,6 @@ flowchart TD
     projetos --> livros
     ferramentas --> plugin
     widgets --> github
-    livros --> dotnet
-    livros --> csharp
 ```
 
 **Legenda:** a caixa `Daniel` é uma pessoa, e as demais são sessões, com o nome na primeira linha. A seta vai de quem coordena a quem responde a ela. O desenho não mostra o aninhamento na barra lateral.
@@ -96,8 +92,8 @@ flowchart TD
 | `meu-github` | O widget `meu-github` | `widgets-central` |
 | `jogos-central` | Os projetos de jogos | `projetos-central` |
 | `livros-central` | Recebe os pedidos sobre os livros e os leva a quem os executa | `projetos-central` |
-| `livro-dotnet` | O livro do .NET | `livros-central` |
-| `livro-csharp` | O livro do C# | `livros-central` |
+| `livro-dotnet` | O livro do .NET | `livros-central`, até existir a `saga-historias-dos-ambientes-de-execucao` |
+| `livro-csharp` | O livro do C# | `livros-central`, até existir a `saga-historias-das-linguagens-de-programacao` |
 
 ## Regras entre elas
 
@@ -107,9 +103,27 @@ flowchart TD
 
 ## Os livros
 
-As sessões de coleção, saga e volume seguem a skill `sessao-organizar-saga` ([ADR014](../../registros-de-decisao-de-arquitetura/ADR014-producao-de-livros-por-saga.md)):
+As sessões dos livros seguem a skill `sessao-organizar-saga` ([ADR014](../../registros-de-decisao-de-arquitetura/ADR014-producao-de-livros-por-saga.md)): a coleção em cima, a saga abaixo dela e o volume abaixo da saga. O desenho usa os dois livros que já existem, ambos da coleção 4.
 
-- a sessão da coleção fica no topo da lista, a da saga aninhada nela e a do volume aninhada na da saga; na coleção de uma saga só, a do volume fica aninhada na da coleção;
-- a do volume devolve o andamento à da saga, a da saga à da coleção, e a da coleção responde ao Daniel, e não à `livros-central`;
-- a lista das sagas muda pela sessão da coleção ou pela da saga; a `livros-central` leva o pedido a elas e não a muda;
-- `livro-dotnet` e `livro-csharp` são anteriores a essa regra e continuam abaixo da `livros-central`.
+```mermaid
+flowchart TD
+    daniel(["Daniel"])
+    colecao["colecao-o-sistema-e-as-linguagens<br/>coleção 4"]
+    linguagens["saga-historias-das-linguagens-de-programacao"]
+    ambientes["saga-historias-dos-ambientes-de-execucao"]
+    csharp["livro-csharp<br/>volume 94"]
+    dotnet["livro-dotnet<br/>volume 28"]
+
+    daniel --> colecao
+    colecao --> linguagens
+    colecao --> ambientes
+    linguagens --> csharp
+    ambientes --> dotnet
+```
+
+**Legenda:** como nos desenhos de cima, a seta vai de quem coordena a quem responde a ela.
+
+- As sessões da coleção e das sagas ainda não existem. Até elas nascerem, `livro-csharp` e `livro-dotnet` seguem abaixo da `livros-central`; depois, o Daniel as move para as sagas pelo menu "Aninhar em".
+- A sessão da coleção fica no topo da lista, e não abaixo da `livros-central`. Na coleção de uma saga só, a do volume fica aninhada na da coleção.
+- A do volume devolve o andamento à da saga, a da saga à da coleção, e a da coleção responde ao Daniel.
+- A lista das sagas muda pela sessão da coleção ou pela da saga; a `livros-central` leva o pedido a elas e não a muda.
