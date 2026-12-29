@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.40.0 · Diagramas tocados trouxe o comando que lista os diagramas que a mudança de uma branch toca, e as skills de abrir e de mesclar PR partem dessa lista.
+- Nenhuma versão em andamento: a v2.40.1 · Mudanças tentadas nos filtros fez cada opção de um filtro contar nas mudanças tentadas, e o revisor de código e os padrões partem da lista de diagramas tocados.
 
 ## Próximo
 

@@ -19,7 +19,7 @@ Nenhum repositório da saga tem diagramas de arquitetura. O processo (CI, testes
 
 Mermaid, em blocos `mermaid` dentro de arquivos `.md` em `documentacoes/diagramas/`, só para documentar o projeto; as figuras do miolo dos livros seguem o ADR002. Pasta por tipo (`contexto/`, `conteineres/`, `processos/`, `sequencias/`, `estados/`, `dados/`, `linhas-do-tempo/`), criada só quando há o primeiro diagrama, um arquivo por diagrama e um `README.md` de índice por assunto. Cada arquivo traz o título, a pergunta que o diagrama responde, o bloco Mermaid, a legenda e a linha "Última conferência: AAAA-MM-DD". A skill `documentacao-criar-diagramas`, do plugin `base`, cria e atualiza os diagramas.
 
-A manutenção tem três camadas: o item "Diagramas conferidos" na lista "Documentação" do PR, a data em cada arquivo e a regra 8 de arquitetura (`testes-de-livro/`), que confere que todo diagrama está no índice e tem a data. Nenhuma delas confere se o desenho está certo; isso continua sendo leitura humana.
+A manutenção tem três camadas: o item "Diagramas conferidos" na lista "Documentação" do PR, que parte da lista do comando `diagramas-listar`, a data em cada arquivo e a regra 8 de arquitetura (`testes-de-livro/`), que confere que todo diagrama está no índice e tem a data. Nenhuma delas confere se o desenho está certo; isso continua sendo leitura humana.
 
 ## Consequências
 
