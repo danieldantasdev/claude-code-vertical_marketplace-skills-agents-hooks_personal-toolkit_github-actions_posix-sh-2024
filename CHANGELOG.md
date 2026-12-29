@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.42.5] · Termos da escrita dos números - 2026-12-29
+
 ### Alterado
 
 - A lista dos livros traz os doze termos da escrita dos números, como "sinal", "algarismo", "casa" e "sistema posicional", com o sentido de cada um e o que evitar. Eles valem nos volumes da saga Histórias da Computação que tratam do assunto, e não mudam o sentido das mesmas palavras em outras sagas.
