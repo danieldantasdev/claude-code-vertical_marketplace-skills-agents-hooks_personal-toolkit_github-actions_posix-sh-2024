@@ -1010,7 +1010,7 @@ perguntas=$(trecho livro-planejar-volume '^## Entrevistar' '^## Levantar' | sed 
 {
   exige livro-planejar-volume '^[0-9]*\. \*\*Sessão' '^[0-9]*\. ' 'duram um turno, e a entrevista dura muitos: quem os garante é a sessão'
   exige livro-planejar-volume '^[0-9]*\. \*\*Saga' '^[0-9]*\. ' 'Sem conseguir ler, parar e avisar'
-  exige livro-planejar-volume '^[0-9]*\. \*\*Saga' '^[0-9]*\. ' 'as linhas de "Fronteiras" que citam este volume, os volumes vizinhos e a tabela "Termos"'
+  exige livro-planejar-volume '^[0-9]*\. \*\*Saga' '^[0-9]*\. ' 'Guardar as linhas de "Fronteiras" que citam este volume, os volumes vizinhos e as tabelas da seção "Termos" que valem para este volume: a do começo vale para todos, e a de um bloco, para os volumes que o texto dele nomeia.'
   exige livro-planejar-volume '^## Entrevistar' '^## Levantar' 'uma pergunta por mensagem, com a resposta recomendada'
   exige livro-planejar-volume '^## Entrevistar' '^## Levantar' 'Cada resposta vai para o arquivo na hora'
   exige livro-planejar-volume '^## Entrevistar' '^## Levantar' 'nunca é preenchido por conta própria'
@@ -1031,7 +1031,7 @@ perguntas=$(trecho livro-planejar-volume '^## Entrevistar' '^## Levantar' | sed 
   exige livro-planejar-volume '^[0-9]*\. Levar ao autor' '^## Conferir' 'pôr no alto do relatório a linha "Levado ao autor em"'
   exige livro-planejar-volume '^[0-9]*\. \*\*Onde parou' '^[0-9]*\. ' 'relatório sem a linha "Levado ao autor em"'
   exige livro-planejar-volume '^[0-9]*\. O merge' '^[0-9]*\. ' 'não mesclar: mostrar ao usuário'
-  exige livro-planejar-volume '^[0-9]*\. \*\*Saga' '^[0-9]*\. ' 'que a tabela traz como "A decidir" é do usuário'
+  exige livro-planejar-volume '^[0-9]*\. \*\*Saga' '^[0-9]*\. ' 'O termo que este livro usa e que uma dessas tabelas traz como "A decidir" é do usuário: avisar a sessão da saga, que leva a decisão a ele, e deixar o termo em "Perguntas abertas" até a resposta.'
   exige sessao-organizar-saga '^[0-9]*\. \*\*Iniciar' '^[0-9]*\. ' 'não trocar por `use_worktree` falso'
   exige livro-planejar-volume '^[0-9]*\. \*\*Coleção, saga e volume' '^[0-9]*\. ' 'Preencher a seção com esse nome da especificação e o `codigos-fontes/colecao.qmd` com o que a lista diz, sem perguntar: a coleção (só o nome, sem o número dela), a saga, o volume ("tema, número N na lista" na especificação e só o tema na página) e, na página, todas as sagas da coleção, na ordem da lista, com o mês e o ano em que a lista foi lida.'
   exige livro-planejar-volume '^[0-9]*\. \*\*Coleção, saga e volume' '^[0-9]*\. ' 'O número do volume fica só na especificação: ele entra na página, na capa e na KDP depois do sim do usuário para este livro, com a data em "Número confirmado pelo autor em"; quem pede esse sim é o passo "Número do volume confirmado pelo autor" do `documentacoes/plano-de-lancamento.md`. Com a seção preenchida, tirar dela a instrução do alto. Livro fora das sagas: fazer o que a instrução manda.'
