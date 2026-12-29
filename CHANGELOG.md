@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.42.6] · Tabelas de termos no planejamento - 2026-12-29
+
 ### Corrigido
 
 - A `livro-planejar-volume` passa a guardar todas as tabelas da seção "Termos" da lista dos livros que valem para o volume, e não só a primeira. Sem isso, a sessão de um volume podia perder os termos da escrita dos números.
