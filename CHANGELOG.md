@@ -4,8 +4,11 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.39.0] · Fontes e testes conferidos - 2026-12-29
+
 ### Alterado
 
+- No `PADROES.md`, a busca limitada à seção do arquivo vale para todo teste que confere uma linha ou frase, e não só para o teste de estrutura. A busca que prova a ausência de uma frase olha o arquivo inteiro, também no `PADROES.md` dos repositórios novos.
 - A página ligada a cada marco da lista dos livros tem de trazer o acontecimento e a data que ele afirma, e o mês só entra quando a fonte o diz sem dúvida. A skill `sessao-organizar-saga` confere isso na conferência dos anos e quando um tema novo entra na lista.
 
 ## [2.38.1] · Coleção 1 · A origem - 2026-12-29

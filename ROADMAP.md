@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.38.1 · Coleção 1 · A origem conferiu na fonte os anos da coleção 1 e fechou a ordem dos volumes dela, e pôs as sessões das coleções dentro da `livros-central`.
+- Nenhuma versão em andamento: a v2.39.0 · Fontes e testes conferidos passou a exigir que a fonte de cada marco dos livros traga o fato e a data, e estendeu a busca por seção a todo teste que confere uma frase.
 
 ## Próximo
 
