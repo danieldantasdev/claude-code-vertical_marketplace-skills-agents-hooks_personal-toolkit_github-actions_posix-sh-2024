@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.42.5 · Termos da escrita dos números põe na lista dos livros os doze termos que os volumes da saga Histórias da Computação sobre a escrita dos números usam em comum, com o sentido de cada um e o que evitar.
+- Nenhuma versão em andamento: a v2.42.6 · Tabelas de termos no planejamento faz a sessão de um volume guardar todas as tabelas de termos da lista dos livros que valem para ele, e não só a primeira.
 
 ## Próximo
 
