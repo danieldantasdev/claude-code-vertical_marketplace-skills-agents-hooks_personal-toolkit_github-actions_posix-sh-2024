@@ -3,10 +3,10 @@
 - **Pergunta que responde:** que sessões do aplicativo do Claude existem, o que cada uma faz e qual coordena qual?
 - **Tipo:** contexto
 - **Assunto:** sessões
-- **Descreve:** `codigos-fontes/plugins/base/skills/sessao-organizar-saga/`, `codigos-fontes/plugins/base/skills/sessao-criar-passagem/`, `documentacoes/registros-de-decisao-de-arquitetura/ADR014-producao-de-livros-por-saga.md`
+- **Descreve:** `documentacoes/livros/`, `codigos-fontes/plugins/base/skills/sessao-organizar-saga/`, `codigos-fontes/plugins/base/skills/sessao-criar-passagem/`, `documentacoes/registros-de-decisao-de-arquitetura/ADR014-producao-de-livros-por-saga.md`
 - **Última conferência:** 2026-12-28
 
-Retrato das sessões da seção `github` da barra lateral. A sessão central coordena um assunto e repassa o pedido à sessão que o executa, no projeto dela. Nenhuma conferência percebe uma sessão aberta, renomeada ou arquivada: quem muda as sessões atualiza este arquivo. O primeiro desenho mostra as três centrais do topo; os dois seguintes continuam a `open-source-central` e a `projetos-central`, e o último mostra as sessões dos livros.
+Retrato das sessões da seção `github` da barra lateral. A sessão central coordena um assunto e repassa o pedido à sessão que o executa, no projeto dela. Nenhuma conferência percebe uma sessão aberta, renomeada ou arquivada: quem muda as sessões atualiza este arquivo. O primeiro desenho mostra as três centrais do topo; os dois seguintes continuam a `open-source-central` e a `projetos-central`, e o último mostra o arranjo previsto para as sessões dos livros.
 
 ## As centrais
 
@@ -92,14 +92,14 @@ flowchart TD
 | `meu-github` | O widget `meu-github` | `widgets-central` |
 | `jogos-central` | Os projetos de jogos | `projetos-central` |
 | `livros-central` | Recebe os pedidos sobre os livros e os leva a quem os executa | `projetos-central` |
-| `livro-dotnet` | O livro do .NET | `livros-central`, até existir a `saga-historias-dos-ambientes-de-execucao` |
-| `livro-csharp` | O livro do C# | `livros-central`, até existir a `saga-historias-das-linguagens-de-programacao` |
+| `livro-historia-do-dotnet` | O livro do .NET | `livros-central`, até existir a `saga-historias-dos-ambientes-de-execucao` |
+| `livro-historia-do-csharp` | O livro do C# | `livros-central`, até existir a `saga-historias-das-linguagens-de-programacao` |
 
 ## Regras entre elas
 
 - A central coordena e repassa; quem executa é a sessão do projeto.
 - Publicar no GitHub, abrir sessão e abrir volume exigem pedido explícito do Daniel. O sim dele repassado por outra sessão não vale.
-- A sessão nova nasce aninhada em quem a cria, salvo a da coleção, que vai para o topo da lista. Pôr uma sessão que já existe dentro de outra só o Daniel faz, pelo menu "Aninhar em". Três níveis de aninhamento funcionam.
+- A sessão nova nasce aninhada em quem a cria, salvo a da coleção, que vai para o topo da lista, e a sessão seguinte da skill `sessao-criar-passagem`, que sai de dentro da anterior. Pôr uma sessão que já existe dentro de outra só o Daniel faz, pelo menu "Aninhar em". Três níveis de aninhamento funcionam.
 
 ## Os livros
 
@@ -111,19 +111,22 @@ flowchart TD
     colecao["colecao-o-sistema-e-as-linguagens<br/>coleção 4"]
     linguagens["saga-historias-das-linguagens-de-programacao"]
     ambientes["saga-historias-dos-ambientes-de-execucao"]
-    csharp["livro-csharp<br/>volume 94"]
-    dotnet["livro-dotnet<br/>volume 28"]
+    csharp["livro-historia-do-csharp<br/>volume 94"]
+    dotnet["livro-historia-do-dotnet<br/>volume 28"]
 
     daniel --> colecao
     colecao --> linguagens
     colecao --> ambientes
     linguagens --> csharp
     ambientes --> dotnet
+
+    classDef prevista stroke-dasharray: 5 5
+    class colecao,linguagens,ambientes prevista
 ```
 
-**Legenda:** como nos desenhos de cima, a seta vai de quem coordena a quem responde a ela.
+**Legenda:** como nos desenhos de cima, a seta vai de quem coordena a quem responde a ela. A borda tracejada marca a sessão que ainda não existe.
 
-- As sessões da coleção e das sagas ainda não existem. Até elas nascerem, `livro-csharp` e `livro-dotnet` seguem abaixo da `livros-central`; depois, o Daniel as move para as sagas pelo menu "Aninhar em".
+- As sessões da coleção e das sagas ainda não existem, e nenhuma sessão de saga se abre com ano "a conferir", como os da coleção 4 hoje. Até elas nascerem, `livro-historia-do-csharp` e `livro-historia-do-dotnet` seguem abaixo da `livros-central`; depois, o Daniel as move para as sagas pelo menu "Aninhar em".
 - A sessão da coleção fica no topo da lista, e não abaixo da `livros-central`. Na coleção de uma saga só, a do volume fica aninhada na da coleção.
 - A do volume devolve o andamento à da saga, a da saga à da coleção, e a da coleção responde ao Daniel.
 - A lista das sagas muda pela sessão da coleção ou pela da saga; a `livros-central` leva o pedido a elas e não a muda.
