@@ -4,4 +4,4 @@ As sagas desta coleção. As regras, as fronteiras e os termos, que valem para t
 
 | Saga | Nome | Volumes | Anos a conferir |
 | --- | --- | --- | --- |
-| 1 | [Histórias da Computação](historias-da-computacao.md) | 95 | 45 |
+| 1 | [Histórias da Computação](historias-da-computacao.md) | 95 | 0 |
