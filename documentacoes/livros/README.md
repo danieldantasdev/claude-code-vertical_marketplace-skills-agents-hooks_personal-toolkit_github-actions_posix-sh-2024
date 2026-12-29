@@ -390,7 +390,7 @@ O que cada volume conta e o que só cita. Assunto que dois volumes disputam ganh
 | Git e Linux | Saga 30, vol. 24 (Git): como o Git nasceu e cresceu | Saga 19, vol. 41 (Linux): só cita que ele nasceu para o kernel |
 | Purdue | Saga 1, vol. 76 (A ciência da computação como disciplina): como a área virou disciplina | Saga 115, vol. 5 (O primeiro departamento de ciência da computação): a história do departamento |
 | Contagem e ábaco | Saga 1, vol. 1 (Contagem e sistemas de numeração): como se conta e se escreve o número | Saga 1, vol. 2 (O ábaco): o instrumento e o cálculo com ele |
-| Zero | Saga 1, vol. 1 (Contagem e sistemas de numeração): só o cita, como parte da escrita posicional | Saga 1, vol. 6 (O zero): do sinal de casa vazia ao número |
+| Zero | Saga 1, vol. 1 (Contagem e sistemas de numeração): só o cita, como parte do sistema posicional | Saga 1, vol. 6 (O zero): do sinal de casa vazia ao número |
 | Algarismos indo-arábicos | Saga 1, vol. 1 (Contagem e sistemas de numeração): como nasceram na Índia | Saga 1, vol. 9 (Os algarismos indo-arábicos na Europa: o "Liber Abaci", de Fibonacci): a chegada à Europa |
 | Algarismos indianos no mundo islâmico | Saga 1, vol. 7 (Al-Khwarizmi e a álgebra): como chegaram ao mundo islâmico e foram usados nele | Saga 1, vol. 1 (Contagem e sistemas de numeração) e vol. 9 (Os algarismos indo-arábicos na Europa: o "Liber Abaci", de Fibonacci): só citam a passagem; o primeiro termina na Índia, e o segundo começa na chegada à Europa |
 | Binário | Saga 1, vol. 1 (Contagem e sistemas de numeração): a ideia de base; só cita o binário | Saga 1, vol. 17 (O sistema binário de Leibniz): o sistema binário |
@@ -425,7 +425,7 @@ A capa de todo volume segue o mesmo desenho, que o Daniel escolheu em 28/12/2026
 
 ## Termos
 
-Os termos que aparecem em mais de um volume. O glossário de cada livro segue esta tabela e acrescenta os que são só dele. "A decidir" marca o termo que dois livros já traduzem de jeitos diferentes: quem decide é o Daniel.
+Os termos que aparecem em mais de um volume. O glossário de cada livro segue as tabelas desta seção e acrescenta os que são só dele. "A decidir" marca o termo que dois livros já traduzem de jeitos diferentes: quem decide é o Daniel.
 
 | Termo | Tradução ou grafia | Evitar |
 | --- | --- | --- |
@@ -434,3 +434,22 @@ Os termos que aparecem em mais de um volume. O glossário de cada livro segue es
 | Ecma (*Ecma International*) | "Ecma" para a organização; "ECMA" só no número do padrão, como ECMA-334 | ECMA para a organização |
 | CLR (*Common Language Runtime*) | ambiente comum de execução de linguagens | ambiente de execução comum de linguagens |
 | COM (*Component Object Model*) | modelo de objetos componentes | modelo de objetos de componentes |
+
+### Escrita dos números
+
+Valem nos volumes da saga 1 que tratam da escrita dos números: "Contagem e sistemas de numeração", "O ábaco", "O zero", "Al-Khwarizmi e a álgebra", "Os algarismos indo-arábicos na Europa" e "O sistema binário de Leibniz". Em outro assunto, as mesmas palavras seguem o sentido de lá, como a cifra da criptografia.
+
+| Termo | Sentido | Evitar |
+| --- | --- | --- |
+| Número | a quantidade, seja qual for a escrita | |
+| Sinal | cada marca usada para escrever um número, em qualquer sistema de numeração | símbolo (para a marca que escreve um número) |
+| Algarismo | cada sinal de 0 a 9 e as formas indianas de que eles vieram | dígito, cifra |
+| Sistema de numeração | as regras para escrever os números | sistema numérico |
+| Base | o tamanho do grupo com que um sistema de numeração conta | |
+| Casa | o lugar de um sinal num sistema posicional | |
+| Valor da posição | quanto vale um sinal na casa em que está | valor posicional, valor relativo |
+| Sistema aditivo | sistema de numeração em que os valores dos sinais se somam | |
+| Sistema multiplicativo | sistema de numeração que diz quantos há de cada grupo, como o chinês | sistema híbrido |
+| Sistema posicional | sistema de numeração em que a casa muda o valor do sinal | notação posicional |
+| Resto | o que não completa um grupo | resíduo, sobra (o substantivo; o verbo "sobrar" vale) |
+| Correspondência um a um | ligar cada coisa de um conjunto a uma, e só uma, do outro | bijeção, correspondência biunívoca |
