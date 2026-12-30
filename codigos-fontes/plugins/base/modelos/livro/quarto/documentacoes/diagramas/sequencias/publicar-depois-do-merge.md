@@ -4,7 +4,7 @@
 - **Tipo:** sequência
 - **Assunto:** publicação
 - **Descreve:** `.github/workflows/publicar.yml`
-- **Última conferência:** 2026-12-28
+- **Última conferência:** 2026-12-29
 
 ```mermaid
 sequenceDiagram
@@ -20,7 +20,7 @@ sequenceDiagram
     modelo->>modelo: Baixa o histórico e o comando versao-publicar, na tag v2
     modelo->>comando: Roda com a opção de fechar a milestone
     comando->>comando: Lê a última versão fechada no CHANGELOG
-    alt A versão já tem tag
+    alt Nenhuma versão fechada, ou a versão já tem tag
         comando-->>modelo: publicou = não
     else Versão nova
         comando->>gh: Cria a tag vX.Y.Z e o release com as notas
