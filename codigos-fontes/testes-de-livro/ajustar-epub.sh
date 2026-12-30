@@ -9,11 +9,12 @@
 # aponta para o seu primeiro capítulo, e livro sem partes não muda. Para isso usa o quarto inspect e o jq, na pasta do
 # projeto (QUARTO_PROJECT_DIR, que o Quarto define; sem ela, a pasta atual).
 # Só mexe em EPUB; sem EPUB, não faz nada.
+# O começo da leitura é o primeiro capítulo de capitulos/ na ordem que o "quarto inspect" informa, com qualquer
+# identificador: a posição dele entre os capítulos do livro é a da sua entrada no primeiro nível do índice. O arquivo próprio de uma
+# parte não vira página no EPUB e não conta.
 # Pode rodar mais de uma vez sobre o mesmo arquivo. Falha, com mensagem, se a estrutura do EPUB mudar.
-# O começo da leitura é o capítulo que contém o identificador abaixo.
 set -eu
 
-inicio='id="sec-introducao"'
 pasta=${QUARTO_PROJECT_OUTPUT_DIR:-_book}
 projeto=${QUARTO_PROJECT_DIR:-.}
 
@@ -21,6 +22,50 @@ trabalho=$(mktemp -d)
 trap 'rm -rf "$trabalho"' EXIT HUP INT TERM
 
 falha() { echo "ajustar-epub: $1" >&2; exit 1; }
+
+# Grava em ordem.txt, na ordem do livro, uma linha por arquivo, parte ou início dos apêndices. Precisa do quarto e do jq.
+le_ordem() {
+  [ -f "$trabalho/ordem.txt" ] && return 0
+  for ferramenta in quarto jq; do
+    command -v "$ferramenta" >/dev/null 2>&1 || falha "o começo da leitura e as partes do índice precisam do quarto e do jq"
+  done
+  quarto inspect "$projeto" >"$trabalho/livro.json" || falha "o quarto inspect falhou em $projeto"
+  jq -r '.config.book.render[]? |
+    if .type == "part" then (if .file then "arquivo\t" + .file else "parte\t" + (.text | gsub("[\t\n]"; " ")) end)
+    elif .file then "capitulo\t" + ((.depth // 0) | tostring) + "\t" + .file
+    else "fim" end' "$trabalho/livro.json" >"$trabalho/ordem.tmp" || falha "a saída do quarto inspect não é o JSON esperado"
+  mv "$trabalho/ordem.tmp" "$trabalho/ordem.txt"
+}
+
+# Escreve a página do primeiro capítulo de capitulos/: a entrada do primeiro nível do índice do arquivo $1 que está na
+# posição dele entre os arquivos do livro. A página de título não conta. Saída 2: não há capítulo em capitulos/.
+pagina_do_comeco() {
+  awk -v ordem="$trabalho/ordem.txt" '
+    BEGIN {
+      while ((getline linha < ordem) > 0) {
+        k = split(linha, c, "\t")
+        if (c[1] == "capitulo") { total++; if (!alvo && index(c[3], "capitulos/") == 1) alvo = total }
+      }
+    }
+    { doc = doc $0 "\n" }
+    END {
+      if (!alvo) exit 2
+      ini = index(doc, "<nav epub:type=\"toc\""); if (!ini) exit 1
+      miolo = substr(doc, ini); f = index(miolo, "</nav>"); if (!f) exit 1
+      miolo = substr(miolo, 1, f - 1)
+      while (match(miolo, /<li[ >]|<\/li>/)) {
+        marca = substr(miolo, RSTART, RLENGTH); miolo = substr(miolo, RSTART + RLENGTH)
+        if (marca == "</li>") { nivel--; continue }
+        if (nivel++ > 0 || !match(miolo, /href="[^"]*"/)) continue
+        destino = substr(miolo, RSTART + 6, RLENGTH - 7); sub(/#.*/, "", destino)
+        if (destino ~ /title_page\.xhtml$/) continue
+        if (++n == alvo) achado = destino
+      }
+      if (n != total) exit 1
+      print achado
+    }
+  ' "$1"
+}
 
 # Envolve, no índice do arquivo $1 (entre os marcos $3 e $4), as entradas $2 do primeiro nível de cada parte numa
 # entrada da parte, que aponta para o primeiro capítulo dela. A página de título não conta como capítulo.
@@ -87,14 +132,18 @@ for epub in "$pasta"/*.epub; do
   opf="$pacote/EPUB/content.opf"
   [ -f "$nav" ] && [ -f "$opf" ] || falha "$epub sem nav.xhtml ou content.opf"
 
-  capitulos=$(grep -l -F "$inicio" "$pacote"/EPUB/text/*.xhtml || true)
-  [ -n "$capitulos" ] || falha "nenhum capítulo com $inicio"
-  [ "$(printf '%s\n' "$capitulos" | wc -l)" -eq 1 ] || falha "mais de um capítulo com $inicio"
-  destino="text/$(basename "$capitulos")"
-
   grep -q 'epub:type="landmarks"' "$nav" || falha "nav.xhtml sem a lista de landmarks"
   grep -q 'epub:type="toc"' "$nav" || falha "nav.xhtml sem o marco do índice"
   grep -q '</guide>' "$opf" || falha "content.opf sem guide"
+
+  # com os marcos já no EPUB (segunda vez sobre o mesmo arquivo), o índice pode estar agrupado e não se conta de novo
+  destino=
+  if ! grep -q 'epub:type="bodymatter">Início da leitura' "$nav" || ! grep -q '<reference type="text"' "$opf"; then
+    le_ordem
+    s=0; destino=$(pagina_do_comeco "$nav") || s=$?
+    [ "$s" -ne 2 ] || falha "nenhum capítulo de capitulos/ no _quarto.yml"
+    [ "$s" -eq 0 ] || falha "o índice do nav.xhtml não bate com os capítulos do livro"
+  fi
 
   if ! grep -q 'epub:type="bodymatter">Início da leitura' "$nav"; then
     awk -v destino="$destino" '
@@ -128,14 +177,7 @@ for epub in "$pasta"/*.epub; do
   # primeiro nível do índice é um deles. Se a conta não bater, falha em vez de agrupar errado.
   ncx="$pacote/EPUB/toc.ncx"
   if grep -q 'part:' "$projeto"/_quarto*.yml 2>/dev/null; then
-    for ferramenta in quarto jq; do
-      command -v "$ferramenta" >/dev/null 2>&1 || falha "o livro tem partes: o índice precisa do quarto e do jq"
-    done
-    quarto inspect "$projeto" >"$trabalho/livro.json" || falha "o quarto inspect falhou em $projeto"
-    jq -r '.config.book.render[]? |
-      if .type == "part" then (if .file then "arquivo\t" + .file else "parte\t" + (.text | gsub("[\t\n]"; " ")) end)
-      elif .file then "capitulo\t" + ((.depth // 0) | tostring)
-      else "fim" end' "$trabalho/livro.json" >"$trabalho/ordem.txt" || falha "a saída do quarto inspect não é o JSON esperado"
+    le_ordem
     arquivo=$(sed -n 's/^arquivo	//p' "$trabalho/ordem.txt" | head -1)
     if [ -n "$arquivo" ]; then
       echo "ajustar-epub: parte com arquivo próprio ($arquivo) não é suportada; o índice fica sem as partes" >&2
