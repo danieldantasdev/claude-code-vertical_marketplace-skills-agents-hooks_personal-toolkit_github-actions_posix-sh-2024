@@ -4,7 +4,7 @@
 - **Tipo:** sequência
 - **Assunto:** testes
 - **Descreve:** `.github/workflows/modelo-testes-livro.yml`, `codigos-fontes/testes-de-livro/`
-- **Última conferência:** 2026-12-29
+- **Última conferência:** 2026-12-30
 
 ```mermaid
 sequenceDiagram
@@ -25,7 +25,7 @@ sequenceDiagram
     and job arquitetura
         M->>L: Baixa o livro
         M->>C: Baixa o central na versão pedida
-        M->>E: executar-arquitetura.sh com as regras 1 a 9
+        M->>E: executar-arquitetura.sh com as regras 1 a 10
     and job conferencias, só com conferencias preenchida
         M->>L: Baixa o livro
         M->>C: Baixa o central na versão pedida
@@ -39,4 +39,4 @@ sequenceDiagram
     M-->>L: Resultado do job testes
 ```
 
-**Legenda:** o job de arquitetura roda a regra 7 só com a entrada `regras-opcionais` e a regra 9 só com a entrada `regra-capa`; os três jobs de teste rodam em paralelo, e dois opcionais entram com eles: `conferencias`, só com a entrada `conferencias` preenchida (o livro que o liga e não tem os arquivos que as conferências leem reprova, sem avisar e passar), e `diagramas`, só com a entrada `diagramas: true` (renderiza com o `mmdc` os diagramas Mermaid do livro e reprova o que o Mermaid não aceita); e cada um baixa o livro e o central de novo, porque um workflow reutilizável só enxerga o repositório que o chamou. Os executores vivem em `codigos-fontes/testes-de-livro/` do central; "versão pedida" é o `versao-do-central`, `v2` por padrão. A regra 7 só roda com as regras opcionais ligadas. Um livro sem testes próprios avisa e passa nos dois primeiros tipos.
+**Legenda:** o job de arquitetura roda a regra 7 só com a entrada `regras-opcionais` e a regra 9 só com a entrada `regra-capa`, e a regra 10 só avisa; os três jobs de teste rodam em paralelo, e dois opcionais entram com eles: `conferencias`, só com a entrada `conferencias` preenchida (o livro que o liga e não tem os arquivos que as conferências leem reprova, sem avisar e passar), e `diagramas`, só com a entrada `diagramas: true` (renderiza com o `mmdc` os diagramas Mermaid do livro e reprova o que o Mermaid não aceita); e cada um baixa o livro e o central de novo, porque um workflow reutilizável só enxerga o repositório que o chamou. Os executores vivem em `codigos-fontes/testes-de-livro/` do central; "versão pedida" é o `versao-do-central`, `v2` por padrão. A regra 7 só roda com as regras opcionais ligadas. Um livro sem testes próprios avisa e passa nos dois primeiros tipos.

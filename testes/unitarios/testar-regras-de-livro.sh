@@ -63,7 +63,7 @@ roda() {
 }
 menciona() { grep -c -- "$1" "$tmp/saida" || true; }
 
-for regra in regra-01-raiz regra-02-chaves regra-03-capitulos regra-04-exemplos-e-testes regra-05-independencia regra-06-figuras regra-07-marcas-de-processo regra-08-diagramas regra-09-capa; do
+for regra in regra-01-raiz regra-02-chaves regra-03-capitulos regra-04-exemplos-e-testes regra-05-independencia regra-06-figuras regra-07-marcas-de-processo regra-08-diagramas regra-09-capa regra-10-pagina-do-autor; do
   caso; confere "$(roda "$regra.sh")" 0 "$regra: livro de mentira passa"
 done
 
@@ -175,5 +175,43 @@ REGRAS_OPCIONAIS=1 sh "$regras/regra-09-capa.sh" "$tmp/caso" >"$tmp/saida" 2>&1
 confere "$?" 0 "regra 9: ligar só o REGRAS_OPCIONAIS não a liga"
 caso; mkdir -p "$tmp/caso/outra/capa"; printf '#!/bin/sh\n# antigo\n' >"$tmp/caso/outra/capa/gerar-capa.sh"
 confere "$(roda_ligada outra)" 1 "regra 9: com a pasta do Quarto diferente, a cópia diferente reprova"
+
+# 10. página do autor (só avisa): o texto é o do modelo do central, fora a frase da saga
+autor=$raiz/codigos-fontes/plugins/base/modelos/livro/quarto/codigos-fontes/sobre-o-autor.qmd
+pagina=codigos-fontes/sobre-o-autor.qmd
+trocar_no_autor() { # troca de sed: copia a página do modelo para o caso atual, com a troca feita
+  sed "$1" "$autor" >"$tmp/caso/$pagina"
+  if cmp -s "$autor" "$tmp/caso/$pagina"; then printf 'FALHA regra 10: a troca %s não mudou a página\n' "$1"; falhas=$((falhas + 1)); fi
+}
+passa_sem_aviso() { # descrição
+  confere "$(roda regra-10-pagina-do-autor.sh) $(menciona '^::') $(menciona '^ok .*igual à do modelo')" "0 0 1" "$1"
+}
+avisa() { # linhas do aviso, descrição
+  confere "$(roda regra-10-pagina-do-autor.sh) $(menciona "^::warning file=$pagina,line=${1%%[- ]*}::.*(linhas: $1)")" "0 1" "$2"
+}
+total=$(($(wc -l <"$autor")))
+saga=$(grep -n 'Este livro faz parte da saga' "$autor" | cut -d: -f1)
+caso; confere "$(roda regra-10-pagina-do-autor.sh) $(menciona 'sem sobre-o-autor.qmd')" "0 1" "regra 10: livro sem a página passa e diz por quê"
+caso; cp "$autor" "$tmp/caso/$pagina"; passa_sem_aviso "regra 10: a página igual à do modelo passa sem aviso"
+caso; trocar_no_autor 's/\*(preencher)\*/*Histórias da Computação*/'; passa_sem_aviso "regra 10: só a saga diferente não avisa"
+caso; trocar_no_autor 's/\*(preencher)\*/*Histórias do ASP.NET Core*, volume 28/'; passa_sem_aviso "regra 10: saga com ponto no nome e com o volume não avisa"
+caso; trocar_no_autor 's/ Este livro faz parte da saga.*//'; passa_sem_aviso "regra 10: livro fora das sagas, sem a frase, não avisa"
+caso; trocar_no_autor '3s/arquiteto, analista/analista'/; avisa 3 "regra 10: o texto antigo avisa, com a linha, e não reprova"
+caso; trocar_no_autor "3s/arquiteto/analista/;${total}s/Medium/Blog/"; avisa "3 $total" "regra 10: duas diferenças saem com as duas linhas"
+caso; trocar_no_autor '3,4s/^.*$/Texto antigo./'; avisa 3-4 "regra 10: linhas seguidas saem como intervalo"
+caso; trocar_no_autor 's/\*(preencher)\*\./*Histórias da Computação*. Frase que sobrou./'; avisa "$saga" "regra 10: texto a mais depois da frase da saga avisa"
+caso; trocar_no_autor 's/Também é autor de sagas/É autor de sagas/'; avisa "$saga" "regra 10: texto antigo na mesma linha da saga avisa"
+caso; trocar_no_autor "${total}d"; avisa "$((total - 1))" "regra 10: linha que falta no fim avisa, com a linha anterior"
+caso; trocar_no_autor 1d; avisa 1 "regra 10: falta o começo da página, e o aviso aponta a linha 1, e não a 0"
+caso; trocar_no_autor 's/\*(preencher)\*\./*Histórias da Computação*. Outra frase com *itálico* aqui./'; avisa "$saga" "regra 10: texto a mais com itálico depois da frase da saga avisa"
+confere "$(menciona 'mantenha a frase da saga do livro, com o nome entre asteriscos')" 1 "regra 10: o aviso diz para manter a frase da saga e em que formato"
+caso; { cat "$autor"; echo 'Linha a mais.'; } >"$tmp/caso/$pagina"; avisa $((total + 1)) "regra 10: linha que só o livro tem avisa"
+caso; mkdir "$tmp/caso/outra"; sed '3s/arquiteto/analista/' "$autor" >"$tmp/caso/outra/sobre-o-autor.qmd"
+confere "$(sh "$regras/regra-10-pagina-do-autor.sh" "$tmp/caso" outra 2>&1 | grep -c '^::warning file=outra/sobre-o-autor.qmd,line=3::')" 1 "regra 10: lê a pasta do Quarto pedida"
+mkdir -p "$tmp/central/codigos-fontes/testes-de-livro"
+cp "$regras/comum.sh" "$regras/regra-10-pagina-do-autor.sh" "$tmp/central/codigos-fontes/testes-de-livro/"
+caso; cp "$autor" "$tmp/caso/$pagina"
+sh "$tmp/central/codigos-fontes/testes-de-livro/regra-10-pagina-do-autor.sh" "$tmp/caso" >"$tmp/saida" 2>&1
+confere "$? $(menciona '^::warning::a página do autor não foi conferida')" "0 1" "regra 10: sem o modelo no central, avisa que não conferiu"
 
 exit "$falhas"
