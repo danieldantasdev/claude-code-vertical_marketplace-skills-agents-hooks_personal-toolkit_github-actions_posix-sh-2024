@@ -31,7 +31,7 @@ Closes #
 - [ ] O CI passa
 - [ ] O CHANGELOG.md tem a mudança em "Não lançado" (ou o PR tem o rótulo `sem changelog`)
 - [ ] README, CLAUDE.md, ROADMAP e registros de decisão conferidos e atualizados
-- [ ] Termos novos conferidos (o nome de cada um que o diff cria ou troca e onde está no `documentacoes/glossario.md`, ou por que ficou fora dele; sem nenhum, "nenhum")
+- [ ] Termos novos conferidos (o nome de cada um que o diff cria ou troca e onde está no `documentacoes/glossario.md`; sem nenhum, "nenhum")
 - [ ] Textos que dizem a mesma coisa comparados (para regra ou instrução nova ou mudada, o que foi lido; sem nenhuma no diff, não se aplica)
 - [ ] Specs conferidas (as de `documentacoes/especificacoes/` que descrevem o que o diff muda; sem a pasta, não se aplica)
 - [ ] Diagramas conferidos (os de `documentacoes/diagramas/` que o diff toca, com a "Última conferência" atualizada e o nome de cada um; sem a pasta, não se aplica)

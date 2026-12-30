@@ -1629,21 +1629,22 @@ confere "$base/skills/github-criar-tarefa/SKILL.md" '^[0-9]*\. \*\*Mostrar ao us
 confere "$base/skills/git-criar-commit/SKILL.md" '^[0-9]*\. \*\*Confirmar\*\*' '^## Regras$' 'Contar no pedido o detalhe técnico que o agente escolheu, com o motivo (skill `git-criar-branch`, "Decisões do usuário").'
 if [ -z "$faltou" ]; then ok "a decisão do usuário é perguntada à parte e cobrada antes do PR"; else falha "decisão do usuário:$faltou"; fi
 
-# 80. O PR cobra, no checklist de documentação, os termos novos e os textos que dizem a mesma coisa, e a configuração inicial do livro não troca o título da primeira milestone. As linhas são comparadas inteiras
+# 80. O PR cobra, no checklist de documentação, os termos novos e os textos que dizem a mesma coisa, e a configuração inicial do livro não troca o título da primeira milestone. Os itens do checklist são comparados inteiros; os trechos das skills, por frase
 faltou=""
 # shellcheck disable=SC2016 # crases do Markdown
 {
   for arquivo in .github/pull_request_template.md "$base/modelos/comum/.github/pull_request_template.md" "$base/skills/github-criar-pr/SKILL.md"; do
     lista=$(sed -n '/^## Documentação$/,/^## Observações$/p; /^## Checklist$/,/^## Observações$/p' "$arquivo")
-    printf '%s\n' "$lista" | grep -Fxq -- '- [ ] Termos novos conferidos (o nome de cada um que o diff cria ou troca e onde está no `documentacoes/glossario.md`, ou por que ficou fora dele; sem nenhum, "nenhum")' || faltou="$faltou ($arquivo: item dos termos)"
+    printf '%s\n' "$lista" | grep -Fxq -- '- [ ] Termos novos conferidos (o nome de cada um que o diff cria ou troca e onde está no `documentacoes/glossario.md`; sem nenhum, "nenhum")' || faltou="$faltou ($arquivo: item dos termos)"
     printf '%s\n' "$lista" | grep -Fxq -- '- [ ] Textos que dizem a mesma coisa comparados (para regra ou instrução nova ou mudada, o que foi lido; sem nenhuma no diff, não se aplica)' || faltou="$faltou ($arquivo: item dos textos)"
   done
   passo=$(sed -n '/^[0-9]*\. \*\*Documentação em dia\*\*/,/^[0-9]*\. \*\*Testes em dia\*\*/p' "$base/skills/github-criar-pr/SKILL.md")
-  printf '%s\n' "$passo" | grep -F -- '   - termo novo ou trocado:' | grep -qF -- 'O item "Termos novos conferidos" do PR leva o nome de cada termo e onde está, ou por que ficou fora do glossário, ou "nenhum";' || faltou="$faltou (termos na github-criar-pr)"
+  printf '%s\n' "$passo" | grep -F -- '   - termo novo ou trocado:' | grep -qF -- 'O item "Termos novos conferidos" do PR leva o nome de cada termo e onde está no glossário, ou "nenhum";' || faltou="$faltou (termos na github-criar-pr)"
   printf '%s\n' "$passo" | grep -F -- '   - regra nova ou mudada:' | grep -qF -- 'O item "Textos que dizem a mesma coisa comparados" do PR diz o que foi lido, ou "não se aplica";' || faltou="$faltou (textos na github-criar-pr)"
   passo=$(sed -n '/^[0-9]*\. \*\*Documentação em dia\*\*/,/^[0-9]*\. \*\*Fechar a versão/p' "$base/skills/github-mesclar-pr/SKILL.md")
   printf '%s\n' "$passo" | grep -qF -- 'os itens "Termos novos conferidos", "Textos que dizem a mesma coisa comparados" (os dois com o que foi conferido escrito neles), "Specs conferidas" e "Diagramas conferidos" do PR estão marcados.' || faltou="$faltou (itens na github-mesclar-pr)"
-  printf '%s\n' "$passo" | grep -qF -- 'Item que faltar no corpo do PR, ou que ainda traga o texto do modelo de PR, é conferido agora e escrito. ' || faltou="$faltou (item que falta na github-mesclar-pr)"
+  printf '%s\n' "$passo" | grep -qF -- 'Desses quatro, o que faltar no corpo do PR, ou que ainda traga o texto do modelo de PR, é conferido agora e escrito na descrição do PR, já marcado. ' || faltou="$faltou (item que falta na github-mesclar-pr)"
+  grep -qF -- 'Dar à milestone inicial o tema do projeto (em livro, ela fica com o título do sumário) e conferir a data de entrega' "$base/skills/github-criar-repositorio/lista-do-que-mudar/comum.txt" || faltou="$faltou (milestone inicial na lista do que mudar)"
   grep -F -- '**A tarefa de configuração inicial,**' "$base/skills/github-criar-spec/SKILL.md" | grep -qF -- 'Sai também, sem passar a outra tarefa, o pedido de dar à milestone inicial o tema do projeto, porque ela fica com o título do sumário; a conferência da data de entrega continua.' || faltou="$faltou (milestone inicial na github-criar-spec)"
 }
 if [ -z "$faltou" ]; then ok "o PR cobra os termos novos e os textos parecidos, e a configuração inicial do livro mantém o título da milestone"; else falha "regra da retrospectiva da v2.43.0 ausente:$faltou"; fi
