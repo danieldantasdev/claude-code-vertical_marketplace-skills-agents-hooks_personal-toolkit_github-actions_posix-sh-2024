@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.44.1 · Definição de correspondência um a um acerta a definição desse termo na lista dos livros.
+- Nenhuma versão em andamento: a v2.45.0 · Capa vintage das sagas traz o desenho novo da capa, com uma cor por coleção e uma gravura por livro.
 
 ## Próximo
 

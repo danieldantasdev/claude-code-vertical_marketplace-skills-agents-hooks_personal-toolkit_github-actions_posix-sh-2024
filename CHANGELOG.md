@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.45.0] · Capa vintage das sagas - 2026-12-30
+
 ### Adicionado
 
 - O `gerar-capa.sh` aceita uma imagem como arte da capa (`gravura.png` ou `gravura.jpg`) e exige ao lado dela o `gravura.md`, com o pedido, a semente, o tamanho e o gerador de imagens usados. O `modelo-da-gravura.md` traz os campos a preencher.
