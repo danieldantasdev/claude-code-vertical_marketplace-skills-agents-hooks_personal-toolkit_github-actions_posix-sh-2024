@@ -8,7 +8,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 - O livro novo nasce com as páginas "Sobre o autor", já escrita, e "Agradecimentos", com a parte que se repete escrita e o resto por preencher. O prefácio nasce em roteiro, com a regra das fontes pronta.
 - O CI avisa quando sobra algo por preencher no prefácio, na página da coleção, nos agradecimentos ou no "Sobre o autor", e o plano de lançamento confere isso antes do envio.
-- O CI do livro avisa, sem reprovar, quando o texto do "Sobre o autor" ficou diferente do modelo, e diz as linhas. A frase da saga não conta. Vale para todos os livros, sem mudar o workflow deles.
+- O CI do livro avisa, sem reprovar, quando o texto do "Sobre o autor" ficou diferente do modelo de repositório, e diz as linhas. A frase da saga não conta. Vale para todos os livros, sem mudar o workflow deles.
 
 ### Corrigido
 

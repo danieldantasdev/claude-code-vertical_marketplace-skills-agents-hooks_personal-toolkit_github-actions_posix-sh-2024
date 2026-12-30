@@ -136,7 +136,7 @@ codigos-fontes/agradecimentos.qmd:Agradeço a (preencher: as empresas, os museus
 codigos-fontes/agradecimentos.qmd:Agradeço também a (preencher: a comunidade que estuda, usa ou mantém o assunto; se não houver, apagar o parágrafo).
 codigos-fontes/agradecimentos.qmd:Agradeço aos meus professores, que me ensinaram a perguntar antes de responder e a ir atrás das fontes. Há muito do que aprendi com eles nestas páginas.
 codigos-fontes/agradecimentos.qmd:Agradeço, por fim, a você, que lê. Espero que este livro mostre que até o que hoje parece natural nasceu de uma pergunta, de uma discussão e de uma escolha.
-CLAUDE.md:- **Agradecimentos e "Sobre o autor":** `codigos-fontes/agradecimentos.qmd` e `codigos-fontes/sobre-o-autor.qmd`, antes do primeiro capítulo. O texto do "Sobre o autor" é o mesmo em todos os livros, menos a saga, que vai sem o número do volume; nos agradecimentos, só muda o que nasce marcado para preencher.
+CLAUDE.md:- **Agradecimentos e "Sobre o autor":** `codigos-fontes/agradecimentos.qmd` e `codigos-fontes/sobre-o-autor.qmd`, antes do primeiro capítulo. O texto do "Sobre o autor" é o mesmo em todos os livros, e o CI avisa se difere; só a saga muda, sem o número do volume; nos agradecimentos, só muda o que nasce marcado para preencher.
 X
 # shellcheck disable=SC2016 # crases do Markdown
 confere "$(sed -n '/^## Antes de enviar o livro$/,/^## No dia da publicação$/p' "$saida/livro/quarto/documentacoes/plano-de-lancamento.md" | grep -cxF '| Prefácio, coleção (em volume de saga), agradecimentos e "Sobre o autor", em `codigos-fontes/`, sem nenhum `(preencher` | autor | capítulos escritos |')" 1 "livro/quarto: o plano de lançamento confere essas páginas antes do envio"
