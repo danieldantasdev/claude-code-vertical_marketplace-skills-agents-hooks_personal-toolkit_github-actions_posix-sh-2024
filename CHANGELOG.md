@@ -4,6 +4,19 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.45.0] · Capa vintage das sagas - 2026-12-30
+
+### Adicionado
+
+- O `gerar-capa.sh` aceita uma imagem como arte da capa (`gravura.png` ou `gravura.jpg`) e exige ao lado dela o `gravura.md`, com o pedido, a semente, o tamanho e o gerador de imagens usados. O `modelo-da-gravura.md` traz os campos a preencher.
+
+### Alterado
+
+- Todo livro tem título e subtítulo: a `livro-planejar-volume` diz isso, e o `gerar-capa.sh` recusa a capa sem o título ou sem o subtítulo que o modelo dela mostra.
+- A capa das sagas tem desenho novo, com aparência de livro antigo: a cor e o nome da coleção no alto, uma gravura própria de cada livro no meio e a saga e o autor embaixo. As 19 coleções têm cor definida, e o C# e o .NET também passam para esse desenho.
+- O `gerar-capa.sh` só pede os dados, a arte e as fontes que o modelo da capa usa, e o tamanho da letra do título e da saga vai no `dados.env`. As capas que já existem saem iguais. O livro que liga a `regra-capa` precisa copiar o script novo.
+- No PDF do livro, a página da capa leva uma cor só nas sobras dos lados, a do alto da capa. A faixa colorida saiu do modelo de repositório.
+
 ## [2.44.1] · Definição de correspondência um a um - 2026-12-30
 
 ### Alterado

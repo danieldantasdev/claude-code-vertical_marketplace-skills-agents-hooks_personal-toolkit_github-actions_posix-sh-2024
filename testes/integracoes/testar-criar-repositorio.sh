@@ -164,22 +164,20 @@ confere "$(sed -n '/^    include-in-header:$/,$p' "$saida/livro/quarto/codigos-f
           \usepackage{tikz}
           \newcommand{\arquivocapa}{capa/volume-N/capa.jpg}
           \definecolor{fundocapa}{HTML}{FFFFFF}
-          \definecolor{faixacolecao}{HTML}{333333}
           \AtBeginDocument{\IfFileExists{\arquivocapa}{%
             \thispagestyle{empty}%
             \pagecolor{fundocapa}%
             \begin{tikzpicture}[remember picture,overlay]
-            \fill[faixacolecao] (current page.north west) rectangle ([yshift=-0.07422\paperheight]current page.north east);
             \node[inner sep=0pt] at (current page.center) {\includegraphics[height=\paperheight]{\arquivocapa}};
             \end{tikzpicture}%
             \clearpage
             \nopagecolor
-            \setcounter{page}{1}}{}}' "livro/quarto: o PDF abre com a capa quando o arquivo existe, com a faixa até as bordas"
+            \setcounter{page}{1}}{}}' "livro/quarto: o PDF abre com a capa quando o arquivo existe"
 confere "$(grep -cF 'epub-cover-image' "$saida/livro/quarto/codigos-fontes/_quarto.yml")" 0 "livro/quarto: o EPUB da KDP sai sem a capa dentro"
 # shellcheck disable=SC2016
-confere "$(grep -cxF 'Fazer a capa em `codigos-fontes/capa/`, em volume de saga como na seção "Capa" do `documentacoes/livros/README.md` do repositório central, e descomentar a entrada `capa-do-epub` no `livro.yml` e no `publicar.yml`, trocando nela o caminho; no `_quarto.yml`, trocar o caminho e as cores da capa do PDF (em capa sem faixa, a cor da faixa é a do fundo)' "$raiz/codigos-fontes/plugins/base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt")" 1 "livro/quarto: a lista do que mudar pede a capa do PDF"
+confere "$(grep -cxF 'Fazer a capa em `codigos-fontes/capa/`, em volume de saga como na seção "Capa" do `documentacoes/livros/README.md` do repositório central, e descomentar a entrada `capa-do-epub` no `livro.yml` e no `publicar.yml`, trocando nela o caminho; no `_quarto.yml`, trocar o caminho e a cor da capa do PDF' "$raiz/codigos-fontes/plugins/base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt")" 1 "livro/quarto: a lista do que mudar pede a capa do PDF"
 # shellcheck disable=SC2016
-confere "$(grep -cxF -- '- **Capa no PDF:** o PDF abre com a capa quando ela existe: trocar o caminho e as cores no `include-in-header` do `codigos-fontes/_quarto.yml`; em capa sem faixa, `faixacolecao` leva a cor de `fundocapa`. Caminho errado não dá aviso: abrir o PDF e conferir a capa.' "$saida/livro/quarto/CLAUDE.md")" 1 "livro/quarto: o CLAUDE.md fala da capa no PDF"
+confere "$(grep -cxF -- '- **Capa no PDF:** o PDF abre com a capa quando ela existe: trocar o caminho e a cor `fundocapa`, a do alto da capa, sem o `#`, no `include-in-header` do `codigos-fontes/_quarto.yml`. Caminho errado não dá aviso: abrir o PDF e conferir a capa.' "$saida/livro/quarto/CLAUDE.md")" 1 "livro/quarto: o CLAUDE.md fala da capa no PDF"
 planos="sumario plano-das-figuras plano-de-lancamento"
 for plano in $planos; do
   arquivo=$saida/livro/quarto/documentacoes/$plano.md

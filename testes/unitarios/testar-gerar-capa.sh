@@ -187,28 +187,122 @@ roda_com SEM_IMAGEM=1 "$capa" volume-t; confere "$status:$(mensagem 'não gerou 
 roda_com FALHAR_SIPS=1 "$capa" volume-t; confere "$status" 1 "sips que falha reprova"
 
 # Alternativa: SVG completo, sem dados.env; o fundo do quadrado é preto
-printf '%s\n' '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 2560" width="1600" height="2560">' '<style>@font-face{src:url(../fontes/Inter.ttf)}</style>' '<text x="1" y="1">x</text>' '</svg>' >"$capa/alternativas/teste.svg"
+printf '%s\n' '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 2560" width="1600" height="2560">' '<style>@font-face{src:url(../fontes/SourceSerif4.ttf)}' '@font-face{src:url(../fontes/Inter.ttf)}' '@font-face{src:url(../fontes/JetBrainsMono.ttf)}</style>' '<text x="1" y="1">x</text>' '</svg>' >"$capa/alternativas/teste.svg"
 roda "$capa" alternativas/teste; confere "$status" 0 "gera a prévia de uma alternativa"
-confere "$(grep -c 'url(data:font/ttf;base64,' "$tmp/quadrado.svg")" 1 "a alternativa leva a fonte embutida"
+for fonte in SourceSerif4 Inter JetBrainsMono; do
+  confere "$(grep -cF "url(data:font/ttf;base64,$(base64 <"$capa/fontes/$fonte.ttf"))" "$tmp/quadrado.svg")" 1 "a alternativa leva a fonte $fonte embutida"
+done
 confere "$(grep -c 'fill="#000000"/>' "$tmp/quadrado.svg")" 1 "a alternativa usa o fundo preto do quadrado"
 confere "$([ -f "$capa/alternativas/teste.jpg" ] && echo sim || echo nao)" sim "grava a prévia da alternativa"
 
-# O modelo da capa dos volumes novos, com os dados como a seção "Capa" da lista das sagas manda
-cp "$raiz/codigos-fontes/testes-de-livro/modelo-da-capa.svg" "$capa/modelo.svg"
-sed -e 's/^LINHA_TOPO=.*/LINHA_TOPO="A ORIGEM"/' -e 's/^SAGA=.*/SAGA="HISTÓRIAS DA COMPUTAÇÃO"/' -e 's/^VOLUME=.*/VOLUME=" "/' "$capa/volume-t/dados.env" >"$tmp/dados.env"
-cp "$tmp/dados.env" "$capa/volume-t/dados.env"
-roda "$capa" volume-t; confere "$status:$(grep -c '@@' "$tmp/quadrado.svg")" "0:0" "o modelo da capa gera sem marca sobrando e sem o número do volume"
-confere "$(grep -c '^<rect width="1600" height="190" fill="#ff8800"/>$' "$tmp/quadrado.svg")" 1 "a faixa da coleção usa a cor de destaque do livro"
-confere "$(grep -c '^.faixa{fill:#102030}$' "$tmp/quadrado.svg")" 1 "o texto da faixa usa a cor do fundo do livro"
-confere "$(grep -c 'class="sans faixa".*>COLEÇÃO</text>$' "$tmp/quadrado.svg")" 1 "a faixa traz a palavra COLEÇÃO"
-confere "$(grep -c 'class="sans faixa".*>A ORIGEM</text>$' "$tmp/quadrado.svg")" 1 "a faixa traz o nome da coleção"
-for texto in "Título um" "Título dois" Apoio Autora; do
+# O modelo da capa dos volumes novos: a arte é uma imagem, e só valem os dados, a arte e a fonte que ele usa
+novo="$tmp/novo"
+mkdir -p "$novo/volume-t" "$novo/fontes"
+cp "$raiz/codigos-fontes/testes-de-livro/modelo-da-capa.svg" "$novo/modelo.svg"
+cp "$capa/fontes/SourceSerif4.ttf" "$novo/fontes/"
+cat >"$novo/volume-t/dados.env" <<'X'
+LINHA_TOPO="A ORIGEM"
+SAGA="HISTÓRIAS DA COMPUTAÇÃO"
+VOLUME=" "
+TITULO_1="Título um"
+TITULO_2="Título dois"
+TAMANHO_TITULO="211"
+TAMANHO_SAGA="37"
+APOIO="Apoio um"
+APOIO_2="Apoio & dois"
+AUTOR="Autora"
+FUNDO="#17120b"
+X
+printf 'imagem jpg' >"$novo/volume-t/gravura.jpg"
+printf 'O pedido inteiro\n' >"$novo/volume-t/gravura.md"
+cp "$novo/volume-t/dados.env" "$tmp/novo.env"
+roda "$novo" volume-t; confere "$status:$(grep -c '@@' "$tmp/quadrado.svg")" "0:0" "o modelo da capa gera sem codigo.svg, sem as outras fontes e sem marca sobrando"
+confere "$(grep -cF "href=\"data:image/jpeg;base64,$(printf 'imagem jpg' | base64)\"" "$tmp/quadrado.svg")" 1 "a gravura.jpg entra embutida"
+confere "$(grep -cxF '<rect width="1600" height="1210" fill="#17120b"/>' "$tmp/quadrado.svg")" 1 "o alto da capa usa a cor da coleção"
+for texto in "COLEÇÃO: A ORIGEM" "Apoio um" "Apoio &amp; dois" "SAGA: HISTÓRIAS DA COMPUTAÇÃO" Autora; do
   confere "$(grep -c "^<text x=.*>$texto</text>$" "$tmp/quadrado.svg")" 1 "a capa traz o texto $texto"
 done
-confere "$(grep -c '^<text>codigo do volume</text>$' "$tmp/quadrado.svg")" 1 "a capa traz a arte do livro"
-confere "$(grep -c '^<text x="150" y="2362".*>HISTÓRIAS DA COMPUTAÇÃO</text>$' "$tmp/quadrado.svg")" 1 "a saga fica embaixo"
-confere "$(grep -c '^<text x="1450" y="2470".*> </text>$' "$tmp/quadrado.svg")" 1 "sem a confirmação, o lugar do número fica vazio"
-confere "$(grep -c '#[0-9A-Fa-f]\{6\}' "$raiz/codigos-fontes/testes-de-livro/modelo-da-capa.svg")" 0 "o modelo da capa não fixa cor nenhuma"
+for linha in "-.35em:um" ".7em:dois"; do
+  confere "$(grep -cF "<text x=\"800\" y=\"650\" dy=\"${linha%:*}\" class=\"topo\" style=\"font-size:211px;font-weight:800\">Título ${linha#*:}</text>" "$tmp/quadrado.svg")" 1 "a linha ${linha#*:} do título tem o tamanho do dados.env e posição própria"
+done
+confere "$(grep -c 'font-size:37px.*>SAGA: HISTÓRIAS DA COMPUTAÇÃO</text>$' "$tmp/quadrado.svg")" 1 "a saga usa o tamanho do dados.env"
+confere "$(grep -c '^<text x="1480" y="2500".*> </text>$' "$tmp/quadrado.svg")" 1 "sem a confirmação, o lugar do número fica vazio"
+
+printf 'imagem png' >"$novo/volume-t/gravura.png"
+roda "$novo" volume-t; confere "$status:$(mensagem 'deixe só a escolhida')" "1:1" "duas gravuras falham"
+rm -f "$novo/volume-t/gravura.jpg"
+roda "$novo" volume-t; confere "$status:$(grep -cF "href=\"data:image/png;base64,$(printf 'imagem png' | base64)\"" "$tmp/quadrado.svg")" "0:1" "a gravura.png entra embutida, com o tipo dela"
+roda_com FALHAR_BASE64=1 "$novo" volume-t; confere "$status" 1 "base64 que falha reprova também no modelo novo"
+mv "$novo/volume-t/gravura.png" "$tmp/gravura.png"
+roda "$novo" volume-t; confere "$status:$(mensagem 'sem volume-t/gravura.png nem volume-t/gravura.jpg')" "1:1" "sem a gravura falha"
+mv "$tmp/gravura.png" "$novo/volume-t/gravura.png"
+cp "$raiz/codigos-fontes/testes-de-livro/modelo-da-gravura.md" "$novo/volume-t/gravura.md"
+roda "$novo" volume-t; confere "$status:$(mensagem 'campo por preencher')" "1:1" "gravura.md copiado do modelo e não preenchido falha"
+printf '| Gerada em | (preencher a data) |\n' >"$novo/volume-t/gravura.md"
+roda "$novo" volume-t; confere "$status:$(mensagem 'campo por preencher')" "1:1" "um campo só por preencher já falha"
+rm -f "$novo/volume-t/gravura.md"
+roda "$novo" volume-t; confere "$status:$(mensagem 'sem volume-t/gravura.md')" "1:1" "sem o pedido da gravura falha"
+: >"$novo/volume-t/gravura.md"
+roda "$novo" volume-t; confere "$status:$(mensagem 'sem volume-t/gravura.md')" "1:1" "pedido da gravura vazio falha"
+printf 'O pedido inteiro\n' >"$novo/volume-t/gravura.md"
+while IFS= read -r linha; do
+  confere "$(grep -cxF -- "$linha" "$raiz/codigos-fontes/testes-de-livro/modelo-da-gravura.md")" 1 "o modelo-da-gravura.md traz: $linha"
+done <<'X'
+| Arquivo | (preencher: `gravura.png` ou `gravura.jpg`) |
+| Gerada em | (preencher a data) |
+| Ferramenta | (preencher: o notebook e o destino escolhido nele) |
+| Gerador de imagens | (preencher: o nome dele e a versão da biblioteca que o roda) |
+| Tamanho pedido | (preencher: largura x altura, em pixels) |
+| Semente | (preencher: a da imagem escolhida) |
+| Outros ajustes | (preencher: os que a ferramenta usa, como o número de passos, ou "nenhum") |
+(preencher: o texto inteiro, como foi colado na ferramenta)
+X
+
+for tamanho in 21.5 grande; do
+  for dado in TAMANHO_TITULO TAMANHO_SAGA; do
+    sed "s/^$dado=.*/$dado=\"$tamanho\"/" "$tmp/novo.env" >"$novo/volume-t/dados.env"
+    roda "$novo" volume-t; confere "$status:$(mensagem "$dado é um número inteiro")" "1:1" "$dado com $tamanho falha"
+  done
+done
+for dado in APOIO_2 VOLUME; do
+  sed "/^$dado=/d" "$tmp/novo.env" >"$novo/volume-t/dados.env"
+  roda "$novo" volume-t; confere "$status:$(mensagem "não define $dado")" "1:1" "dado que o modelo usa continua obrigatório: $dado"
+done
+sed 's/^APOIO=.*/APOIO="  "/' "$tmp/novo.env" >"$novo/volume-t/dados.env"
+roda "$novo" volume-t; confere "$status:$(mensagem 'o subtítulo (APOIO) está em branco')" "1:1" "livro sem subtítulo falha"
+sed 's/^TITULO_[12]=.*//' "$tmp/novo.env" >"$tmp/sem-titulo.env"
+{ cat "$tmp/sem-titulo.env"; printf 'TITULO_1=" "\nTITULO_2=" "\n'; } >"$novo/volume-t/dados.env"
+roda "$novo" volume-t; confere "$status:$(mensagem 'o título está em branco')" "1:1" "livro sem título falha"
+{ cat "$tmp/sem-titulo.env"; printf 'TITULO_1=" "\nTITULO_2="Ábaco"\n'; } >"$novo/volume-t/dados.env"
+roda "$novo" volume-t; confere "$status" 0 "título de uma linha, na segunda, passa"
+{ cat "$tmp/sem-titulo.env"; printf 'TITULO_1="Ábaco"\nTITULO_2=" "\n'; } >"$novo/volume-t/dados.env"
+roda "$novo" volume-t; confere "$status" 0 "título de uma linha, na primeira, passa"
+sed 's/^APOIO_2=.*/APOIO_2=" "/' "$tmp/novo.env" >"$novo/volume-t/dados.env"
+roda "$novo" volume-t; confere "$status" 0 "subtítulo de uma linha passa"
+cp "$novo/modelo.svg" "$tmp/modelo-novo"
+sed 's/@@APOIO@@//' "$tmp/modelo-novo" >"$novo/modelo.svg"
+sed '/^APOIO=/d' "$tmp/novo.env" >"$novo/volume-t/dados.env"
+roda "$novo" volume-t; confere "$status" 0 "marca de nome parecido não torna o dado obrigatório"
+cp "$tmp/modelo-novo" "$novo/modelo.svg"
+cp "$tmp/novo.env" "$novo/volume-t/dados.env"
+rm -f "$novo/fontes/SourceSerif4.ttf"
+roda "$novo" volume-t; confere "$status:$(mensagem 'sem fontes/SourceSerif4.ttf')" "1:1" "a fonte que o modelo usa continua obrigatória"
+sed 's/@@FONTE_SERIF@@//' "$tmp/modelo-novo" >"$novo/modelo.svg"
+roda "$novo" volume-t; confere "$status" 0 "modelo sem a fonte serifada não a exige"
+
+# FUNDO é obrigatório mesmo sem marca no modelo: ele pinta o quadrado da exportação
+sed 's/@@FUNDO@@/#000000/g' "$tmp/modelo-original" >"$capa/modelo.svg"
+sed '/^FUNDO=/d' "$tmp/dados-original" >"$capa/volume-t/dados.env"
+roda "$capa" volume-t; confere "$status:$(mensagem 'não define FUNDO')" "1:1" "sem FUNDO falha, mesmo sem a marca no modelo"
+cp "$tmp/modelo-original" "$capa/modelo.svg"; cp "$tmp/dados-original" "$capa/volume-t/dados.env"
+
+# Modelo com código continua a exigir o codigo.svg e cada fonte que usa
+mv "$capa/volume-t/codigo.svg" "$tmp/codigo.svg"
+roda "$capa" volume-t; confere "$status:$(mensagem 'sem volume-t/codigo.svg')" "1:1" "modelo com a marca do código falha sem o codigo.svg"
+mv "$tmp/codigo.svg" "$capa/volume-t/codigo.svg"
+mv "$capa/fontes/JetBrainsMono.ttf" "$tmp/mono.ttf"
+roda "$capa" volume-t; confere "$status:$(mensagem 'sem fontes/JetBrainsMono.ttf')" "1:1" "a fonte do código continua obrigatória no modelo que a usa"
+mv "$tmp/mono.ttf" "$capa/fontes/JetBrainsMono.ttf"
 
 # Sem o qlmanage: só vale onde o sistema não tem o de verdade (o Linux do CI); no macOS o caso não afirma nada
 rm -f "$tmp/bin/qlmanage"
