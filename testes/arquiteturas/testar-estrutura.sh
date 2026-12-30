@@ -1010,7 +1010,7 @@ done <<'X'
    - "Antes do PR, a `github-criar-pr` roda o `verificador-de-fatos` e o `revisor-de-texto`, nesta ordem".
    Se a tarefa de configuração inicial já entregou essas páginas, esta não é criada. A lista mostrada ao usuário diz qual dos dois casos é.
 **A tarefa da capa,** `feature: cria a capa do livro`, na primeira milestone do sumário, com `execução: com humano`, ligada à issue-mãe. O "O que fazer" traz:
-   - escolher com o autor a arte e as cores e gerar a capa, em volume de saga como na seção "Capa" do `documentacoes/livros/README.md` do repositório central e, em livro fora das sagas, com o desenho que o autor aprovar;
+   - escolher com o autor a arte e as cores e gerar a capa com o título e o subtítulo da especificação, em volume de saga como na seção "Capa" do `documentacoes/livros/README.md` do repositório central e, em livro fora das sagas, com o desenho que o autor aprovar;
    - trocar no `codigos-fontes/_quarto.yml` o caminho e as cores da capa do PDF e descomentar a entrada `capa-do-epub` no `livro.yml` e no `publicar.yml`, com o caminho dela;
    - abrir com o autor a capa em miniatura, o PDF e o EPUB com a capa dentro.
    Se a tarefa de configuração inicial já entregou a capa, esta não é criada. A lista mostrada ao usuário diz qual dos dois casos é.
@@ -1020,7 +1020,7 @@ done <<'X'
    - ligar no `livro.yml` as conferências `glossario` e `apendices`, como na seção "Conferências de texto" do `PADROES.md` do livro;
    - "Antes do PR, a `github-criar-pr` roda o `verificador-de-fatos`, o `verificador-de-matematica` (se houver matemática) e o `revisor-de-texto`, nesta ordem".
    - conferir o índice do EPUB e do PDF contra os capítulos;
-   - conferir se a capa traz o título, o subtítulo, a coleção e a saga finais e, se algum mudou, gerá-la de novo com a mesma arte; em livro que chegou aqui sem capa, criar a tarefa dela como em "A tarefa da capa", na mesma milestone, como sub-issue que bloqueia esta;
+   - conferir se a capa traz o título, o subtítulo, a coleção e a saga finais e, se algum mudou ou se o número do volume foi confirmado, gerá-la de novo com a mesma arte, no PR desta tarefa, e mostrá-la ao autor; em livro que chegou aqui sem capa, criar a tarefa dela como em "A tarefa da capa", na mesma milestone, como sub-issue que bloqueia esta e entra no "O que fazer" da issue-mãe;
    - propor ao autor a tarefa da publicação, em milestone própria, com o `documentacoes/publicacao-kdp.md` e o `documentacoes/plano-de-lancamento.md`;
 **A tarefa de configuração inicial,** se ainda estiver aberta, deixa de pedir o que outra tarefa entrega: a página da coleção, os agradecimentos, o "Sobre o autor" e o prefácio, para a das páginas iniciais; o primeiro capítulo, com a troca do exemplo que vem no modelo de repositório e as fontes dele no `referencias.bib`, para a dele; o plano das figuras, para a de cada capítulo; a conferência `citacoes`, para a que traz a primeira fonte; as conferências `glossario` e `apendices`, para a dos apêndices; a capa, para a dela; o `documentacoes/publicacao-kdp.md` e o `documentacoes/plano-de-lancamento.md`, para a da publicação, que a leitura final propõe. Cada parte entra no "O que fazer" da tarefa que a recebe, se ainda não estiver lá. Do item que junta outra coisa sai só essa parte: a troca do título do livro continua lá. Sai também, sem passar a outra tarefa, o pedido de dar à milestone inicial o tema do projeto, porque ela fica com o título do sumário; a conferência da data de entrega continua. A seção "Fora do escopo" dela, criada se faltar, diz o número da tarefa que ficou com cada parte, ou só o nome da que ainda não existe, e o item que procura `(preencher` e `(definir` passa a valer só para o que ela ainda cobre. A lista mostrada ao usuário traz também essa mudança.
 X
@@ -1090,14 +1090,14 @@ Os nomes são os da lista das sagas do repositório central. Livro fora das saga
 - **Número confirmado pelo autor em:** ainda não (sem a data, o número não aparece na capa, na página da coleção nem na KDP)
 X
 while IFS= read -r linha; do
-  grep -qxF -- "$linha" "$base/modelos/livro/quarto/documentacoes/sumario.md" || faltou="$faltou (o sumário do livro não tem a linha: $linha)"
+  sed -n '/^## Milestones$/,$p' "$base/modelos/livro/quarto/documentacoes/sumario.md" | grep -qxF -- "$linha" || faltou="$faltou (o sumário do livro não tem a linha: $linha)"
 done <<'X'
 | v0.1.0 · Estrutura inicial | Especificação do livro aprovada, repositório configurado, capa e páginas iniciais: coleção, agradecimentos, "Sobre o autor" e a primeira versão do prefácio | (preencher a data) |
 | v0.5.0 · Apêndices | Linha do tempo, glossário para o leitor, lista de fontes e a versão final do prefácio | (preencher a data) |
 | v0.6.0 · Leitura final | O livro inteiro lido e corrigido, com o índice conferido e a aprovação do autor | (preencher a data) |
 X
 # shellcheck disable=SC2016 # crases do Markdown
-grep -qxF 'A tabela nasce com a divisão padrão: a capa e as páginas iniciais, uma milestone por parte, os apêndices e a leitura final. No livro com mais ou menos partes, acrescentar ou tirar linhas e renumerar as seguintes. No livro curto, sem partes, uma linha só, `v0.2.0 · Capítulos`, com a descrição "Todos os capítulos", fica no lugar das partes, e as seguintes são renumeradas. No livro fora das sagas, a coleção sai da primeira linha. Com a tabela preenchida, apagar este parágrafo.' "$base/modelos/livro/quarto/documentacoes/sumario.md" || faltou="$faltou (o sumário do livro não diz como ajustar a divisão padrão)"
+sed -n '/^## Milestones$/,$p' "$base/modelos/livro/quarto/documentacoes/sumario.md" | grep -qxF 'A tabela nasce com a divisão padrão: a capa e as páginas iniciais, uma milestone por parte, os apêndices e a leitura final. No livro com mais ou menos partes, acrescentar ou tirar linhas e renumerar as seguintes. No livro curto, sem partes, uma linha só, `v0.2.0 · Capítulos`, com a descrição "Todos os capítulos", fica no lugar das partes, e as seguintes são renumeradas. No livro fora das sagas, a coleção sai da primeira linha. Com a tabela preenchida, apagar este parágrafo.' || faltou="$faltou (o sumário do livro não diz como ajustar a divisão padrão)"
 # shellcheck disable=SC2016 # crases do Markdown
 grep -qxF 'Confirmar a divisão das entregas em `documentacoes/sumario.md`, com as partes do livro e as datas, e preencher, antes de desenhar, o `documentacoes/plano-das-figuras.md`' "$base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt" || faltou="$faltou (a lista do que mudar não pede para confirmar a divisão das entregas)"
 grep -qxF '| [documentacoes/sumario.md](documentacoes/sumario.md) | As milestones, já com a divisão padrão das entregas por confirmar, o que cada uma entrega e até quando; os capítulos ficam na especificação, quando há |' "$base/modelos/livro/quarto/CLAUDE.md" || faltou="$faltou (o CLAUDE.md do livro não diz que a divisão das entregas já vem pronta)"
@@ -1108,7 +1108,7 @@ grep -qxF 'Completar os agradecimentos em `codigos-fontes/agradecimentos.qmd`, c
 # shellcheck disable=SC2016 # crases do Markdown
 grep -qxF 'Trocar o título do livro em `codigos-fontes/_quarto.yml` (hoje é o nome do repositório) e escrever o prefácio pelo roteiro de `codigos-fontes/index.qmd`: a primeira versão sai na estrutura inicial e a final, depois dos capítulos, porque ele só afirma o que está neles' "$base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt" || faltou="$faltou (a lista do que mudar não diz quando o prefácio fica pronto)"
 # shellcheck disable=SC2016 # crases do Markdown
-grep -qxF '| Capa feita, em volume de saga, como na seção "Capa" da lista das sagas (`documentacoes/livros/README.md` do repositório central), com a arte e as cores escolhidas pelo autor: sai na estrutura inicial e aqui só se confere, sendo refeita se o título, o subtítulo, a coleção ou a saga mudaram | autor | título e subtítulo finais |' "$base/modelos/livro/quarto/documentacoes/plano-de-lancamento.md" || faltou="$faltou (o plano de lançamento não limita a capa ao volume de saga ou não diz quando ela sai)"
+sed -n '/^## Antes de enviar o livro$/,/^## No dia da publicação$/p' "$base/modelos/livro/quarto/documentacoes/plano-de-lancamento.md" | grep -qxF '| Capa feita, em volume de saga, como na seção "Capa" da lista das sagas (`documentacoes/livros/README.md` do repositório central), com a arte e as cores escolhidas pelo autor: sai na estrutura inicial e aqui só se confere, sendo refeita se o título, o subtítulo, a coleção ou a saga mudaram ou se o número do volume foi confirmado | autor | título e subtítulo finais |' || faltou="$faltou (o plano de lançamento não limita a capa ao volume de saga ou não diz quando ela sai)"
 grep -q '^- \*\*Capa:\*\* em volume de saga, segue a seção "Capa"' "$base/modelos/livro/quarto/CLAUDE.md" || faltou="$faltou (o CLAUDE.md do livro não limita a capa ao volume de saga)"
 grep -qxF 'documentacoes/especificacoes/relatorios-de-fontes/' "$base/modelos/livro/quarto/gitignore.extra" || faltou="$faltou (o livro não ignora os relatórios das fontes)"
 antigas=$(git grep -nE 'previst.*#244|#244.*previst' -- "$base" documentacoes README.md || true)
@@ -1558,7 +1558,7 @@ while IFS= read -r linha; do
 done <<'X'
 A capa de todo volume segue o mesmo desenho, que o Daniel escolheu em 28/12/2026 (#336).
 | Coleção | Numa faixa colorida no alto, de ponta a ponta: a palavra "COLEÇÃO" à esquerda e o nome dela à direita |
-| Título e subtítulo | Abaixo da faixa, iguais aos dos dados da KDP |
+| Título e subtítulo | Abaixo da faixa, iguais aos da especificação aprovada, que os dados da KDP repetem depois |
 | Arte | No meio, própria de cada livro e ligada ao assunto dele: código, objeto, diagrama ou gravura |
 | Saga | Embaixo, acima do nome do autor |
 | Número do volume | Fica de fora até o Daniel confirmar o número daquele livro; depois, à direita do nome do autor |

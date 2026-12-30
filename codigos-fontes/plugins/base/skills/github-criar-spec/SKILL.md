@@ -97,7 +97,7 @@ A spec de um volume é o arquivo `documentacoes/especificacoes/especificacao-do-
 
    Se a tarefa de configuração inicial já entregou essas páginas, esta não é criada. A lista mostrada ao usuário diz qual dos dois casos é.
 3. **A tarefa da capa,** `feature: cria a capa do livro`, na primeira milestone do sumário, com `execução: com humano`, ligada à issue-mãe. O "O que fazer" traz:
-   - escolher com o autor a arte e as cores e gerar a capa, em volume de saga como na seção "Capa" do `documentacoes/livros/README.md` do repositório central e, em livro fora das sagas, com o desenho que o autor aprovar;
+   - escolher com o autor a arte e as cores e gerar a capa com o título e o subtítulo da especificação, em volume de saga como na seção "Capa" do `documentacoes/livros/README.md` do repositório central e, em livro fora das sagas, com o desenho que o autor aprovar;
    - trocar no `codigos-fontes/_quarto.yml` o caminho e as cores da capa do PDF e descomentar a entrada `capa-do-epub` no `livro.yml` e no `publicar.yml`, com o caminho dela;
    - abrir com o autor a capa em miniatura, o PDF e o EPUB com a capa dentro.
 
@@ -117,7 +117,7 @@ A spec de um volume é o arquivo `documentacoes/especificacoes/especificacao-do-
    - mostrar os achados ao autor e criar tarefa e PR próprios para o que "impede a publicação" ou "deveria corrigir", juntando os do mesmo assunto, na mesma milestone, com `execução: com humano`, como sub-issues que bloqueiam esta e entram no "O que fazer" da issue-mãe; o que ele decidir não corrigir fica num comentário aqui, com o motivo;
    - com esses PRs mesclados, rodar o agente de novo, com o commit que ele leu, a pasta das fichas, a lista dos achados e o que o autor decidiu não corrigir, só sobre o que mudou. Se ainda sobrar achado desses dois tipos, o autor decide; não rodar uma terceira vez sem ele pedir;
    - conferir o índice do EPUB e do PDF contra os capítulos;
-   - conferir se a capa traz o título, o subtítulo, a coleção e a saga finais e, se algum mudou, gerá-la de novo com a mesma arte; em livro que chegou aqui sem capa, criar a tarefa dela como em "A tarefa da capa", na mesma milestone, como sub-issue que bloqueia esta;
+   - conferir se a capa traz o título, o subtítulo, a coleção e a saga finais e, se algum mudou ou se o número do volume foi confirmado, gerá-la de novo com a mesma arte, no PR desta tarefa, e mostrá-la ao autor; em livro que chegou aqui sem capa, criar a tarefa dela como em "A tarefa da capa", na mesma milestone, como sub-issue que bloqueia esta e entra no "O que fazer" da issue-mãe;
    - propor ao autor a tarefa da publicação, em milestone própria, com o `documentacoes/publicacao-kdp.md` e o `documentacoes/plano-de-lancamento.md`;
    - a leitura do autor, do livro completo, e o fechamento da versão no PR desta tarefa.
 
