@@ -1010,10 +1010,10 @@ done <<'X'
    - "Antes do PR, a `github-criar-pr` roda o `verificador-de-fatos` e o `revisor-de-texto`, nesta ordem".
    Se a tarefa de configuração inicial já entregou essas páginas, esta não é criada. A lista mostrada ao usuário diz qual dos dois casos é.
 **A tarefa da capa,** `feature: cria a capa do livro`, na primeira milestone do sumário, com `execução: com humano`, ligada à issue-mãe. O "O que fazer" traz:
-   - escolher com o autor a arte e gerar a capa com o título e o subtítulo da especificação, em volume de saga como na seção "Capa" do `documentacoes/livros/README.md` do repositório central, que traz a cor da coleção e como pedir a gravura, e, em livro fora das sagas, com o desenho e as cores que o autor aprovar;
+   - escolher com o autor a arte e gerar a capa com o título e o subtítulo da especificação, em volume de saga como na seção "Capa" do `documentacoes/livros/README.md` do repositório central, que traz a cor da coleção, como é o desenho e as peças que saem, e, em livro fora das sagas, com o desenho e as cores que o autor aprovar;
    - guardar junto da capa o pedido que gerou a imagem, se ela veio de um gerador de imagens;
-   - trocar no `codigos-fontes/_quarto.yml` o caminho e a cor da capa do PDF e descomentar a entrada `capa-do-epub` no `livro.yml` e no `publicar.yml`, com o caminho dela;
-   - abrir com o autor a capa em miniatura, o PDF e o EPUB com a capa dentro.
+   - trocar no `codigos-fontes/_quarto.yml` os caminhos da capa e da contracapa e a cor da capa do PDF e descomentar a entrada `capa-do-epub` no `livro.yml` e no `publicar.yml`, com o caminho dela;
+   - abrir com o autor a capa em miniatura, o PDF, o EPUB que vai à KDP e o EPUB com a capa dentro, conferindo em cada um a primeira e a última página.
    Se a tarefa de configuração inicial já entregou a capa, esta não é criada. A lista mostrada ao usuário diz qual dos dois casos é.
 **A tarefa dos apêndices e do prefácio final,** `docs: escreve os apêndices e a versão final do prefácio`, na milestone dos apêndices, com `execução: com humano`, ligada à issue-mãe e bloqueada por todas as de capítulo e pela das páginas iniciais, se ela existir. O "O que fazer" traz:
    - a linha do tempo (`codigos-fontes/apendices/a-linha-do-tempo.qmd`), o glossário para o leitor (`c-glossario.qmd`), a lista de fontes (`d-fontes.qmd`) e os outros apêndices que a especificação pedir, todos no `codigos-fontes/_quarto.yml`;
@@ -1112,7 +1112,7 @@ grep -qxF 'Trocar o título do livro em `codigos-fontes/_quarto.yml` (hoje é o 
 # shellcheck disable=SC2016 # crases do Markdown
 sed -n '/^## Antes de enviar o livro$/,/^## No dia da publicação$/p' "$base/modelos/livro/quarto/documentacoes/plano-de-lancamento.md" | grep -qxF '| Capa feita, em volume de saga, como na seção "Capa" da lista das sagas (`documentacoes/livros/README.md` do repositório central), com a arte escolhida pelo autor: sai na estrutura inicial e aqui só se confere, sendo refeita se o título, o subtítulo, a coleção ou a saga mudaram ou se o número do volume foi confirmado e ainda não está nela | autor | título e subtítulo finais |' || faltou="$faltou (o plano de lançamento não limita a capa ao volume de saga ou não diz quando ela sai)"
 # shellcheck disable=SC2016 # as crases são do texto conferido
-grep -qxF -- '- **Capa:** em volume de saga, segue a seção "Capa" do `documentacoes/livros/README.md` do repositório central: a cor da coleção no alto, uma gravura própria do livro no meio e a saga embaixo. O pedido que gerou a gravura fica ao lado dela, no `gravura.md`.' "$base/modelos/livro/quarto/CLAUDE.md" || faltou="$faltou (o CLAUDE.md do livro não limita a capa ao volume de saga ou não diz como ela é)"
+grep -qxF -- '- **Capa:** em volume de saga, segue a seção "Capa" do `documentacoes/livros/README.md` do repositório central: fundo na cor da coleção, um desenho próprio do livro no centro e o selo com o número do volume, quando ele for confirmado. Lá estão as sete peças, da capa digital à capa aberta do livro impresso.' "$base/modelos/livro/quarto/CLAUDE.md" || faltou="$faltou (o CLAUDE.md do livro não limita a capa ao volume de saga ou não diz como ela é)"
 grep -qxF 'documentacoes/especificacoes/relatorios-de-fontes/' "$base/modelos/livro/quarto/gitignore.extra" || faltou="$faltou (o livro não ignora os relatórios das fontes)"
 antigas=$(git grep -nE 'previst.*#244|#244.*previst' -- "$base" documentacoes README.md || true)
 [ -z "$antigas" ] || faltou="$faltou (ainda prevista em $antigas)"
@@ -1553,46 +1553,70 @@ do_plugin=$(jq -r .description codigos-fontes/plugins/base/.claude-plugin/plugin
 da_loja=$(jq -r '.plugins[] | select(.name == "base") | .description' .claude-plugin/marketplace.json) || da_loja=""
 if [ -n "$do_plugin" ] && [ "$do_plugin" = "$da_loja" ]; then ok "a descrição do plugin base é a mesma nos dois arquivos"; else falha "a descrição do plugin base difere entre plugin.json e marketplace.json"; fi
 
-# 76. A lista das sagas diz como é a capa de todo volume, com a cor da coleção, a gravura e o pedido dela guardado, e o número só com o sim do Daniel. As linhas são comparadas inteiras
+# 76. A lista das sagas diz como é a capa de todo volume, as sete peças, a cor da coleção, igual na tabela e na paleta, o desenho e o número só com o sim do Daniel. As linhas são comparadas inteiras
 faltou=""
 capa=$(sed -n '/^## Capa$/,/^## Termos$/p' documentacoes/livros/README.md)
 while IFS= read -r linha; do
   printf '%s\n' "$capa" | grep -qxF -- "$linha" || faltou="$faltou ($linha)"
 done <<'X'
-A capa de todo volume segue o mesmo desenho, com aparência de livro antigo, que o Daniel escolheu em 30/12/2026 (#425). O C# e o .NET também passam para ele, cada um por uma tarefa do seu repositório.
+A capa de todo volume segue o mesmo desenho, que o Daniel escolheu em 30/12/2026 (#431): fundo na cor da coleção, título grande, um desenho do assunto e o selo com o número do volume. O C# e o .NET também passam para ele, cada um por uma tarefa do seu repositório.
 | Parte | Como é |
-| Coleção | No alto, centrada: a palavra "COLEÇÃO", dois-pontos e o nome da coleção, como em "COLEÇÃO: A ORIGEM" |
-| Cor do alto | A da coleção, igual em todos os livros dela |
-| Título e subtítulo | Abaixo da coleção, iguais aos da especificação aprovada, que os dados da KDP repetem depois |
-| Gravura | No meio, de ponta a ponta, própria de cada livro e ligada ao assunto dele |
-| Saga | Embaixo, sobre o papel envelhecido, acima do nome do autor: a palavra "SAGA", dois-pontos e o nome da saga |
-| Número do volume | Fica de fora até o Daniel confirmar o número daquele livro; depois, à direita do nome do autor |
-**A cor de cada coleção,** aprovada pelo Daniel em 30/12/2026, vai no `FUNDO` do `dados.env`. Cor de coleção nova tem contraste de pelo menos 4,5 para 1 com o texto claro da capa, `#f1e3bd`:
+| Fundo | A cor da coleção, igual em todos os livros dela e em todas as peças |
+| Coleção | No alto: "COLEÇÃO", o número, dois-pontos e o nome, como em "COLEÇÃO 1: A ORIGEM"; o nome longo vai em duas linhas |
+| Título e subtítulo | Iguais aos da especificação aprovada, que os dados da KDP repetem depois. O subtítulo é próprio de cada livro e diz de onde a história parte e aonde chega, na forma "Do... ao..." |
+| Desenho | No centro, próprio de cada livro e ligado ao assunto dele |
+| Selo | À direita, acima do desenho, com "VOL." e o número do volume. Fica de fora até o Daniel confirmar o número daquele livro |
+| Saga | Embaixo, acima do nome do autor: "SAGA", o número da coluna "Na capa", dois-pontos e o nome da saga |
+**As sete peças,** que o `gerar-capa.sh` grava na pasta do volume:
+| Peça | Arquivo | Para que serve |
+| Capa digital | `capa.jpg` | Vai ao painel da KDP e abre o PDF |
+| Contracapa digital | `contracapa.jpg` | Última página do EPUB e do PDF |
+| Frente impressa | `impressa-frente.jpg` | Mostrar como fica a frente, já cortada |
+| Lombada | `impressa-lombada.jpg` | Mostrar como fica a lombada |
+| Contracapa impressa | `impressa-contracapa.jpg` | Mostrar como fica o verso, com o lugar do código de barras |
+| Capa aberta | `impressa-aberta.pdf` | O arquivo que vai à KDP para o livro impresso: verso, lombada e frente numa folha só, com a sangria |
+| Capa aberta com as linhas | `impressa-aberta-linhas.jpg` | Só para conferir: as dobras em azul, o corte em vermelho e o nome do código de barras. Nunca vai à KDP |
+**A cor de cada coleção,** aprovada pelo Daniel em 30/12/2026, vai no `FUNDO` do `dados.env`. Cor de coleção nova tem contraste de pelo menos 4,5 para 1 com o texto claro da capa, `#f1e3bd`, e entra também na imagem, `paleta-das-colecoes.svg`:
+![Paleta das 19 coleções: um quadro para cada uma, na cor dela, com o número, o nome e o código da cor, os mesmos da tabela abaixo](paleta-das-colecoes.svg)
 | Coleção | Nome | Cor |
 | 1 | A origem | `#17120b` |
-| 2 | A teoria e os algoritmos | `#15294b` |
-| 3 | A máquina | `#7a3413` |
+| 2 | A teoria e os algoritmos | `#546a4c` |
+| 3 | A máquina | `#7e5a48` |
 | 4 | O sistema e as linguagens | `#43256b` |
-| 5 | As ferramentas de quem programa | `#4b4a14` |
-| 6 | O projeto de software | `#0f4a52` |
-| 7 | Os dados e os formatos | `#3d4a57` |
-| 8 | As redes e a internet | `#1f4f8a` |
-| 9 | Os frameworks | `#4a1220` |
-| 10 | A nuvem e a operação | `#3f6480` |
-| 11 | A segurança | `#8a1f1f` |
-| 12 | A inteligência artificial e os robôs | `#0b5f4c` |
-| 13 | A pessoa e o computador | `#8c4a3c` |
-| 14 | A imagem, o som e os jogos | `#7a1f5c` |
-| 15 | Os negócios | `#123a22` |
-| 16 | A indústria, o governo e a saúde | `#3a3a3a` |
-| 17 | A ciência e o ensino | `#2c2f86` |
-| 18 | O dia a dia | `#7a5a10` |
-| 19 | A sociedade e os lugares | `#4d3220` |
-**A gravura:** quem gera a imagem é o Daniel, no notebook dele do Colab, no destino "Livre", com largura 1136 e altura 784. A sessão do livro escreve a cena, com objetos do assunto dele, e entrega o pedido inteiro, pronto para colar. Só a cena muda de um livro para outro:
-Ilustração retrô para capa de livro, gravura antiga com cores de impressão vintage, tons sépia, âmbar e verde escuro, papel envelhecido com textura. (cena) A cena ocupa a imagem inteira, de borda a borda, sem moldura nem margem. Todas as superfícies são lisas, sem letras nem números.
-O Daniel escolhe a imagem e devolve o arquivo com o nome que o notebook deu, porque ele traz a semente. Antes de usá-la, a sessão a abre e confere se não há letra, número ou sinal inventado, se os objetos são da época e do jeito que o livro conta e se nada importante fica cortado. Com um desses problemas, ela ajusta a cena e pede outra imagem.
-**Guardar o pedido:** a imagem fica em `codigos-fontes/capa/volume-N/`, em que N é o número do volume na lista, mesmo sem confirmação, como `gravura.png` ou `gravura.jpg`, e ao lado dela o `gravura.md`, copiado do `modelo-da-gravura.md` e preenchido com o pedido inteiro, a semente, o tamanho, a ferramenta e o gerador de imagens, com a versão, que está no começo do notebook. Dado que se perdeu é escrito como perdido, e nunca inventado. Trocou a imagem, troca o `gravura.md` no mesmo commit. Sem ele, com ele vazio ou com campo por preencher, a capa não é gerada.
-**Gerar:** copiar para a pasta `codigos-fontes/capa/` do livro o `gerar-capa.sh` e o `modelo-da-capa.svg`, que ficam em `codigos-fontes/testes-de-livro/`, este com o nome `modelo.svg`, e, para `codigos-fontes/capa/fontes/`, a fonte e a licença que estão na mesma pasta do livro do C#: `SourceSerif4.ttf` e `OFL-SourceSerif4.txt`. Preenchido o `dados.env`, rodar `sh codigos-fontes/capa/gerar-capa.sh volume-N`, que grava o `capa.jpg` na pasta do volume e só funciona no macOS. O `dados.env` do volume define só o que o modelo usa, uma linha para cada dado, como `FUNDO="#17120b"`: `LINHA_TOPO` é o nome da coleção e `SAGA`, o da saga, os dois em maiúsculas e só o nome, porque o modelo já traz as palavras "COLEÇÃO:" e "SAGA:"; `TITULO_1` e `TITULO_2` são as duas linhas do título, e `APOIO` e `APOIO_2`, as do subtítulo; `AUTOR` e `FUNDO` completam a lista, com os tamanhos de letra abaixo. Todo livro tem título e subtítulo, e o script recusa a capa sem um dos dois. A linha que sobra leva um espaço (`" "`): a segunda do subtítulo curto, a primeira do título de uma linha e o `VOLUME`, até o número ser confirmado.
+| 5 | As ferramentas de quem programa | `#485418` |
+| 6 | O projeto de software | `#003030` |
+| 7 | Os dados e os formatos | `#343438` |
+| 8 | As redes e a internet | `#3c609c` |
+| 9 | Os frameworks | `#540c18` |
+| 10 | A nuvem e a operação | `#006c78` |
+| 11 | A segurança | `#a82418` |
+| 12 | A inteligência artificial e os robôs | `#0c6c54` |
+| 13 | A pessoa e o computador | `#9e4c00` |
+| 14 | A imagem, o som e os jogos | `#6c1c4c` |
+| 15 | Os negócios | `#182400` |
+| 16 | A indústria, o governo e a saúde | `#666666` |
+| 17 | A ciência e o ensino | `#002448` |
+| 18 | O dia a dia | `#786024` |
+| 19 | A sociedade e os lugares | `#3c2400` |
+**O desenho:** quem desenha é a sessão do livro, e o Daniel aprova antes de a capa valer (decisão dele em 30/12/2026). Ele vai no `desenho.svg` da pasta do volume, só com os elementos, sem a marca `<svg>`, numa área de 1000 de largura por 800 de altura, que o modelo põe no lugar em todas as peças. Para o traço ser o mesmo em todos os livros:
+- formas simples e poucas, que se reconhecem na miniatura da loja, sem sombra, degradê nem textura;
+- contorno de 14 de espessura, de 6 a 10 no detalhe e até 48 na peça principal, com as pontas arredondadas, que o modelo já dá;
+- a cor clara `#f1e3bd` no que é principal, `#cdb37c` no que é secundário e `#2a2013` no que fica por cima das duas; nenhuma outra;
+- objeto da época e do jeito que o livro conta. Letra só quando ela é o próprio assunto, como o nome de um produto escrito no aparelho.
+A sessão mostra ao Daniel a capa inteira, também em miniatura, e não só o desenho.
+**Gerar:** copiar para a pasta `codigos-fontes/capa/` do livro, de `codigos-fontes/testes-de-livro/`, o `gerar-capa.sh`, o `modelo-da-capa.svg`, com o nome `modelo.svg`, o `modelo-da-contracapa.svg` e o `modelo-da-capa-aberta.svg`, estes dois com o mesmo nome; e, para `codigos-fontes/capa/fontes/`, a fonte e a licença que estão na mesma pasta do livro do C#: `SourceSerif4.ttf` e `OFL-SourceSerif4.txt`. A pasta do volume é `codigos-fontes/capa/volume-N/`, em que N é o número do volume na lista, mesmo sem confirmação. Com o `desenho.svg` e o `dados.env` nela, rodar `sh codigos-fontes/capa/gerar-capa.sh volume-N`, que só funciona no macOS. O `dados.env` traz uma linha para cada dado, como `FUNDO="#17120b"`:
+| Dado | O que é |
+| `COLECAO_NUMERO` e `LINHA_TOPO` | O número e o nome da coleção, este em maiúsculas |
+| `SAGA_NUMERO` e `SAGA` | O número da coluna "Na capa" e o nome da saga, este em maiúsculas |
+| `VOLUME` | Só o número do volume, ou um espaço até ele ser confirmado |
+| `TITULO_1` e `TITULO_2` | As duas linhas do título; o de uma linha vai em `TITULO_2` |
+| `APOIO` e `APOIO_2` | As duas linhas do subtítulo, com até 33 letras cada uma |
+| `AUTOR` e `FUNDO` | O nome do autor em maiúsculas e a cor da coleção |
+| `CONTRA_TITULO_1` e `CONTRA_TITULO_2` | A chamada da contracapa, com até 29 letras em cada linha |
+| `CONTRA_TEXTO_1` e `CONTRA_TEXTO_2` | Os dois parágrafos da contracapa, cada um numa linha só: o script quebra as linhas e recusa mais de 10 ao todo |
+| `PAGINAS` | O número de páginas do livro impresso, ou um espaço até ele ser conhecido |
+| `TAMANHO_TITULO` e `TAMANHO_SAGA` | O tamanho das letras, pela tabela abaixo |
+O dado que sobra leva um espaço (`" "`), como a segunda linha do subtítulo curto. Todo livro tem título e subtítulo, e o script recusa a capa sem um dos dois. O texto da contracapa só afirma o que está no livro.
 | Letras na linha mais longa, contando os espaços | Tamanho |
 | Título: até 10 | `TAMANHO_TITULO="240"` |
 | Título: de 11 a 13 | `TAMANHO_TITULO="200"` |
@@ -1602,9 +1626,17 @@ O Daniel escolhe a imagem e devolve o arquivo com o nome que o notebook deu, por
 | Saga: até 40 | `TAMANHO_SAGA="42"` |
 | Saga: de 41 a 48 | `TAMANHO_SAGA="34"` |
 | Saga: de 49 a 56 | `TAMANHO_SAGA="28"` |
-Linha de subtítulo com mais de 33 letras é dividida em duas. Título de uma linha só vai em `TITULO_2`, com o espaço em `TITULO_1`, para ficar perto do subtítulo. A largura muda de letra para letra, e a tabela é o ponto de partida: abrir a imagem gerada, também em miniatura, e, se um texto chegar a menos de 100 pixels da borda, usar o tamanho seguinte da tabela; se o título deixar mais de 300 pixels livres de cada lado, tentar o anterior. Conferir também que o número do volume não encosta no nome do autor.
-**No PDF:** o `_quarto.yml` do modelo de livro já abre o PDF com a capa em página inteira, antes da folha de rosto. Em cada livro, trocar nele o caminho `capa/volume-N/capa.jpg` e a cor `fundocapa`, que é a da coleção, escrita sem o `#`: a página A5 é mais larga que a capa, e essa cor cobre as sobras dos lados. Sem o arquivo da capa, o PDF sai sem ela, e um caminho errado não dá aviso: abrir o PDF e conferir a capa. O EPUB que vai à KDP continua sem a capa dentro. O outro, com a capa e só para ler, sai de dentro de `codigos-fontes/` do livro, com `sh <clone-do-central>/codigos-fontes/testes-de-livro/gerar-epub-com-capa.sh capa/volume-N/capa.jpg _book`.
+A largura muda de letra para letra, e a tabela é o ponto de partida: abrir a imagem gerada, também em miniatura, e, se um texto chegar a menos de 100 pixels da borda, usar o tamanho seguinte da tabela; se o título deixar mais de 300 pixels livres de cada lado, tentar o anterior. Conferir também que o selo não encosta no subtítulo nem no desenho.
+**No livro impresso:** as peças são em A5 (14,8 por 21 cm), em papel creme (decisão do Daniel em 30/12/2026), e só saem com o `PAGINAS` preenchido. A largura da lombada sai dele: mudou o número de páginas, gerar de novo. O título e o autor só entram na lombada quando cabem com a folga e o tamanho de letra que a KDP pede, o que acontece a partir de 94 páginas; o selo da lombada, a partir de 190. O retângulo branco do verso fica vazio, porque é a KDP que põe o código de barras nele. As medidas são as da ajuda da KDP em 30/12/2026: conferi-las antes de enviar.
+**No PDF e no EPUB:** o `_quarto.yml` do modelo de livro já abre o PDF com a capa em página inteira, antes da folha de rosto, e termina o PDF e o EPUB com a contracapa. Em cada livro, trocar nele os caminhos `capa/volume-N/capa.jpg` e `capa/volume-N/contracapa.jpg`, este em dois lugares, e a cor `fundocapa`, que é a da coleção, escrita sem o `#`: a página A5 é mais larga que a capa, e essa cor cobre as sobras dos lados. Sem o arquivo, o livro sai sem a capa ou sem a contracapa, e um caminho errado não dá aviso: abrir os dois e conferir a primeira e a última página. O EPUB que vai à KDP continua sem a capa dentro, mas com a contracapa. O outro, com a capa e só para ler, sai de dentro de `codigos-fontes/` do livro, com `sh <clone-do-central>/codigos-fontes/testes-de-livro/gerar-epub-com-capa.sh capa/volume-N/capa.jpg _book`.
 X
+paleta=documentacoes/livros/paleta-das-colecoes.svg
+# shellcheck disable=SC2016 # crases do Markdown
+na_tabela=$(printf '%s\n' "$capa" | sed -n 's/^| \([0-9][0-9]*\) | \(.*\) | `\(#[0-9a-f]*\)` |$/\1 · \2 · \3/p')
+na_paleta=$(sed -n 's/.*<title>\([^<]*\)<\/title><rect [^>]*fill="\(#[0-9a-f]*\)".*/\1 \2/p' "$paleta" | awk '{ cor = $NF; sub(/ [^ ]*$/, ""); if (substr($0, length($0) - 6) != cor) $0 = $0 " com o quadro " cor; print }')
+[ -n "$na_tabela" ] && [ "$na_tabela" = "$na_paleta" ] || faltou="$faltou (a paleta difere da tabela das cores)"
+antigas=$(git grep -liE 'gravura' -- . ':!CHANGELOG.md' ':!documentacoes/registros-de-decisao-de-arquitetura' ':!testes/arquiteturas/testar-estrutura.sh' || true)
+[ -z "$antigas" ] || faltou="$faltou (ainda fala de gravura: $antigas)"
 if [ -z "$faltou" ]; then ok "a lista das sagas diz como é a capa de todo volume"; else falha "seção Capa da lista das sagas sem:$faltou"; fi
 
 # 77. No PADROES.md (Testes), o do repositório e o do modelo comum, a busca limitada à seção vale para todo teste que confere uma linha ou frase, e a que prova a ausência olha o arquivo inteiro. A regra confere o texto, e não se cada teste a segue: isso é da revisão.

@@ -4,6 +4,7 @@
 # Cada coleção é uma pasta, colecoes/NN-nome/, com um README.md e um arquivo por saga: todo .md dela, menos o
 # README.md, é um arquivo de saga. O README geral e o da coleção repetem o nome e a contagem de cada saga, e os
 # dois precisam bater com os arquivos.
+# No README geral, a coluna "Na capa" é a posição da saga na coleção, contada a partir do 1.
 # O nome da pasta só é conferido pelo número, e a numeração das sagas pode ter falhas: os dois passam sem aviso.
 # Todo volume diz o marco: com a fonte, "a conferir" ou "sem fonte". Coleção com ano a conferir não pode ter
 # volume aberto.
@@ -113,6 +114,7 @@ defeitos=$(awk -F' *[|] *' '
     if (dona == "") print "README: a saga " $2 " está fora do bloco de uma coleção"
     else if (($2 in pasta_da) && pasta_da[$2] != dona) print "README: a saga " $2 " está na coleção " dona ", e o arquivo, na pasta da coleção " pasta_da[$2]
     listada("", $2, $3, $4)
+    if ($5 != ++na_capa[dona]) print "README: a saga " $2 " diz " ($5 == "" ? "nada" : $5) " na coluna \"Na capa\", e é a " na_capa[dona] "ª da coleção"
   }
   secao == "## Fronteiras" && /^\|/ && $2 != "Assunto" && $2 !~ /^-+$/ { fronteira($3, "fronteira"); fronteira($4, "fronteira") }
   $0 == "## Assuntos sem volume próprio" { assuntos = 1 }

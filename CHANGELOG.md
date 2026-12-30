@@ -4,6 +4,21 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Adicionado
+
+- O `gerar-capa.sh` tira sete peças dos dados do volume: a capa e a contracapa digitais e, para o livro impresso em A5, a frente, a lombada, a contracapa e a capa aberta, sem e com as linhas de dobra e de corte. A lombada é calculada pelo número de páginas. O `modelo-da-contracapa.svg` e o `modelo-da-capa-aberta.svg` são novos.
+- O EPUB e o PDF do modelo de livro terminam na contracapa, quando ela existe. O livro que já existe copia o `ajustar-epub.sh` novo e põe no `_quarto.yml` a chave `contracapa` e o trecho do PDF.
+- A lista dos livros mostra a cor das 19 coleções numa imagem e traz a coluna "Na capa", com o número da saga dentro da coleção, que o `conferir-sagas.sh` confere.
+
+### Alterado
+
+- A capa das sagas tem desenho novo: fundo na cor da coleção, um desenho do assunto no centro, o selo com o volume e o número da coleção e o da saga. O subtítulo é próprio de cada livro, e as 19 cores mudaram.
+- Quem faz o desenho da capa é a sessão do livro, no mesmo traço em todos, e o Daniel aprova.
+
+### Removido
+
+- A imagem gerada no meio da capa: o `gerar-capa.sh` não aceita mais `gravura.png` nem `gravura.jpg`, e saíram o `modelo-da-gravura.md` e as instruções de como pedir a imagem.
+
 ## [2.45.1] · Provas da revisão e da regra visual - 2026-12-30
 
 ### Alterado

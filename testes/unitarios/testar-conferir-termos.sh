@@ -143,7 +143,7 @@ printf '%s\n' '<svg><text>C Sharp</text></svg>' >"$raiz/codigos-fontes/capa/alte
 saida=$(cd "$raiz" && sh "$raizscript" 2>&1); status=$?
 verificar "termo a evitar no SVG da capa falha" 1 "$status"
 contem "aponta o SVG" "$saida" 'codigos-fontes/capa/alternativas/a.svg:1'
-# Linha de mais de 2000 caracteres em SVG (a gravura em base64) não é lida; a mesma linha em .md é.
+# Linha de mais de 2000 caracteres em SVG (uma imagem em base64) não é lida; a mesma linha em .md é.
 longa=$(awk 'BEGIN { printf "x/C Sharp/"; for (i = 0; i < 2100; i++) printf "A"; printf "\n" }')
 printf '%s\n' "$longa" >"$raiz/codigos-fontes/capa/alternativas/a.svg"
 (cd "$raiz" && sh "$raizscript" >/dev/null 2>&1); status=$?

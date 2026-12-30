@@ -13,14 +13,16 @@ A coleção reúne as sagas de um mesmo assunto: coleção › saga › volume. 
 
 Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `colecoes/`, com um README e um arquivo por saga.
 
+O número da coluna "Saga" vale na lista e nas fronteiras. O da coluna "Na capa" é o que o leitor vê: a posição da saga dentro da coleção, a partir do 1 em cada uma (decisão do Daniel em 30/12/2026). Saga nova entra no fim da coleção, para não mudar o número das que já têm capa.
+
 <details>
 <summary><strong>Coleção 1 · A origem</strong> (1 saga, 95 volumes)</summary>
 
 [README da coleção](colecoes/01-a-origem/README.md)
 
-| Saga | Nome | Volumes |
-| --- | --- | --- |
-| 1 | [Histórias da Computação](colecoes/01-a-origem/historias-da-computacao.md) | 95 |
+| Saga | Nome | Volumes | Na capa |
+| --- | --- | --- | --- |
+| 1 | [Histórias da Computação](colecoes/01-a-origem/historias-da-computacao.md) | 95 | 1 |
 
 </details>
 
@@ -29,12 +31,12 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 
 [README da coleção](colecoes/02-a-teoria-e-os-algoritmos/README.md)
 
-| Saga | Nome | Volumes |
-| --- | --- | --- |
-| 2 | [Histórias da Teoria da Computação](colecoes/02-a-teoria-e-os-algoritmos/historias-da-teoria-da-computacao.md) | 37 |
-| 3 | [Histórias dos Algoritmos](colecoes/02-a-teoria-e-os-algoritmos/historias-dos-algoritmos.md) | 53 |
-| 4 | [Histórias das Estruturas de Dados](colecoes/02-a-teoria-e-os-algoritmos/historias-das-estruturas-de-dados.md) | 36 |
-| 5 | [Histórias dos Métodos Formais](colecoes/02-a-teoria-e-os-algoritmos/historias-dos-metodos-formais.md) | 39 |
+| Saga | Nome | Volumes | Na capa |
+| --- | --- | --- | --- |
+| 2 | [Histórias da Teoria da Computação](colecoes/02-a-teoria-e-os-algoritmos/historias-da-teoria-da-computacao.md) | 37 | 1 |
+| 3 | [Histórias dos Algoritmos](colecoes/02-a-teoria-e-os-algoritmos/historias-dos-algoritmos.md) | 53 | 2 |
+| 4 | [Histórias das Estruturas de Dados](colecoes/02-a-teoria-e-os-algoritmos/historias-das-estruturas-de-dados.md) | 36 | 3 |
+| 5 | [Histórias dos Métodos Formais](colecoes/02-a-teoria-e-os-algoritmos/historias-dos-metodos-formais.md) | 39 | 4 |
 
 </details>
 
@@ -43,21 +45,21 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 
 [README da coleção](colecoes/03-a-maquina/README.md)
 
-| Saga | Nome | Volumes |
-| --- | --- | --- |
-| 6 | [Histórias das Calculadoras](colecoes/03-a-maquina/historias-das-calculadoras.md) | 30 |
-| 7 | [Histórias dos Computadores](colecoes/03-a-maquina/historias-dos-computadores.md) | 48 |
-| 8 | [Histórias dos Supercomputadores](colecoes/03-a-maquina/historias-dos-supercomputadores.md) | 34 |
-| 9 | [Histórias dos Computadores Pessoais](colecoes/03-a-maquina/historias-dos-computadores-pessoais.md) | 47 |
-| 10 | [Histórias da Fabricação de Chips](colecoes/03-a-maquina/historias-da-fabricacao-de-chips.md) | 27 |
-| 11 | [Histórias do Projeto de Circuitos](colecoes/03-a-maquina/historias-do-projeto-de-circuitos.md) | 37 |
-| 12 | [Histórias dos Processadores](colecoes/03-a-maquina/historias-dos-processadores.md) | 62 |
-| 13 | [Histórias das Placas de Vídeo](colecoes/03-a-maquina/historias-das-placas-de-video.md) | 20 |
-| 14 | [Histórias da Memória e do Armazenamento](colecoes/03-a-maquina/historias-da-memoria-e-do-armazenamento.md) | 37 |
-| 15 | [Histórias dos Barramentos e Conectores](colecoes/03-a-maquina/historias-dos-barramentos-e-conectores.md) | 24 |
-| 16 | [Histórias dos Periféricos](colecoes/03-a-maquina/historias-dos-perifericos.md) | 31 |
-| 17 | [Histórias dos Sistemas Embarcados](colecoes/03-a-maquina/historias-dos-sistemas-embarcados.md) | 57 |
-| 18 | [Histórias dos Computadores Quânticos](colecoes/03-a-maquina/historias-dos-computadores-quanticos.md) | 20 |
+| Saga | Nome | Volumes | Na capa |
+| --- | --- | --- | --- |
+| 6 | [Histórias das Calculadoras](colecoes/03-a-maquina/historias-das-calculadoras.md) | 30 | 1 |
+| 7 | [Histórias dos Computadores](colecoes/03-a-maquina/historias-dos-computadores.md) | 48 | 2 |
+| 8 | [Histórias dos Supercomputadores](colecoes/03-a-maquina/historias-dos-supercomputadores.md) | 34 | 3 |
+| 9 | [Histórias dos Computadores Pessoais](colecoes/03-a-maquina/historias-dos-computadores-pessoais.md) | 47 | 4 |
+| 10 | [Histórias da Fabricação de Chips](colecoes/03-a-maquina/historias-da-fabricacao-de-chips.md) | 27 | 5 |
+| 11 | [Histórias do Projeto de Circuitos](colecoes/03-a-maquina/historias-do-projeto-de-circuitos.md) | 37 | 6 |
+| 12 | [Histórias dos Processadores](colecoes/03-a-maquina/historias-dos-processadores.md) | 62 | 7 |
+| 13 | [Histórias das Placas de Vídeo](colecoes/03-a-maquina/historias-das-placas-de-video.md) | 20 | 8 |
+| 14 | [Histórias da Memória e do Armazenamento](colecoes/03-a-maquina/historias-da-memoria-e-do-armazenamento.md) | 37 | 9 |
+| 15 | [Histórias dos Barramentos e Conectores](colecoes/03-a-maquina/historias-dos-barramentos-e-conectores.md) | 24 | 10 |
+| 16 | [Histórias dos Periféricos](colecoes/03-a-maquina/historias-dos-perifericos.md) | 31 | 11 |
+| 17 | [Histórias dos Sistemas Embarcados](colecoes/03-a-maquina/historias-dos-sistemas-embarcados.md) | 57 | 12 |
+| 18 | [Histórias dos Computadores Quânticos](colecoes/03-a-maquina/historias-dos-computadores-quanticos.md) | 20 | 13 |
 
 </details>
 
@@ -66,13 +68,13 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 
 [README da coleção](colecoes/04-o-sistema-e-as-linguagens/README.md)
 
-| Saga | Nome | Volumes |
-| --- | --- | --- |
-| 19 | [Histórias dos Sistemas Operacionais](colecoes/04-o-sistema-e-as-linguagens/historias-dos-sistemas-operacionais.md) | 87 |
-| 20 | [Histórias dos Sistemas de Arquivos](colecoes/04-o-sistema-e-as-linguagens/historias-dos-sistemas-de-arquivos.md) | 32 |
-| 21 | [Histórias das Linguagens de Programação](colecoes/04-o-sistema-e-as-linguagens/historias-das-linguagens-de-programacao.md) | 122 |
-| 22 | [Histórias dos Compiladores](colecoes/04-o-sistema-e-as-linguagens/historias-dos-compiladores.md) | 64 |
-| 23 | [Histórias dos Ambientes de Execução](colecoes/04-o-sistema-e-as-linguagens/historias-dos-ambientes-de-execucao.md) | 68 |
+| Saga | Nome | Volumes | Na capa |
+| --- | --- | --- | --- |
+| 19 | [Histórias dos Sistemas Operacionais](colecoes/04-o-sistema-e-as-linguagens/historias-dos-sistemas-operacionais.md) | 87 | 1 |
+| 20 | [Histórias dos Sistemas de Arquivos](colecoes/04-o-sistema-e-as-linguagens/historias-dos-sistemas-de-arquivos.md) | 32 | 2 |
+| 21 | [Histórias das Linguagens de Programação](colecoes/04-o-sistema-e-as-linguagens/historias-das-linguagens-de-programacao.md) | 122 | 3 |
+| 22 | [Histórias dos Compiladores](colecoes/04-o-sistema-e-as-linguagens/historias-dos-compiladores.md) | 64 | 4 |
+| 23 | [Histórias dos Ambientes de Execução](colecoes/04-o-sistema-e-as-linguagens/historias-dos-ambientes-de-execucao.md) | 68 | 5 |
 
 </details>
 
@@ -81,18 +83,18 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 
 [README da coleção](colecoes/05-as-ferramentas-de-quem-programa/README.md)
 
-| Saga | Nome | Volumes |
-| --- | --- | --- |
-| 24 | [Histórias dos Editores e Ambientes de Desenvolvimento](colecoes/05-as-ferramentas-de-quem-programa/historias-dos-editores-e-ambientes-de-desenvolvimento.md) | 81 |
-| 25 | [Histórias da Depuração e Análise de Desempenho](colecoes/05-as-ferramentas-de-quem-programa/historias-da-depuracao-e-analise-de-desempenho.md) | 69 |
-| 26 | [Histórias da Análise de Código](colecoes/05-as-ferramentas-de-quem-programa/historias-da-analise-de-codigo.md) | 82 |
-| 27 | [Histórias dos Testes de Software](colecoes/05-as-ferramentas-de-quem-programa/historias-dos-testes-de-software.md) | 69 |
-| 28 | [Histórias das Ferramentas de Construção de Software](colecoes/05-as-ferramentas-de-quem-programa/historias-das-ferramentas-de-construcao-de-software.md) | 51 |
-| 29 | [Histórias dos Gerenciadores de Pacotes](colecoes/05-as-ferramentas-de-quem-programa/historias-dos-gerenciadores-de-pacotes.md) | 63 |
-| 30 | [Histórias do Controle de Versão](colecoes/05-as-ferramentas-de-quem-programa/historias-do-controle-de-versao.md) | 36 |
-| 31 | [Histórias da Hospedagem de Código](colecoes/05-as-ferramentas-de-quem-programa/historias-da-hospedagem-de-codigo.md) | 26 |
-| 32 | [Histórias da Integração e Entrega Contínuas](colecoes/05-as-ferramentas-de-quem-programa/historias-da-integracao-e-entrega-continuas.md) | 42 |
-| 33 | [Histórias da Documentação de Software](colecoes/05-as-ferramentas-de-quem-programa/historias-da-documentacao-de-software.md) | 22 |
+| Saga | Nome | Volumes | Na capa |
+| --- | --- | --- | --- |
+| 24 | [Histórias dos Editores e Ambientes de Desenvolvimento](colecoes/05-as-ferramentas-de-quem-programa/historias-dos-editores-e-ambientes-de-desenvolvimento.md) | 81 | 1 |
+| 25 | [Histórias da Depuração e Análise de Desempenho](colecoes/05-as-ferramentas-de-quem-programa/historias-da-depuracao-e-analise-de-desempenho.md) | 69 | 2 |
+| 26 | [Histórias da Análise de Código](colecoes/05-as-ferramentas-de-quem-programa/historias-da-analise-de-codigo.md) | 82 | 3 |
+| 27 | [Histórias dos Testes de Software](colecoes/05-as-ferramentas-de-quem-programa/historias-dos-testes-de-software.md) | 69 | 4 |
+| 28 | [Histórias das Ferramentas de Construção de Software](colecoes/05-as-ferramentas-de-quem-programa/historias-das-ferramentas-de-construcao-de-software.md) | 51 | 5 |
+| 29 | [Histórias dos Gerenciadores de Pacotes](colecoes/05-as-ferramentas-de-quem-programa/historias-dos-gerenciadores-de-pacotes.md) | 63 | 6 |
+| 30 | [Histórias do Controle de Versão](colecoes/05-as-ferramentas-de-quem-programa/historias-do-controle-de-versao.md) | 36 | 7 |
+| 31 | [Histórias da Hospedagem de Código](colecoes/05-as-ferramentas-de-quem-programa/historias-da-hospedagem-de-codigo.md) | 26 | 8 |
+| 32 | [Histórias da Integração e Entrega Contínuas](colecoes/05-as-ferramentas-de-quem-programa/historias-da-integracao-e-entrega-continuas.md) | 42 | 9 |
+| 33 | [Histórias da Documentação de Software](colecoes/05-as-ferramentas-de-quem-programa/historias-da-documentacao-de-software.md) | 22 | 10 |
 
 </details>
 
@@ -101,14 +103,14 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 
 [README da coleção](colecoes/06-o-projeto-de-software/README.md)
 
-| Saga | Nome | Volumes |
-| --- | --- | --- |
-| 34 | [Histórias dos Princípios de Projeto](colecoes/06-o-projeto-de-software/historias-dos-principios-de-projeto.md) | 44 |
-| 35 | [Histórias dos Padrões de Projeto](colecoes/06-o-projeto-de-software/historias-dos-padroes-de-projeto.md) | 72 |
-| 36 | [Histórias da Arquitetura de Software](colecoes/06-o-projeto-de-software/historias-da-arquitetura-de-software.md) | 41 |
-| 37 | [Histórias da Modelagem de Software](colecoes/06-o-projeto-de-software/historias-da-modelagem-de-software.md) | 59 |
-| 38 | [Histórias dos Métodos de Desenvolvimento](colecoes/06-o-projeto-de-software/historias-dos-metodos-de-desenvolvimento.md) | 48 |
-| 39 | [Histórias do Acompanhamento de Tarefas e Chamados](colecoes/06-o-projeto-de-software/historias-do-acompanhamento-de-tarefas-e-chamados.md) | 39 |
+| Saga | Nome | Volumes | Na capa |
+| --- | --- | --- | --- |
+| 34 | [Histórias dos Princípios de Projeto](colecoes/06-o-projeto-de-software/historias-dos-principios-de-projeto.md) | 44 | 1 |
+| 35 | [Histórias dos Padrões de Projeto](colecoes/06-o-projeto-de-software/historias-dos-padroes-de-projeto.md) | 72 | 2 |
+| 36 | [Histórias da Arquitetura de Software](colecoes/06-o-projeto-de-software/historias-da-arquitetura-de-software.md) | 41 | 3 |
+| 37 | [Histórias da Modelagem de Software](colecoes/06-o-projeto-de-software/historias-da-modelagem-de-software.md) | 59 | 4 |
+| 38 | [Histórias dos Métodos de Desenvolvimento](colecoes/06-o-projeto-de-software/historias-dos-metodos-de-desenvolvimento.md) | 48 | 5 |
+| 39 | [Histórias do Acompanhamento de Tarefas e Chamados](colecoes/06-o-projeto-de-software/historias-do-acompanhamento-de-tarefas-e-chamados.md) | 39 | 6 |
 
 </details>
 
@@ -117,13 +119,13 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 
 [README da coleção](colecoes/07-os-dados-e-os-formatos/README.md)
 
-| Saga | Nome | Volumes |
-| --- | --- | --- |
-| 40 | [Histórias dos Bancos de Dados](colecoes/07-os-dados-e-os-formatos/historias-dos-bancos-de-dados.md) | 72 |
-| 41 | [Histórias dos Formatos de Dados](colecoes/07-os-dados-e-os-formatos/historias-dos-formatos-de-dados.md) | 59 |
-| 42 | [Histórias dos Formatos de Documentos](colecoes/07-os-dados-e-os-formatos/historias-dos-formatos-de-documentos.md) | 41 |
-| 43 | [Histórias dos Formatos de Mídia](colecoes/07-os-dados-e-os-formatos/historias-dos-formatos-de-midia.md) | 74 |
-| 44 | [Histórias dos Formatos de Compactação](colecoes/07-os-dados-e-os-formatos/historias-dos-formatos-de-compactacao.md) | 38 |
+| Saga | Nome | Volumes | Na capa |
+| --- | --- | --- | --- |
+| 40 | [Histórias dos Bancos de Dados](colecoes/07-os-dados-e-os-formatos/historias-dos-bancos-de-dados.md) | 72 | 1 |
+| 41 | [Histórias dos Formatos de Dados](colecoes/07-os-dados-e-os-formatos/historias-dos-formatos-de-dados.md) | 59 | 2 |
+| 42 | [Histórias dos Formatos de Documentos](colecoes/07-os-dados-e-os-formatos/historias-dos-formatos-de-documentos.md) | 41 | 3 |
+| 43 | [Histórias dos Formatos de Mídia](colecoes/07-os-dados-e-os-formatos/historias-dos-formatos-de-midia.md) | 74 | 4 |
+| 44 | [Histórias dos Formatos de Compactação](colecoes/07-os-dados-e-os-formatos/historias-dos-formatos-de-compactacao.md) | 38 | 5 |
 
 </details>
 
@@ -132,22 +134,22 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 
 [README da coleção](colecoes/08-as-redes-e-a-internet/README.md)
 
-| Saga | Nome | Volumes |
-| --- | --- | --- |
-| 45 | [Histórias das Telecomunicações](colecoes/08-as-redes-e-a-internet/historias-das-telecomunicacoes.md) | 36 |
-| 46 | [Histórias das Redes de Computadores](colecoes/08-as-redes-e-a-internet/historias-das-redes-de-computadores.md) | 34 |
-| 47 | [Histórias dos Protocolos da Internet](colecoes/08-as-redes-e-a-internet/historias-dos-protocolos-da-internet.md) | 82 |
-| 48 | [Histórias dos Serviços Online antes da Web](colecoes/08-as-redes-e-a-internet/historias-dos-servicos-online-antes-da-web.md) | 18 |
-| 49 | [Histórias da Web](colecoes/08-as-redes-e-a-internet/historias-da-web.md) | 27 |
-| 50 | [Histórias dos Navegadores](colecoes/08-as-redes-e-a-internet/historias-dos-navegadores.md) | 26 |
-| 51 | [Histórias dos Servidores Web](colecoes/08-as-redes-e-a-internet/historias-dos-servidores-web.md) | 13 |
-| 52 | [Histórias dos Blogs e dos Gerenciadores de Conteúdo](colecoes/08-as-redes-e-a-internet/historias-dos-blogs-e-dos-gerenciadores-de-conteudo.md) | 21 |
-| 53 | [Histórias das APIs](colecoes/08-as-redes-e-a-internet/historias-das-apis.md) | 41 |
-| 54 | [Histórias da Mensageria](colecoes/08-as-redes-e-a-internet/historias-da-mensageria.md) | 37 |
-| 55 | [Histórias dos Buscadores](colecoes/08-as-redes-e-a-internet/historias-dos-buscadores.md) | 28 |
-| 56 | [Histórias da Comunicação pela Internet](colecoes/08-as-redes-e-a-internet/historias-da-comunicacao-pela-internet.md) | 31 |
-| 57 | [Histórias das Redes Sociais](colecoes/08-as-redes-e-a-internet/historias-das-redes-sociais.md) | 36 |
-| 58 | [Histórias da Mídia pela Internet](colecoes/08-as-redes-e-a-internet/historias-da-midia-pela-internet.md) | 31 |
+| Saga | Nome | Volumes | Na capa |
+| --- | --- | --- | --- |
+| 45 | [Histórias das Telecomunicações](colecoes/08-as-redes-e-a-internet/historias-das-telecomunicacoes.md) | 36 | 1 |
+| 46 | [Histórias das Redes de Computadores](colecoes/08-as-redes-e-a-internet/historias-das-redes-de-computadores.md) | 34 | 2 |
+| 47 | [Histórias dos Protocolos da Internet](colecoes/08-as-redes-e-a-internet/historias-dos-protocolos-da-internet.md) | 82 | 3 |
+| 48 | [Histórias dos Serviços Online antes da Web](colecoes/08-as-redes-e-a-internet/historias-dos-servicos-online-antes-da-web.md) | 18 | 4 |
+| 49 | [Histórias da Web](colecoes/08-as-redes-e-a-internet/historias-da-web.md) | 27 | 5 |
+| 50 | [Histórias dos Navegadores](colecoes/08-as-redes-e-a-internet/historias-dos-navegadores.md) | 26 | 6 |
+| 51 | [Histórias dos Servidores Web](colecoes/08-as-redes-e-a-internet/historias-dos-servidores-web.md) | 13 | 7 |
+| 52 | [Histórias dos Blogs e dos Gerenciadores de Conteúdo](colecoes/08-as-redes-e-a-internet/historias-dos-blogs-e-dos-gerenciadores-de-conteudo.md) | 21 | 8 |
+| 53 | [Histórias das APIs](colecoes/08-as-redes-e-a-internet/historias-das-apis.md) | 41 | 9 |
+| 54 | [Histórias da Mensageria](colecoes/08-as-redes-e-a-internet/historias-da-mensageria.md) | 37 | 10 |
+| 55 | [Histórias dos Buscadores](colecoes/08-as-redes-e-a-internet/historias-dos-buscadores.md) | 28 | 11 |
+| 56 | [Histórias da Comunicação pela Internet](colecoes/08-as-redes-e-a-internet/historias-da-comunicacao-pela-internet.md) | 31 | 12 |
+| 57 | [Histórias das Redes Sociais](colecoes/08-as-redes-e-a-internet/historias-das-redes-sociais.md) | 36 | 13 |
+| 58 | [Histórias da Mídia pela Internet](colecoes/08-as-redes-e-a-internet/historias-da-midia-pela-internet.md) | 31 | 14 |
 
 </details>
 
@@ -156,11 +158,11 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 
 [README da coleção](colecoes/09-os-frameworks/README.md)
 
-| Saga | Nome | Volumes |
-| --- | --- | --- |
-| 59 | [Histórias dos Frameworks de Interface](colecoes/09-os-frameworks/historias-dos-frameworks-de-interface.md) | 39 |
-| 60 | [Histórias dos Frameworks de Servidor](colecoes/09-os-frameworks/historias-dos-frameworks-de-servidor.md) | 53 |
-| 61 | [Histórias dos Frameworks de Navegador](colecoes/09-os-frameworks/historias-dos-frameworks-de-navegador.md) | 45 |
+| Saga | Nome | Volumes | Na capa |
+| --- | --- | --- | --- |
+| 59 | [Histórias dos Frameworks de Interface](colecoes/09-os-frameworks/historias-dos-frameworks-de-interface.md) | 39 | 1 |
+| 60 | [Histórias dos Frameworks de Servidor](colecoes/09-os-frameworks/historias-dos-frameworks-de-servidor.md) | 53 | 2 |
+| 61 | [Histórias dos Frameworks de Navegador](colecoes/09-os-frameworks/historias-dos-frameworks-de-navegador.md) | 45 | 3 |
 
 </details>
 
@@ -169,14 +171,14 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 
 [README da coleção](colecoes/10-a-nuvem-e-a-operacao/README.md)
 
-| Saga | Nome | Volumes |
-| --- | --- | --- |
-| 62 | [Histórias dos Sistemas Distribuídos](colecoes/10-a-nuvem-e-a-operacao/historias-dos-sistemas-distribuidos.md) | 35 |
-| 63 | [Histórias da Virtualização](colecoes/10-a-nuvem-e-a-operacao/historias-da-virtualizacao.md) | 36 |
-| 64 | [Histórias dos Contêineres](colecoes/10-a-nuvem-e-a-operacao/historias-dos-conteineres.md) | 42 |
-| 65 | [Histórias da Computação em Nuvem](colecoes/10-a-nuvem-e-a-operacao/historias-da-computacao-em-nuvem.md) | 49 |
-| 66 | [Histórias da Infraestrutura como Código](colecoes/10-a-nuvem-e-a-operacao/historias-da-infraestrutura-como-codigo.md) | 32 |
-| 67 | [Histórias do Monitoramento de Sistemas](colecoes/10-a-nuvem-e-a-operacao/historias-do-monitoramento-de-sistemas.md) | 39 |
+| Saga | Nome | Volumes | Na capa |
+| --- | --- | --- | --- |
+| 62 | [Histórias dos Sistemas Distribuídos](colecoes/10-a-nuvem-e-a-operacao/historias-dos-sistemas-distribuidos.md) | 35 | 1 |
+| 63 | [Histórias da Virtualização](colecoes/10-a-nuvem-e-a-operacao/historias-da-virtualizacao.md) | 36 | 2 |
+| 64 | [Histórias dos Contêineres](colecoes/10-a-nuvem-e-a-operacao/historias-dos-conteineres.md) | 42 | 3 |
+| 65 | [Histórias da Computação em Nuvem](colecoes/10-a-nuvem-e-a-operacao/historias-da-computacao-em-nuvem.md) | 49 | 4 |
+| 66 | [Histórias da Infraestrutura como Código](colecoes/10-a-nuvem-e-a-operacao/historias-da-infraestrutura-como-codigo.md) | 32 | 5 |
+| 67 | [Histórias do Monitoramento de Sistemas](colecoes/10-a-nuvem-e-a-operacao/historias-do-monitoramento-de-sistemas.md) | 39 | 6 |
 
 </details>
 
@@ -185,12 +187,12 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 
 [README da coleção](colecoes/11-a-seguranca/README.md)
 
-| Saga | Nome | Volumes |
-| --- | --- | --- |
-| 68 | [Histórias da Criptografia](colecoes/11-a-seguranca/historias-da-criptografia.md) | 49 |
-| 69 | [Histórias da Segurança da Informação](colecoes/11-a-seguranca/historias-da-seguranca-da-informacao.md) | 36 |
-| 70 | [Histórias das Pragas Digitais](colecoes/11-a-seguranca/historias-das-pragas-digitais.md) | 31 |
-| 71 | [Histórias dos Ataques e Vazamentos](colecoes/11-a-seguranca/historias-dos-ataques-e-vazamentos.md) | 33 |
+| Saga | Nome | Volumes | Na capa |
+| --- | --- | --- | --- |
+| 68 | [Histórias da Criptografia](colecoes/11-a-seguranca/historias-da-criptografia.md) | 49 | 1 |
+| 69 | [Histórias da Segurança da Informação](colecoes/11-a-seguranca/historias-da-seguranca-da-informacao.md) | 36 | 2 |
+| 70 | [Histórias das Pragas Digitais](colecoes/11-a-seguranca/historias-das-pragas-digitais.md) | 31 | 3 |
+| 71 | [Histórias dos Ataques e Vazamentos](colecoes/11-a-seguranca/historias-dos-ataques-e-vazamentos.md) | 33 | 4 |
 
 </details>
 
@@ -199,15 +201,15 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 
 [README da coleção](colecoes/12-a-inteligencia-artificial-e-os-robos/README.md)
 
-| Saga | Nome | Volumes |
-| --- | --- | --- |
-| 72 | [Histórias da Ciência de Dados](colecoes/12-a-inteligencia-artificial-e-os-robos/historias-da-ciencia-de-dados.md) | 70 |
-| 73 | [Histórias da Inteligência Artificial](colecoes/12-a-inteligencia-artificial-e-os-robos/historias-da-inteligencia-artificial.md) | 68 |
-| 74 | [Histórias dos Modelos de Linguagem](colecoes/12-a-inteligencia-artificial-e-os-robos/historias-dos-modelos-de-linguagem.md) | 29 |
-| 75 | [Histórias das Ferramentas de Aprendizado de Máquina](colecoes/12-a-inteligencia-artificial-e-os-robos/historias-das-ferramentas-de-aprendizado-de-maquina.md) | 84 |
-| 76 | [Histórias da Língua e da Fala no Computador](colecoes/12-a-inteligencia-artificial-e-os-robos/historias-da-lingua-e-da-fala-no-computador.md) | 29 |
-| 77 | [Histórias dos Robôs](colecoes/12-a-inteligencia-artificial-e-os-robos/historias-dos-robos.md) | 36 |
-| 78 | [Histórias dos Jogos de Tabuleiro no Computador](colecoes/12-a-inteligencia-artificial-e-os-robos/historias-dos-jogos-de-tabuleiro-no-computador.md) | 28 |
+| Saga | Nome | Volumes | Na capa |
+| --- | --- | --- | --- |
+| 72 | [Histórias da Ciência de Dados](colecoes/12-a-inteligencia-artificial-e-os-robos/historias-da-ciencia-de-dados.md) | 70 | 1 |
+| 73 | [Histórias da Inteligência Artificial](colecoes/12-a-inteligencia-artificial-e-os-robos/historias-da-inteligencia-artificial.md) | 68 | 2 |
+| 74 | [Histórias dos Modelos de Linguagem](colecoes/12-a-inteligencia-artificial-e-os-robos/historias-dos-modelos-de-linguagem.md) | 29 | 3 |
+| 75 | [Histórias das Ferramentas de Aprendizado de Máquina](colecoes/12-a-inteligencia-artificial-e-os-robos/historias-das-ferramentas-de-aprendizado-de-maquina.md) | 84 | 4 |
+| 76 | [Histórias da Língua e da Fala no Computador](colecoes/12-a-inteligencia-artificial-e-os-robos/historias-da-lingua-e-da-fala-no-computador.md) | 29 | 5 |
+| 77 | [Histórias dos Robôs](colecoes/12-a-inteligencia-artificial-e-os-robos/historias-dos-robos.md) | 36 | 6 |
+| 78 | [Histórias dos Jogos de Tabuleiro no Computador](colecoes/12-a-inteligencia-artificial-e-os-robos/historias-dos-jogos-de-tabuleiro-no-computador.md) | 28 | 7 |
 
 </details>
 
@@ -216,13 +218,13 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 
 [README da coleção](colecoes/13-a-pessoa-e-o-computador/README.md)
 
-| Saga | Nome | Volumes |
-| --- | --- | --- |
-| 79 | [Histórias das Interfaces](colecoes/13-a-pessoa-e-o-computador/historias-das-interfaces.md) | 34 |
-| 80 | [Histórias do Hipertexto](colecoes/13-a-pessoa-e-o-computador/historias-do-hipertexto.md) | 18 |
-| 81 | [Histórias dos Ambientes Gráficos](colecoes/13-a-pessoa-e-o-computador/historias-dos-ambientes-graficos.md) | 25 |
-| 82 | [Histórias da Tipografia Digital](colecoes/13-a-pessoa-e-o-computador/historias-da-tipografia-digital.md) | 25 |
-| 83 | [Histórias da Acessibilidade](colecoes/13-a-pessoa-e-o-computador/historias-da-acessibilidade.md) | 34 |
+| Saga | Nome | Volumes | Na capa |
+| --- | --- | --- | --- |
+| 79 | [Histórias das Interfaces](colecoes/13-a-pessoa-e-o-computador/historias-das-interfaces.md) | 34 | 1 |
+| 80 | [Histórias do Hipertexto](colecoes/13-a-pessoa-e-o-computador/historias-do-hipertexto.md) | 18 | 2 |
+| 81 | [Histórias dos Ambientes Gráficos](colecoes/13-a-pessoa-e-o-computador/historias-dos-ambientes-graficos.md) | 25 | 3 |
+| 82 | [Histórias da Tipografia Digital](colecoes/13-a-pessoa-e-o-computador/historias-da-tipografia-digital.md) | 25 | 4 |
+| 83 | [Histórias da Acessibilidade](colecoes/13-a-pessoa-e-o-computador/historias-da-acessibilidade.md) | 34 | 5 |
 
 </details>
 
@@ -231,23 +233,23 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 
 [README da coleção](colecoes/14-a-imagem-o-som-e-os-jogos/README.md)
 
-| Saga | Nome | Volumes |
-| --- | --- | --- |
-| 84 | [Histórias da Computação Gráfica](colecoes/14-a-imagem-o-som-e-os-jogos/historias-da-computacao-grafica.md) | 54 |
-| 85 | [Histórias das APIs Gráficas](colecoes/14-a-imagem-o-som-e-os-jogos/historias-das-apis-graficas.md) | 17 |
-| 86 | [Histórias da Modelagem e Animação 3D](colecoes/14-a-imagem-o-som-e-os-jogos/historias-da-modelagem-e-animacao-3d.md) | 68 |
-| 87 | [Histórias do Projeto Assistido por Computador](colecoes/14-a-imagem-o-som-e-os-jogos/historias-do-projeto-assistido-por-computador.md) | 60 |
-| 88 | [Histórias dos Efeitos Visuais e da Animação no Cinema](colecoes/14-a-imagem-o-som-e-os-jogos/historias-dos-efeitos-visuais-e-da-animacao-no-cinema.md) | 72 |
-| 89 | [Histórias dos Programas Gráficos](colecoes/14-a-imagem-o-som-e-os-jogos/historias-dos-programas-graficos.md) | 33 |
-| 90 | [Histórias da Edição de Vídeo](colecoes/14-a-imagem-o-som-e-os-jogos/historias-da-edicao-de-video.md) | 24 |
-| 91 | [Histórias da Arte por Computador](colecoes/14-a-imagem-o-som-e-os-jogos/historias-da-arte-por-computador.md) | 20 |
-| 92 | [Histórias dos Instrumentos Musicais Digitais](colecoes/14-a-imagem-o-som-e-os-jogos/historias-dos-instrumentos-musicais-digitais.md) | 28 |
-| 93 | [Histórias dos Programas de Música](colecoes/14-a-imagem-o-som-e-os-jogos/historias-dos-programas-de-musica.md) | 29 |
-| 94 | [Histórias da Realidade Virtual e Aumentada](colecoes/14-a-imagem-o-som-e-os-jogos/historias-da-realidade-virtual-e-aumentada.md) | 26 |
-| 95 | [Histórias dos Consoles de Videogame](colecoes/14-a-imagem-o-som-e-os-jogos/historias-dos-consoles-de-videogame.md) | 99 |
-| 96 | [Histórias dos Jogos Eletrônicos](colecoes/14-a-imagem-o-som-e-os-jogos/historias-dos-jogos-eletronicos.md) | 261 |
-| 97 | [Histórias do 3D nos Jogos](colecoes/14-a-imagem-o-som-e-os-jogos/historias-do-3d-nos-jogos.md) | 71 |
-| 98 | [Histórias dos Motores de Jogos](colecoes/14-a-imagem-o-som-e-os-jogos/historias-dos-motores-de-jogos.md) | 97 |
+| Saga | Nome | Volumes | Na capa |
+| --- | --- | --- | --- |
+| 84 | [Histórias da Computação Gráfica](colecoes/14-a-imagem-o-som-e-os-jogos/historias-da-computacao-grafica.md) | 54 | 1 |
+| 85 | [Histórias das APIs Gráficas](colecoes/14-a-imagem-o-som-e-os-jogos/historias-das-apis-graficas.md) | 17 | 2 |
+| 86 | [Histórias da Modelagem e Animação 3D](colecoes/14-a-imagem-o-som-e-os-jogos/historias-da-modelagem-e-animacao-3d.md) | 68 | 3 |
+| 87 | [Histórias do Projeto Assistido por Computador](colecoes/14-a-imagem-o-som-e-os-jogos/historias-do-projeto-assistido-por-computador.md) | 60 | 4 |
+| 88 | [Histórias dos Efeitos Visuais e da Animação no Cinema](colecoes/14-a-imagem-o-som-e-os-jogos/historias-dos-efeitos-visuais-e-da-animacao-no-cinema.md) | 72 | 5 |
+| 89 | [Histórias dos Programas Gráficos](colecoes/14-a-imagem-o-som-e-os-jogos/historias-dos-programas-graficos.md) | 33 | 6 |
+| 90 | [Histórias da Edição de Vídeo](colecoes/14-a-imagem-o-som-e-os-jogos/historias-da-edicao-de-video.md) | 24 | 7 |
+| 91 | [Histórias da Arte por Computador](colecoes/14-a-imagem-o-som-e-os-jogos/historias-da-arte-por-computador.md) | 20 | 8 |
+| 92 | [Histórias dos Instrumentos Musicais Digitais](colecoes/14-a-imagem-o-som-e-os-jogos/historias-dos-instrumentos-musicais-digitais.md) | 28 | 9 |
+| 93 | [Histórias dos Programas de Música](colecoes/14-a-imagem-o-som-e-os-jogos/historias-dos-programas-de-musica.md) | 29 | 10 |
+| 94 | [Histórias da Realidade Virtual e Aumentada](colecoes/14-a-imagem-o-som-e-os-jogos/historias-da-realidade-virtual-e-aumentada.md) | 26 | 11 |
+| 95 | [Histórias dos Consoles de Videogame](colecoes/14-a-imagem-o-som-e-os-jogos/historias-dos-consoles-de-videogame.md) | 99 | 12 |
+| 96 | [Histórias dos Jogos Eletrônicos](colecoes/14-a-imagem-o-som-e-os-jogos/historias-dos-jogos-eletronicos.md) | 261 | 13 |
+| 97 | [Histórias do 3D nos Jogos](colecoes/14-a-imagem-o-som-e-os-jogos/historias-do-3d-nos-jogos.md) | 71 | 14 |
+| 98 | [Histórias dos Motores de Jogos](colecoes/14-a-imagem-o-som-e-os-jogos/historias-dos-motores-de-jogos.md) | 97 | 15 |
 
 </details>
 
@@ -256,14 +258,14 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 
 [README da coleção](colecoes/15-os-negocios/README.md)
 
-| Saga | Nome | Volumes |
-| --- | --- | --- |
-| 99 | [Histórias dos Programas de Escritório](colecoes/15-os-negocios/historias-dos-programas-de-escritorio.md) | 39 |
-| 100 | [Histórias dos Sistemas de Gestão](colecoes/15-os-negocios/historias-dos-sistemas-de-gestao.md) | 28 |
-| 101 | [Histórias da Computação nas Finanças](colecoes/15-os-negocios/historias-da-computacao-nas-financas.md) | 48 |
-| 102 | [Histórias das Moedas Digitais](colecoes/15-os-negocios/historias-das-moedas-digitais.md) | 48 |
-| 103 | [Histórias da Automação Comercial](colecoes/15-os-negocios/historias-da-automacao-comercial.md) | 18 |
-| 104 | [Histórias do Comércio Eletrônico](colecoes/15-os-negocios/historias-do-comercio-eletronico.md) | 28 |
+| Saga | Nome | Volumes | Na capa |
+| --- | --- | --- | --- |
+| 99 | [Histórias dos Programas de Escritório](colecoes/15-os-negocios/historias-dos-programas-de-escritorio.md) | 39 | 1 |
+| 100 | [Histórias dos Sistemas de Gestão](colecoes/15-os-negocios/historias-dos-sistemas-de-gestao.md) | 28 | 2 |
+| 101 | [Histórias da Computação nas Finanças](colecoes/15-os-negocios/historias-da-computacao-nas-financas.md) | 48 | 3 |
+| 102 | [Histórias das Moedas Digitais](colecoes/15-os-negocios/historias-das-moedas-digitais.md) | 48 | 4 |
+| 103 | [Histórias da Automação Comercial](colecoes/15-os-negocios/historias-da-automacao-comercial.md) | 18 | 5 |
+| 104 | [Histórias do Comércio Eletrônico](colecoes/15-os-negocios/historias-do-comercio-eletronico.md) | 28 | 6 |
 
 </details>
 
@@ -272,14 +274,14 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 
 [README da coleção](colecoes/16-a-industria-o-governo-e-a-saude/README.md)
 
-| Saga | Nome | Volumes |
-| --- | --- | --- |
-| 105 | [Histórias da Automação Industrial](colecoes/16-a-industria-o-governo-e-a-saude/historias-da-automacao-industrial.md) | 23 |
-| 106 | [Histórias da Computação nos Transportes](colecoes/16-a-industria-o-governo-e-a-saude/historias-da-computacao-nos-transportes.md) | 28 |
-| 107 | [Histórias da Computação no Espaço](colecoes/16-a-industria-o-governo-e-a-saude/historias-da-computacao-no-espaco.md) | 17 |
-| 108 | [Histórias da Computação Militar](colecoes/16-a-industria-o-governo-e-a-saude/historias-da-computacao-militar.md) | 20 |
-| 109 | [Histórias da Computação no Governo](colecoes/16-a-industria-o-governo-e-a-saude/historias-da-computacao-no-governo.md) | 30 |
-| 110 | [Histórias da Computação na Saúde](colecoes/16-a-industria-o-governo-e-a-saude/historias-da-computacao-na-saude.md) | 30 |
+| Saga | Nome | Volumes | Na capa |
+| --- | --- | --- | --- |
+| 105 | [Histórias da Automação Industrial](colecoes/16-a-industria-o-governo-e-a-saude/historias-da-automacao-industrial.md) | 23 | 1 |
+| 106 | [Histórias da Computação nos Transportes](colecoes/16-a-industria-o-governo-e-a-saude/historias-da-computacao-nos-transportes.md) | 28 | 2 |
+| 107 | [Histórias da Computação no Espaço](colecoes/16-a-industria-o-governo-e-a-saude/historias-da-computacao-no-espaco.md) | 17 | 3 |
+| 108 | [Histórias da Computação Militar](colecoes/16-a-industria-o-governo-e-a-saude/historias-da-computacao-militar.md) | 20 | 4 |
+| 109 | [Histórias da Computação no Governo](colecoes/16-a-industria-o-governo-e-a-saude/historias-da-computacao-no-governo.md) | 30 | 5 |
+| 110 | [Histórias da Computação na Saúde](colecoes/16-a-industria-o-governo-e-a-saude/historias-da-computacao-na-saude.md) | 30 | 6 |
 
 </details>
 
@@ -288,13 +290,13 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 
 [README da coleção](colecoes/17-a-ciencia-e-o-ensino/README.md)
 
-| Saga | Nome | Volumes |
-| --- | --- | --- |
-| 111 | [Histórias do Software Científico](colecoes/17-a-ciencia-e-o-ensino/historias-do-software-cientifico.md) | 40 |
-| 112 | [Histórias da Computação na Ciência](colecoes/17-a-ciencia-e-o-ensino/historias-da-computacao-na-ciencia.md) | 37 |
-| 113 | [Histórias da Bioinformática](colecoes/17-a-ciencia-e-o-ensino/historias-da-bioinformatica.md) | 38 |
-| 114 | [Histórias do Computador na Educação](colecoes/17-a-ciencia-e-o-ensino/historias-do-computador-na-educacao.md) | 34 |
-| 115 | [Histórias do Ensino da Computação](colecoes/17-a-ciencia-e-o-ensino/historias-do-ensino-da-computacao.md) | 34 |
+| Saga | Nome | Volumes | Na capa |
+| --- | --- | --- | --- |
+| 111 | [Histórias do Software Científico](colecoes/17-a-ciencia-e-o-ensino/historias-do-software-cientifico.md) | 40 | 1 |
+| 112 | [Histórias da Computação na Ciência](colecoes/17-a-ciencia-e-o-ensino/historias-da-computacao-na-ciencia.md) | 37 | 2 |
+| 113 | [Histórias da Bioinformática](colecoes/17-a-ciencia-e-o-ensino/historias-da-bioinformatica.md) | 38 | 3 |
+| 114 | [Histórias do Computador na Educação](colecoes/17-a-ciencia-e-o-ensino/historias-do-computador-na-educacao.md) | 34 | 4 |
+| 115 | [Histórias do Ensino da Computação](colecoes/17-a-ciencia-e-o-ensino/historias-do-ensino-da-computacao.md) | 34 | 5 |
 
 </details>
 
@@ -303,11 +305,11 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 
 [README da coleção](colecoes/18-o-dia-a-dia/README.md)
 
-| Saga | Nome | Volumes |
-| --- | --- | --- |
-| 116 | [Histórias dos Dispositivos Móveis](colecoes/18-o-dia-a-dia/historias-dos-dispositivos-moveis.md) | 53 |
-| 117 | [Histórias dos Aparelhos Digitais de Casa](colecoes/18-o-dia-a-dia/historias-dos-aparelhos-digitais-de-casa.md) | 37 |
-| 118 | [Histórias dos Mapas Digitais](colecoes/18-o-dia-a-dia/historias-dos-mapas-digitais.md) | 32 |
+| Saga | Nome | Volumes | Na capa |
+| --- | --- | --- | --- |
+| 116 | [Histórias dos Dispositivos Móveis](colecoes/18-o-dia-a-dia/historias-dos-dispositivos-moveis.md) | 53 | 1 |
+| 117 | [Histórias dos Aparelhos Digitais de Casa](colecoes/18-o-dia-a-dia/historias-dos-aparelhos-digitais-de-casa.md) | 37 | 2 |
+| 118 | [Histórias dos Mapas Digitais](colecoes/18-o-dia-a-dia/historias-dos-mapas-digitais.md) | 32 | 3 |
 
 </details>
 
@@ -316,17 +318,17 @@ Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `c
 
 [README da coleção](colecoes/19-a-sociedade-e-os-lugares/README.md)
 
-| Saga | Nome | Volumes |
-| --- | --- | --- |
-| 119 | [Histórias do Software Livre](colecoes/19-a-sociedade-e-os-lugares/historias-do-software-livre.md) | 54 |
-| 120 | [Histórias do Direito da Computação](colecoes/19-a-sociedade-e-os-lugares/historias-do-direito-da-computacao.md) | 40 |
-| 121 | [Histórias das Falhas de Software](colecoes/19-a-sociedade-e-os-lugares/historias-das-falhas-de-software.md) | 31 |
-| 122 | [Histórias da Imprensa de Computação](colecoes/19-a-sociedade-e-os-lugares/historias-da-imprensa-de-computacao.md) | 28 |
-| 123 | [Histórias da Computação pelo Mundo](colecoes/19-a-sociedade-e-os-lugares/historias-da-computacao-pelo-mundo.md) | 33 |
-| 124 | [Histórias das Empresas de Computação](colecoes/19-a-sociedade-e-os-lugares/historias-das-empresas-de-computacao.md) | 101 |
-| 125 | [Histórias dos Laboratórios de Computação](colecoes/19-a-sociedade-e-os-lugares/historias-dos-laboratorios-de-computacao.md) | 56 |
-| 126 | [Histórias das Pessoas da Computação](colecoes/19-a-sociedade-e-os-lugares/historias-das-pessoas-da-computacao.md) | 164 |
-| 127 | [Histórias da Computação no Brasil](colecoes/19-a-sociedade-e-os-lugares/historias-da-computacao-no-brasil.md) | 57 |
+| Saga | Nome | Volumes | Na capa |
+| --- | --- | --- | --- |
+| 119 | [Histórias do Software Livre](colecoes/19-a-sociedade-e-os-lugares/historias-do-software-livre.md) | 54 | 1 |
+| 120 | [Histórias do Direito da Computação](colecoes/19-a-sociedade-e-os-lugares/historias-do-direito-da-computacao.md) | 40 | 2 |
+| 121 | [Histórias das Falhas de Software](colecoes/19-a-sociedade-e-os-lugares/historias-das-falhas-de-software.md) | 31 | 3 |
+| 122 | [Histórias da Imprensa de Computação](colecoes/19-a-sociedade-e-os-lugares/historias-da-imprensa-de-computacao.md) | 28 | 4 |
+| 123 | [Histórias da Computação pelo Mundo](colecoes/19-a-sociedade-e-os-lugares/historias-da-computacao-pelo-mundo.md) | 33 | 5 |
+| 124 | [Histórias das Empresas de Computação](colecoes/19-a-sociedade-e-os-lugares/historias-das-empresas-de-computacao.md) | 101 | 6 |
+| 125 | [Histórias dos Laboratórios de Computação](colecoes/19-a-sociedade-e-os-lugares/historias-dos-laboratorios-de-computacao.md) | 56 | 7 |
+| 126 | [Histórias das Pessoas da Computação](colecoes/19-a-sociedade-e-os-lugares/historias-das-pessoas-da-computacao.md) | 164 | 8 |
+| 127 | [Histórias da Computação no Brasil](colecoes/19-a-sociedade-e-os-lugares/historias-da-computacao-no-brasil.md) | 57 | 9 |
 
 </details>
 
@@ -406,52 +408,80 @@ Nenhum por enquanto.
 
 ## Capa
 
-A capa de todo volume segue o mesmo desenho, com aparência de livro antigo, que o Daniel escolheu em 30/12/2026 (#425). O C# e o .NET também passam para ele, cada um por uma tarefa do seu repositório.
+A capa de todo volume segue o mesmo desenho, que o Daniel escolheu em 30/12/2026 (#431): fundo na cor da coleção, título grande, um desenho do assunto e o selo com o número do volume. O C# e o .NET também passam para ele, cada um por uma tarefa do seu repositório.
 
 | Parte | Como é |
 | --- | --- |
-| Coleção | No alto, centrada: a palavra "COLEÇÃO", dois-pontos e o nome da coleção, como em "COLEÇÃO: A ORIGEM" |
-| Cor do alto | A da coleção, igual em todos os livros dela |
-| Título e subtítulo | Abaixo da coleção, iguais aos da especificação aprovada, que os dados da KDP repetem depois |
-| Gravura | No meio, de ponta a ponta, própria de cada livro e ligada ao assunto dele |
-| Saga | Embaixo, sobre o papel envelhecido, acima do nome do autor: a palavra "SAGA", dois-pontos e o nome da saga |
-| Número do volume | Fica de fora até o Daniel confirmar o número daquele livro; depois, à direita do nome do autor |
+| Fundo | A cor da coleção, igual em todos os livros dela e em todas as peças |
+| Coleção | No alto: "COLEÇÃO", o número, dois-pontos e o nome, como em "COLEÇÃO 1: A ORIGEM"; o nome longo vai em duas linhas |
+| Título e subtítulo | Iguais aos da especificação aprovada, que os dados da KDP repetem depois. O subtítulo é próprio de cada livro e diz de onde a história parte e aonde chega, na forma "Do... ao..." |
+| Desenho | No centro, próprio de cada livro e ligado ao assunto dele |
+| Selo | À direita, acima do desenho, com "VOL." e o número do volume. Fica de fora até o Daniel confirmar o número daquele livro |
+| Saga | Embaixo, acima do nome do autor: "SAGA", o número da coluna "Na capa", dois-pontos e o nome da saga |
 
-**A cor de cada coleção,** aprovada pelo Daniel em 30/12/2026, vai no `FUNDO` do `dados.env`. Cor de coleção nova tem contraste de pelo menos 4,5 para 1 com o texto claro da capa, `#f1e3bd`:
+**As sete peças,** que o `gerar-capa.sh` grava na pasta do volume:
+
+| Peça | Arquivo | Para que serve |
+| --- | --- | --- |
+| Capa digital | `capa.jpg` | Vai ao painel da KDP e abre o PDF |
+| Contracapa digital | `contracapa.jpg` | Última página do EPUB e do PDF |
+| Frente impressa | `impressa-frente.jpg` | Mostrar como fica a frente, já cortada |
+| Lombada | `impressa-lombada.jpg` | Mostrar como fica a lombada |
+| Contracapa impressa | `impressa-contracapa.jpg` | Mostrar como fica o verso, com o lugar do código de barras |
+| Capa aberta | `impressa-aberta.pdf` | O arquivo que vai à KDP para o livro impresso: verso, lombada e frente numa folha só, com a sangria |
+| Capa aberta com as linhas | `impressa-aberta-linhas.jpg` | Só para conferir: as dobras em azul, o corte em vermelho e o nome do código de barras. Nunca vai à KDP |
+
+**A cor de cada coleção,** aprovada pelo Daniel em 30/12/2026, vai no `FUNDO` do `dados.env`. Cor de coleção nova tem contraste de pelo menos 4,5 para 1 com o texto claro da capa, `#f1e3bd`, e entra também na imagem, `paleta-das-colecoes.svg`:
+
+![Paleta das 19 coleções: um quadro para cada uma, na cor dela, com o número, o nome e o código da cor, os mesmos da tabela abaixo](paleta-das-colecoes.svg)
 
 | Coleção | Nome | Cor |
 | --- | --- | --- |
 | 1 | A origem | `#17120b` |
-| 2 | A teoria e os algoritmos | `#15294b` |
-| 3 | A máquina | `#7a3413` |
+| 2 | A teoria e os algoritmos | `#546a4c` |
+| 3 | A máquina | `#7e5a48` |
 | 4 | O sistema e as linguagens | `#43256b` |
-| 5 | As ferramentas de quem programa | `#4b4a14` |
-| 6 | O projeto de software | `#0f4a52` |
-| 7 | Os dados e os formatos | `#3d4a57` |
-| 8 | As redes e a internet | `#1f4f8a` |
-| 9 | Os frameworks | `#4a1220` |
-| 10 | A nuvem e a operação | `#3f6480` |
-| 11 | A segurança | `#8a1f1f` |
-| 12 | A inteligência artificial e os robôs | `#0b5f4c` |
-| 13 | A pessoa e o computador | `#8c4a3c` |
-| 14 | A imagem, o som e os jogos | `#7a1f5c` |
-| 15 | Os negócios | `#123a22` |
-| 16 | A indústria, o governo e a saúde | `#3a3a3a` |
-| 17 | A ciência e o ensino | `#2c2f86` |
-| 18 | O dia a dia | `#7a5a10` |
-| 19 | A sociedade e os lugares | `#4d3220` |
+| 5 | As ferramentas de quem programa | `#485418` |
+| 6 | O projeto de software | `#003030` |
+| 7 | Os dados e os formatos | `#343438` |
+| 8 | As redes e a internet | `#3c609c` |
+| 9 | Os frameworks | `#540c18` |
+| 10 | A nuvem e a operação | `#006c78` |
+| 11 | A segurança | `#a82418` |
+| 12 | A inteligência artificial e os robôs | `#0c6c54` |
+| 13 | A pessoa e o computador | `#9e4c00` |
+| 14 | A imagem, o som e os jogos | `#6c1c4c` |
+| 15 | Os negócios | `#182400` |
+| 16 | A indústria, o governo e a saúde | `#666666` |
+| 17 | A ciência e o ensino | `#002448` |
+| 18 | O dia a dia | `#786024` |
+| 19 | A sociedade e os lugares | `#3c2400` |
 
-**A gravura:** quem gera a imagem é o Daniel, no notebook dele do Colab, no destino "Livre", com largura 1136 e altura 784. A sessão do livro escreve a cena, com objetos do assunto dele, e entrega o pedido inteiro, pronto para colar. Só a cena muda de um livro para outro:
+**O desenho:** quem desenha é a sessão do livro, e o Daniel aprova antes de a capa valer (decisão dele em 30/12/2026). Ele vai no `desenho.svg` da pasta do volume, só com os elementos, sem a marca `<svg>`, numa área de 1000 de largura por 800 de altura, que o modelo põe no lugar em todas as peças. Para o traço ser o mesmo em todos os livros:
 
-```text
-Ilustração retrô para capa de livro, gravura antiga com cores de impressão vintage, tons sépia, âmbar e verde escuro, papel envelhecido com textura. (cena) A cena ocupa a imagem inteira, de borda a borda, sem moldura nem margem. Todas as superfícies são lisas, sem letras nem números.
-```
+- formas simples e poucas, que se reconhecem na miniatura da loja, sem sombra, degradê nem textura;
+- contorno de 14 de espessura, de 6 a 10 no detalhe e até 48 na peça principal, com as pontas arredondadas, que o modelo já dá;
+- a cor clara `#f1e3bd` no que é principal, `#cdb37c` no que é secundário e `#2a2013` no que fica por cima das duas; nenhuma outra;
+- objeto da época e do jeito que o livro conta. Letra só quando ela é o próprio assunto, como o nome de um produto escrito no aparelho.
 
-O Daniel escolhe a imagem e devolve o arquivo com o nome que o notebook deu, porque ele traz a semente. Antes de usá-la, a sessão a abre e confere se não há letra, número ou sinal inventado, se os objetos são da época e do jeito que o livro conta e se nada importante fica cortado. Com um desses problemas, ela ajusta a cena e pede outra imagem.
+A sessão mostra ao Daniel a capa inteira, também em miniatura, e não só o desenho.
 
-**Guardar o pedido:** a imagem fica em `codigos-fontes/capa/volume-N/`, em que N é o número do volume na lista, mesmo sem confirmação, como `gravura.png` ou `gravura.jpg`, e ao lado dela o `gravura.md`, copiado do `modelo-da-gravura.md` e preenchido com o pedido inteiro, a semente, o tamanho, a ferramenta e o gerador de imagens, com a versão, que está no começo do notebook. Dado que se perdeu é escrito como perdido, e nunca inventado. Trocou a imagem, troca o `gravura.md` no mesmo commit. Sem ele, com ele vazio ou com campo por preencher, a capa não é gerada.
+**Gerar:** copiar para a pasta `codigos-fontes/capa/` do livro, de `codigos-fontes/testes-de-livro/`, o `gerar-capa.sh`, o `modelo-da-capa.svg`, com o nome `modelo.svg`, o `modelo-da-contracapa.svg` e o `modelo-da-capa-aberta.svg`, estes dois com o mesmo nome; e, para `codigos-fontes/capa/fontes/`, a fonte e a licença que estão na mesma pasta do livro do C#: `SourceSerif4.ttf` e `OFL-SourceSerif4.txt`. A pasta do volume é `codigos-fontes/capa/volume-N/`, em que N é o número do volume na lista, mesmo sem confirmação. Com o `desenho.svg` e o `dados.env` nela, rodar `sh codigos-fontes/capa/gerar-capa.sh volume-N`, que só funciona no macOS. O `dados.env` traz uma linha para cada dado, como `FUNDO="#17120b"`:
 
-**Gerar:** copiar para a pasta `codigos-fontes/capa/` do livro o `gerar-capa.sh` e o `modelo-da-capa.svg`, que ficam em `codigos-fontes/testes-de-livro/`, este com o nome `modelo.svg`, e, para `codigos-fontes/capa/fontes/`, a fonte e a licença que estão na mesma pasta do livro do C#: `SourceSerif4.ttf` e `OFL-SourceSerif4.txt`. Preenchido o `dados.env`, rodar `sh codigos-fontes/capa/gerar-capa.sh volume-N`, que grava o `capa.jpg` na pasta do volume e só funciona no macOS. O `dados.env` do volume define só o que o modelo usa, uma linha para cada dado, como `FUNDO="#17120b"`: `LINHA_TOPO` é o nome da coleção e `SAGA`, o da saga, os dois em maiúsculas e só o nome, porque o modelo já traz as palavras "COLEÇÃO:" e "SAGA:"; `TITULO_1` e `TITULO_2` são as duas linhas do título, e `APOIO` e `APOIO_2`, as do subtítulo; `AUTOR` e `FUNDO` completam a lista, com os tamanhos de letra abaixo. Todo livro tem título e subtítulo, e o script recusa a capa sem um dos dois. A linha que sobra leva um espaço (`" "`): a segunda do subtítulo curto, a primeira do título de uma linha e o `VOLUME`, até o número ser confirmado.
+| Dado | O que é |
+| --- | --- |
+| `COLECAO_NUMERO` e `LINHA_TOPO` | O número e o nome da coleção, este em maiúsculas |
+| `SAGA_NUMERO` e `SAGA` | O número da coluna "Na capa" e o nome da saga, este em maiúsculas |
+| `VOLUME` | Só o número do volume, ou um espaço até ele ser confirmado |
+| `TITULO_1` e `TITULO_2` | As duas linhas do título; o de uma linha vai em `TITULO_2` |
+| `APOIO` e `APOIO_2` | As duas linhas do subtítulo, com até 33 letras cada uma |
+| `AUTOR` e `FUNDO` | O nome do autor em maiúsculas e a cor da coleção |
+| `CONTRA_TITULO_1` e `CONTRA_TITULO_2` | A chamada da contracapa, com até 29 letras em cada linha |
+| `CONTRA_TEXTO_1` e `CONTRA_TEXTO_2` | Os dois parágrafos da contracapa, cada um numa linha só: o script quebra as linhas e recusa mais de 10 ao todo |
+| `PAGINAS` | O número de páginas do livro impresso, ou um espaço até ele ser conhecido |
+| `TAMANHO_TITULO` e `TAMANHO_SAGA` | O tamanho das letras, pela tabela abaixo |
+
+O dado que sobra leva um espaço (`" "`), como a segunda linha do subtítulo curto. Todo livro tem título e subtítulo, e o script recusa a capa sem um dos dois. O texto da contracapa só afirma o que está no livro.
 
 | Letras na linha mais longa, contando os espaços | Tamanho |
 | --- | --- |
@@ -464,9 +494,11 @@ O Daniel escolhe a imagem e devolve o arquivo com o nome que o notebook deu, por
 | Saga: de 41 a 48 | `TAMANHO_SAGA="34"` |
 | Saga: de 49 a 56 | `TAMANHO_SAGA="28"` |
 
-Linha de subtítulo com mais de 33 letras é dividida em duas. Título de uma linha só vai em `TITULO_2`, com o espaço em `TITULO_1`, para ficar perto do subtítulo. A largura muda de letra para letra, e a tabela é o ponto de partida: abrir a imagem gerada, também em miniatura, e, se um texto chegar a menos de 100 pixels da borda, usar o tamanho seguinte da tabela; se o título deixar mais de 300 pixels livres de cada lado, tentar o anterior. Conferir também que o número do volume não encosta no nome do autor.
+A largura muda de letra para letra, e a tabela é o ponto de partida: abrir a imagem gerada, também em miniatura, e, se um texto chegar a menos de 100 pixels da borda, usar o tamanho seguinte da tabela; se o título deixar mais de 300 pixels livres de cada lado, tentar o anterior. Conferir também que o selo não encosta no subtítulo nem no desenho.
 
-**No PDF:** o `_quarto.yml` do modelo de livro já abre o PDF com a capa em página inteira, antes da folha de rosto. Em cada livro, trocar nele o caminho `capa/volume-N/capa.jpg` e a cor `fundocapa`, que é a da coleção, escrita sem o `#`: a página A5 é mais larga que a capa, e essa cor cobre as sobras dos lados. Sem o arquivo da capa, o PDF sai sem ela, e um caminho errado não dá aviso: abrir o PDF e conferir a capa. O EPUB que vai à KDP continua sem a capa dentro. O outro, com a capa e só para ler, sai de dentro de `codigos-fontes/` do livro, com `sh <clone-do-central>/codigos-fontes/testes-de-livro/gerar-epub-com-capa.sh capa/volume-N/capa.jpg _book`.
+**No livro impresso:** as peças são em A5 (14,8 por 21 cm), em papel creme (decisão do Daniel em 30/12/2026), e só saem com o `PAGINAS` preenchido. A largura da lombada sai dele: mudou o número de páginas, gerar de novo. O título e o autor só entram na lombada quando cabem com a folga e o tamanho de letra que a KDP pede, o que acontece a partir de 94 páginas; o selo da lombada, a partir de 190. O retângulo branco do verso fica vazio, porque é a KDP que põe o código de barras nele. As medidas são as da ajuda da KDP em 30/12/2026: conferi-las antes de enviar.
+
+**No PDF e no EPUB:** o `_quarto.yml` do modelo de livro já abre o PDF com a capa em página inteira, antes da folha de rosto, e termina o PDF e o EPUB com a contracapa. Em cada livro, trocar nele os caminhos `capa/volume-N/capa.jpg` e `capa/volume-N/contracapa.jpg`, este em dois lugares, e a cor `fundocapa`, que é a da coleção, escrita sem o `#`: a página A5 é mais larga que a capa, e essa cor cobre as sobras dos lados. Sem o arquivo, o livro sai sem a capa ou sem a contracapa, e um caminho errado não dá aviso: abrir os dois e conferir a primeira e a última página. O EPUB que vai à KDP continua sem a capa dentro, mas com a contracapa. O outro, com a capa e só para ler, sai de dentro de `codigos-fontes/` do livro, com `sh <clone-do-central>/codigos-fontes/testes-de-livro/gerar-epub-com-capa.sh capa/volume-N/capa.jpg _book`.
 
 ## Termos
 

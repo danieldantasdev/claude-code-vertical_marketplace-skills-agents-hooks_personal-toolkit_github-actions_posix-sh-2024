@@ -97,10 +97,10 @@ A spec de um volume é o arquivo `documentacoes/especificacoes/especificacao-do-
 
    Se a tarefa de configuração inicial já entregou essas páginas, esta não é criada. A lista mostrada ao usuário diz qual dos dois casos é.
 3. **A tarefa da capa,** `feature: cria a capa do livro`, na primeira milestone do sumário, com `execução: com humano`, ligada à issue-mãe. O "O que fazer" traz:
-   - escolher com o autor a arte e gerar a capa com o título e o subtítulo da especificação, em volume de saga como na seção "Capa" do `documentacoes/livros/README.md` do repositório central, que traz a cor da coleção e como pedir a gravura, e, em livro fora das sagas, com o desenho e as cores que o autor aprovar;
+   - escolher com o autor a arte e gerar a capa com o título e o subtítulo da especificação, em volume de saga como na seção "Capa" do `documentacoes/livros/README.md` do repositório central, que traz a cor da coleção, como é o desenho e as peças que saem, e, em livro fora das sagas, com o desenho e as cores que o autor aprovar;
    - guardar junto da capa o pedido que gerou a imagem, se ela veio de um gerador de imagens;
-   - trocar no `codigos-fontes/_quarto.yml` o caminho e a cor da capa do PDF e descomentar a entrada `capa-do-epub` no `livro.yml` e no `publicar.yml`, com o caminho dela;
-   - abrir com o autor a capa em miniatura, o PDF e o EPUB com a capa dentro.
+   - trocar no `codigos-fontes/_quarto.yml` os caminhos da capa e da contracapa e a cor da capa do PDF e descomentar a entrada `capa-do-epub` no `livro.yml` e no `publicar.yml`, com o caminho dela;
+   - abrir com o autor a capa em miniatura, o PDF, o EPUB que vai à KDP e o EPUB com a capa dentro, conferindo em cada um a primeira e a última página.
 
    Se a tarefa de configuração inicial já entregou a capa, esta não é criada. A lista mostrada ao usuário diz qual dos dois casos é.
 4. **Uma tarefa por capítulo,** na ordem de leitura, na milestone do `documentacoes/sumario.md` que o entrega, todas com `execução: com humano`, ligadas à issue-mãe. O corpo de cada uma traz:

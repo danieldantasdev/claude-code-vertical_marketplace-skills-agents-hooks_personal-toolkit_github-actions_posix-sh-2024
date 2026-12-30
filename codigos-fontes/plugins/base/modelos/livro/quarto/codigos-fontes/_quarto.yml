@@ -20,6 +20,8 @@ book:
 
 bibliography: referencias.bib
 
+contracapa: capa/volume-N/contracapa.jpg
+
 format:
   epub:
     css: templates/epub.css
@@ -33,6 +35,7 @@ format:
       - text: |
           \usepackage{tikz}
           \newcommand{\arquivocapa}{capa/volume-N/capa.jpg}
+          \newcommand{\arquivocontracapa}{capa/volume-N/contracapa.jpg}
           \definecolor{fundocapa}{HTML}{FFFFFF}
           \AtBeginDocument{\IfFileExists{\arquivocapa}{%
             \thispagestyle{empty}%
@@ -43,3 +46,11 @@ format:
             \clearpage
             \nopagecolor
             \setcounter{page}{1}}{}}
+          \AtEndDocument{\IfFileExists{\arquivocontracapa}{%
+            \clearpage
+            \thispagestyle{empty}%
+            \pagecolor{fundocapa}%
+            \begin{tikzpicture}[remember picture,overlay]
+            \node[inner sep=0pt] at (current page.center) {\includegraphics[height=\paperheight]{\arquivocontracapa}};
+            \end{tikzpicture}%
+            \clearpage}{}}

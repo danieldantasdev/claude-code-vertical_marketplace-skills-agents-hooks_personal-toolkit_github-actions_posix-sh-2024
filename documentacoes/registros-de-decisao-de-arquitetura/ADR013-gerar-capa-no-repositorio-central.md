@@ -22,6 +22,8 @@ Desde 28/12/2026 (#336), o desenho da capa dos volumes novos também tem a fonte
 
 Desde 30/12/2026 (#425), o desenho é outro: a cor da coleção no alto, uma gravura no meio e o papel envelhecido embaixo. O `gerar-capa.sh` passa a aceitar uma imagem como arte e só exige os dados, a arte e as fontes que o `modelo.svg` do livro usa; por isso o mesmo script ainda gera as capas com código. O tamanho da letra do título e da saga fica no `dados.env`, e o livro não precisa mais mudar o modelo por causa dele. A gravura vem de um gerador de imagens, e o pedido, a semente e o gerador usados ficam versionados ao lado dela, no `gravura.md`, para a imagem poder ser refeita; o script não gera a capa sem esse registro.
 
+Ainda em 30/12/2026 (#431), a gravura deu lugar a um desenho simples, em linhas claras, sobre o fundo na cor da coleção, com o número do volume num selo. A imagem gerada variava de um livro para outro e pedia um registro à parte; o desenho é SVG, fica versionado e a sessão do livro o faz no mesmo traço em todos. O `gerar-capa.sh` deixa de aceitar imagem e passa a tirar dos mesmos dados sete peças: a capa e a contracapa digitais e as do livro impresso, em A5 e papel creme, com a lombada calculada pelo número de páginas. A contracapa entra no EPUB pelo `ajustar-epub.sh`, que já mexe nele depois do Quarto, e no PDF pelo `_quarto.yml`, como a capa. O livro que guarda só o `modelo.svg` antigo, com o código, continua gerando a mesma capa.
+
 ## Consequências
 
 - O script tem uma versão só, validada e testada; o livro do C# ganha a leitura segura do `dados.env` e o teste sem escrevê-los.

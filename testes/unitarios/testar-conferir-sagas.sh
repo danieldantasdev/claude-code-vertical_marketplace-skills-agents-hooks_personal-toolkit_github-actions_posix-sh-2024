@@ -25,8 +25,8 @@ montar() { # lista certa; cada caso estraga uma coisa
   printf '%s\n' '# Coleção 1 · A origem' '' '| Saga | Nome | Volumes | Anos a conferir |' '| --- | --- | --- | --- |' '| 1 | [Ideias](ideias.md) | 3 | 0 |' >"$livros/$um/README.md"
   printf '%s\n' '# Coleção 4 · As línguas' '' '| Saga | Nome | Volumes | Anos a conferir |' '| --- | --- | --- | --- |' '| 2 | [Línguas](linguas.md) | 2 | 1 |' >"$livros/$quatro/README.md"
   printf '%s\n' '# Livros' '' '- **Volumes abertos ao mesmo tempo:** no máximo 2, somando.' '' '## Coleções' '' \
-    '<details>' '<summary><strong>Coleção 1 · A origem</strong> (1 saga, 3 volumes)</summary>' '' "[README da coleção]($um/README.md)" '' '| Saga | Nome | Volumes |' '| --- | --- | --- |' "| 1 | [Ideias]($um/ideias.md) | 3 |" '' '</details>' '' \
-    '<details>' '<summary><strong>Coleção 4 · As línguas</strong> (1 saga, 2 volumes)</summary>' '' "[README da coleção]($quatro/README.md)" '' '| Saga | Nome | Volumes |' '| --- | --- | --- |' "| 2 | [Línguas]($quatro/linguas.md) | 2 |" '' '</details>' '' '## Fronteiras' '' '| Assunto | Um | Outro |' '| --- | --- | --- |' \
+    '<details>' '<summary><strong>Coleção 1 · A origem</strong> (1 saga, 3 volumes)</summary>' '' "[README da coleção]($um/README.md)" '' '| Saga | Nome | Volumes | Na capa |' '| --- | --- | --- | --- |' "| 1 | [Ideias]($um/ideias.md) | 3 | 1 |" '' '</details>' '' \
+    '<details>' '<summary><strong>Coleção 4 · As línguas</strong> (1 saga, 2 volumes)</summary>' '' "[README da coleção]($quatro/README.md)" '' '| Saga | Nome | Volumes | Na capa |' '| --- | --- | --- | --- |' "| 2 | [Línguas]($quatro/linguas.md) | 2 | 1 |" '' '</details>' '' '## Fronteiras' '' '| Assunto | Um | Outro |' '| --- | --- | --- |' \
     '| Rede | Saga 1, vol. 2 (Redes) e vol. 3 (Nuvem): a ideia | Saga 2, vol. 2 (Go): a língua |' \
     '| Língua | Saga 2: cada uma cita a sua | Saga 1, vol. 1 (Lógica): a base |' '' '## Assuntos sem volume próprio' '' '| Assunto | Onde entra |' '| --- | --- |' \
     '| Fila | Saga 1, vol. 1 (Lógica): um capítulo |' '' '## Termos' '' '| Termo | Uso |' '| --- | --- |' '| Saga | livre |' >"$livros/README.md"
@@ -36,7 +36,7 @@ faltam() { trocar "$1/README.md" "s/| [0-9]* |\$/| $2 |/"; } # pasta da coleçã
 juntar() { # leva a saga 2 para a coleção 1, com os README certos
   mv "$livros/$quatro/linguas.md" "$livros/$um/"; rm -r "${livros:?}/$quatro"
   printf '%s\n' "| 2 | [Línguas](linguas.md) | 2 | $1 |" >>"$livros/$um/README.md"
-  sed -e '/^<summary>.*As línguas/,/^<\/details>/d' "$livros/README.md" | awk -v l="| 2 | [Línguas]($um/linguas.md) | 2 |" '/^<details>$/ && ++n == 2 { next } { print } /^\| 1 \| \[Ideias/ { print l }' >"$tmp/t"
+  sed -e '/^<summary>.*As línguas/,/^<\/details>/d' "$livros/README.md" | awk -v l="| 2 | [Línguas]($um/linguas.md) | 2 | 2 |" '/^<details>$/ && ++n == 2 { next } { print } /^\| 1 \| \[Ideias/ { print l }' >"$tmp/t"
   sed 's/(1 saga, 3 volumes)/(2 sagas, 5 volumes)/' "$tmp/t" >"$livros/README.md"
 }
 caso() { # status, trecho esperado na saída, descrição e quantas linhas a saída tem (1)
@@ -73,8 +73,11 @@ montar; trocar "$um/README.md" '/^| 1 /d'; caso 1 "o README da coleção 1 lista
 montar; printf '%s\n' '| 1 | [Ideias](ideias.md) | 3 | 0 |' >>"$livros/$um/README.md"; caso 1 "$um/README.md: a saga 1 aparece duas vezes" "saga repetida no README da coleção" 2
 montar; trocar README.md 's/^| 2 | \[Lí/| 9 | [Lí/'; caso 1 "a saga 9 aponta para $quatro/linguas.md, que não é dela" "saga com número que nenhum arquivo tem"
 montar; juntar 0; trocar "$um/linguas.md" 's/| a conferir |/| [x](https:\/\/a.b) |/'; caso 0 "" "duas sagas na mesma coleção"
-trocar README.md 's/^| 2 | .*/| 1 | [Ideias](colecoes\/01-a-origem\/ideias.md) | 3 |/'; caso 1 "README.md: a saga 1 aparece duas vezes" "saga repetida no lugar de outra no README geral"
+trocar README.md 's/^| 2 | .*/| 1 | [Ideias](colecoes\/01-a-origem\/ideias.md) | 3 | 2 |/'; caso 1 "README.md: a saga 1 aparece duas vezes" "saga repetida no lugar de outra no README geral"
 montar; juntar 0; trocar "$um/linguas.md" 's/| a conferir |/| [x](https:\/\/a.b) |/'; trocar "$um/README.md" 's/^| 2 | .*/| 1 | [Ideias](ideias.md) | 3 | 0 |/'; caso 1 "$um/README.md: a saga 1 aparece duas vezes" "saga repetida no lugar de outra no README da coleção"
+montar; juntar 0; trocar "$um/linguas.md" 's/| a conferir |/| [x](https:\/\/a.b) |/'; trocar README.md 's/| 2 | 2 |$/| 2 | 1 |/'; caso 1 'README: a saga 2 diz 1 na coluna "Na capa", e é a 2ª da coleção' "número na capa repetido"
+montar; trocar README.md 's/linguas.md) | 2 | 1 |/linguas.md) | 2 | 2 |/'; caso 1 'README: a saga 2 diz 2 na coluna "Na capa", e é a 1ª da coleção' "a numeração na capa recomeça em cada coleção"
+montar; trocar README.md 's/ideias.md) | 3 | 1 |/ideias.md) | 3 |/'; caso 1 'README: a saga 1 diz nada na coluna "Na capa", e é a 1ª da coleção' "saga sem o número na capa"
 montar; printf '# Solta\n' >"$livros/$um/solta.md"; caso 1 "$um/solta.md: sem a linha \"Saga\"" "arquivo que não é de saga na pasta da coleção"
 montar; : >"$livros/$um/solta.md"; caso 1 "$um/solta.md: sem a linha \"Saga\"" "arquivo vazio na pasta da coleção"
 montar; trocar "$um/ideias.md" '/^- \*\*Saga/d'; caso 1 "$um/ideias.md: sem a linha \"Saga\"" "arquivo de saga sem a linha Saga" 8
@@ -100,7 +103,7 @@ montar; trocar README.md 's/^## Assuntos sem volume próprio/## Outros assuntos/
 montar; trocar README.md '/^<summary>.*As línguas/d'; caso 1 "a saga 2 está fora do bloco de uma coleção" "saga sem coleção" 3
 montar; trocar README.md 's/Coleção 4 · As línguas/Coleção 7 · As línguas/'; caso 1 "a saga 2 está na coleção 7, e o arquivo, na pasta da coleção 4" "saga no bloco de outra coleção" 3
 montar; printf '%s\n' '<details>' '<summary><strong>Coleção 5 · Vazia</strong> (0 sagas, 0 volumes)</summary>' '</details>' >"$tmp/v"; sed "/^## Coleções/r $tmp/v" "$livros/README.md" >"$tmp/t"; cat "$tmp/t" >"$livros/README.md"; caso 1 "a coleção 5 não tem nenhuma saga" "coleção sem saga"
-montar; trocar README.md 's/Coleção 4 · As línguas/Coleção 1 · A origem/'; caso 1 "a coleção 1 aparece duas vezes" "coleção repetida" 6
+montar; trocar README.md 's/Coleção 4 · As línguas/Coleção 1 · A origem/'; caso 1 "a coleção 1 aparece duas vezes" "coleção repetida" 7
 for titulo in '<summary>Coleção 4 · As línguas (1 saga, 2 volumes)</summary>' '<summary><strong>Coleção 4 · </strong> (1 saga, 2 volumes)</summary>' '<summary><strong>Coleção 4 · As línguas</strong></summary>' '<summary><strong>Coleção 4 · As línguas</strong> (1 saga)</summary>' '<summary><strong>Coleção 4 · As línguas</strong> (1 saga, 2 volume)</summary>'; do
   montar; trocar README.md "s#^<summary>.*As línguas.*#$titulo#"; caso 1 "coleção fora do formato: $titulo" "linha da coleção escrita como: $titulo" 4
 done

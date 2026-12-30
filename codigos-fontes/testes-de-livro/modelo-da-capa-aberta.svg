@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-35 -35 3407 2340" width="3407" height="2340">
+<defs>
+<style>
+@font-face{font-family:"Source Serif 4";src:url(data:font/ttf;base64,@@FONTE_SERIF@@);font-weight:200 900}
+text{font-family:"Source Serif 4",serif;fill:#f1e3bd;text-anchor:middle}
+.colecao{font-size:48px;letter-spacing:5px}
+.titulo{font-size:@@TAMANHO_TITULO@@px;font-weight:800}
+.chamada{font-size:92px;font-weight:700}
+.saga{font-size:@@TAMANHO_SAGA@@px;font-weight:700;letter-spacing:7px}
+.autor{font-size:70px;font-weight:700;letter-spacing:8px}
+.volume{fill:#f6e3b4;font-weight:700}
+</style>
+<radialGradient id="luz"><stop offset="0" stop-color="#fff3d0" stop-opacity=".07"/><stop offset="1" stop-color="#fff3d0" stop-opacity="0"/></radialGradient>
+<g id="selo"><polygon points="128,0 135,24 120,44 119,68 98,82 88,105 64,111 47,129 22,126 0,137 -22,126 -47,129 -64,111 -88,105 -98,82 -119,69 -120,44 -135,24 -128,0 -135,-24 -120,-44 -119,-69 -98,-82 -88,-105 -64,-111 -47,-129 -22,-126 -0,-137 22,-126 47,-129 64,-111 88,-105 98,-82 119,-68 120,-44 135,-24" fill="#8e1b12" stroke="#4d0c07" stroke-width="10" stroke-linejoin="round"/><circle r="96" fill="none" stroke="#e8c87a" stroke-width="4"/></g>
+</defs>
+<title>@@TITULO_1@@ @@TITULO_2@@</title>
+<rect x="-100" y="-100" width="5000" height="2600" fill="@@FUNDO@@"/>
+<ellipse cx="800" cy="1135" rx="780" ry="1100" fill="url(#luz)"/>
+<text x="800" y="175" class="colecao">@@COLECAO@@</text>
+<line x1="560" y1="250" x2="1040" y2="250" stroke="#f1e3bd" stroke-width="3"/>
+<text x="800" y="470" class="chamada">@@CONTRA_TITULO_1@@</text>
+<text x="800" y="582" class="chamada">@@CONTRA_TITULO_2@@</text>
+<text x="800" y="750" style="font-size:54px">@@CONTRA_TEXTO@@</text>
+<text x="800" y="1770" class="saga">SAGA @@SAGA_NUMERO@@: @@SAGA@@</text>
+<g transform="translate(260 2036) scale(.73)" display="@@VER_SELO@@">
+<use href="#selo"/>
+<text y="-20" class="volume" style="font-size:38px;letter-spacing:6px">VOL.</text>
+<text y="62" class="volume" style="font-size:88px">@@VOLUME@@</text>
+</g>
+<rect x="982" y="1871" width="549" height="330" fill="#ffffff"/>
+<g transform="translate(@@X_LOMBADA@@ 0)">
+<g transform="translate(0 150) scale(@@ESCALA_SELO@@)" display="@@VER_SELO_LOMBADA@@">
+<use href="#selo"/>
+<text dy=".34em" class="volume" style="font-size:103px">@@VOLUME@@</text>
+</g>
+<g transform="rotate(90)" display="@@VER_LOMBADA@@">
+<text x="@@Y_LOMBADA@@" dy=".34em" style="font-size:@@TAMANHO_LOMBADA@@px;font-weight:700;text-anchor:start">@@TITULO_1@@ @@TITULO_2@@</text>
+<text x="2150" dy=".34em" style="font-size:@@TAMANHO_AUTOR@@px;font-weight:700;letter-spacing:5px;text-anchor:end">@@AUTOR@@</text>
+</g>
+</g>
+<g transform="translate(@@X_FRENTE@@ 0)">
+<ellipse cx="800" cy="1135" rx="780" ry="1100" fill="url(#luz)"/>
+<text x="800" y="175" class="colecao">@@COLECAO@@</text>
+<line x1="560" y1="250" x2="1040" y2="250" stroke="#f1e3bd" stroke-width="3"/>
+<text x="800" y="555" dy="-.35em" class="titulo">@@TITULO_1@@</text>
+<text x="800" y="555" dy=".7em" class="titulo">@@TITULO_2@@</text>
+<text x="800" y="890" style="font-size:58px">@@APOIO@@</text>
+<text x="800" y="965" style="font-size:58px">@@APOIO_2@@</text>
+<g transform="translate(320 1268) scale(.96)" stroke-linecap="round" stroke-linejoin="round">
+@@DESENHO@@
+</g>
+<g transform="translate(1372 1125)" display="@@VER_SELO@@">
+<use href="#selo"/>
+<text y="-20" class="volume" style="font-size:38px;letter-spacing:6px">VOL.</text>
+<text y="62" class="volume" style="font-size:88px">@@VOLUME@@</text>
+</g>
+<text x="800" y="2105" class="saga">SAGA @@SAGA_NUMERO@@: @@SAGA@@</text>
+<text x="800" y="2190" class="autor" style="font-size:58px">@@AUTOR@@</text>
+</g>
+<g display="@@VER_LINHAS@@" fill="none" stroke-width="4" stroke-dasharray="24 18">
+<text x="1256" y="2050" stroke="none" style="font-size:40px;fill:#8a8a8a">código de barras</text>
+<path stroke="#4fd0ff" d="M1600 -35V2305M@@X_FRENTE@@ -35V2305"/>
+<rect width="@@LARGURA_CORTADA@@" height="2269.6" stroke="#ff5a4f"/>
+</g>
+</svg>

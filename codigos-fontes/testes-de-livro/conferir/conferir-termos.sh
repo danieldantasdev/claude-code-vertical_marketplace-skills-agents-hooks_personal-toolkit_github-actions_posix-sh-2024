@@ -10,7 +10,7 @@
 # O termo estrangeiro em itálico (*termo*) é a forma permitida na primeira ocorrência, e por isso o texto entre asteriscos não é conferido.
 # Sem a pasta como argumento, lê os capítulos, os apêndices (menos o C, que cita de propósito os termos a evitar), o
 # prefácio (index.qmd) e os arquivos .md, .env e .svg de documentacoes/ (menos o glossário, que lista os termos) e de
-# codigos-fontes/capa/ (no .svg, a linha de mais de 2000 bytes, como a gravura embutida em base64, não é lida).
+# codigos-fontes/capa/ (no .svg, a linha de mais de 2000 bytes, como uma imagem embutida em base64, não é lida).
 # Arquivo que o git ignora não é lido. Com a pasta como argumento, lê só os .qmd dela. Não vê a forma errada que o glossário não lista.
 # Termo a evitar que também é palavra comum do português: se só um dos sentidos se evita, a condição vai entre parênteses
 # no glossário ("tema" (só para a cor)); se o termo não deve ser conferido, vai na lista de ignorados, um por linha e sem aspas.

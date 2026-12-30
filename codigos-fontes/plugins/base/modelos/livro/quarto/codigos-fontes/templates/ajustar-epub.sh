@@ -8,6 +8,9 @@
 # Agrupa no índice (nav.xhtml e toc.ncx) os capítulos por parte do _quarto.yml, que o Quarto só monta no PDF; a parte
 # aponta para o seu primeiro capítulo, e livro sem partes não muda. Para isso usa o quarto inspect e o jq, na pasta do
 # projeto (QUARTO_PROJECT_DIR, que o Quarto define; sem ela, a pasta atual).
+# Põe a contracapa na última página: a chave contracapa do _quarto.yml diz onde está a imagem, a partir da pasta do
+# projeto. A página fica fora do índice, e o texto alternativo é o texto da contracapa, lido do dados.env ao lado da
+# imagem. Sem a chave, ou enquanto a imagem não existe, o livro termina como o Quarto o gerou.
 # Só mexe em EPUB; sem EPUB, não faz nada.
 # Pode rodar mais de uma vez sobre o mesmo arquivo. Falha, com mensagem, se a estrutura do EPUB mudar.
 # O começo da leitura é o primeiro capítulo de capitulos/ na ordem do "quarto inspect", com qualquer identificador: o
@@ -105,6 +108,56 @@ agrupa() {
   ' "$1" >"$trabalho/indice.novo" && mv "$trabalho/indice.novo" "$1"
 }
 
+# Põe a imagem $2 na última página do EPUB aberto em $1.
+poe_contracapa() {
+  case $2 in
+    *.jpg | *.jpeg) tipo=image/jpeg ;;
+    *.png) tipo=image/png ;;
+    *) falha "a contracapa é .jpg ou .png: $2" ;;
+  esac
+  imagem="media/contracapa.${2##*.}"
+  mkdir -p "$1/EPUB/media"
+  cp "$2" "$1/EPUB/$imagem"
+  texto=""
+  if [ -f "$(dirname "$2")/dados.env" ]; then
+    texto=$(sed -n 's/^CONTRA_T[A-Z]*_[12]="\(.*\)"$/\1/p' "$(dirname "$2")/dados.env" | tr '\n' ' ' |
+      sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g; s/  */ /g; s/^ //; s/ $//')
+  fi
+  cat >"$1/EPUB/text/contracapa.xhtml" <<FIM
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR" xml:lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Contracapa</title>
+  <style>html, body, div { height: 100%; margin: 0; padding: 0; text-align: center; } img { max-width: 100%; max-height: 100%; }</style>
+</head>
+<body>
+  <div><img src="../$imagem" alt="Contracapa${texto:+: $texto}" /></div>
+</body>
+</html>
+FIM
+  awk -v imagem="$imagem" -v tipo="$tipo" '
+    /<\/manifest>/ {
+      print "    <item id=\"contracapa_xhtml\" href=\"text/contracapa.xhtml\" media-type=\"application/xhtml+xml\" />"
+      print "    <item id=\"contracapa_imagem\" href=\"" imagem "\" media-type=\"" tipo "\" />"
+    }
+    /<\/spine>/ { print "    <itemref idref=\"contracapa_xhtml\" />" }
+    { print }
+  ' "$1/EPUB/content.opf" >"$trabalho/opf.novo"
+  mv "$trabalho/opf.novo" "$1/EPUB/content.opf"
+  [ "$(grep -c 'contracapa_xhtml' "$1/EPUB/content.opf")" -eq 2 ] || falha "a contracapa não entrou no content.opf"
+}
+
+contracapa=""
+if grep -q '^contracapa:' "$projeto"/_quarto*.yml 2>/dev/null; then
+  for ferramenta in quarto jq; do
+    command -v "$ferramenta" >/dev/null 2>&1 || falha "a contracapa precisa do quarto e do jq"
+  done
+  quarto inspect "$projeto" >"$trabalho/config.json" || falha "o quarto inspect falhou em $projeto"
+  contracapa=$(jq -r '.config.contracapa // empty | strings' "$trabalho/config.json") || falha "a saída do quarto inspect não é o JSON esperado"
+fi
+
 for epub in "$pasta"/*.epub; do
   [ -f "$epub" ] || continue
   epub=$(cd "$(dirname "$epub")" && pwd)/$(basename "$epub")
@@ -198,9 +251,15 @@ for epub in "$pasta"/*.epub; do
   grep -q '<reference type="text"' "$opf" || falha "a referência text não entrou no guide"
   ! grep -q -E '<div [^>]* alt=' "$pacote"/EPUB/text/*.xhtml || falha "ainda há div com alt"
 
+  fim=""
+  if [ -n "$contracapa" ] && [ -f "$projeto/$contracapa" ] && [ ! -f "$pacote/EPUB/text/contracapa.xhtml" ]; then
+    poe_contracapa "$pacote" "$projeto/$contracapa"
+  fi
+  if [ -f "$pacote/EPUB/text/contracapa.xhtml" ]; then fim=" e contracapa no fim"; fi
+
   novo="$trabalho/novo.epub"
   rm -f "$novo"
   (cd "$pacote" && zip -q -X -0 "$novo" mimetype && zip -q -X -r -D -9 "$novo" . -x mimetype)
   mv "$novo" "$epub"
-  echo "ajustar-epub: $(basename "$epub") com início da leitura em $destino"
+  echo "ajustar-epub: $(basename "$epub") com início da leitura em $destino$fim"
 done
