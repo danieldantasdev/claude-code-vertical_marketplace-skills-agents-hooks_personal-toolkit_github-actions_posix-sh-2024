@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.45.1] · Provas da revisão e da regra visual - 2026-12-30
+
 ### Alterado
 
 - O `revisor-de-codigo` faz mudança tentada só numa cópia do repositório, entrando nela em cada chamada, e confere no fim que o repositório ficou como estava.
