@@ -4,6 +4,11 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- O `revisor-de-codigo` faz mudança de prova só numa cópia do repositório e confere no fim que o repositório ficou como estava.
+- O `PADROES.md` manda gerar e olhar, antes da revisão de código, o que uma regra diz como montar (capa, página, figura), em cada variação e no limite de cada faixa.
+
 ## [2.45.0] · Capa vintage das sagas - 2026-12-30
 
 ### Adicionado

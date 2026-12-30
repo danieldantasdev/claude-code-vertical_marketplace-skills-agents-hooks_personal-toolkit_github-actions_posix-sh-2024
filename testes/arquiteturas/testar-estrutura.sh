@@ -1696,5 +1696,14 @@ faltou=""
 }
 if [ -z "$faltou" ]; then ok "o PR cobra os termos novos e os textos parecidos, e a configuração inicial do livro mantém o título da milestone"; else falha "regra da retrospectiva da v2.43.0 ausente:$faltou"; fi
 
+# 81. O revisor-de-codigo faz a mudança de prova só numa cópia, e o PADROES.md manda provar a regra que diz como montar algo que se vê. A regra confere o texto, e não se o revisor ou o autor o seguiram
+faltou=""
+# shellcheck disable=SC2016 # crases do Markdown
+{
+  sed -n '/^Comece pelo commit revisado/,$p' "$base/agents/revisor-de-codigo.md" | grep -Fxq -- 'Não altere arquivos do repositório: só aponte. Mudança de prova (como estragar o código para ver se o teste cai) é feita só numa cópia: `copia=$(mktemp -d) && git clone -q . "$copia/repo" && cd "$copia/repo" || exit 1`. Sem conseguir entrar nela, pare a prova e diga isso no relatório. No fim, confira que `git status --porcelain --ignored` do repositório é o mesmo do começo; se mudou, liste o que foi, e não desfaça.' || faltou="$faltou (cópia no revisor-de-codigo)"
+  sed -n '/^## Testes$/,/^## /p' PADROES.md | grep -Fxq -- '- Regra ou instrução que diz como montar algo que se vê (capa, página, figura) é provada antes da revisão de código: gera-se e olha-se o resultado em cada variação que ela permite e no limite de cada faixa, e o PR diz em "Como testar" o que foi gerado e o que se viu. Ler o texto não mostra o defeito: na capa das sagas, o título longo saía cortado e o de uma linha encostava no subtítulo, e nenhuma capa gerada antes da revisão tinha esses casos (PR 428). Como conferir: antes do merge, quem mescla compara o que "Como testar" diz ter gerado com as variações e as faixas da regra.' || faltou="$faltou (regra visual no PADROES.md)"
+}
+if [ -z "$faltou" ]; then ok "o revisor prova numa cópia, e a regra visual é provada nos extremos"; else falha "prova em cópia e regra visual:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
