@@ -80,14 +80,14 @@ caso; printf '@book{sobrando,\n  title={X}\n}\n' >>"$tmp/caso/codigos-fontes/ref
 confere "$(roda regra-02-chaves.sh)" 1 "regra 2: entrada do .bib que ninguém cita reprova"
 confere "$(menciona sobrando)" 1 "regra 2: a mensagem cita a entrada"
 # As referências cruzadas do Quarto não são chaves do .bib: cada prefixo reservado, um por um
-for p in fig tbl lst eq sec thm lem cor prp cnj def exm exr sol rem alg nte tip wrn imp cau; do
+for p in fig tbl lst eq sec thm lem cor prp cnj def exm exr sol rem alg prf nte tip wrn imp cau Fig Def Thm; do
   caso; printf '\nVeja @%s-um e [-@%s-dois].\n' "$p" "$p" >>"$tmp/caso/codigos-fontes/capitulos/01-a.qmd"
   confere "$(roda regra-02-chaves.sh)" 0 "regra 2: a referência @$p- passa"
 done
 # A chave que só se parece com um prefixo continua reprovando: sem o hífen, ou com o prefixo no meio
-caso; printf '\nVeja [@definicao2020], [@exemplo-um] e [@redef-um].\n' >>"$tmp/caso/codigos-fontes/capitulos/01-a.qmd"
+caso; printf '\nVeja [@definicao2020], [@exemplo-um], [@redef-um] e [@DEF-um].\n' >>"$tmp/caso/codigos-fontes/capitulos/01-a.qmd"
 confere "$(roda regra-02-chaves.sh)" 1 "regra 2: chave parecida com prefixo reprova"
-confere "$(menciona 'definicao2020 exemplo-um redef-um')" 1 "regra 2: a mensagem cita as três chaves parecidas"
+confere "$(menciona 'DEF-um definicao2020 exemplo-um redef-um')" 1 "regra 2: a mensagem cita as quatro chaves parecidas"
 
 # 3. capítulos
 caso; rm "$tmp/caso/codigos-fontes/capitulos/01-a.qmd"

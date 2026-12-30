@@ -11,7 +11,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ### Corrigido
 
-- A regra 2 de arquitetura dos livros não trata mais como citação sem entrada no `.bib` a referência a definição, exemplo, exercício, aviso ou outro bloco que o Quarto numera (`@def-`, `@exm-`, `@exr-`, `@nte-` e os demais prefixos reservados).
+- A regra 2 de arquitetura e a conferência de citações dos livros não tratam mais como citação sem entrada no `.bib` a referência a definição, exemplo, exercício, aviso ou outro bloco que o Quarto numera (`@def-`, `@exm-`, `@exr-`, `@nte-`, `@prf-` e os demais prefixos reservados, também com a primeira letra maiúscula). Na conferência de citações, a forma entre colchetes também deixa de contar no máximo de chaves do parágrafo.
 - O livro cujo primeiro capítulo não é uma introdução gera o EPUB: o começo da leitura fica no primeiro capítulo, com qualquer identificador. Para isso o ajuste do EPUB usa o Quarto e o `jq` em todo livro, e não só no que tem partes, e o primeiro capítulo de `capitulos/` precisa de um título `#` no próprio arquivo, e não no `title:` do YAML nem num include. No livro em que a introdução não é o primeiro capítulo, o começo passa a ser o primeiro. O livro que já existe recebe a correção copiando o `templates/ajustar-epub.sh` do modelo.
 
 ## [2.42.8] · Frase dos termos na lista dos livros - 2026-12-29

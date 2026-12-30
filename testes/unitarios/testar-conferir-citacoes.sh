@@ -60,6 +60,18 @@ printf '%s\n' ': Legenda [@a] [@b] [@c] [@a]' >"$tmp/cap/01.qmd"
 sh "$script" "$tmp/cap" "$tmp/vazio.txt" "$tmp/ref.bib" >/dev/null; status=$?
 verificar "legenda de tabela entra na contagem" 1 "$status"
 
+# A referência cruzada entre colchetes não é chave nem conta no máximo, também agrupada e com maiúscula.
+printf '%s\n' '# Capítulo' '' 'Veja [@def-a; @Thm-b], [@fig-c] e [-@exm-d]. E [@a; @b; @c].' >"$tmp/cap/01.qmd"
+sh "$script" "$tmp/cap" "$tmp/vazio.txt" "$tmp/ref.bib" >/dev/null; status=$?
+verificar "referência cruzada entre colchetes não é chave nem conta" 0 "$status"
+# A chave só parecida com um prefixo continua acusada.
+printf '%s\n' '# Capítulo' '' 'Texto [@definicao2020], [@redef-a] e [@DEF-a].' >"$tmp/cap/01.qmd"
+saida=$(sh "$script" "$tmp/cap" "$tmp/vazio.txt" "$tmp/ref.bib"); status=$?
+verificar "chave parecida com prefixo falha" 1 "$status"
+contem "acusa a chave sem hífen" "$saida" "chave fora do referencias.bib: definicao2020"
+contem "acusa a chave com o prefixo no meio" "$saida" "chave fora do referencias.bib: redef-a"
+contem "acusa a chave com o prefixo todo em maiúsculas" "$saida" "chave fora do referencias.bib: DEF-a"
+
 # Bibliografia sem entrada sai com 2, em vez de não conferir nada.
 printf '%s\n' '@comment{x}' >"$tmp/sementrada.bib"
 sh "$script" "$tmp/cap" "$tmp/vazio.txt" "$tmp/sementrada.bib" >/dev/null 2>&1; status=$?
