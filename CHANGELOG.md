@@ -6,7 +6,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ### Corrigido
 
-- No EPUB dos livros, a tabela com legenda deixa de ter a margem lateral do leitor, e o endereço longo quebra em vez de passar da largura da tela do celular. Tabela com muitas colunas de palavras longas ainda pode passar. O livro que já existe recebe a correção copiando o `templates/epub.css` do modelo.
+- No EPUB dos livros, a tabela com legenda deixa de ter a margem lateral do aplicativo de leitura, e o endereço longo no texto quebra em vez de passar da largura da tela do celular. Ainda podem passar a tabela com muitas colunas de palavras longas e a que traz um endereço longo numa célula. O livro que já existe recebe a correção copiando o `templates/epub.css` do modelo.
 
 ## [2.43.1] · Conferências antes do PR - 2026-12-30
 
