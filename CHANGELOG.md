@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- A lista dos livros define "correspondência um a um" pelos dois lados: cada coisa, de um conjunto e do outro, fica com uma, e só uma, do outro. Antes, a definição só falava de um dos lados. A tabela passa a trazer também o verbo, "combinar um a um".
+
 ## [2.44.0] · Capa na estrutura inicial - 2026-12-30
 
 ### Alterado
