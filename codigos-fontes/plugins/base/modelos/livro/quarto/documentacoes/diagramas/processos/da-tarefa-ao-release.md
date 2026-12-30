@@ -31,4 +31,4 @@ flowchart TD
     class conferencia humano
 ```
 
-**Legenda:** losango é decisão e o hexágono tracejado é o ponto em que só o Daniel decide: nenhum merge acontece sem o pedido dele. O "CI do livro" são os três workflows que rodam em todo PR: o `livro.yml`, com os jobs `construir` e `testes`, o `changelog.yml` e o `estrutura.yml`, que aqui só avisa. O `verificar-links.yml` fica de fora porque roda toda segunda-feira e nunca em PR. O que acontece depois do merge está em [publicar depois do merge](../sequencias/publicar-depois-do-merge.md).
+**Legenda:** losango é decisão e o hexágono tracejado é o ponto em que só o Daniel decide: nenhum merge acontece sem o pedido dele. O "CI do livro" são os três workflows que rodam em todo PR: o `livro.yml`, com os jobs `construir` e `testes`, o `changelog.yml` e o `estrutura.yml`, que por padrão só avisa. O `verificar-links.yml` fica de fora porque roda toda segunda-feira e nunca em PR. O que acontece depois do merge está em [publicar depois do merge](../sequencias/publicar-depois-do-merge.md).
