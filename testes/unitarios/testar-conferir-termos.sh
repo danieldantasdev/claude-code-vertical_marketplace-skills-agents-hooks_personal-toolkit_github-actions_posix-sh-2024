@@ -163,6 +163,29 @@ sh "$script" "$raiz/documentacoes/glossario.md" "$raiz/codigos-fontes/capitulos"
 verificar "com a pasta como argumento, documentacoes/ fica de fora" 0 "$status"
 rm "$raiz/documentacoes/guia.md"
 
+saida=$(cd "$raiz" && sh "$raizscript" 2>&1)
+verificar "fora de um repositório git, o erro do git não aparece" "" "$saida"
+# Num repositório git, o que o git ignora não vai para o CI e não é lido; o resto, rastreado ou não, é lido.
+git -C "$raiz" init -q
+printf '%s\n' 'documentacoes/relatorios/' 'codigos-fontes/capitulos/rascunho.qmd' >"$raiz/.gitignore"
+mkdir "$raiz/documentacoes/relatorios"
+printf '%s\n' 'Diz C Sharp.' >"$raiz/documentacoes/relatorios/fontes.md"
+printf '%s\n' 'Diz C Sharp.' >"$raiz/documentacoes/relatorios/relatório de fontes.md"
+printf '%s\n' 'Diz C Sharp.' >"$raiz/codigos-fontes/capitulos/rascunho.qmd"
+saida=$(cd "$raiz" && sh "$raizscript" 2>&1); status=$?
+verificar "o que o git ignora fica de fora, com acento e espaço no nome e também em capítulo" 0 "$status"
+verificar "o arquivo ignorado não gera saída" "" "$saida"
+printf '%s\n' 'Diz C Sharp.' >"$raiz/documentacoes/novo.md"
+saida=$(cd "$raiz" && sh "$raizscript" 2>&1); status=$?
+verificar "arquivo novo, ainda não rastreado, é lido" 1 "$status"
+contem "aponta o arquivo novo" "$saida" 'documentacoes/novo.md:1'
+rm "$raiz/documentacoes/novo.md"
+git -C "$raiz" add -f documentacoes/relatorios/fontes.md
+saida=$(cd "$raiz" && sh "$raizscript" 2>&1); status=$?
+verificar "arquivo rastreado é lido, mesmo casando com o .gitignore" 1 "$status"
+contem "aponta o arquivo rastreado" "$saida" 'documentacoes/relatorios/fontes.md:1'
+rm -rf "$raiz/.git" "$raiz/.gitignore" "$raiz/documentacoes/relatorios" "$raiz/codigos-fontes/capitulos/rascunho.qmd"
+
 # Pasta sem arquivo .qmd e apêndices ausentes sem argumento saem com 2, e não passam em silêncio.
 mkdir "$tmp/vazia"
 sh "$script" "$raiz/documentacoes/glossario.md" "$tmp/vazia" >/dev/null 2>&1; status=$?
