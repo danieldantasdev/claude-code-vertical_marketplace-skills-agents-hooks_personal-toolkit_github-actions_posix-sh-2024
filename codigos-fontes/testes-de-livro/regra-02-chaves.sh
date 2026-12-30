@@ -4,6 +4,7 @@
 # Uso: sh regra-02-chaves.sh <raiz-do-livro> [pasta-do-quarto]
 set -eu
 . "$(dirname -- "$0")/comum.sh"
+. "$(dirname -- "$0")/prefixos-do-quarto.sh"
 iniciar "${1:-.}" "${2:-}"
 
 # O .bib vem da chave "bibliography:" do _quarto.yml; sem ela, todos os .bib da pasta.
@@ -26,13 +27,13 @@ trap 'rm -rf "$tmp"' EXIT
 cat $arquivos_bib | sed -n -E 's/^@[A-Za-z]+\{([^,[:space:]]+),.*/\1/p' | sort -u >"$tmp/bib"
 
 # Chaves citadas: @chave fora de código, depois de um caractere que não é de palavra (não pega e-mail),
-# sem as referências cruzadas do Quarto (@fig-, @tbl-, @sec-, @eq-, @lst-, @thm-).
+# sem as referências cruzadas do Quarto (prefixos-do-quarto.sh).
 # Os blocos {...} (atributos de imagem e de bloco) não levam citação, então saem antes da busca.
 textos_qmd | while IFS= read -r arquivo; do sem_codigo "$arquivo"; done \
   | sed -E 's/\{[^}]*\}//g' \
   | grep -oE '(^|[^A-Za-z0-9_])@[A-Za-z0-9_][A-Za-z0-9_:.-]*' \
   | sed -E 's/^[^@]*@//; s/[.:]+$//' \
-  | grep -Ev '^(fig|tbl|sec|eq|lst|thm)-' | sort -u >"$tmp/citadas" || true
+  | awk -v ref="^($prefixos_do_quarto)-" 'tolower(substr($0, 1, 1)) substr($0, 2) !~ ref' | sort -u >"$tmp/citadas" || true
 
 sem_entrada=$(comm -13 "$tmp/bib" "$tmp/citadas")
 nunca_citadas=$(comm -23 "$tmp/bib" "$tmp/citadas")

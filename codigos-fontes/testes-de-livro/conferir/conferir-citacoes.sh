@@ -4,7 +4,7 @@
 # Uso: conferir-citacoes.sh [pasta] [capítulos-com-aviso] [referencias.bib] [máximo-de-chaves]
 # Três achados:
 #  - parágrafo de prosa com mais chaves [@chave] que o máximo (padrão 3); conta cada chave, também as separadas por ";"
-#    dentro de um mesmo colchete;
+#    dentro de um mesmo colchete. A referência cruzada entre colchetes ([@fig-a; @def-b]) não é chave;
 #  - chave citada que não é entrada do referencias.bib (vale em qualquer texto fora de bloco de código e de código em linha,
 #    inclusive em tabela, lista, exemplos, exercícios e gabarito);
 #  - palavra repetida antes de referência cruzada: "capítulo @sec-x" sai no livro como "capítulo Capítulo 6"; depois de
@@ -22,6 +22,8 @@
 # Limites: a citação narrativa sem colchete (@chave no texto) não é vista; a chave só é conferida contra os nomes de
 # entrada do .bib, não contra o conteúdo da entrada; o parágrafo é mostrado pela linha em que começa.
 # Achado em capítulo falha (status 1), salvo o da lista "com aviso", que só avisa.
+
+. "$(dirname -- "$0")/../prefixos-do-quarto.sh"
 
 pasta=$1
 avisos=${2:-codigos-fontes/scripts/capitulos-com-aviso.txt}
@@ -48,7 +50,7 @@ for arquivo in "$@"; do
   nome=$(basename "$arquivo")
   nivel=erro
   if [ -f "$avisos" ] && grep -qxF "$nome" "$avisos"; then nivel=aviso; fi
-  achados=$(LC_ALL=C awk -v nome="$nome" -v nivel="$nivel" -v maximo="$maximo" '
+  achados=$(LC_ALL=C awk -v nome="$nome" -v nivel="$nivel" -v maximo="$maximo" -v cruzada="^($prefixos_do_quarto)-" '
     FNR == NR { existe[$0] = 1; next }
     function fechar(   resto, grupo, n, partes, i, chave, total, lista, usada) {
       if (texto == "") return
@@ -60,6 +62,7 @@ for arquivo in "$@"; do
           if (!match(partes[i], /(^|[ \t[])@[A-Za-z0-9_][A-Za-z0-9_:.-]*/)) continue
           chave = substr(partes[i], RSTART, RLENGTH); sub(/^[^@]*@/, "", chave)
           sub(/[.:]+$/, "", chave)
+          if ((tolower(substr(chave, 1, 1)) substr(chave, 2)) ~ cruzada) continue
           total++
           if (!(chave in existe) && !(chave in usada)) { print nome ":" inicio ": chave fora do referencias.bib: " chave " [" nivel "]"; usada[chave] = 1 }
         }
