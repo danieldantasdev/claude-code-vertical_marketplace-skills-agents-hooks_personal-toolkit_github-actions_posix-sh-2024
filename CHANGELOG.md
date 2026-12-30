@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.43.2] · EPUB na largura do celular - 2026-12-30
+
 ### Corrigido
 
 - No EPUB dos livros, a tabela com legenda deixa de ter a margem lateral do aplicativo de leitura, e o endereço longo no texto quebra em vez de passar da largura da tela do celular. Ainda podem passar a tabela com muitas colunas de palavras longas e a que traz um endereço longo numa célula. O livro que já existe recebe a correção copiando o `templates/epub.css` do modelo.

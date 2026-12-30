@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.43.1 · Conferências antes do PR faz o checklist do PR cobrar os termos novos e os textos que dizem a mesma coisa.
+- Nenhuma versão em andamento: a v2.43.2 · EPUB na largura do celular faz a tabela com legenda e o endereço longo caberem na tela nos livros novos.
 
 ## Próximo
 
