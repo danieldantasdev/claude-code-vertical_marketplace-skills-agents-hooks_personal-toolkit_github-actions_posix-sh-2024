@@ -810,6 +810,8 @@ done
 alheio=$(grep -rniIE --exclude=sobre-o-autor.qmd -e 'C#' -e 'csharp' -e '\.net([^a-z]|$)' -e 'dotnet' -e 'langversion' -e 'xunit' -e 'ADR00[1-4] d' "$extra" "$livro/glossario.extra" "$livro/CLAUDE.md" "$livro/codigos-fontes" "$livro/documentacoes" "$livro/.github" | cut -c1-120 || true)
 [ -z "$alheio" ] || faltou="$faltou (cita um livro só: $alheio)"
 grep -q '^figure.quarto-float-fig { text-align: center; margin-left: 0; margin-right: 0; }$' "$livro/codigos-fontes/templates/epub.css" && grep -q '^figure img { width: 100% !important;' "$livro/codigos-fontes/templates/epub.css" || faltou="$faltou (epub.css sem a figura centralizada e na largura da tela)"
+grep -q '^figure.quarto-float-tbl { margin-left: 0; margin-right: 0; }$' "$livro/codigos-fontes/templates/epub.css" || faltou="$faltou (epub.css com a margem do leitor na tabela com legenda)"
+grep -q '^a { overflow-wrap: break-word; word-wrap: break-word; }$' "$livro/codigos-fontes/templates/epub.css" || faltou="$faltou (epub.css sem quebrar o endereço longo)"
 grep -q '^## Gabarito dos exercícios' "$livro/codigos-fontes/capitulos/01-introducao.qmd" || faltou="$faltou (gabarito no capítulo de exemplo)"
 # shellcheck disable=SC2016 # crases do Markdown
 grep -q '^Ligar no `livro.yml` as conferências' codigos-fontes/plugins/base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt || faltou="$faltou (lista do que mudar)"
