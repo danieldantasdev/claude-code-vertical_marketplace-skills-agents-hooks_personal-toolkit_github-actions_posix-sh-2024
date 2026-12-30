@@ -26,13 +26,14 @@ trap 'rm -rf "$tmp"' EXIT
 cat $arquivos_bib | sed -n -E 's/^@[A-Za-z]+\{([^,[:space:]]+),.*/\1/p' | sort -u >"$tmp/bib"
 
 # Chaves citadas: @chave fora de código, depois de um caractere que não é de palavra (não pega e-mail),
-# sem as referências cruzadas do Quarto (@fig-, @tbl-, @sec-, @eq-, @lst-, @thm-).
+# sem as referências cruzadas do Quarto, pelos prefixos que ele reserva: figura, tabela, listagem, equação, seção,
+# blocos de teorema (thm, lem, cor, prp, cnj, def, exm, exr, sol, rem, alg) e avisos (nte, tip, wrn, imp, cau).
 # Os blocos {...} (atributos de imagem e de bloco) não levam citação, então saem antes da busca.
 textos_qmd | while IFS= read -r arquivo; do sem_codigo "$arquivo"; done \
   | sed -E 's/\{[^}]*\}//g' \
   | grep -oE '(^|[^A-Za-z0-9_])@[A-Za-z0-9_][A-Za-z0-9_:.-]*' \
   | sed -E 's/^[^@]*@//; s/[.:]+$//' \
-  | grep -Ev '^(fig|tbl|sec|eq|lst|thm)-' | sort -u >"$tmp/citadas" || true
+  | grep -Ev '^(fig|tbl|lst|eq|sec|thm|lem|cor|prp|cnj|def|exm|exr|sol|rem|alg|nte|tip|wrn|imp|cau)-' | sort -u >"$tmp/citadas" || true
 
 sem_entrada=$(comm -13 "$tmp/bib" "$tmp/citadas")
 nunca_citadas=$(comm -23 "$tmp/bib" "$tmp/citadas")
