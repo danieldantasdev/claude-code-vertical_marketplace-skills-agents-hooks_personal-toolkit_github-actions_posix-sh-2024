@@ -1,13 +1,13 @@
 ---
 name: livro-planejar-volume
-description: Planeja um livro novo, do tema às tarefas dos capítulos - lê as fronteiras da saga, entrevista o autor, levanta as fontes de cada capítulo, preenche a especificação do livro, espera a aprovação e só então cria a issue-mãe e as tarefas. Use na sessão de um volume recém-aberto, quando o usuário pedir para planejar um livro ou quando o planejamento de um livro tiver parado no meio.
+description: Planeja um livro novo, do tema às tarefas - lê as fronteiras da saga, entrevista o autor, levanta as fontes de cada capítulo, preenche a especificação do livro, espera a aprovação e só então cria a issue-mãe e as tarefas. Use na sessão de um volume recém-aberto, quando o usuário pedir para planejar um livro ou quando o planejamento de um livro tiver parado no meio.
 model: fable
 effort: high
 ---
 
 # Planejar um volume
 
-Leva o tema de um livro até uma tarefa por capítulo. O que se decide aqui se repete em todos os capítulos: por isso o autor aprova a especificação antes de existir qualquer tarefa (ADR014 do repositório central). Esta skill não escreve capítulo.
+Leva o tema de um livro até as tarefas, das páginas iniciais à leitura final. O que se decide aqui se repete em todos os capítulos: por isso o autor aprova a especificação antes de existir qualquer tarefa (ADR014 do repositório central). Esta skill não escreve capítulo.
 
 Vale para o livro novo, que nasce com `documentacoes/especificacoes/especificacao-do-livro.md` por preencher. Livro sem esse arquivo é anterior ao padrão e não recebe um: dizer isso e parar. Para um capítulo ou uma seção, a skill é `alinhamento-entrevistar-mudanca`.
 
