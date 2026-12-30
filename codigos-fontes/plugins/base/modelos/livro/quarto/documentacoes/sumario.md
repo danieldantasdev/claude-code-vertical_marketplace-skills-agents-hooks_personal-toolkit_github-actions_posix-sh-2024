@@ -6,6 +6,13 @@ Diz que milestone entrega o quê e até quando. Os capítulos, com o objetivo, a
 
 Uma linha por milestone, na ordem em que saem. A primeira coluna é o título da milestone no GitHub, no formato `vX.Y.Z · Tema`: é por ela que a conferência `status` compara este arquivo com a tabela de versões do `README.md` (seção "Conferências de texto" do [PADROES.md](../PADROES.md)).
 
+A tabela nasce com a divisão padrão: as páginas iniciais, uma milestone por parte, os apêndices e a leitura final. No livro com mais ou menos partes, acrescentar ou tirar linhas e renumerar as seguintes. No livro curto, sem partes, uma linha só, `v0.2.0 · Capítulos`, fica no lugar das partes. No livro fora das sagas, a coleção sai da primeira linha. Com a tabela preenchida, apagar este parágrafo.
+
 | Milestone | Descrição | Entrega |
 | --- | --- | --- |
-| (preencher: vX.Y.Z · Tema, sem crases) | (preencher) | (preencher a data) |
+| v0.1.0 · Estrutura inicial | Especificação do livro aprovada, repositório configurado e páginas iniciais: coleção, agradecimentos, "Sobre o autor" e a primeira versão do prefácio | (preencher a data) |
+| v0.2.0 · Parte I | Capítulos da parte (preencher o nome) | (preencher a data) |
+| v0.3.0 · Parte II | Capítulos da parte (preencher o nome) | (preencher a data) |
+| v0.4.0 · Parte III | Capítulos da parte (preencher o nome) | (preencher a data) |
+| v0.5.0 · Apêndices | Linha do tempo, glossário para o leitor, lista de fontes e a versão final do prefácio | (preencher a data) |
+| v0.6.0 · Leitura final | O livro inteiro lido e corrigido, com o índice conferido e a aprovação do autor | (preencher a data) |

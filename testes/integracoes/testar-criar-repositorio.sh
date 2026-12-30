@@ -191,9 +191,13 @@ for plano in $planos; do
 done
 confere "$(grep -c '^## Milestones$' "$saida/livro/quarto/documentacoes/sumario.md")" 1 "livro/quarto: o sumário tem a seção que a conferência status lê"
 st=$(mktemp -d)
-# shellcheck disable=SC2016 # crases do Markdown
-sed 's/^| (preencher: vX.Y.Z · Tema, sem crases).*/| v0.2.0 · Parte I | capítulo 1 | 2027-01-31 |/' "$saida/livro/quarto/documentacoes/sumario.md" >"$st/sumario.md"
-printf '| Versão | Tema | Situação |\n| --- | --- | --- |\n| v0.2.0 | Parte I | a fazer |\n' >"$st/readme.md"
+sumario="$saida/livro/quarto/documentacoes/sumario.md"
+confere "$(sed -n 's/^| \(v[^|]*\) |.*/\1/p' "$sumario" | tr '\n' ';')" "v0.1.0 · Estrutura inicial;v0.2.0 · Parte I;v0.3.0 · Parte II;v0.4.0 · Parte III;v0.5.0 · Apêndices;v0.6.0 · Leitura final;" "livro/quarto: o sumário nasce com a divisão padrão das entregas"
+confere "$(sed -n 's/^milestone="\([^"]*\)".*/\1/p' "$raiz/codigos-fontes/plugins/base/skills/github-criar-repositorio/criar-repositorio.sh")" "$(sed -n 's/^| \(v[^|]*\) |.*/\1/p' "$sumario" | head -n 1)" "livro/quarto: a primeira linha do sumário é a milestone que o repositório novo recebe"
+confere "$(grep -c '^| v.*| (preencher a data) |$' "$sumario")" 6 "livro/quarto: toda milestone do sumário pede a data"
+confere "$(grep -c '^| v.* · Parte .*(preencher o nome)' "$sumario")" 3 "livro/quarto: toda parte do sumário pede o nome"
+cp "$sumario" "$st/sumario.md"
+{ printf '| Versão | Tema | Situação |\n| --- | --- | --- |\n'; sed -n 's/^| \(v[^ ]*\) · \([^|]*\) |.*/| \1 | \2 | a fazer |/p' "$sumario"; } >"$st/readme.md"
 : >"$st/changelog.md"; : >"$st/roadmap.md"
 confere "$(sh "$raiz/codigos-fontes/testes-de-livro/conferir/conferir-status.sh" "$st/readme.md" "$st/changelog.md" "$st/roadmap.md" "$st/sumario.md" >/dev/null 2>&1 && echo passa || echo falha)" passa "livro/quarto: preenchido, o sumário passa na conferência status"
 rm -rf "$st"

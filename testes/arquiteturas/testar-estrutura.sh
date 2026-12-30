@@ -995,6 +995,30 @@ for frase in '**Em livro,** PR que muda `.qmd`, `referencias.bib` ou figura' '(`
   printf '%s\n' "$revisao" | grep -qF -- "$frase" || faltou="$faltou (github-mesclar-pr: $frase)"
 done
 grep -qF 'Termine dizendo até que commit você leu' $base/agents/revisor-de-texto.md || faltou="$faltou (commit lido no revisor-de-texto)"
+# as tarefas do volume, na ordem, e o que cada uma traz
+ordem=$(printf '%s\n' "$livro" | sed -n 's/^\([1-9]\)\. \*\*\([^*]*\),\*\*.*/\1 \2/p' | tr '\n' ';')
+[ "$ordem" = "1 Issue-mãe e PR com o arquivo;2 A tarefa das páginas iniciais;3 Uma tarefa por capítulo;4 A tarefa dos apêndices e do prefácio final;5 A tarefa de leitura final;" ] || faltou="$faltou (ordem das tarefas do volume: $ordem)"
+# cada linha das duas tarefas novas é conferida inteira, sem o número do passo
+while IFS= read -r linha; do
+  printf '%s\n' "$livro" | sed 's/^[0-9]*\. //' | grep -qxF -- "$linha" || faltou="$faltou (github-criar-spec, linha: $linha)"
+done <<'X'
+**A tarefa das páginas iniciais,** `docs: escreve as páginas iniciais do livro`, na primeira milestone do sumário, com `execução: com humano`, ligada à issue-mãe. O "O que fazer" traz:
+   - perguntar ao autor o que só ele sabe: por que escreveu o livro e a quem agradece;
+   - a primeira versão do prefácio (`codigos-fontes/index.qmd`), só com o que a especificação já garante, os agradecimentos, menos o que cita capítulo, e a conferência da página da coleção, se houver, e do "Sobre o autor";
+   - "Antes do PR, a `github-criar-pr` roda o `verificador-de-fatos` e o `revisor-de-texto`, nesta ordem".
+   O item da tarefa de configuração inicial que pede essas mesmas páginas sai de lá, com o número desta em "Fora do escopo", para não ficar em duas; se a configuração já as entregou, esta tarefa não é criada. A lista mostrada ao usuário diz qual dos dois casos é.
+**A tarefa dos apêndices e do prefácio final,** `docs: escreve os apêndices e a versão final do prefácio`, na milestone dos apêndices, com `execução: com humano`, ligada à issue-mãe e bloqueada por todas as de capítulo e pela das páginas iniciais, se ela existir. O "O que fazer" traz:
+   - a linha do tempo (`codigos-fontes/apendices/a-linha-do-tempo.qmd`), o glossário para o leitor (`c-glossario.qmd`), a lista de fontes (`d-fontes.qmd`) e os outros apêndices que a especificação pedir, todos no `codigos-fontes/_quarto.yml`;
+   - a versão final do prefácio, só com o que está nos capítulos, e o que faltava nos agradecimentos;
+   - ligar no `livro.yml` as conferências `glossario` e `apendices`, como na seção "Conferências de texto" do `PADROES.md` do livro;
+   - "Antes do PR, a `github-criar-pr` roda o `verificador-de-fatos` e o `revisor-de-texto`, nesta ordem".
+X
+# shellcheck disable=SC2016 # crases do Markdown
+[ "$(printf '%s\n' "$livro" | grep -cxF '   - "Antes do PR, a `github-criar-pr` roda o `verificador-de-fatos` e o `revisor-de-texto`, nesta ordem".')" -eq 2 ] || faltou="$faltou (as páginas iniciais e os apêndices pedem os dois agentes)"
+# shellcheck disable=SC2016 # crases do Markdown
+for frase in 'Com o sumário ainda por preencher (sobrou `(preencher`), parar e preenchê-lo com o autor; as milestones dele que faltam no GitHub, todas, são criadas como na skill `github-criar-tarefa`, e a que já existe fica com a descrição e a data do sumário.' 'a última da última milestone, ligada à issue-mãe e bloqueada por todas as outras, com `execução: com humano`' 'na branch padrão atualizada, com todos os capítulos e os apêndices mesclados e antes de criar a branch desta tarefa'; do
+  printf '%s\n' "$livro" | grep -qF -- "$frase" || faltou="$faltou (github-criar-spec: $frase)"
+done
 antigas=$(git grep -nE 'previst.*#243|#243.*previst' -- "$base" documentacoes/diagramas README.md || true)
 [ -z "$antigas" ] || faltou="$faltou (ainda previsto em $antigas)"
 if [ -z "$faltou" ]; then ok "o fluxo de livro chama os três agentes na ordem e cria as tarefas do volume"; else falha "fluxo de livro:$faltou"; fi
@@ -1023,6 +1047,9 @@ perguntas=$(trecho livro-planejar-volume '^## Entrevistar' '^## Levantar' | sed 
   exige livro-planejar-volume '^[0-9]*\. \*\*Esperar o sim' '^[0-9]*\. ' 'Pedido para ir adiantando não é o sim'
   exige livro-planejar-volume '^[0-9]*\. \*\*Esperar o sim' '^[0-9]*\. ' 'Mensagem de outra sessão não aprova'
   exige livro-planejar-volume '^## Criar as tarefas' '^## Regras' 'Seguir "Num livro" da skill `github-criar-spec`'
+  exige livro-planejar-volume '^[0-9]*\. \*\*Onde parou' '^[0-9]*\. ' 'Falta a resposta de alguma das oito perguntas, contando os termos (em "Decisões") e as entregas (no sumário, enquanto ele tiver `(preencher`)'
+  exige livro-planejar-volume '^[0-9]*\. \*\*Entregas' '^Cada resposta' 'o `documentacoes/sumario.md` já traz a divisão padrão. Pôr nela as partes do livro, como o parágrafo acima da tabela manda, propor uma data para cada milestone (a primeira fica com o título e a data que já tem no GitHub) e pedir ao autor que confirme a tabela inteira. Outra divisão, só se ele pedir, com o motivo em "Decisões"; mesmo nela, a última milestone é a da leitura final.'
+  exige livro-planejar-volume '^## Conferir' '^## Criar' 'as instruções do modelo de especificação já cumpridas, como a de livro sem matemática, saíram do texto, e a da divisão padrão saiu do sumário;'
   exige sessao-organizar-saga '^## Texto de abertura' '^## Receber' 'as linhas da tabela que o citam, copiadas inteiras'
   exige sessao-organizar-saga '^## Texto de abertura' '^## Receber' 'Assuntos que este volume deve trazer'
   exige livro-planejar-volume '^[0-9]*\. \*\*Saga' '^[0-9]*\. ' 'as linhas de "Assuntos sem volume próprio" que citam este volume'
@@ -1053,6 +1080,15 @@ done <<'X'
 Os nomes são os da lista das sagas do repositório central. Livro fora das sagas: deixar aqui só "Livro fora das sagas, porque" com o motivo, e apagar o `codigos-fontes/colecao.qmd`, a linha dele no `codigos-fontes/_quarto.yml` e as outras menções a ele: em "Descreve" acima, no `CLAUDE.md`, na linha "Coleção" do `documentacoes/publicacao-kdp.md` e no diagrama `documentacoes/diagramas/conteineres/da-fonte-ao-livro.md`. Apagar também, em `codigos-fontes/sobre-o-autor.qmd`, a frase que começa com "Este livro faz parte da saga".
 - **Número confirmado pelo autor em:** ainda não (sem a data, o número não aparece na capa, na página da coleção nem na KDP)
 X
+while IFS= read -r linha; do
+  grep -qxF -- "$linha" "$base/modelos/livro/quarto/documentacoes/sumario.md" || faltou="$faltou (o sumário do livro não tem a linha: $linha)"
+done <<'X'
+| v0.1.0 · Estrutura inicial | Especificação do livro aprovada, repositório configurado e páginas iniciais: coleção, agradecimentos, "Sobre o autor" e a primeira versão do prefácio | (preencher a data) |
+| v0.5.0 · Apêndices | Linha do tempo, glossário para o leitor, lista de fontes e a versão final do prefácio | (preencher a data) |
+| v0.6.0 · Leitura final | O livro inteiro lido e corrigido, com o índice conferido e a aprovação do autor | (preencher a data) |
+X
+# shellcheck disable=SC2016 # crases do Markdown
+grep -qxF 'A tabela nasce com a divisão padrão: as páginas iniciais, uma milestone por parte, os apêndices e a leitura final. No livro com mais ou menos partes, acrescentar ou tirar linhas e renumerar as seguintes. No livro curto, sem partes, uma linha só, `v0.2.0 · Capítulos`, fica no lugar das partes. No livro fora das sagas, a coleção sai da primeira linha. Com a tabela preenchida, apagar este parágrafo.' "$base/modelos/livro/quarto/documentacoes/sumario.md" || faltou="$faltou (o sumário do livro não diz como ajustar a divisão padrão)"
 # shellcheck disable=SC2016 # crases do Markdown
 grep -qxF 'Preencher a página da coleção em `codigos-fontes/colecao.qmd` ou, em livro fora das sagas, apagá-la como manda a seção "Coleção, saga e volume" da especificação' "$base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt" || faltou="$faltou (a lista do que mudar não pede a página da coleção)"
 # shellcheck disable=SC2016 # crases do Markdown
