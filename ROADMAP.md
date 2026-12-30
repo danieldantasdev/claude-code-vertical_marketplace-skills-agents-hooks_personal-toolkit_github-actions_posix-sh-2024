@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.43.2 · EPUB na largura do celular faz a tabela com legenda e o endereço longo caberem na tela nos livros novos.
+- Nenhuma versão em andamento: a v2.44.0 · Capa na estrutura inicial põe a capa do livro novo na primeira milestone, em tarefa própria.
 
 ## Próximo
 
