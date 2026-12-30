@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.43.0] · Páginas e entregas prontas no modelo de livro - 2026-12-30
+
 ### Adicionado
 
 - O livro novo nasce com as páginas "Sobre o autor", já escrita, e "Agradecimentos", com a parte que se repete escrita e o resto por preencher. O prefácio nasce em roteiro, com a regra das fontes pronta.
