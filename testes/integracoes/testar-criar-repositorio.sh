@@ -135,7 +135,7 @@ codigos-fontes/agradecimentos.qmd:Agradeço a (preencher: quem criou o que o liv
 codigos-fontes/agradecimentos.qmd:Agradeço a (preencher: as empresas, os museus, as bibliotecas ou as instituições que criaram, guardam ou abriram o material consultado; se não houver, apagar o parágrafo).
 codigos-fontes/agradecimentos.qmd:Agradeço também a (preencher: a comunidade que estuda, usa ou mantém o assunto; se não houver, apagar o parágrafo).
 codigos-fontes/agradecimentos.qmd:Agradeço aos meus professores, que me ensinaram a perguntar antes de responder e a ir atrás das fontes. Há muito do que aprendi com eles nestas páginas.
-codigos-fontes/agradecimentos.qmd:Agradeço, por fim, a você, que lê. Espero que este livro mostre que cada recurso que hoje parece natural nasceu de uma pergunta, de uma discussão e de uma escolha.
+codigos-fontes/agradecimentos.qmd:Agradeço, por fim, a você, que lê. Espero que este livro mostre que até o que hoje parece natural nasceu de uma pergunta, de uma discussão e de uma escolha.
 CLAUDE.md:- **Agradecimentos e "Sobre o autor":** `codigos-fontes/agradecimentos.qmd` e `codigos-fontes/sobre-o-autor.qmd`, antes do primeiro capítulo. O texto do "Sobre o autor" é o mesmo em todos os livros, menos a saga, que vai sem o número do volume; nos agradecimentos, só muda o que nasce marcado para preencher.
 X
 # shellcheck disable=SC2016 # crases do Markdown
