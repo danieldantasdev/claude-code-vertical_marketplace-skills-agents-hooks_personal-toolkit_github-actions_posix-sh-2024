@@ -9,6 +9,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 - O livro novo nasce com as páginas "Sobre o autor", já escrita, e "Agradecimentos", com a parte que se repete escrita e o resto por preencher. O prefácio nasce em roteiro, com a regra das fontes pronta.
 - O CI avisa quando sobra algo por preencher no prefácio, na página da coleção, nos agradecimentos ou no "Sobre o autor", e o plano de lançamento confere isso antes do envio.
 
+### Corrigido
+
+- O livro cujo primeiro capítulo não é uma introdução gera o EPUB: o começo da leitura fica no primeiro capítulo, com qualquer identificador. Para isso o ajuste do EPUB usa o Quarto e o `jq` em todo livro, e não só no que tem partes, e o primeiro capítulo de `capitulos/` precisa de um título `#` no próprio arquivo, e não no `title:` do YAML nem num include. No livro em que a introdução não é o primeiro capítulo, o começo passa a ser o primeiro. O livro que já existe recebe a correção copiando o `templates/ajustar-epub.sh` do modelo.
+
 ## [2.42.8] · Frase dos termos na lista dos livros - 2026-12-29
 
 ### Corrigido

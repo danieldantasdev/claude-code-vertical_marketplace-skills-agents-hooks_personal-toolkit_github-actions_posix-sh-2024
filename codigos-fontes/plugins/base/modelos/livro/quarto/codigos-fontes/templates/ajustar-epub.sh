@@ -10,10 +10,11 @@
 # projeto (QUARTO_PROJECT_DIR, que o Quarto define; sem ela, a pasta atual).
 # Só mexe em EPUB; sem EPUB, não faz nada.
 # Pode rodar mais de uma vez sobre o mesmo arquivo. Falha, com mensagem, se a estrutura do EPUB mudar.
-# O começo da leitura é o capítulo que contém o identificador abaixo.
+# O começo da leitura é o primeiro capítulo de capitulos/ na ordem do "quarto inspect", com qualquer identificador: o
+# script lê o primeiro título "#" do arquivo dele com o "quarto pandoc" e procura a página do EPUB que o contém. Precisa
+# do quarto e do jq em todo livro.
 set -eu
 
-inicio='id="sec-introducao"'
 pasta=${QUARTO_PROJECT_OUTPUT_DIR:-_book}
 projeto=${QUARTO_PROJECT_DIR:-.}
 
@@ -21,6 +22,34 @@ trabalho=$(mktemp -d)
 trap 'rm -rf "$trabalho"' EXIT HUP INT TERM
 
 falha() { echo "ajustar-epub: $1" >&2; exit 1; }
+
+# Escreve a página do EPUB aberto em $1 que contém o primeiro título "#" do primeiro capítulo de capitulos/.
+pagina_do_comeco() {
+  for ferramenta in quarto jq; do
+    command -v "$ferramenta" >/dev/null 2>&1 || falha "o começo da leitura precisa do quarto e do jq"
+  done
+  quarto inspect "$projeto" >"$trabalho/comeco.json" || falha "o quarto inspect falhou em $projeto"
+  capitulo=$(jq -r 'first(.config.book.render[]? | select(.type != "part") | .file // empty | ltrimstr("./") | select(startswith("capitulos/")))' \
+    "$trabalho/comeco.json") || falha "a saída do quarto inspect não é o JSON esperado"
+  [ -n "$capitulo" ] || falha "nenhum capítulo de capitulos/ no _quarto.yml"
+  fonte="$projeto/$capitulo"
+  case $capitulo in
+    *.ipynb) # as células de texto, lidas como Markdown: o leitor de notebook do pandoc monta outro identificador
+      jq -r '.cells[] | select(.cell_type == "markdown") | .source | if type == "array" then add else . end, ""' \
+        "$fonte" >"$trabalho/capitulo.md" || falha "não consegui ler o notebook $capitulo"
+      fonte="$trabalho/capitulo.md" ;;
+  esac
+  quarto pandoc -f markdown -t json "$fonte" >"$trabalho/capitulo.json" || falha "o quarto pandoc não leu $capitulo"
+  [ "$(jq -r '.meta.title // empty | 1' "$trabalho/capitulo.json" 2>/dev/null)" != 1 ] ||
+    falha "$capitulo com title: no YAML: escreva o título do capítulo num \"#\""
+  titulo=$(jq -r 'first(.. | objects | select(.t? == "Header" and .c[0] == 1) | .c[1][0])' "$trabalho/capitulo.json") ||
+    falha "a saída do quarto pandoc não é o JSON esperado"
+  [ -n "$titulo" ] || falha "$capitulo sem título \"#\": escreva-o no próprio arquivo, e não num include"
+  paginas=$(grep -l -F "<section id=\"$titulo\" class=\"level1" "$1"/EPUB/text/*.xhtml || true)
+  [ -n "$paginas" ] || falha "nenhuma página do EPUB abre com o título de $capitulo: ponha nele um identificador, como {#sec-nome} (procurei id=\"$titulo\")"
+  [ "$(printf '%s\n' "$paginas" | wc -l)" -eq 1 ] || falha "mais de uma página do EPUB com o título de $capitulo (id=\"$titulo\")"
+  echo "text/$(basename "$paginas")"
+}
 
 # Envolve, no índice do arquivo $1 (entre os marcos $3 e $4), as entradas $2 do primeiro nível de cada parte numa
 # entrada da parte, que aponta para o primeiro capítulo dela. A página de título não conta como capítulo.
@@ -87,10 +116,9 @@ for epub in "$pasta"/*.epub; do
   opf="$pacote/EPUB/content.opf"
   [ -f "$nav" ] && [ -f "$opf" ] || falha "$epub sem nav.xhtml ou content.opf"
 
-  capitulos=$(grep -l -F "$inicio" "$pacote"/EPUB/text/*.xhtml || true)
-  [ -n "$capitulos" ] || falha "nenhum capítulo com $inicio"
-  [ "$(printf '%s\n' "$capitulos" | wc -l)" -eq 1 ] || falha "mais de um capítulo com $inicio"
-  destino="text/$(basename "$capitulos")"
+  # no EPUB já ajustado, o começo da leitura é o que está no guide
+  destino=$(sed -n 's/.*<reference type="text"[^>]*href="\([^"]*\)".*/\1/p' "$opf" | head -n 1)
+  [ -n "$destino" ] || destino=$(pagina_do_comeco "$pacote")
 
   grep -q 'epub:type="landmarks"' "$nav" || falha "nav.xhtml sem a lista de landmarks"
   grep -q 'epub:type="toc"' "$nav" || falha "nav.xhtml sem o marco do índice"
