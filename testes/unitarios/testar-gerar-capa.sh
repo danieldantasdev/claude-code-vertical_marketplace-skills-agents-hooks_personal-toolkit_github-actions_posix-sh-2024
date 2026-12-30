@@ -222,7 +222,9 @@ confere "$(grep -cxF '<rect width="1600" height="1210" fill="#17120b"/>' "$tmp/q
 for texto in "COLEÇÃO: A ORIGEM" "Apoio um" "Apoio &amp; dois" "SAGA: HISTÓRIAS DA COMPUTAÇÃO" Autora; do
   confere "$(grep -c "^<text x=.*>$texto</text>$" "$tmp/quadrado.svg")" 1 "a capa traz o texto $texto"
 done
-confere "$(grep -c 'font-size:211px.*>Título um</tspan>.*>Título dois</tspan></text>$' "$tmp/quadrado.svg")" 1 "o título usa o tamanho do dados.env"
+for linha in "-.35em:um" ".7em:dois"; do
+  confere "$(grep -cF "<text x=\"800\" y=\"650\" dy=\"${linha%:*}\" class=\"topo\" style=\"font-size:211px;font-weight:800\">Título ${linha#*:}</text>" "$tmp/quadrado.svg")" 1 "a linha ${linha#*:} do título tem o tamanho do dados.env e posição própria"
+done
 confere "$(grep -c 'font-size:37px.*>SAGA: HISTÓRIAS DA COMPUTAÇÃO</text>$' "$tmp/quadrado.svg")" 1 "a saga usa o tamanho do dados.env"
 confere "$(grep -c '^<text x="1480" y="2500".*> </text>$' "$tmp/quadrado.svg")" 1 "sem a confirmação, o lugar do número fica vazio"
 

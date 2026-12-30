@@ -16,7 +16,7 @@
 # dados.env não é executado: o script lê uma linha CHAVE="valor" por vez (o valor fica entre aspas
 # duplas) e recusa a linha fora desse formato, a chave que não conhece e o valor com aspas duplas,
 # barra invertida ou @@ (o awk trata a barra como escape, e @@ é o delimitador das marcas). Só são
-# exigidas a cor FUNDO e as variáveis que têm marca no modelo.svg.
+# exigidos a cor FUNDO, o título e as variáveis que têm marca no modelo.svg.
 # O modelo.svg só pode ter as marcas @@NOME@@ que o script troca; marca nova ou com erro de
 # digitação para o script, em vez de sair na capa.
 set -eu

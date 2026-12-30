@@ -13,7 +13,8 @@ text{font-family:"Source Serif 4",serif}
 <rect width="1600" height="1210" fill="@@FUNDO@@"/>
 <text x="800" y="180" class="topo" style="font-size:50px;letter-spacing:6px">COLEÇÃO: @@LINHA_TOPO@@</text>
 <line x1="560" y1="255" x2="1040" y2="255" stroke="#f1e3bd" stroke-width="3"/>
-<text y="650" class="topo" style="font-size:@@TAMANHO_TITULO@@px;font-weight:800"><tspan x="800" dy="-.35em">@@TITULO_1@@</tspan><tspan x="800" dy="1.05em">@@TITULO_2@@</tspan></text>
+<text x="800" y="650" dy="-.35em" class="topo" style="font-size:@@TAMANHO_TITULO@@px;font-weight:800">@@TITULO_1@@</text>
+<text x="800" y="650" dy=".7em" class="topo" style="font-size:@@TAMANHO_TITULO@@px;font-weight:800">@@TITULO_2@@</text>
 <text x="800" y="985" class="topo" style="font-size:76px">@@APOIO@@</text>
 <text x="800" y="1085" class="topo" style="font-size:76px">@@APOIO_2@@</text>
 <image x="0" y="1210" width="1600" height="1107" preserveAspectRatio="xMidYMid slice" href="@@GRAVURA@@"/>
