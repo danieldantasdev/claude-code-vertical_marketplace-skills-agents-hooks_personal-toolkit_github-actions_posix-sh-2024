@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.43.1] · Conferências antes do PR - 2026-12-30
+
 ### Alterado
 
 - O checklist do PR cobra duas conferências que só a revisão de código vinha achando: os termos novos, com o lugar de cada um no glossário, e os textos que dizem a mesma coisa que a regra ou instrução mudada. A `github-mesclar-pr` exige os dois itens preenchidos.

@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.43.0 · Páginas e entregas prontas no modelo de livro faz o livro novo nascer com as páginas iniciais escritas ou em roteiro e com a divisão padrão das entregas.
+- Nenhuma versão em andamento: a v2.43.1 · Conferências antes do PR faz o checklist do PR cobrar os termos novos e os textos que dizem a mesma coisa.
 
 ## Próximo
 
