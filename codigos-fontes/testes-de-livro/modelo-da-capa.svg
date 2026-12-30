@@ -11,14 +11,13 @@ text{font-family:"Source Serif 4",serif}
 <title>@@TITULO_1@@ @@TITULO_2@@</title>
 <rect width="1600" height="2560" fill="#e9dbb4"/>
 <rect width="1600" height="1210" fill="@@FUNDO@@"/>
-<text x="800" y="130" class="topo" style="font-size:44px;letter-spacing:12px">COLEÇÃO</text>
-<text x="800" y="202" class="topo" style="font-size:52px;letter-spacing:7px">@@LINHA_TOPO@@</text>
+<text x="800" y="180" class="topo" style="font-size:50px;letter-spacing:6px">COLEÇÃO: @@LINHA_TOPO@@</text>
 <line x1="560" y1="255" x2="1040" y2="255" stroke="#f1e3bd" stroke-width="3"/>
 <text y="650" class="topo" style="font-size:@@TAMANHO_TITULO@@px;font-weight:800"><tspan x="800" dy="-.35em">@@TITULO_1@@</tspan><tspan x="800" dy="1.05em">@@TITULO_2@@</tspan></text>
 <text x="800" y="985" class="topo" style="font-size:76px">@@APOIO@@</text>
 <text x="800" y="1085" class="topo" style="font-size:76px">@@APOIO_2@@</text>
 <image x="0" y="1210" width="1600" height="1107" preserveAspectRatio="xMidYMid slice" href="@@GRAVURA@@"/>
-<text x="800" y="2400" class="pe" text-anchor="middle" style="font-size:@@TAMANHO_SAGA@@px;letter-spacing:7px">@@SAGA@@</text>
+<text x="800" y="2400" class="pe" text-anchor="middle" style="font-size:@@TAMANHO_SAGA@@px;letter-spacing:7px">SAGA: @@SAGA@@</text>
 <text x="800" y="2500" class="pe" text-anchor="middle" style="font-size:70px;letter-spacing:8px">@@AUTOR@@</text>
 <text x="1480" y="2500" class="pe" text-anchor="end" style="font-size:46px;letter-spacing:4px">@@VOLUME@@</text>
 <g stroke="#7a5a2c" stroke-linecap="round" opacity=".27">

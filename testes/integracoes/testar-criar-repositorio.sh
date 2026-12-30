@@ -177,7 +177,7 @@ confere "$(grep -cF 'epub-cover-image' "$saida/livro/quarto/codigos-fontes/_quar
 # shellcheck disable=SC2016
 confere "$(grep -cxF 'Fazer a capa em `codigos-fontes/capa/`, em volume de saga como na seção "Capa" do `documentacoes/livros/README.md` do repositório central, e descomentar a entrada `capa-do-epub` no `livro.yml` e no `publicar.yml`, trocando nela o caminho; no `_quarto.yml`, trocar o caminho e a cor da capa do PDF' "$raiz/codigos-fontes/plugins/base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt")" 1 "livro/quarto: a lista do que mudar pede a capa do PDF"
 # shellcheck disable=SC2016
-confere "$(grep -cxF -- '- **Capa no PDF:** o PDF abre com a capa quando ela existe: trocar o caminho e a cor `fundocapa`, a do alto da capa, no `include-in-header` do `codigos-fontes/_quarto.yml`. Caminho errado não dá aviso: abrir o PDF e conferir a capa.' "$saida/livro/quarto/CLAUDE.md")" 1 "livro/quarto: o CLAUDE.md fala da capa no PDF"
+confere "$(grep -cxF -- '- **Capa no PDF:** o PDF abre com a capa quando ela existe: trocar o caminho e a cor `fundocapa`, a do alto da capa, sem o `#`, no `include-in-header` do `codigos-fontes/_quarto.yml`. Caminho errado não dá aviso: abrir o PDF e conferir a capa.' "$saida/livro/quarto/CLAUDE.md")" 1 "livro/quarto: o CLAUDE.md fala da capa no PDF"
 planos="sumario plano-das-figuras plano-de-lancamento"
 for plano in $planos; do
   arquivo=$saida/livro/quarto/documentacoes/$plano.md

@@ -6,13 +6,14 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ### Adicionado
 
-- O `gerar-capa.sh` aceita uma imagem como arte da capa (`gravura.png` ou `gravura.jpg`) e exige ao lado dela o `gravura.md`, com o pedido, a semente, o tamanho e o modelo que a geraram. O `modelo-da-gravura.md` traz os campos a preencher.
+- O `gerar-capa.sh` aceita uma imagem como arte da capa (`gravura.png` ou `gravura.jpg`) e exige ao lado dela o `gravura.md`, com o pedido, a semente, o tamanho e o gerador de imagens usados. O `modelo-da-gravura.md` traz os campos a preencher.
 
 ### Alterado
 
-- A capa das sagas tem desenho novo, com aparência de livro antigo: a cor da coleção no alto, uma gravura própria de cada livro no meio e a saga e o autor embaixo. As 19 coleções têm cor definida, e o C# e o .NET também passam para esse desenho.
+- Todo livro tem título e subtítulo: a `livro-planejar-volume` diz isso, e o `gerar-capa.sh` recusa a capa sem um dos dois.
+- A capa das sagas tem desenho novo, com aparência de livro antigo: a cor e o nome da coleção no alto, uma gravura própria de cada livro no meio e a saga e o autor embaixo. As 19 coleções têm cor definida, e o C# e o .NET também passam para esse desenho.
 - O `gerar-capa.sh` só pede os dados, a arte e as fontes que o modelo da capa usa, e o tamanho da letra do título e da saga vai no `dados.env`. As capas que já existem saem iguais. O livro que liga a `regra-capa` precisa copiar o script novo.
-- No PDF do livro, a página da capa leva uma cor só nas sobras dos lados, a do alto da capa. A faixa colorida saiu do modelo.
+- No PDF do livro, a página da capa leva uma cor só nas sobras dos lados, a do alto da capa. A faixa colorida saiu do modelo de repositório.
 
 ## [2.44.0] · Capa na estrutura inicial - 2026-12-30
 

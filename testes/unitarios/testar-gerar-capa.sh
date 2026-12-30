@@ -219,11 +219,11 @@ cp "$novo/volume-t/dados.env" "$tmp/novo.env"
 roda "$novo" volume-t; confere "$status:$(grep -c '@@' "$tmp/quadrado.svg")" "0:0" "o modelo da capa gera sem codigo.svg, sem as outras fontes e sem marca sobrando"
 confere "$(grep -cF "href=\"data:image/jpeg;base64,$(printf 'imagem jpg' | base64)\"" "$tmp/quadrado.svg")" 1 "a gravura.jpg entra embutida"
 confere "$(grep -cxF '<rect width="1600" height="1210" fill="#17120b"/>' "$tmp/quadrado.svg")" 1 "o alto da capa usa a cor da coleção"
-for texto in COLEÇÃO "A ORIGEM" "Apoio um" "Apoio &amp; dois" "HISTÓRIAS DA COMPUTAÇÃO" Autora; do
+for texto in "COLEÇÃO: A ORIGEM" "Apoio um" "Apoio &amp; dois" "SAGA: HISTÓRIAS DA COMPUTAÇÃO" Autora; do
   confere "$(grep -c "^<text x=.*>$texto</text>$" "$tmp/quadrado.svg")" 1 "a capa traz o texto $texto"
 done
 confere "$(grep -c 'font-size:211px.*>Título um</tspan>.*>Título dois</tspan></text>$' "$tmp/quadrado.svg")" 1 "o título usa o tamanho do dados.env"
-confere "$(grep -c 'font-size:37px.*>HISTÓRIAS DA COMPUTAÇÃO</text>$' "$tmp/quadrado.svg")" 1 "a saga usa o tamanho do dados.env"
+confere "$(grep -c 'font-size:37px.*>SAGA: HISTÓRIAS DA COMPUTAÇÃO</text>$' "$tmp/quadrado.svg")" 1 "a saga usa o tamanho do dados.env"
 confere "$(grep -c '^<text x="1480" y="2500".*> </text>$' "$tmp/quadrado.svg")" 1 "sem a confirmação, o lugar do número fica vazio"
 
 printf 'imagem png' >"$novo/volume-t/gravura.png"
@@ -236,8 +236,12 @@ roda "$novo" volume-t; confere "$status:$(mensagem 'sem volume-t/gravura.png nem
 mv "$tmp/gravura.png" "$novo/volume-t/gravura.png"
 cp "$raiz/codigos-fontes/testes-de-livro/modelo-da-gravura.md" "$novo/volume-t/gravura.md"
 roda "$novo" volume-t; confere "$status:$(mensagem 'campo por preencher')" "1:1" "gravura.md copiado do modelo e não preenchido falha"
+printf '| Gerada em | (preencher a data) |\n' >"$novo/volume-t/gravura.md"
+roda "$novo" volume-t; confere "$status:$(mensagem 'campo por preencher')" "1:1" "um campo só por preencher já falha"
 rm -f "$novo/volume-t/gravura.md"
 roda "$novo" volume-t; confere "$status:$(mensagem 'sem volume-t/gravura.md')" "1:1" "sem o pedido da gravura falha"
+: >"$novo/volume-t/gravura.md"
+roda "$novo" volume-t; confere "$status:$(mensagem 'sem volume-t/gravura.md')" "1:1" "pedido da gravura vazio falha"
 printf 'O pedido inteiro\n' >"$novo/volume-t/gravura.md"
 while IFS= read -r linha; do
   confere "$(grep -cxF -- "$linha" "$raiz/codigos-fontes/testes-de-livro/modelo-da-gravura.md")" 1 "o modelo-da-gravura.md traz: $linha"
@@ -245,20 +249,34 @@ done <<'X'
 | Arquivo | (preencher: `gravura.png` ou `gravura.jpg`) |
 | Gerada em | (preencher a data) |
 | Ferramenta | (preencher: o notebook e o destino escolhido nele) |
-| Modelo de imagem | (preencher: o nome do modelo e a versão da biblioteca que o roda) |
+| Gerador de imagens | (preencher: o nome dele e a versão da biblioteca que o roda) |
 | Tamanho pedido | (preencher: largura x altura, em pixels) |
 | Semente | (preencher: a da imagem escolhida) |
+| Outros ajustes | (preencher: os que a ferramenta usa, como o número de passos, ou "nenhum") |
 (preencher: o texto inteiro, como foi colado na ferramenta)
 X
 
 for tamanho in 21.5 grande; do
-  sed "s/^TAMANHO_TITULO=.*/TAMANHO_TITULO=\"$tamanho\"/" "$tmp/novo.env" >"$novo/volume-t/dados.env"
-  roda "$novo" volume-t; confere "$status:$(mensagem 'TAMANHO_TITULO é um número inteiro')" "1:1" "tamanho de letra $tamanho falha"
+  for dado in TAMANHO_TITULO TAMANHO_SAGA; do
+    sed "s/^$dado=.*/$dado=\"$tamanho\"/" "$tmp/novo.env" >"$novo/volume-t/dados.env"
+    roda "$novo" volume-t; confere "$status:$(mensagem "$dado é um número inteiro")" "1:1" "$dado com $tamanho falha"
+  done
 done
 for dado in APOIO_2 VOLUME; do
   sed "/^$dado=/d" "$tmp/novo.env" >"$novo/volume-t/dados.env"
   roda "$novo" volume-t; confere "$status:$(mensagem "não define $dado")" "1:1" "dado que o modelo usa continua obrigatório: $dado"
 done
+sed 's/^APOIO=.*/APOIO="  "/' "$tmp/novo.env" >"$novo/volume-t/dados.env"
+roda "$novo" volume-t; confere "$status:$(mensagem 'o subtítulo (APOIO) está em branco')" "1:1" "livro sem subtítulo falha"
+sed 's/^TITULO_[12]=.*//' "$tmp/novo.env" >"$tmp/sem-titulo.env"
+{ cat "$tmp/sem-titulo.env"; printf 'TITULO_1=" "\nTITULO_2=" "\n'; } >"$novo/volume-t/dados.env"
+roda "$novo" volume-t; confere "$status:$(mensagem 'o título está em branco')" "1:1" "livro sem título falha"
+{ cat "$tmp/sem-titulo.env"; printf 'TITULO_1=" "\nTITULO_2="Ábaco"\n'; } >"$novo/volume-t/dados.env"
+roda "$novo" volume-t; confere "$status" 0 "título de uma linha, na segunda, passa"
+{ cat "$tmp/sem-titulo.env"; printf 'TITULO_1="Ábaco"\nTITULO_2=" "\n'; } >"$novo/volume-t/dados.env"
+roda "$novo" volume-t; confere "$status" 0 "título de uma linha, na primeira, passa"
+sed 's/^APOIO_2=.*/APOIO_2=" "/' "$tmp/novo.env" >"$novo/volume-t/dados.env"
+roda "$novo" volume-t; confere "$status" 0 "subtítulo de uma linha passa"
 cp "$novo/modelo.svg" "$tmp/modelo-novo"
 sed 's/@@APOIO@@//' "$tmp/modelo-novo" >"$novo/modelo.svg"
 sed '/^APOIO=/d' "$tmp/novo.env" >"$novo/volume-t/dados.env"

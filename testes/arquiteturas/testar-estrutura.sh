@@ -1071,6 +1071,7 @@ perguntas=$(trecho livro-planejar-volume '^## Entrevistar' '^## Levantar' | sed 
   exige livro-planejar-volume '^[0-9]*\. O merge' '^[0-9]*\. ' 'não mesclar: mostrar ao usuário'
   exige livro-planejar-volume '^[0-9]*\. \*\*Saga' '^[0-9]*\. ' 'O termo que este livro usa e que uma dessas tabelas traz como "A decidir" é do usuário: avisar a sessão da saga, que leva a decisão a ele, e deixar o termo em "Perguntas abertas" até a resposta.'
   exige sessao-organizar-saga '^[0-9]*\. \*\*Iniciar' '^[0-9]*\. ' 'não trocar por `use_worktree` falso'
+  exige livro-planejar-volume '^[0-9]*\. \*\*Título e subtítulo' '^[0-9]*\. ' 'Todo livro tem os dois: o título diz o assunto, e o subtítulo, o recorte ou o caminho que o livro percorre.'
   exige livro-planejar-volume '^[0-9]*\. \*\*Coleção, saga e volume' '^[0-9]*\. ' 'Preencher a seção com esse nome da especificação e o `codigos-fontes/colecao.qmd` com o que a lista diz, sem perguntar: a coleção (só o nome, sem o número dela), a saga, o volume ("tema, número N na lista" na especificação e só o tema na página) e, na página, todas as sagas da coleção, na ordem da lista, com o mês e o ano em que a lista foi lida. Pôr também o nome da saga em `codigos-fontes/sobre-o-autor.qmd`, onde o número não entra.'
   exige livro-planejar-volume '^[0-9]*\. \*\*Coleção, saga e volume' '^[0-9]*\. ' 'O número do volume fica só na especificação: ele entra na página, na capa e na KDP depois do sim do usuário para este livro, com a data em "Número confirmado pelo autor em"; quem pede esse sim é o passo "Número do volume confirmado pelo autor" do `documentacoes/plano-de-lancamento.md`. Com a seção preenchida, tirar dela a instrução do alto. Livro fora das sagas: fazer o que a instrução manda.'
   exige livro-planejar-volume '^## Conferir' '^## Criar' 'a coleção, a saga e o tema do volume são iguais na especificação, na página `codigos-fontes/colecao.qmd` e na lista das sagas, a saga é a mesma em `codigos-fontes/sobre-o-autor.qmd`, e o número só está na página se o usuário já o confirmou;'
@@ -1560,13 +1561,13 @@ while IFS= read -r linha; do
 done <<'X'
 A capa de todo volume segue o mesmo desenho, com aparência de livro antigo, que o Daniel escolheu em 30/12/2026 (#425). O C# e o .NET também passam para ele, cada um por uma tarefa do seu repositório.
 | Parte | Como é |
-| Coleção | No alto, centrada: a palavra "COLEÇÃO" e, embaixo dela, o nome da coleção |
+| Coleção | No alto, centrada: a palavra "COLEÇÃO", dois-pontos e o nome da coleção, como em "COLEÇÃO: A ORIGEM" |
 | Cor do alto | A da coleção, igual em todos os livros dela |
 | Título e subtítulo | Abaixo da coleção, iguais aos da especificação aprovada, que os dados da KDP repetem depois |
 | Gravura | No meio, de ponta a ponta, própria de cada livro e ligada ao assunto dele |
-| Saga | Embaixo, sobre o papel envelhecido, acima do nome do autor |
+| Saga | Embaixo, sobre o papel envelhecido, acima do nome do autor: a palavra "SAGA", dois-pontos e o nome da saga |
 | Número do volume | Fica de fora até o Daniel confirmar o número daquele livro; depois, à direita do nome do autor |
-**A cor de cada coleção,** aprovada pelo Daniel em 30/12/2026, vai no `FUNDO` do `dados.env`:
+**A cor de cada coleção,** aprovada pelo Daniel em 30/12/2026, vai no `FUNDO` do `dados.env`. Cor de coleção nova tem contraste de pelo menos 4,5 para 1 com o texto claro da capa, `#f1e3bd`:
 | Coleção | Nome | Cor |
 | 1 | A origem | `#17120b` |
 | 2 | A teoria e os algoritmos | `#15294b` |
@@ -1589,20 +1590,20 @@ A capa de todo volume segue o mesmo desenho, com aparência de livro antigo, que
 | 19 | A sociedade e os lugares | `#4d3220` |
 **A gravura:** quem gera a imagem é o Daniel, no notebook dele do Colab, no destino "Livre", com largura 1136 e altura 784. A sessão do livro escreve a cena, com objetos do assunto dele, e entrega o pedido inteiro, pronto para colar. Só a cena muda de um livro para outro:
 Ilustração retrô para capa de livro, gravura antiga com cores de impressão vintage, tons sépia, âmbar e verde escuro, papel envelhecido com textura. (cena) A cena ocupa a imagem inteira, de borda a borda, sem moldura nem margem. Todas as superfícies são lisas, sem letras nem números.
-O Daniel escolhe a imagem. Antes de usá-la, a sessão a abre e confere se não há letra, número ou sinal inventado, se os objetos são da época e do jeito que o livro conta e se nada importante fica cortado. Com um desses problemas, ela ajusta a cena e pede outra imagem.
-**Guardar o pedido:** a imagem fica em `codigos-fontes/capa/volume-N/`, como `gravura.png` ou `gravura.jpg`, e ao lado dela o `gravura.md`, copiado do `modelo-da-gravura.md` e preenchido com o pedido inteiro, a semente, o tamanho, a ferramenta e o modelo de imagem. Trocou a imagem, troca o `gravura.md` no mesmo commit. Sem ele, ou com campo por preencher, a capa não é gerada.
-**Gerar:** copiar para a pasta `codigos-fontes/capa/` do livro o `gerar-capa.sh` e o `modelo-da-capa.svg`, que ficam em `codigos-fontes/testes-de-livro/`, este com o nome `modelo.svg`, e a fonte Source Serif 4 da capa do livro do C#, com a licença. O `dados.env` do volume define só o que o modelo usa: `LINHA_TOPO` é o nome da coleção e `SAGA`, o da saga, os dois em maiúsculas; `TITULO_1` e `TITULO_2` são as duas linhas do título, e `APOIO` e `APOIO_2`, as do subtítulo; `AUTOR` e `FUNDO` completam a lista, com os tamanhos de letra abaixo. Linha sem texto leva um espaço (`" "`), e é assim que o `VOLUME` fica até o número ser confirmado.
+O Daniel escolhe a imagem e devolve o arquivo com o nome que o notebook deu, porque ele traz a semente. Antes de usá-la, a sessão a abre e confere se não há letra, número ou sinal inventado, se os objetos são da época e do jeito que o livro conta e se nada importante fica cortado. Com um desses problemas, ela ajusta a cena e pede outra imagem.
+**Guardar o pedido:** a imagem fica em `codigos-fontes/capa/volume-N/`, em que N é o número do volume na lista, mesmo sem confirmação, como `gravura.png` ou `gravura.jpg`, e ao lado dela o `gravura.md`, copiado do `modelo-da-gravura.md` e preenchido com o pedido inteiro, a semente, o tamanho, a ferramenta e o gerador de imagens, com a versão, que está no começo do notebook. Dado que se perdeu é escrito como perdido, e nunca inventado. Trocou a imagem, troca o `gravura.md` no mesmo commit. Sem ele, com ele vazio ou com campo por preencher, a capa não é gerada.
+**Gerar:** copiar para a pasta `codigos-fontes/capa/` do livro o `gerar-capa.sh` e o `modelo-da-capa.svg`, que ficam em `codigos-fontes/testes-de-livro/`, este com o nome `modelo.svg`, e, para `codigos-fontes/capa/fontes/`, a fonte e a licença que estão na mesma pasta do livro do C#: `SourceSerif4.ttf` e `OFL-SourceSerif4.txt`. Preenchido o `dados.env`, rodar `sh codigos-fontes/capa/gerar-capa.sh volume-N`, que grava o `capa.jpg` na pasta do volume e só funciona no macOS. O `dados.env` do volume define só o que o modelo usa, uma linha para cada dado, como `FUNDO="#17120b"`: `LINHA_TOPO` é o nome da coleção e `SAGA`, o da saga, os dois em maiúsculas e só o nome, porque o modelo já traz as palavras "COLEÇÃO:" e "SAGA:"; `TITULO_1` e `TITULO_2` são as duas linhas do título, e `APOIO` e `APOIO_2`, as do subtítulo; `AUTOR` e `FUNDO` completam a lista, com os tamanhos de letra abaixo. Todo livro tem título e subtítulo, e o script recusa a capa sem um dos dois. A linha que sobra leva um espaço (`" "`): a segunda do subtítulo curto, a primeira do título de uma linha e o `VOLUME`, até o número ser confirmado.
 | Letras na linha mais longa, contando os espaços | Tamanho |
 | Título: até 10 | `TAMANHO_TITULO="240"` |
 | Título: de 11 a 13 | `TAMANHO_TITULO="200"` |
-| Título: de 14 a 17 | `TAMANHO_TITULO="170"` |
-| Título: de 18 a 22 | `TAMANHO_TITULO="150"` |
-| Título: de 23 a 26 | `TAMANHO_TITULO="125"` |
+| Título: de 14 a 17 | `TAMANHO_TITULO="150"` |
+| Título: de 18 a 22 | `TAMANHO_TITULO="125"` |
+| Título: de 23 a 26 | `TAMANHO_TITULO="105"` |
 | Saga: até 40 | `TAMANHO_SAGA="42"` |
-| Saga: de 41 a 48 | `TAMANHO_SAGA="36"` |
-| Saga: de 49 a 56 | `TAMANHO_SAGA="31"` |
-Linha de subtítulo com mais de 33 letras é dividida em duas. A largura muda de letra para letra: abrir a imagem gerada, também em miniatura, e conferir que nenhum texto chega perto da borda e que o número do volume não encosta no nome do autor.
-**No PDF:** o `_quarto.yml` do modelo de livro já abre o PDF com a capa em página inteira, antes da folha de rosto. Em cada livro, trocar nele o caminho `capa/volume-N/capa.jpg` e a cor `fundocapa`, que é a da coleção: a página A5 é mais larga que a capa, e essa cor cobre as sobras dos lados. Sem o arquivo da capa, o PDF sai sem ela, e um caminho errado não dá aviso: abrir o PDF e conferir a capa. O EPUB que vai à KDP continua sem a capa dentro.
+| Saga: de 41 a 48 | `TAMANHO_SAGA="34"` |
+| Saga: de 49 a 56 | `TAMANHO_SAGA="28"` |
+Linha de subtítulo com mais de 33 letras é dividida em duas. Título de uma linha só vai em `TITULO_2`, com o espaço em `TITULO_1`, para ficar perto do subtítulo. A largura muda de letra para letra, e a tabela é o ponto de partida: abrir a imagem gerada, também em miniatura, e, se um texto chegar a menos de 100 pixels da borda, usar o tamanho seguinte da tabela; se o título deixar mais de 300 pixels livres de cada lado, tentar o anterior. Conferir também que o número do volume não encosta no nome do autor.
+**No PDF:** o `_quarto.yml` do modelo de livro já abre o PDF com a capa em página inteira, antes da folha de rosto. Em cada livro, trocar nele o caminho `capa/volume-N/capa.jpg` e a cor `fundocapa`, que é a da coleção, escrita sem o `#`: a página A5 é mais larga que a capa, e essa cor cobre as sobras dos lados. Sem o arquivo da capa, o PDF sai sem ela, e um caminho errado não dá aviso: abrir o PDF e conferir a capa. O EPUB que vai à KDP continua sem a capa dentro. O outro, com a capa e só para ler, sai de dentro de `codigos-fontes/` do livro, com `sh <clone-do-central>/codigos-fontes/testes-de-livro/gerar-epub-com-capa.sh capa/volume-N/capa.jpg _book`.
 X
 if [ -z "$faltou" ]; then ok "a lista das sagas diz como é a capa de todo volume"; else falha "seção Capa da lista das sagas sem:$faltou"; fi
 

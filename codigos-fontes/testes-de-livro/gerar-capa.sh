@@ -12,7 +12,7 @@
 # script é o repositório central (ADR013): o livro guarda uma cópia igual, e a regra 9 de arquitetura
 # de livro (regra-09-capa.sh) confere a igualdade.
 # Exige macOS (qlmanage e sips); as fontes que o modelo usa e a gravura são embutidas no SVG antes da
-# exportação.
+# exportação. A capa alternativa pede sempre as três: Source Serif 4, Inter e JetBrains Mono.
 # dados.env não é executado: o script lê uma linha CHAVE="valor" por vez (o valor fica entre aspas
 # duplas) e recusa a linha fora desse formato, a chave que não conhece e o valor com aspas duplas,
 # barra invertida ou @@ (o awk trata a barra como escape, e @@ é o delimitador das marcas). Só são
@@ -105,6 +105,10 @@ if [ "$modo" = volume ]; then
     esac
   done
 
+  em_branco() { case $1 in *[!\ ]*) return 1 ;; esac; return 0; }
+  if em_branco "$TITULO_1$TITULO_2"; then echo "$volume/dados.env: o título está em branco" >&2; exit 1; fi
+  if usa APOIO && em_branco "$APOIO"; then echo "$volume/dados.env: o subtítulo (APOIO) está em branco, e todo livro tem um" >&2; exit 1; fi
+
   if usa CODIGO; then
     [ -f "$dir/$volume/codigo.svg" ] || { echo "sem $volume/codigo.svg" >&2; exit 1; }
   fi
@@ -112,7 +116,7 @@ if [ "$modo" = volume ]; then
     [ ! -f "$dir/$volume/gravura.png" ] || [ ! -f "$dir/$volume/gravura.jpg" ] || { echo "$volume tem gravura.png e gravura.jpg; deixe só a escolhida" >&2; exit 1; }
     if [ -f "$dir/$volume/gravura.png" ]; then gravura=gravura.png; formato=png; else gravura=gravura.jpg; formato=jpeg; fi
     [ -f "$dir/$volume/$gravura" ] || { echo "sem $volume/gravura.png nem $volume/gravura.jpg" >&2; exit 1; }
-    [ -f "$dir/$volume/gravura.md" ] || { echo "sem $volume/gravura.md, com o pedido que gerou a gravura" >&2; exit 1; }
+    [ -s "$dir/$volume/gravura.md" ] || { echo "sem $volume/gravura.md, com o pedido que gerou a gravura" >&2; exit 1; }
     ! grep -q '(preencher' "$dir/$volume/gravura.md" || { echo "$volume/gravura.md ainda tem campo por preencher" >&2; exit 1; }
   fi
 fi
