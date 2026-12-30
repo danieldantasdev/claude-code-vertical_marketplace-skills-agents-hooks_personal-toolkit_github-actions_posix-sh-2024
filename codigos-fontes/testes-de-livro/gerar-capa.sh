@@ -78,7 +78,6 @@ else
     esac
     eval "$chave=\$valor"
   done < "$dir/$volume/dados.env"
-
 fi
 
 linha_raiz='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 2560" width="1600" height="2560">'

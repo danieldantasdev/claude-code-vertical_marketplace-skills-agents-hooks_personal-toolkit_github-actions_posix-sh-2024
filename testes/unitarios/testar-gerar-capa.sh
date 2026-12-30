@@ -187,9 +187,11 @@ roda_com SEM_IMAGEM=1 "$capa" volume-t; confere "$status:$(mensagem 'não gerou 
 roda_com FALHAR_SIPS=1 "$capa" volume-t; confere "$status" 1 "sips que falha reprova"
 
 # Alternativa: SVG completo, sem dados.env; o fundo do quadrado é preto
-printf '%s\n' '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 2560" width="1600" height="2560">' '<style>@font-face{src:url(../fontes/Inter.ttf)}</style>' '<text x="1" y="1">x</text>' '</svg>' >"$capa/alternativas/teste.svg"
+printf '%s\n' '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 2560" width="1600" height="2560">' '<style>@font-face{src:url(../fontes/SourceSerif4.ttf)}' '@font-face{src:url(../fontes/Inter.ttf)}' '@font-face{src:url(../fontes/JetBrainsMono.ttf)}</style>' '<text x="1" y="1">x</text>' '</svg>' >"$capa/alternativas/teste.svg"
 roda "$capa" alternativas/teste; confere "$status" 0 "gera a prévia de uma alternativa"
-confere "$(grep -c 'url(data:font/ttf;base64,' "$tmp/quadrado.svg")" 1 "a alternativa leva a fonte embutida"
+for fonte in SourceSerif4 Inter JetBrainsMono; do
+  confere "$(grep -cF "url(data:font/ttf;base64,$(base64 <"$capa/fontes/$fonte.ttf"))" "$tmp/quadrado.svg")" 1 "a alternativa leva a fonte $fonte embutida"
+done
 confere "$(grep -c 'fill="#000000"/>' "$tmp/quadrado.svg")" 1 "a alternativa usa o fundo preto do quadrado"
 confere "$([ -f "$capa/alternativas/teste.jpg" ] && echo sim || echo nao)" sim "grava a prévia da alternativa"
 
@@ -207,7 +209,7 @@ TITULO_2="Título dois"
 TAMANHO_TITULO="211"
 TAMANHO_SAGA="37"
 APOIO="Apoio um"
-APOIO_2="Apoio dois"
+APOIO_2="Apoio & dois"
 AUTOR="Autora"
 FUNDO="#17120b"
 X
@@ -217,7 +219,7 @@ cp "$novo/volume-t/dados.env" "$tmp/novo.env"
 roda "$novo" volume-t; confere "$status:$(grep -c '@@' "$tmp/quadrado.svg")" "0:0" "o modelo da capa gera sem codigo.svg, sem as outras fontes e sem marca sobrando"
 confere "$(grep -cF "href=\"data:image/jpeg;base64,$(printf 'imagem jpg' | base64)\"" "$tmp/quadrado.svg")" 1 "a gravura.jpg entra embutida"
 confere "$(grep -cxF '<rect width="1600" height="1210" fill="#17120b"/>' "$tmp/quadrado.svg")" 1 "o alto da capa usa a cor da coleção"
-for texto in COLEÇÃO "A ORIGEM" "Apoio um" "Apoio dois" "HISTÓRIAS DA COMPUTAÇÃO" Autora; do
+for texto in COLEÇÃO "A ORIGEM" "Apoio um" "Apoio &amp; dois" "HISTÓRIAS DA COMPUTAÇÃO" Autora; do
   confere "$(grep -c "^<text x=.*>$texto</text>$" "$tmp/quadrado.svg")" 1 "a capa traz o texto $texto"
 done
 confere "$(grep -c 'font-size:211px.*>Título um</tspan>.*>Título dois</tspan></text>$' "$tmp/quadrado.svg")" 1 "o título usa o tamanho do dados.env"
@@ -237,20 +239,36 @@ roda "$novo" volume-t; confere "$status:$(mensagem 'campo por preencher')" "1:1"
 rm -f "$novo/volume-t/gravura.md"
 roda "$novo" volume-t; confere "$status:$(mensagem 'sem volume-t/gravura.md')" "1:1" "sem o pedido da gravura falha"
 printf 'O pedido inteiro\n' >"$novo/volume-t/gravura.md"
-for campo in Arquivo 'Gerada em' Ferramenta 'Modelo de imagem' 'Tamanho pedido' Semente; do
-  confere "$(grep -c "^| $campo | (preencher" "$raiz/codigos-fontes/testes-de-livro/modelo-da-gravura.md")" 1 "o modelo-da-gravura.md pede: $campo"
-done
-confere "$(sed -n '/^## Pedido$/,$p' "$raiz/codigos-fontes/testes-de-livro/modelo-da-gravura.md" | grep -c '^(preencher: o texto inteiro')" 1 "o modelo-da-gravura.md pede o texto inteiro do pedido"
+while IFS= read -r linha; do
+  confere "$(grep -cxF -- "$linha" "$raiz/codigos-fontes/testes-de-livro/modelo-da-gravura.md")" 1 "o modelo-da-gravura.md traz: $linha"
+done <<'X'
+| Arquivo | (preencher: `gravura.png` ou `gravura.jpg`) |
+| Gerada em | (preencher a data) |
+| Ferramenta | (preencher: o notebook e o destino escolhido nele) |
+| Modelo de imagem | (preencher: o nome do modelo e a versão da biblioteca que o roda) |
+| Tamanho pedido | (preencher: largura x altura, em pixels) |
+| Semente | (preencher: a da imagem escolhida) |
+(preencher: o texto inteiro, como foi colado na ferramenta)
+X
 
 for tamanho in 21.5 grande; do
   sed "s/^TAMANHO_TITULO=.*/TAMANHO_TITULO=\"$tamanho\"/" "$tmp/novo.env" >"$novo/volume-t/dados.env"
   roda "$novo" volume-t; confere "$status:$(mensagem 'TAMANHO_TITULO é um número inteiro')" "1:1" "tamanho de letra $tamanho falha"
 done
-sed '/^APOIO_2=/d' "$tmp/novo.env" >"$novo/volume-t/dados.env"
-roda "$novo" volume-t; confere "$status:$(mensagem 'não define APOIO_2')" "1:1" "dado que o modelo usa continua obrigatório"
+for dado in APOIO_2 VOLUME; do
+  sed "/^$dado=/d" "$tmp/novo.env" >"$novo/volume-t/dados.env"
+  roda "$novo" volume-t; confere "$status:$(mensagem "não define $dado")" "1:1" "dado que o modelo usa continua obrigatório: $dado"
+done
+cp "$novo/modelo.svg" "$tmp/modelo-novo"
+sed 's/@@APOIO@@//' "$tmp/modelo-novo" >"$novo/modelo.svg"
+sed '/^APOIO=/d' "$tmp/novo.env" >"$novo/volume-t/dados.env"
+roda "$novo" volume-t; confere "$status" 0 "marca de nome parecido não torna o dado obrigatório"
+cp "$tmp/modelo-novo" "$novo/modelo.svg"
 cp "$tmp/novo.env" "$novo/volume-t/dados.env"
 rm -f "$novo/fontes/SourceSerif4.ttf"
 roda "$novo" volume-t; confere "$status:$(mensagem 'sem fontes/SourceSerif4.ttf')" "1:1" "a fonte que o modelo usa continua obrigatória"
+sed 's/@@FONTE_SERIF@@//' "$tmp/modelo-novo" >"$novo/modelo.svg"
+roda "$novo" volume-t; confere "$status" 0 "modelo sem a fonte serifada não a exige"
 
 # FUNDO é obrigatório mesmo sem marca no modelo: ele pinta o quadrado da exportação
 sed 's/@@FUNDO@@/#000000/g' "$tmp/modelo-original" >"$capa/modelo.svg"
