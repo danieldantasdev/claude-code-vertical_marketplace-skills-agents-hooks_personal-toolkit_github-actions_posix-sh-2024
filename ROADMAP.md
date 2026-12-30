@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.44.0 · Capa na estrutura inicial põe a capa do livro novo na primeira milestone, em tarefa própria.
+- Nenhuma versão em andamento: a v2.44.1 · Definição de correspondência um a um acerta a definição desse termo na lista dos livros.
 
 ## Próximo
 

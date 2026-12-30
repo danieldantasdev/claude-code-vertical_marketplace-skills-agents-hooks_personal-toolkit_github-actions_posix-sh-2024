@@ -15,6 +15,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 - O `gerar-capa.sh` só pede os dados, a arte e as fontes que o modelo da capa usa, e o tamanho da letra do título e da saga vai no `dados.env`. As capas que já existem saem iguais. O livro que liga a `regra-capa` precisa copiar o script novo.
 - No PDF do livro, a página da capa leva uma cor só nas sobras dos lados, a do alto da capa. A faixa colorida saiu do modelo de repositório.
 
+## [2.44.1] · Definição de correspondência um a um - 2026-12-30
+
+### Alterado
+
+- A lista dos livros define "correspondência um a um" pelos dois lados: cada coisa, de um conjunto e do outro, fica com uma, e só uma, do outro lado. Antes, a definição só falava de um dos lados. A tabela passa a trazer também o verbo, "combinar um a um".
+
 ## [2.44.0] · Capa na estrutura inicial - 2026-12-30
 
 ### Alterado
