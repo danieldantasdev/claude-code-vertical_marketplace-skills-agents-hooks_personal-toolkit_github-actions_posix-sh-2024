@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.44.1] · Definição de correspondência um a um - 2026-12-30
+
 ### Alterado
 
 - A lista dos livros define "correspondência um a um" pelos dois lados: cada coisa, de um conjunto e do outro, fica com uma, e só uma, do outro lado. Antes, a definição só falava de um dos lados. A tabela passa a trazer também o verbo, "combinar um a um".
