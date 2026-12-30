@@ -295,6 +295,7 @@ confere "$(grep -c '^| Diagrama de contêineres' "$saida/livro/quarto/documentac
 confere "$(existe "$saida/livro/quarto" documentacoes/diagramas/README.md)" sim "livro/quarto: índice de diagramas"
 confere "$(existe "$saida/livro/quarto" padroes.extra)$(existe "$saida/livro/quarto" glossario.extra)" nãonão "livro/quarto: arquivos .extra não ficam no repositório"
 confere "$(grep -c 'Diagramas conferidos' "$saida/livro/quarto/.github/pull_request_template.md")" 1 "livro/quarto: modelo de PR traz Diagramas conferidos"
+confere "$(grep -c -e 'Termos novos conferidos' -e 'Textos que dizem a mesma coisa comparados' "$saida/livro/quarto/.github/pull_request_template.md")" 2 "livro/quarto: modelo de PR cobra os termos novos e os textos parecidos"
 confere "$(grep -c '^## Diagramas$' "$saida/comum/PADROES.md" || true)" 1 "sem tipo: PADROES.md traz a seção Diagramas"
 confere "$(existe "$saida/comum" documentacoes/diagramas/README.md)" sim "sem tipo: índice de diagramas"
 confere "$(existe "$saida/comum" codigos-fontes/.gitkeep)" sim "sem tipo: codigos-fontes/ vazio guarda o .gitkeep"
