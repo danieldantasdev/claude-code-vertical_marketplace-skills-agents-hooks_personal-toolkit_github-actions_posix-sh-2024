@@ -1,13 +1,13 @@
 ---
 name: livro-planejar-volume
-description: Planeja um livro novo, do tema às tarefas dos capítulos - lê as fronteiras da saga, entrevista o autor, levanta as fontes de cada capítulo, preenche a especificação do livro, espera a aprovação e só então cria a issue-mãe e as tarefas. Use na sessão de um volume recém-aberto, quando o usuário pedir para planejar um livro ou quando o planejamento de um livro tiver parado no meio.
+description: Planeja um livro novo, do tema às tarefas - lê as fronteiras da saga, entrevista o autor, levanta as fontes de cada capítulo, preenche a especificação do livro, espera a aprovação e só então cria a issue-mãe e as tarefas. Use na sessão de um volume recém-aberto, quando o usuário pedir para planejar um livro ou quando o planejamento de um livro tiver parado no meio.
 model: fable
 effort: high
 ---
 
 # Planejar um volume
 
-Leva o tema de um livro até uma tarefa por capítulo. O que se decide aqui se repete em todos os capítulos: por isso o autor aprova a especificação antes de existir qualquer tarefa (ADR014 do repositório central). Esta skill não escreve capítulo.
+Leva o tema de um livro até as tarefas, das páginas iniciais à leitura final. O que se decide aqui se repete em todos os capítulos: por isso o autor aprova a especificação antes de existir qualquer tarefa (ADR014 do repositório central). Esta skill não escreve capítulo.
 
 Vale para o livro novo, que nasce com `documentacoes/especificacoes/especificacao-do-livro.md` por preencher. Livro sem esse arquivo é anterior ao padrão e não recebe um: dizer isso e parar. Para um capítulo ou uma seção, a skill é `alinhamento-entrevistar-mudanca`.
 
@@ -18,7 +18,7 @@ Vale para o livro novo, que nasce com `documentacoes/especificacoes/especificaca
 
    | Como ela está | Seguir em |
    | --- | --- |
-   | Falta a resposta de alguma das oito perguntas, contando os termos (em "Decisões") e as entregas (no sumário) | "Entrevistar", na primeira que falta |
+   | Falta a resposta de alguma das oito perguntas, contando os termos (em "Decisões") e as entregas (no sumário, enquanto ele tiver `(preencher`) | "Entrevistar", na primeira que falta |
    | As oito respondidas, com capítulo sem relatório ou com relatório sem a linha "Levado ao autor em" | "Levantar as fontes": o agente só onde falta relatório; os passos 4 e 5 em todos os que não têm a linha |
    | Preenchida, sem a data de aprovação | "Conferir e pedir a aprovação" |
    | Com a data, sem issue-mãe ou sem tarefas | "Criar as tarefas" |
@@ -41,7 +41,7 @@ Nesta ordem, porque cada resposta limita a seguinte. Resposta que muda uma anter
 5. **Título e subtítulo:** duas ou três opções, com uma recomendada. O número do volume não entra neles. Se o escolhido for diferente do nome com que o livro nasceu, o PR da especificação o troca no `codigos-fontes/_quarto.yml` e no `README.md`.
 6. **Partes e capítulos:** propor a lista inteira, na ordem de leitura, com uma frase de objetivo em cada um, e ajustar até o autor concordar. Livro curto pode não ter partes, com o motivo em "Decisões". Com a lista fechada, uma mensagem por parte (ou uma só, sem partes) com o exemplo ou a figura de cada capítulo e, no que tem matemática, o que é demonstrado, o que é só mostrado com exemplo e cada conceito com o tipo de imagem e o que o leitor precisa saber antes.
 7. **Termos:** os que os títulos, os objetivos e as tabelas de conceitos usam, juntos numa tabela, pela skill `documentacao-manter-glossario`, com a lista em "Termos", nas "Decisões". Termo novo que outros volumes também vão usar é avisado à sessão da saga.
-8. **Entregas:** que capítulos saem em cada milestone e até quando. A última é a da leitura final. Capa e publicação ficam no `documentacoes/plano-de-lancamento.md`, fora destas.
+8. **Entregas:** o `documentacoes/sumario.md` já traz a divisão padrão. Pôr nela as partes do livro, como o parágrafo acima da tabela manda, propor uma data para cada milestone (a primeira fica com o título e a data que já tem no GitHub) e pedir ao autor que confirme a tabela inteira. Outra divisão, só se ele pedir, com o motivo em "Decisões"; mesmo nela, a última milestone é a da leitura final. Capa e publicação ficam no `documentacoes/plano-de-lancamento.md`, fora destas.
 
 Cada resposta vai para o arquivo na hora, no campo dela: conversa interrompida não perde decisão. Até a aprovação, o arquivo muda na pasta de trabalho, sem branch nem commit. O que o autor não soube responder vai para "Perguntas abertas", e nunca é preenchido por conta própria.
 
@@ -74,7 +74,7 @@ Capítulo que mudou de assunto passa de novo pelo agente; mudança só na redaç
    - cada item de "O que o leitor aprende" tem pelo menos um capítulo que o cumpre, e cada capítulo cumpre algum;
    - nenhum capítulo depende de conceito que só um posterior explica;
    - o capítulo que tem matemática aparece na tabela do nível de matemática e traz a tabela de conceitos com o tipo de imagem; no livro sem matemática, as duas saíram, como o arquivo manda;
-   - as instruções do modelo de especificação já cumpridas, como a de livro sem matemática, saíram do texto;
+   - as instruções do modelo de especificação já cumpridas, como a de livro sem matemática, saíram do texto, e a da divisão padrão saiu do sumário;
    - nenhum capítulo conta o que a fronteira dá a outro volume;
    - cada assunto que a saga dá a este volume, em "Assuntos sem volume próprio", tem capítulo ou trecho;
    - a coleção, a saga e o tema do volume são iguais na especificação, na página `codigos-fontes/colecao.qmd` e na lista das sagas, a saga é a mesma em `codigos-fontes/sobre-o-autor.qmd`, e o número só está na página se o usuário já o confirmou;

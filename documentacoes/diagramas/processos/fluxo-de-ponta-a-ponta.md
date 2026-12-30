@@ -4,7 +4,7 @@
 - **Tipo:** processo
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/plugins/base/hooks/`, `.github/workflows/publicar.yml`
-- **Última conferência:** 2026-12-29
+- **Última conferência:** 2026-12-30
 
 Este é o mapa. Cada parte tem o seu desenho de detalhe:
 
@@ -22,7 +22,7 @@ flowchart TD
     livro{{"Livro novo de uma saga"}} -->|Daniel escolhe o volume| saga["sessao-organizar-saga"]
     saga -->|cria o repositório| criar
     criar -->|livro: a sessão do volume planeja| planejar["livro-planejar-volume<br/>spec aprovada pelo Daniel"]
-    planejar -->|uma tarefa por capítulo| tarefa
+    planejar -->|as tarefas do livro| tarefa
     novo{{"Repositório novo"}} -->|Daniel pede| criar["github-criar-repositorio<br/>kit, Project, milestone e tarefa 1"]
     existente{{"Repositório existente"}} -->|Daniel abre a sessão| hooks[["Hooks do plugin passam a valer"]]
     existente -.->|Daniel pede| adotar["github-adotar-repositorio<br/>kit sem sobrescrever"]

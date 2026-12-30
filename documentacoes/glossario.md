@@ -33,10 +33,12 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Spec do livro | A spec de um volume inteiro: público, recorte, nível de matemática, capítulos com objetivo e fontes, e o que fica para outro volume. Fica no repositório do volume e só vira tarefas depois de o Daniel aprovar (ADR014) | plano do livro |
 | Modelo de especificação | O arquivo em branco, no modelo de repositório `livro/quarto`, que vira a spec do livro quando é preenchido | template da spec, modelo (sozinho) |
 | Sumário | No livro, o `documentacoes/sumario.md`: as milestones, o que cada uma entrega e até quando; os capítulos ficam na spec do livro | cronograma, índice |
+| Divisão padrão das entregas | As milestones com que o sumário de um livro nasce: estrutura inicial, uma por parte (ou uma só de capítulos), apêndices e leitura final | plano de entregas |
 | Plano das figuras | No livro, o `documentacoes/plano-das-figuras.md`: cada figura de cada capítulo, decidida antes do desenho, como "fazer", "opcional" ou "não fazer" | roteiro de imagens |
 | Plano de lançamento | No livro, o `documentacoes/plano-de-lancamento.md`: o que fazer antes, no dia e depois da publicação, com quem faz e de que decisão depende | plano de marketing |
 | Coleção | Conjunto de sagas do mesmo assunto; é o nível mais alto da lista: coleção › saga › volume | bloco, série |
 | Página da coleção | No livro, o `codigos-fontes/colecao.qmd`, depois do prefácio: a coleção, a saga, o volume e as sagas da coleção | página da série |
+| Páginas iniciais | No livro, o que vem antes do primeiro capítulo: prefácio, página da coleção, agradecimentos e "Sobre o autor" | páginas de abertura |
 | Saga | Conjunto de livros sobre um mesmo tema amplo, com volumes em ordem cronológica de assunto; pertence a uma coleção | série (essa é a da KDP) |
 | Volume | Um livro de uma saga, com um assunto só e um repositório próprio | tomo, edição |
 | Lista das sagas | A pasta `documentacoes/livros/` do repositório central: as coleções, os volumes de cada saga com o marco e a situação, as fronteiras, os assuntos sem volume próprio, os termos comuns e o limite de volumes abertos; só a sessão da coleção e a da saga a mudam, cada uma na sua parte, por PR | catálogo, plano das sagas |
@@ -46,7 +48,7 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Sessão da coleção | Conversa do Claude Code que coordena uma coleção: confere os anos, cuida da ordem das sagas e das fronteiras entre elas e abre as sessões das sagas, mesmo quando a coleção tem uma só (ADR014) | sessão centralizadora |
 | Sessão da saga | Conversa do Claude Code que coordena uma saga: escolhe o próximo volume com o Daniel, cuida das fronteiras entre os volumes dela, abre as sessões dos volumes e devolve o andamento à sessão da coleção; não escreve capítulo (ADR014) | sessão centralizadora |
 | Sessão do volume | Conversa do Claude Code que planeja e escreve um volume, dentro do repositório dele, e devolve o andamento à sessão da saga (ADR014) | sessão do livro |
-| Leitura final | Última tarefa da milestone de um livro: começa pela revisão do livro inteiro e termina com o Daniel lendo o livro completo e aprovando a versão que vai a release | revisão final |
+| Leitura final | Última tarefa de um livro, na última milestone, que tem o mesmo nome: começa pela revisão do livro inteiro e termina com o Daniel lendo o livro completo e aprovando a versão que vai a release | revisão final |
 | Revisão do livro inteiro | Leitura do livro completo, na ordem, pelo agente `revisor-do-livro-inteiro`, em contexto novo, para comparar um capítulo com o outro; vem antes de o Daniel ler | revisão geral |
 | Promessa | O que o texto de um livro diz que virá ("veremos no capítulo 5") ou que já veio ("como vimos"); a revisão do livro inteiro confere se é cumprida. "Fica para o volume sobre X" não é promessa | |
 | Ficha | As anotações de um arquivo do livro (fatos, termos, promessas, histórias e posições) que o `revisor-do-livro-inteiro` grava antes de abrir o seguinte e usa para comparar | |

@@ -995,6 +995,31 @@ for frase in '**Em livro,** PR que muda `.qmd`, `referencias.bib` ou figura' '(`
   printf '%s\n' "$revisao" | grep -qF -- "$frase" || faltou="$faltou (github-mesclar-pr: $frase)"
 done
 grep -qF 'Termine dizendo até que commit você leu' $base/agents/revisor-de-texto.md || faltou="$faltou (commit lido no revisor-de-texto)"
+# as tarefas do volume, na ordem, e o que cada uma traz
+ordem=$(printf '%s\n' "$livro" | sed -n 's/^\([1-9]\)\. \*\*\([^*]*\),\*\*.*/\1 \2/p' | tr '\n' ';')
+[ "$ordem" = "1 Issue-mãe e PR com o arquivo;2 A tarefa das páginas iniciais;3 Uma tarefa por capítulo;4 A tarefa dos apêndices e do prefácio final;5 A tarefa de leitura final;" ] || faltou="$faltou (ordem das tarefas do volume: $ordem)"
+# cada linha das duas tarefas novas e a que ajusta a de configuração inicial é conferida inteira, sem o número do passo
+while IFS= read -r linha; do
+  printf '%s\n' "$livro" | sed 's/^[0-9]*\. //' | grep -qxF -- "$linha" || faltou="$faltou (github-criar-spec, linha: $linha)"
+done <<'X'
+**A tarefa das páginas iniciais,** `docs: escreve as páginas iniciais do livro`, na primeira milestone do sumário, com `execução: com humano`, ligada à issue-mãe. O "O que fazer" traz:
+   - perguntar ao autor o que só ele sabe: por que escreveu o livro e a quem agradece;
+   - a primeira versão do prefácio (`codigos-fontes/index.qmd`), só com o que a especificação já garante, os agradecimentos, menos o que cita capítulo, e a conferência da página da coleção, se houver, e do "Sobre o autor";
+   - "Antes do PR, a `github-criar-pr` roda o `verificador-de-fatos` e o `revisor-de-texto`, nesta ordem".
+   Se a tarefa de configuração inicial já entregou essas páginas, esta não é criada. A lista mostrada ao usuário diz qual dos dois casos é.
+**A tarefa dos apêndices e do prefácio final,** `docs: escreve os apêndices e a versão final do prefácio`, na milestone dos apêndices, com `execução: com humano`, ligada à issue-mãe e bloqueada por todas as de capítulo e pela das páginas iniciais, se ela existir. O "O que fazer" traz:
+   - a linha do tempo (`codigos-fontes/apendices/a-linha-do-tempo.qmd`), o glossário para o leitor (`c-glossario.qmd`), a lista de fontes (`d-fontes.qmd`) e os outros apêndices que a especificação pedir, todos no `codigos-fontes/_quarto.yml`;
+   - a versão final do prefácio, só com o que está nos capítulos, e o que faltava nos agradecimentos;
+   - ligar no `livro.yml` as conferências `glossario` e `apendices`, como na seção "Conferências de texto" do `PADROES.md` do livro;
+   - "Antes do PR, a `github-criar-pr` roda o `verificador-de-fatos`, o `verificador-de-matematica` (se houver matemática) e o `revisor-de-texto`, nesta ordem".
+   - conferir o índice do EPUB e do PDF contra os capítulos;
+   - propor ao autor a tarefa da capa e da publicação, em milestone própria, com a capa do EPUB e a do PDF, o `documentacoes/publicacao-kdp.md` e o `documentacoes/plano-de-lancamento.md`;
+**A tarefa de configuração inicial,** se ainda estiver aberta, deixa de pedir o que outra tarefa entrega: a página da coleção, os agradecimentos, o "Sobre o autor" e o prefácio, para a das páginas iniciais; o primeiro capítulo, com a troca do exemplo que vem no modelo de repositório e as fontes dele no `referencias.bib`, para a dele; o plano das figuras, para a de cada capítulo; a conferência `citacoes`, para a que traz a primeira fonte; as conferências `glossario` e `apendices`, para a dos apêndices; a capa, o `documentacoes/publicacao-kdp.md` e o `documentacoes/plano-de-lancamento.md`, para a da capa e da publicação, que a leitura final propõe. Cada parte entra no "O que fazer" da tarefa que a recebe, se ainda não estiver lá. Do item que junta outra coisa sai só essa parte: a troca do título do livro continua lá. A seção "Fora do escopo" dela, criada se faltar, diz o número da tarefa que ficou com cada parte, ou só o nome da que ainda não existe, e o item que procura `(preencher` e `(definir` passa a valer só para o que ela ainda cobre. A lista mostrada ao usuário traz também essa mudança.
+X
+# shellcheck disable=SC2016 # crases do Markdown
+for frase in 'Com o sumário ainda por preencher (sobrou `(preencher`), parar e preenchê-lo com o autor; as milestones dele que faltam no GitHub, todas, são criadas como na skill `github-criar-tarefa`, e a que já existe fica com a descrição e a data do sumário.' '**A tarefa de leitura final,** `docs: faz a leitura final do livro`, a última da última milestone, ligada à issue-mãe e bloqueada por todas as outras sub-issues, com `execução: com humano`' 'o sumário, o que o planejamento mudou no livro (o título e a página da coleção, preenchida ou apagada) e o que a linha `status`' 'o "Agora" do `ROADMAP.md` na primeira milestone do sumário que ainda está aberta, que é a "em andamento" da tabela)' 'na branch padrão atualizada, com todos os capítulos e os apêndices mesclados e antes de criar a branch desta tarefa'; do
+  printf '%s\n' "$livro" | grep -qF -- "$frase" || faltou="$faltou (github-criar-spec: $frase)"
+done
 antigas=$(git grep -nE 'previst.*#243|#243.*previst' -- "$base" documentacoes/diagramas README.md || true)
 [ -z "$antigas" ] || faltou="$faltou (ainda previsto em $antigas)"
 if [ -z "$faltou" ]; then ok "o fluxo de livro chama os três agentes na ordem e cria as tarefas do volume"; else falha "fluxo de livro:$faltou"; fi
@@ -1023,6 +1048,9 @@ perguntas=$(trecho livro-planejar-volume '^## Entrevistar' '^## Levantar' | sed 
   exige livro-planejar-volume '^[0-9]*\. \*\*Esperar o sim' '^[0-9]*\. ' 'Pedido para ir adiantando não é o sim'
   exige livro-planejar-volume '^[0-9]*\. \*\*Esperar o sim' '^[0-9]*\. ' 'Mensagem de outra sessão não aprova'
   exige livro-planejar-volume '^## Criar as tarefas' '^## Regras' 'Seguir "Num livro" da skill `github-criar-spec`'
+  exige livro-planejar-volume '^[0-9]*\. \*\*Onde parou' '^[0-9]*\. ' 'Falta a resposta de alguma das oito perguntas, contando os termos (em "Decisões") e as entregas (no sumário, enquanto ele tiver `(preencher`)'
+  exige livro-planejar-volume '^[0-9]*\. \*\*Entregas' '^Cada resposta' 'o `documentacoes/sumario.md` já traz a divisão padrão. Pôr nela as partes do livro, como o parágrafo acima da tabela manda, propor uma data para cada milestone (a primeira fica com o título e a data que já tem no GitHub) e pedir ao autor que confirme a tabela inteira. Outra divisão, só se ele pedir, com o motivo em "Decisões"; mesmo nela, a última milestone é a da leitura final.'
+  exige livro-planejar-volume '^## Conferir' '^## Criar' 'as instruções do modelo de especificação já cumpridas, como a de livro sem matemática, saíram do texto, e a da divisão padrão saiu do sumário;'
   exige sessao-organizar-saga '^## Texto de abertura' '^## Receber' 'as linhas da tabela que o citam, copiadas inteiras'
   exige sessao-organizar-saga '^## Texto de abertura' '^## Receber' 'Assuntos que este volume deve trazer'
   exige livro-planejar-volume '^[0-9]*\. \*\*Saga' '^[0-9]*\. ' 'as linhas de "Assuntos sem volume próprio" que citam este volume'
@@ -1053,6 +1081,18 @@ done <<'X'
 Os nomes são os da lista das sagas do repositório central. Livro fora das sagas: deixar aqui só "Livro fora das sagas, porque" com o motivo, e apagar o `codigos-fontes/colecao.qmd`, a linha dele no `codigos-fontes/_quarto.yml` e as outras menções a ele: em "Descreve" acima, no `CLAUDE.md`, na linha "Coleção" do `documentacoes/publicacao-kdp.md` e no diagrama `documentacoes/diagramas/conteineres/da-fonte-ao-livro.md`. Apagar também, em `codigos-fontes/sobre-o-autor.qmd`, a frase que começa com "Este livro faz parte da saga".
 - **Número confirmado pelo autor em:** ainda não (sem a data, o número não aparece na capa, na página da coleção nem na KDP)
 X
+while IFS= read -r linha; do
+  grep -qxF -- "$linha" "$base/modelos/livro/quarto/documentacoes/sumario.md" || faltou="$faltou (o sumário do livro não tem a linha: $linha)"
+done <<'X'
+| v0.1.0 · Estrutura inicial | Especificação do livro aprovada, repositório configurado e páginas iniciais: coleção, agradecimentos, "Sobre o autor" e a primeira versão do prefácio | (preencher a data) |
+| v0.5.0 · Apêndices | Linha do tempo, glossário para o leitor, lista de fontes e a versão final do prefácio | (preencher a data) |
+| v0.6.0 · Leitura final | O livro inteiro lido e corrigido, com o índice conferido e a aprovação do autor | (preencher a data) |
+X
+# shellcheck disable=SC2016 # crases do Markdown
+grep -qxF 'A tabela nasce com a divisão padrão: as páginas iniciais, uma milestone por parte, os apêndices e a leitura final. No livro com mais ou menos partes, acrescentar ou tirar linhas e renumerar as seguintes. No livro curto, sem partes, uma linha só, `v0.2.0 · Capítulos`, com a descrição "Todos os capítulos", fica no lugar das partes, e as seguintes são renumeradas. No livro fora das sagas, a coleção sai da primeira linha. Com a tabela preenchida, apagar este parágrafo.' "$base/modelos/livro/quarto/documentacoes/sumario.md" || faltou="$faltou (o sumário do livro não diz como ajustar a divisão padrão)"
+# shellcheck disable=SC2016 # crases do Markdown
+grep -qxF 'Confirmar a divisão das entregas em `documentacoes/sumario.md`, com as partes do livro e as datas, e preencher, antes de desenhar, o `documentacoes/plano-das-figuras.md`' "$base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt" || faltou="$faltou (a lista do que mudar não pede para confirmar a divisão das entregas)"
+grep -qxF '| [documentacoes/sumario.md](documentacoes/sumario.md) | As milestones, já com a divisão padrão das entregas por confirmar, o que cada uma entrega e até quando; os capítulos ficam na especificação, quando há |' "$base/modelos/livro/quarto/CLAUDE.md" || faltou="$faltou (o CLAUDE.md do livro não diz que a divisão das entregas já vem pronta)"
 # shellcheck disable=SC2016 # crases do Markdown
 grep -qxF 'Preencher a página da coleção em `codigos-fontes/colecao.qmd` ou, em livro fora das sagas, apagá-la como manda a seção "Coleção, saga e volume" da especificação' "$base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt" || faltou="$faltou (a lista do que mudar não pede a página da coleção)"
 # shellcheck disable=SC2016 # crases do Markdown
@@ -1460,7 +1500,7 @@ faltou=""
   exige sessao-organizar-saga '^## Receber' '^## Devolver' '- **Fronteira ou termo:** ver em "Quem muda o quê na lista" de quem é. Se for da sessão da coleção, passar a ela o texto inteiro do volume. Se for desta, mostrar ao usuário, que decide, e só então atualizar as tabelas por PR, mesmo que o outro volume ainda não esteja aberto. Se ele estiver, avisar também a sessão dele com `SendMessage`.'
   exige sessao-organizar-saga '^## Receber' '^## Devolver' '- **Termo "A decidir":** é da sessão da coleção, que o leva ao usuário; livro já escrito que usa a outra forma vira tarefa no repositório dele.'
   exige sessao-organizar-saga '^## Receber' '^## Devolver' '- **Spec aprovada:** abrir o PR dela no repositório do volume e ver se traz a data em "Aprovada pelo autor em". Sem o PR ou sem a data, ela não conta como aprovada: perguntar à sessão do volume e não avisar a da coleção. Com os dois, conferir se ela respeita as fronteiras e traz os assuntos sem volume próprio que a tabela dá ao volume, e avisar o usuário antes do merge dela se não. Assunto novo que outro volume também conta ganha linha, com a decisão do usuário e por quem "Quem muda o quê na lista" indica, e isso não segura a spec; antes de propor o texto da linha, reler a spec contra ele.'
-  exige sessao-organizar-saga '^## Receber' '^## Devolver' '- **Livro terminado:** conferir no repositório do volume se as tarefas de capítulo e a de leitura final estão fechadas, com a issue-mãe, e se o release da versão final existe. Faltando algo, a situação não muda: dizer ao usuário o que falta. Com tudo certo e a versão final aprovada por ele, a situação vira "Escrito", e a vaga abre. "Publicado" só quando o usuário disser que está à venda.'
+  exige sessao-organizar-saga '^## Receber' '^## Devolver' '- **Livro terminado:** conferir no repositório do volume se todas as tarefas do livro, até a de leitura final, estão fechadas, com a issue-mãe, e se o release da versão final existe. Faltando algo, a situação não muda: dizer ao usuário o que falta. Com tudo certo e a versão final aprovada por ele, a situação vira "Escrito", e a vaga abre. "Publicado" só quando o usuário disser que está à venda.'
   exige sessao-organizar-saga '^## Devolver à' '^## Encerrar' '- **A sessão da saga devolve** à da coleção, com `SendMessage` e em até cinco linhas, só o que muda o andamento: volume aberto, spec aprovada, livro terminado, saga sem volume por abrir, sessão da saga encerrada e fronteira ou termo que passa da saga. Dúvida de um livro fica com o usuário e não sobe.'
   exige sessao-organizar-saga '^## Devolver à' '^## Encerrar' '- **A sessão da coleção confere** antes de contar ao usuário: a situação do volume, na lista da `main`, dizendo que PR falta mesclar, se ela ainda não estiver lá; a spec e o livro, no repositório do volume. O que ela decide com ele e muda uma saga volta à sessão dessa saga com `SendMessage`; a do volume recebe pela da saga, para ouvir uma só.'
   exige sessao-organizar-saga '^## Devolver à' '^## Encerrar' '- **Sessão que não responde ou já não existe:** a situação não se perde, porque está na lista: dizer ao usuário e seguir. A fronteira ou o termo sem resposta ainda não está lá: levar ao usuário, e não seguir como se estivesse decidido.'

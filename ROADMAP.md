@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.42.8 · Frase dos termos na lista dos livros acerta, na lista dos livros, para que volumes vale cada tabela de termos.
+- Nenhuma versão em andamento: a v2.43.0 · Páginas e entregas prontas no modelo de livro faz o livro novo nascer com as páginas iniciais escritas ou em roteiro e com a divisão padrão das entregas.
 
 ## Próximo
 

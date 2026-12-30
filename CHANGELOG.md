@@ -4,11 +4,15 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.43.0] · Páginas e entregas prontas no modelo de livro - 2026-12-30
+
 ### Adicionado
 
 - O livro novo nasce com as páginas "Sobre o autor", já escrita, e "Agradecimentos", com a parte que se repete escrita e o resto por preencher. O prefácio nasce em roteiro, com a regra das fontes pronta.
 - O CI avisa quando sobra algo por preencher no prefácio, na página da coleção, nos agradecimentos ou no "Sobre o autor", e o plano de lançamento confere isso antes do envio.
 - O CI do livro avisa, sem reprovar, quando o texto do "Sobre o autor" ficou diferente do modelo de repositório, e diz as linhas. A frase da saga não conta. Vale para todos os livros, sem mudar o workflow deles.
+- O sumário do livro novo nasce com a divisão padrão das entregas: páginas iniciais, uma milestone por parte, apêndices com o prefácio final e leitura final. No livro curto, sem partes, os capítulos ficam numa milestone só. O planejamento confirma a divisão e as datas, em vez de montá-la do zero.
+- O planejamento do livro cria também uma tarefa para as páginas iniciais e outra para os apêndices e a versão final do prefácio, bloqueada pelos capítulos. A tarefa de configuração inicial deixa de pedir o que passou para as outras.
 
 ### Corrigido
 
