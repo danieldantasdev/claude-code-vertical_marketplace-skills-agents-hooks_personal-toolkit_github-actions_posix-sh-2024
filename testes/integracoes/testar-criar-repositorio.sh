@@ -200,8 +200,8 @@ cp "$sumario" "$st/sumario.md"
 { printf '| Versão | Tema | Situação |\n| --- | --- | --- |\n'; sed -n 's/^| \(v[^ ]*\) · \([^|]*\) |.*/| \1 | \2 | a fazer |/p' "$sumario" | sed '1s/a fazer/em andamento/'; } >"$st/readme.md"
 : >"$st/changelog.md"; printf '## Agora\n\n- v0.1.0 · Estrutura inicial\n' >"$st/roadmap.md"
 confere "$(sh "$raiz/codigos-fontes/testes-de-livro/conferir/conferir-status.sh" "$st/readme.md" "$st/changelog.md" "$st/roadmap.md" "$st/sumario.md" >/dev/null 2>&1 && echo passa || echo falha)" passa "livro/quarto: com a primeira milestone em andamento, o sumário passa na conferência status"
-for f in sumario readme; do sed -e '/· Parte II/d' -e '/| Parte II/d' -e 's/Parte I |/Capítulos |/' "$st/$f.md" >"$st/$f-curto.md"; done
-confere "$(grep -c '^| v0.2.0 · Capítulos |' "$st/sumario-curto.md")" 1 "livro/quarto: o caso do livro curto troca as partes por Capítulos"
+for f in sumario readme; do sed -e '/· Parte II/d' -e '/| Parte II/d' -e 's/Parte I |/Capítulos |/' -e 's/Capítulos da parte (preencher o nome)/Todos os capítulos/' -e 's/v0\.5\.0/v0.3.0/' -e 's/v0\.6\.0/v0.4.0/' "$st/$f.md" >"$st/$f-curto.md"; done
+confere "$(sed -n 's/^| \(v[^|]*\) |.*/\1/p' "$st/sumario-curto.md" | tr '\n' ';')" "v0.1.0 · Estrutura inicial;v0.2.0 · Capítulos;v0.3.0 · Apêndices;v0.4.0 · Leitura final;" "livro/quarto: o caso do livro curto troca as partes por Capítulos e renumera"
 confere "$(sh "$raiz/codigos-fontes/testes-de-livro/conferir/conferir-status.sh" "$st/readme-curto.md" "$st/changelog.md" "$st/roadmap.md" "$st/sumario-curto.md" >/dev/null 2>&1 && echo passa || echo falha)" passa "livro/quarto: o sumário do livro curto passa na conferência status"
 rm -rf "$st"
 confere "$(grep -c '^| \(Descrição\|Palavras-chave\|Categorias\) |' "$saida/livro/quarto/documentacoes/publicacao-kdp.md" | tr -d ' ')" 3 "livro/quarto: o publicacao-kdp.md tem os campos que o plano de lançamento manda conferir"

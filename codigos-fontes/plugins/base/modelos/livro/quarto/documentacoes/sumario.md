@@ -6,7 +6,7 @@ Diz que milestone entrega o quê e até quando. Os capítulos, com o objetivo, a
 
 Uma linha por milestone, na ordem em que saem. A primeira coluna é o título da milestone no GitHub, no formato `vX.Y.Z · Tema`: é por ela que a conferência `status` compara este arquivo com a tabela de versões do `README.md` (seção "Conferências de texto" do [PADROES.md](../PADROES.md)).
 
-A tabela nasce com a divisão padrão: as páginas iniciais, uma milestone por parte, os apêndices e a leitura final. No livro com mais ou menos partes, acrescentar ou tirar linhas e renumerar as seguintes. No livro curto, sem partes, uma linha só, `v0.2.0 · Capítulos`, com a descrição "Todos os capítulos", fica no lugar das partes. No livro fora das sagas, a coleção sai da primeira linha. Com a tabela preenchida, apagar este parágrafo.
+A tabela nasce com a divisão padrão: as páginas iniciais, uma milestone por parte, os apêndices e a leitura final. No livro com mais ou menos partes, acrescentar ou tirar linhas e renumerar as seguintes. No livro curto, sem partes, uma linha só, `v0.2.0 · Capítulos`, com a descrição "Todos os capítulos", fica no lugar das partes, e as seguintes são renumeradas. No livro fora das sagas, a coleção sai da primeira linha. Com a tabela preenchida, apagar este parágrafo.
 
 | Milestone | Descrição | Entrega |
 | --- | --- | --- |
