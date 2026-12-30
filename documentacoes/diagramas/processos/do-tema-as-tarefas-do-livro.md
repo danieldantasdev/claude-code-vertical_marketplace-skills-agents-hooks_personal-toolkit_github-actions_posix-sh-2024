@@ -33,7 +33,7 @@ flowchart TD
         aprova -->|sim| arquivo["Issue-mãe e PR com o arquivo da spec<br/>github-criar-spec"]
         arquivo --> merge{{"Daniel pede o merge da spec"}}
         merge --> lista{{"Daniel confirma a lista de tarefas"}}
-        lista --> tarefas["Tarefas: páginas iniciais, uma por capítulo,<br/>apêndices e leitura final"]
+        lista --> tarefas["Tarefas: páginas iniciais, capa,<br/>uma por capítulo, apêndices e leitura final"]
     end
 
     qual -->|abre a sessão da saga| escolhe

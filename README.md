@@ -73,7 +73,7 @@ Skills:
 | `alinhamento-entrevistar-mudanca` | Entrevista o Daniel antes de qualquer plano, uma pergunta por vez e com a resposta recomendada, até fechar as decisões |
 | `documentacao-manter-glossario` | Registra e confere os termos do `documentacoes/glossario.md`, testando o nome em frases reais |
 | `documentacao-criar-diagramas` | Cria, atualiza e confere os diagramas de arquitetura em Mermaid de `documentacoes/diagramas/`, com o índice e a data da última conferência |
-| `github-criar-spec` | Grava a spec em `documentacoes/especificacoes/`, cria a issue-mãe que aponta para ela e a corta em tarefas verticais, com `execução: autônoma` ou `execução: com humano`, sub-issues e bloqueios; em livro, parte da especificação aprovada e cria a tarefa das páginas iniciais, uma por capítulo, a dos apêndices e a de leitura final |
+| `github-criar-spec` | Grava a spec em `documentacoes/especificacoes/`, cria a issue-mãe que aponta para ela e a corta em tarefas verticais, com `execução: autônoma` ou `execução: com humano`, sub-issues e bloqueios; em livro, parte da especificação aprovada e cria a tarefa das páginas iniciais, a da capa, uma por capítulo, a dos apêndices e a de leitura final |
 | `alinhamento-criar-prototipo` | Responde uma dúvida de forma com duas ou três variantes descartáveis numa branch `prototipo/...`, registra a escolha e apaga o resto |
 | `github-planejar-qa` | Marca as portas sem volta do PR (rótulo `revisão: porta sem volta`) e escreve o plano de QA em "Como testar" |
 | `sessao-criar-passagem` | Escreve a passagem de contexto num comentário da tarefa e, com o sim do usuário, abre a sessão seguinte já com ela; a de um livro e a aninhada recomeçam nelas mesmas, com `/clear`, para ficar no mesmo lugar |

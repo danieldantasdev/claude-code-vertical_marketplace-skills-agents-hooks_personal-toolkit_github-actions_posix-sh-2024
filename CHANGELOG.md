@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- A capa do livro novo sai na estrutura inicial, em tarefa própria, ao lado da tarefa das páginas iniciais. Antes, ela só era proposta na leitura final, junto da publicação. A leitura final passa a conferir se o título, o subtítulo, a coleção e a saga da capa continuam certos, e a publicação segue em tarefa à parte.
+
 ## [2.43.2] · EPUB na largura do celular - 2026-12-30
 
 ### Corrigido
