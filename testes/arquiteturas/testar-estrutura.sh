@@ -1010,8 +1010,9 @@ done <<'X'
    - "Antes do PR, a `github-criar-pr` roda o `verificador-de-fatos` e o `revisor-de-texto`, nesta ordem".
    Se a tarefa de configuração inicial já entregou essas páginas, esta não é criada. A lista mostrada ao usuário diz qual dos dois casos é.
 **A tarefa da capa,** `feature: cria a capa do livro`, na primeira milestone do sumário, com `execução: com humano`, ligada à issue-mãe. O "O que fazer" traz:
-   - escolher com o autor a arte e as cores e gerar a capa com o título e o subtítulo da especificação, em volume de saga como na seção "Capa" do `documentacoes/livros/README.md` do repositório central e, em livro fora das sagas, com o desenho que o autor aprovar;
-   - trocar no `codigos-fontes/_quarto.yml` o caminho e as cores da capa do PDF e descomentar a entrada `capa-do-epub` no `livro.yml` e no `publicar.yml`, com o caminho dela;
+   - escolher com o autor a arte e gerar a capa com o título e o subtítulo da especificação, em volume de saga como na seção "Capa" do `documentacoes/livros/README.md` do repositório central, que traz a cor da coleção e como pedir a gravura, e, em livro fora das sagas, com o desenho e as cores que o autor aprovar;
+   - guardar junto da capa o pedido que gerou a imagem, se ela veio de um gerador de imagens;
+   - trocar no `codigos-fontes/_quarto.yml` o caminho e a cor da capa do PDF e descomentar a entrada `capa-do-epub` no `livro.yml` e no `publicar.yml`, com o caminho dela;
    - abrir com o autor a capa em miniatura, o PDF e o EPUB com a capa dentro.
    Se a tarefa de configuração inicial já entregou a capa, esta não é criada. A lista mostrada ao usuário diz qual dos dois casos é.
 **A tarefa dos apêndices e do prefácio final,** `docs: escreve os apêndices e a versão final do prefácio`, na milestone dos apêndices, com `execução: com humano`, ligada à issue-mãe e bloqueada por todas as de capítulo e pela das páginas iniciais, se ela existir. O "O que fazer" traz:
@@ -1550,22 +1551,57 @@ do_plugin=$(jq -r .description codigos-fontes/plugins/base/.claude-plugin/plugin
 da_loja=$(jq -r '.plugins[] | select(.name == "base") | .description' .claude-plugin/marketplace.json) || da_loja=""
 if [ -n "$do_plugin" ] && [ "$do_plugin" = "$da_loja" ]; then ok "a descrição do plugin base é a mesma nos dois arquivos"; else falha "a descrição do plugin base difere entre plugin.json e marketplace.json"; fi
 
-# 76. A lista das sagas diz como é a capa de todo volume, com as cores próprias de cada livro e o número só com o sim do Daniel. As linhas são comparadas inteiras
+# 76. A lista das sagas diz como é a capa de todo volume, com a cor da coleção, a gravura e o pedido dela guardado, e o número só com o sim do Daniel. As linhas são comparadas inteiras
 faltou=""
 capa=$(sed -n '/^## Capa$/,/^## Termos$/p' documentacoes/livros/README.md)
 while IFS= read -r linha; do
   printf '%s\n' "$capa" | grep -qxF -- "$linha" || faltou="$faltou ($linha)"
 done <<'X'
-A capa de todo volume segue o mesmo desenho, que o Daniel escolheu em 28/12/2026 (#336).
-| Coleção | Numa faixa colorida no alto, de ponta a ponta: a palavra "COLEÇÃO" à esquerda e o nome dela à direita |
-| Título e subtítulo | Abaixo da faixa, iguais aos da especificação aprovada, que os dados da KDP repetem depois |
-| Arte | No meio, própria de cada livro e ligada ao assunto dele: código, objeto, diagrama ou gravura |
-| Saga | Embaixo, acima do nome do autor |
+A capa de todo volume segue o mesmo desenho, com aparência de livro antigo, que o Daniel escolheu em 30/12/2026 (#425). O C# e o .NET também passam para ele, cada um por uma tarefa do seu repositório.
+| Parte | Como é |
+| Coleção | No alto, centrada: a palavra "COLEÇÃO" e, embaixo dela, o nome da coleção |
+| Cor do alto | A da coleção, igual em todos os livros dela |
+| Título e subtítulo | Abaixo da coleção, iguais aos da especificação aprovada, que os dados da KDP repetem depois |
+| Gravura | No meio, de ponta a ponta, própria de cada livro e ligada ao assunto dele |
+| Saga | Embaixo, sobre o papel envelhecido, acima do nome do autor |
 | Número do volume | Fica de fora até o Daniel confirmar o número daquele livro; depois, à direita do nome do autor |
-| Cores | Próprias de cada livro. O roxo é o do C# e do .NET, e não o padrão da coleção |
-**Escolher as cores:** a partir do assunto do livro, mostrar ao Daniel duas ou três combinações na capa inteira, também em miniatura, com uma recomendada e o motivo. Quem escolhe é ele. A faixa usa a cor de destaque, e o texto dela, a cor do fundo; o contraste entre as duas, e entre o texto e o fundo, é de pelo menos 4,5 para 1. Comparar com as capas já feitas da mesma coleção, para dois livros vizinhos não se confundirem.
-**Gerar:** copiar para a pasta `codigos-fontes/capa/` do livro o `gerar-capa.sh` e o `modelo-da-capa.svg`, que ficam em `codigos-fontes/testes-de-livro/`, este com o nome `modelo.svg`, e as fontes da capa do livro do C#, com as licenças. No `dados.env` do volume, `LINHA_TOPO` é o nome da coleção e `SAGA`, o da saga, os dois em maiúsculas, e `VOLUME` fica com um espaço (`" "`) até o número ser confirmado. A arte vai no `codigo.svg`. Título de uma linha só leva um espaço em `TITULO_2`, e o subtítulo sobe no `modelo.svg` do livro. Contando os espaços, linha de título com mais de 9 letras, subtítulo com mais de 33 ou nome de saga com mais de 38 costuma pedir letra menor no mesmo arquivo. A largura muda de letra para letra: abrir a imagem gerada e conferir que nenhum texto passa do fim da linha que fica acima da saga e que o nome da coleção não encosta na palavra "COLEÇÃO".
-**No PDF:** o `_quarto.yml` do modelo de livro já abre o PDF com a capa em página inteira, antes da folha de rosto. Em cada livro, trocar nele o caminho `capa/volume-N/capa.jpg` e as cores `fundocapa`, a do fundo, e `faixacolecao`, a da faixa. A página A5 é mais larga que a capa: o fundo cobre as sobras dos lados, e um retângulo leva a faixa até as bordas. Em capa sem faixa, `faixacolecao` leva a cor de `fundocapa`. Sem o arquivo da capa, o PDF sai sem ela, e um caminho errado não dá aviso: abrir o PDF e conferir a capa. O EPUB que vai à KDP continua sem a capa dentro.
+**A cor de cada coleção,** aprovada pelo Daniel em 30/12/2026, vai no `FUNDO` do `dados.env`:
+| Coleção | Nome | Cor |
+| 1 | A origem | `#17120b` |
+| 2 | A teoria e os algoritmos | `#15294b` |
+| 3 | A máquina | `#7a3413` |
+| 4 | O sistema e as linguagens | `#43256b` |
+| 5 | As ferramentas de quem programa | `#4b4a14` |
+| 6 | O projeto de software | `#0f4a52` |
+| 7 | Os dados e os formatos | `#3d4a57` |
+| 8 | As redes e a internet | `#1f4f8a` |
+| 9 | Os frameworks | `#4a1220` |
+| 10 | A nuvem e a operação | `#3f6480` |
+| 11 | A segurança | `#8a1f1f` |
+| 12 | A inteligência artificial e os robôs | `#0b5f4c` |
+| 13 | A pessoa e o computador | `#8c4a3c` |
+| 14 | A imagem, o som e os jogos | `#7a1f5c` |
+| 15 | Os negócios | `#123a22` |
+| 16 | A indústria, o governo e a saúde | `#3a3a3a` |
+| 17 | A ciência e o ensino | `#2c2f86` |
+| 18 | O dia a dia | `#7a5a10` |
+| 19 | A sociedade e os lugares | `#4d3220` |
+**A gravura:** quem gera a imagem é o Daniel, no notebook dele do Colab, no destino "Livre", com largura 1136 e altura 784. A sessão do livro escreve a cena, com objetos do assunto dele, e entrega o pedido inteiro, pronto para colar. Só a cena muda de um livro para outro:
+Ilustração retrô para capa de livro, gravura antiga com cores de impressão vintage, tons sépia, âmbar e verde escuro, papel envelhecido com textura. (cena) A cena ocupa a imagem inteira, de borda a borda, sem moldura nem margem. Todas as superfícies são lisas, sem letras nem números.
+O Daniel escolhe a imagem. Antes de usá-la, a sessão a abre e confere se não há letra, número ou sinal inventado, se os objetos são da época e do jeito que o livro conta e se nada importante fica cortado. Com um desses problemas, ela ajusta a cena e pede outra imagem.
+**Guardar o pedido:** a imagem fica em `codigos-fontes/capa/volume-N/`, como `gravura.png` ou `gravura.jpg`, e ao lado dela o `gravura.md`, copiado do `modelo-da-gravura.md` e preenchido com o pedido inteiro, a semente, o tamanho, a ferramenta e o modelo de imagem. Trocou a imagem, troca o `gravura.md` no mesmo commit. Sem ele, ou com campo por preencher, a capa não é gerada.
+**Gerar:** copiar para a pasta `codigos-fontes/capa/` do livro o `gerar-capa.sh` e o `modelo-da-capa.svg`, que ficam em `codigos-fontes/testes-de-livro/`, este com o nome `modelo.svg`, e a fonte Source Serif 4 da capa do livro do C#, com a licença. O `dados.env` do volume define só o que o modelo usa: `LINHA_TOPO` é o nome da coleção e `SAGA`, o da saga, os dois em maiúsculas; `TITULO_1` e `TITULO_2` são as duas linhas do título, e `APOIO` e `APOIO_2`, as do subtítulo; `AUTOR` e `FUNDO` completam a lista, com os tamanhos de letra abaixo. Linha sem texto leva um espaço (`" "`), e é assim que o `VOLUME` fica até o número ser confirmado.
+| Letras na linha mais longa, contando os espaços | Tamanho |
+| Título: até 10 | `TAMANHO_TITULO="240"` |
+| Título: de 11 a 13 | `TAMANHO_TITULO="200"` |
+| Título: de 14 a 17 | `TAMANHO_TITULO="170"` |
+| Título: de 18 a 22 | `TAMANHO_TITULO="150"` |
+| Título: de 23 a 26 | `TAMANHO_TITULO="125"` |
+| Saga: até 40 | `TAMANHO_SAGA="42"` |
+| Saga: de 41 a 48 | `TAMANHO_SAGA="36"` |
+| Saga: de 49 a 56 | `TAMANHO_SAGA="31"` |
+Linha de subtítulo com mais de 33 letras é dividida em duas. A largura muda de letra para letra: abrir a imagem gerada, também em miniatura, e conferir que nenhum texto chega perto da borda e que o número do volume não encosta no nome do autor.
+**No PDF:** o `_quarto.yml` do modelo de livro já abre o PDF com a capa em página inteira, antes da folha de rosto. Em cada livro, trocar nele o caminho `capa/volume-N/capa.jpg` e a cor `fundocapa`, que é a da coleção: a página A5 é mais larga que a capa, e essa cor cobre as sobras dos lados. Sem o arquivo da capa, o PDF sai sem ela, e um caminho errado não dá aviso: abrir o PDF e conferir a capa. O EPUB que vai à KDP continua sem a capa dentro.
 X
 if [ -z "$faltou" ]; then ok "a lista das sagas diz como é a capa de todo volume"; else falha "seção Capa da lista das sagas sem:$faltou"; fi
 

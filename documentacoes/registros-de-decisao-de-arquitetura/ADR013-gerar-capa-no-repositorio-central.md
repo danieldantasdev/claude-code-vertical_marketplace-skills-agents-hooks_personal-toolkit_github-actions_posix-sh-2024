@@ -20,9 +20,12 @@ A opção 2. O `gerar-capa.sh` e o seu teste passam a ter a fonte única no repo
 
 Desde 28/12/2026 (#336), o desenho da capa dos volumes novos também tem a fonte no central, em `testes-de-livro/modelo-da-capa.svg`: com 127 sagas, a capa precisa mostrar a coleção e a saga sempre no mesmo lugar. O livro o copia como `modelo.svg` e pode ajustá-lo (o tamanho da letra de um título longo, por exemplo), e por isso a regra 9 continua a conferir só o script. O script não mudou: a coleção usa a marca `LINHA_TOPO`, que já existia, para não reprovar a cópia dos dois livros prontos.
 
+Desde 30/12/2026 (#425), o desenho é outro: a cor da coleção no alto, uma gravura no meio e o papel envelhecido embaixo. O `gerar-capa.sh` passa a aceitar uma imagem como arte e só exige os dados, a arte e as fontes que o `modelo.svg` do livro usa; por isso o mesmo script ainda gera as capas com código. O tamanho da letra do título e da saga fica no `dados.env`, e o livro não precisa mais mudar o modelo por causa dele. A gravura vem de um gerador de imagens, e o pedido, a semente e o modelo usados ficam versionados ao lado dela, no `gravura.md`, para a imagem poder ser refeita; o script não gera a capa sem esse registro.
+
 ## Consequências
 
 - O script tem uma versão só, validada e testada; o livro do C# ganha a leitura segura do `dados.env` e o teste sem escrevê-los.
 - O central ganha uma tarefa de porte (script, teste e regra) e, depois dela, uma tarefa em cada livro para trocar a cópia.
+- Mudança no script reprova, pela regra 9, o livro que guarda a cópia antiga, até ele copiar a nova.
 - Livro fora da saga não é afetado: o script é opcional e o modelo não o impõe.
 - A exportação em si (o `qlmanage` e o `sips` de verdade) não passa pelo CI; só o teste com os falsos.
