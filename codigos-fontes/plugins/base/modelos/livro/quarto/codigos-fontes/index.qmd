@@ -1,3 +1,13 @@
 # Prefácio {.unnumbered}
 
-(rascunho do prefácio)
+(preencher: a pergunta que o livro responde, a partir do que o leitor usa ou vê no dia a dia)
+
+(preencher: por que o autor escreveu este livro, só com o que ele disser)
+
+(preencher: a saga, sem o número do volume até o sim do autor, o que este livro conta e o que fica para outro volume; em livro fora das sagas, só o que ele conta e o que fica de fora)
+
+Uma história como esta tem muito a contar e muito a esquecer. Por isso o livro adota uma regra: toda data, número e afirmação sobre o que aconteceu vem de uma fonte que foi consultada, e a fonte está citada. Quando uma fonte não existe ou não foi possível consultá-la, o texto diz isso em vez de preencher o vazio. Quando o livro interpreta, ele avisa que é interpretação. O que as pessoas pensavam ou queriam só aparece quando elas mesmas o disseram em público.
+
+(preencher: a ordem dos capítulos, o que cada um traz e o que há nos apêndices)
+
+(preencher: o que o leitor precisa saber antes, tirado da seção Público da especificação)

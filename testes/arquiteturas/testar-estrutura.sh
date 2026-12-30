@@ -806,7 +806,8 @@ for conferencia in codigos-fontes/testes-de-livro/conferir/conferir-*.sh; do
     *) case "$situacao" in 'Ligar no PR que '* | 'Não ligar ainda: '*) ;; *) faltou="$faltou ($nome desligada e sem dizer quando ligar)" ;; esac ;;
   esac
 done
-alheio=$(grep -rniIE -e 'C#' -e 'csharp' -e '\.net([^a-z]|$)' -e 'dotnet' -e 'langversion' -e 'xunit' -e 'ADR00[1-4] d' "$extra" "$livro/glossario.extra" "$livro/CLAUDE.md" "$livro/codigos-fontes" "$livro/documentacoes" "$livro/.github" | cut -c1-120 || true)
+# o Sobre o autor cita o C# e o .NET porque fala do trabalho do autor, e não de um livro
+alheio=$(grep -rniIE --exclude=sobre-o-autor.qmd -e 'C#' -e 'csharp' -e '\.net([^a-z]|$)' -e 'dotnet' -e 'langversion' -e 'xunit' -e 'ADR00[1-4] d' "$extra" "$livro/glossario.extra" "$livro/CLAUDE.md" "$livro/codigos-fontes" "$livro/documentacoes" "$livro/.github" | cut -c1-120 || true)
 [ -z "$alheio" ] || faltou="$faltou (cita um livro só: $alheio)"
 grep -q '^figure.quarto-float-fig { text-align: center; margin-left: 0; margin-right: 0; }$' "$livro/codigos-fontes/templates/epub.css" && grep -q '^figure img { width: 100% !important;' "$livro/codigos-fontes/templates/epub.css" || faltou="$faltou (epub.css sem a figura centralizada e na largura da tela)"
 grep -q '^## Gabarito dos exercícios' "$livro/codigos-fontes/capitulos/01-introducao.qmd" || faltou="$faltou (gabarito no capítulo de exemplo)"
@@ -1033,11 +1034,11 @@ perguntas=$(trecho livro-planejar-volume '^## Entrevistar' '^## Levantar' | sed 
   exige livro-planejar-volume '^[0-9]*\. O merge' '^[0-9]*\. ' 'não mesclar: mostrar ao usuário'
   exige livro-planejar-volume '^[0-9]*\. \*\*Saga' '^[0-9]*\. ' 'O termo que este livro usa e que uma dessas tabelas traz como "A decidir" é do usuário: avisar a sessão da saga, que leva a decisão a ele, e deixar o termo em "Perguntas abertas" até a resposta.'
   exige sessao-organizar-saga '^[0-9]*\. \*\*Iniciar' '^[0-9]*\. ' 'não trocar por `use_worktree` falso'
-  exige livro-planejar-volume '^[0-9]*\. \*\*Coleção, saga e volume' '^[0-9]*\. ' 'Preencher a seção com esse nome da especificação e o `codigos-fontes/colecao.qmd` com o que a lista diz, sem perguntar: a coleção (só o nome, sem o número dela), a saga, o volume ("tema, número N na lista" na especificação e só o tema na página) e, na página, todas as sagas da coleção, na ordem da lista, com o mês e o ano em que a lista foi lida.'
+  exige livro-planejar-volume '^[0-9]*\. \*\*Coleção, saga e volume' '^[0-9]*\. ' 'Preencher a seção com esse nome da especificação e o `codigos-fontes/colecao.qmd` com o que a lista diz, sem perguntar: a coleção (só o nome, sem o número dela), a saga, o volume ("tema, número N na lista" na especificação e só o tema na página) e, na página, todas as sagas da coleção, na ordem da lista, com o mês e o ano em que a lista foi lida. Pôr também o nome da saga em `codigos-fontes/sobre-o-autor.qmd`, sem o número.'
   exige livro-planejar-volume '^[0-9]*\. \*\*Coleção, saga e volume' '^[0-9]*\. ' 'O número do volume fica só na especificação: ele entra na página, na capa e na KDP depois do sim do usuário para este livro, com a data em "Número confirmado pelo autor em"; quem pede esse sim é o passo "Número do volume confirmado pelo autor" do `documentacoes/plano-de-lancamento.md`. Com a seção preenchida, tirar dela a instrução do alto. Livro fora das sagas: fazer o que a instrução manda.'
-  exige livro-planejar-volume '^## Conferir' '^## Criar' 'a coleção, a saga e o tema do volume são iguais na especificação, na página `codigos-fontes/colecao.qmd` e na lista das sagas, e o número só está na página se o usuário já o confirmou;'
+  exige livro-planejar-volume '^## Conferir' '^## Criar' 'a coleção, a saga e o tema do volume são iguais na especificação, na página `codigos-fontes/colecao.qmd` e na lista das sagas, a saga é a mesma em `codigos-fontes/sobre-o-autor.qmd`, e o número só está na página se o usuário já o confirmou;'
   exige livro-planejar-volume '^## Conferir' '^## Criar' 'os termos seguem as tabelas guardadas em "Saga" e o glossário;'
-  exige livro-planejar-volume '^## Conferir' '^## Criar' 'especificacao-do-livro.md documentacoes/sumario.md codigos-fontes/colecao.qmd'
+  exige livro-planejar-volume '^## Conferir' '^## Criar' 'especificacao-do-livro.md documentacoes/sumario.md codigos-fontes/colecao.qmd codigos-fontes/sobre-o-autor.qmd'
   exige livro-planejar-volume '^## Conferir' '^## Criar' 'Em livro fora das sagas, o aviso de que o `colecao.qmd` não existe é o esperado.'
   exige alinhamento-entrevistar-mudanca '^## Num livro' '^## Regras' 'usar a skill `livro-planejar-volume`'
 }
@@ -1049,11 +1050,15 @@ done
 while IFS= read -r linha; do
   grep -qxF -- "$linha" "$especificacao" || faltou="$faltou (o modelo de especificação não tem a linha: $linha)"
 done <<'X'
-Os nomes são os da lista das sagas do repositório central. Livro fora das sagas: deixar aqui só "Livro fora das sagas, porque" com o motivo, e apagar o `codigos-fontes/colecao.qmd`, a linha dele no `codigos-fontes/_quarto.yml` e as outras menções a ele: em "Descreve" acima, no `CLAUDE.md`, na linha "Coleção" do `documentacoes/publicacao-kdp.md` e no diagrama `documentacoes/diagramas/conteineres/da-fonte-ao-livro.md`.
+Os nomes são os da lista das sagas do repositório central. Livro fora das sagas: deixar aqui só "Livro fora das sagas, porque" com o motivo, e apagar o `codigos-fontes/colecao.qmd`, a linha dele no `codigos-fontes/_quarto.yml` e as outras menções a ele: em "Descreve" acima, no `CLAUDE.md`, na linha "Coleção" do `documentacoes/publicacao-kdp.md` e no diagrama `documentacoes/diagramas/conteineres/da-fonte-ao-livro.md`. Apagar também a frase da saga em `codigos-fontes/sobre-o-autor.qmd`.
 - **Número confirmado pelo autor em:** ainda não (sem a data, o número não aparece na capa, na página da coleção nem na KDP)
 X
 # shellcheck disable=SC2016 # crases do Markdown
 grep -qxF 'Preencher a página da coleção em `codigos-fontes/colecao.qmd` ou, em livro fora das sagas, apagá-la como manda a seção "Coleção, saga e volume" da especificação' "$base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt" || faltou="$faltou (a lista do que mudar não pede a página da coleção)"
+# shellcheck disable=SC2016 # crases do Markdown
+grep -qxF 'Completar os agradecimentos em `codigos-fontes/agradecimentos.qmd`, com o autor confirmando a frase marcada, e a saga em `codigos-fontes/sobre-o-autor.qmd` ou, em livro fora das sagas, apagar a frase dela' "$base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt" || faltou="$faltou (a lista do que mudar não pede as páginas do autor)"
+# shellcheck disable=SC2016 # crases do Markdown
+grep -qxF 'Trocar o título do livro em `codigos-fontes/_quarto.yml` (hoje é o nome do repositório) e escrever o prefácio pelo roteiro de `codigos-fontes/index.qmd`: a primeira versão sai na estrutura inicial e a final, depois dos capítulos, porque ele só afirma o que está neles' "$base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt" || faltou="$faltou (a lista do que mudar não diz quando o prefácio fica pronto)"
 grep -q '^| Capa feita, em volume de saga, como na seção "Capa"' "$base/modelos/livro/quarto/documentacoes/plano-de-lancamento.md" || faltou="$faltou (o plano de lançamento não limita a capa ao volume de saga)"
 grep -q '^- \*\*Capa:\*\* em volume de saga, segue a seção "Capa"' "$base/modelos/livro/quarto/CLAUDE.md" || faltou="$faltou (o CLAUDE.md do livro não limita a capa ao volume de saga)"
 grep -qxF 'documentacoes/especificacoes/relatorios-de-fontes/' "$base/modelos/livro/quarto/gitignore.extra" || faltou="$faltou (o livro não ignora os relatórios das fontes)"

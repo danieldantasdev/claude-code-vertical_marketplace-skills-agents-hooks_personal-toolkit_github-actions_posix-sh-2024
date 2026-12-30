@@ -1,7 +1,8 @@
 Preencher a especificação em `documentacoes/especificacoes/especificacao-do-livro.md` e aprová-la antes do primeiro capítulo
 Preencher a página da coleção em `codigos-fontes/colecao.qmd` ou, em livro fora das sagas, apagá-la como manda a seção "Coleção, saga e volume" da especificação
+Completar os agradecimentos em `codigos-fontes/agradecimentos.qmd`, com o autor confirmando a frase marcada, e a saga em `codigos-fontes/sobre-o-autor.qmd` ou, em livro fora das sagas, apagar a frase dela
 Preencher as milestones em `documentacoes/sumario.md` e, antes de desenhar, o `documentacoes/plano-das-figuras.md`
-Trocar o título do livro em `codigos-fontes/_quarto.yml` (hoje é o nome do repositório) e escrever o prefácio em `codigos-fontes/index.qmd`
+Trocar o título do livro em `codigos-fontes/_quarto.yml` (hoje é o nome do repositório) e escrever o prefácio pelo roteiro de `codigos-fontes/index.qmd`: a primeira versão sai na estrutura inicial e a final, depois dos capítulos, porque ele só afirma o que está neles
 Fazer a capa em `codigos-fontes/capa/`, em volume de saga como na seção "Capa" do `documentacoes/livros/README.md` do repositório central, e descomentar a entrada `capa-do-epub` no `livro.yml` e no `publicar.yml`, trocando nela o caminho; no `_quarto.yml`, trocar o caminho e as cores da capa do PDF (em capa sem faixa, a cor da faixa é a do fundo)
 Reescrever o primeiro capítulo (`codigos-fontes/capitulos/01-introducao.qmd`; o que ele traz é um exemplo de matemática no formato certo, com a figura `busca-binaria`, a apagar em `codigos-fontes/figuras/` se não for usada) e as fontes em `codigos-fontes/referencias.bib`
 Antes da primeira figura, pôr a fonte Inter em `codigos-fontes/capa/fontes/Inter.ttf`, com a licença ao lado (seção "Estilo das figuras" do `PADROES.md`)

@@ -3,13 +3,13 @@
 - **Pergunta que responde:** que peças de `codigos-fontes/` viram o EPUB e o PDF, e quais ficam de fora do livro?
 - **Tipo:** contêineres
 - **Assunto:** geração do livro
-- **Descreve:** `codigos-fontes/_quarto.yml`, `codigos-fontes/index.qmd`, `codigos-fontes/colecao.qmd`, `codigos-fontes/capitulos/`, `codigos-fontes/apendices/`, `codigos-fontes/figuras/`, `codigos-fontes/codigo/`, `codigos-fontes/referencias.bib`, `codigos-fontes/templates/`, `codigos-fontes/capa/`
-- **Última conferência:** 2026-12-28
+- **Descreve:** `codigos-fontes/_quarto.yml`, `codigos-fontes/index.qmd`, `codigos-fontes/colecao.qmd`, `codigos-fontes/agradecimentos.qmd`, `codigos-fontes/sobre-o-autor.qmd`, `codigos-fontes/capitulos/`, `codigos-fontes/apendices/`, `codigos-fontes/figuras/`, `codigos-fontes/codigo/`, `codigos-fontes/referencias.bib`, `codigos-fontes/templates/`, `codigos-fontes/capa/`
+- **Última conferência:** 2026-12-29
 
 ```mermaid
 flowchart TD
     subgraph fonte["codigos-fontes/"]
-        texto["Texto<br/>index.qmd, colecao.qmd, capitulos/, apendices/ e referencias.qmd, em .qmd"]
+        texto["Texto<br/>index.qmd, colecao.qmd, agradecimentos.qmd, sobre-o-autor.qmd, capitulos/, apendices/ e referencias.qmd, em .qmd"]
         figuras["Figuras<br/>figuras/, SVG como fonte"]
         refs["Referências<br/>referencias.bib, citadas com [@chave]"]
         exemplos["Exemplos de código<br/>codigo/; o texto os cita"]

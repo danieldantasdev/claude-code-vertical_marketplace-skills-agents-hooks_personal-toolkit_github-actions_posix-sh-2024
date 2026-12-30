@@ -215,7 +215,7 @@ confere "$(roda versao "$r")" v1.10.0 "a tag maior vale, em ordem numérica"
 # livro: o conteúdo de exemplo fica de fora; o que configura o livro entra
 r=$(novo livro-antigo); mkdir -p "$r/codigos-fontes"; printf 'meu\n' >"$r/codigos-fontes/_quarto.yml"
 roda plano "$r" "$livro" >"$tmp/p5"
-confere "$(grep -c '	codigos-fontes/\(index\|colecao\|referencias\|capitulos\)' "$tmp/p5" || true)" 0 "livro: sem capítulos de exemplo nem página da coleção"
+confere "$(grep -c '	codigos-fontes/\(index\|colecao\|agradecimentos\|sobre-o-autor\|referencias\|capitulos\)' "$tmp/p5" || true)" 0 "livro: sem capítulos de exemplo nem páginas iniciais"
 confere "$(grep -c 'documentacoes/especificacoes/' "$tmp/p5" || true)" 0 "livro: a especificação em branco não vai para um livro que já existe"
 confere "$(estado "$tmp/p5" codigos-fontes/templates/ajustar-epub.sh)" criar "livro: o ajustar-epub.sh entra"
 for plano in sumario plano-das-figuras plano-de-lancamento; do
