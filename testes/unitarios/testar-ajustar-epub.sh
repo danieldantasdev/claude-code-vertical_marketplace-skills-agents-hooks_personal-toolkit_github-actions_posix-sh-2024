@@ -40,12 +40,29 @@ mkdir "$tmp/bin"
 cat >"$tmp/bin/quarto" <<'Q'
 #!/bin/sh
 [ -z "${FALHAR_QUARTO:-}" ] || exit 1
-[ "$1" = inspect ] || exit 1
-cat "$2/inspect.json"
+case $1 in
+  inspect) cat "$2/inspect.json" ;;
+  pandoc) # pandoc -f markdown -t json ARQUIVO: só os títulos "#" com identificador, depois de um "##"
+    [ "$3" = markdown ] && [ -f "$6" ] || exit 1
+    if grep -q LIXO "$6"; then echo 'não é json'; exit 0; fi
+    awk 'antes == "" && /^# .*[{]#[^}]*[}]$/ { sub(/.*[{]#/, ""); sub(/[}]$/, ""); print } { antes = $0 }' "$6" | jq -R '{t:"Header",c:[1,[.,[],[]],[]]}' |
+      jq -s '{blocks:([{t:"Header",c:[2,["subsecao",[],[]],[]]}]+.)}' ;;
+  *) exit 1 ;;
+esac
 Q
 chmod +x "$tmp/bin/quarto"
 PATH="$tmp/bin:$PATH"; export PATH
-printf '{"config":{"book":{"render":[{"type":"chapter","file":"capitulos/01.qmd","depth":0}]}}}' >"$tmp/sem-projeto/inspect.json"
+# inspeciona PASTA ARQUIVO...: o que o "quarto inspect" responde; titulos ARQUIVO ID...: os títulos "#" dele
+inspeciona() {
+  pasta=$1; shift
+  for f in "$@"; do printf '{"type":"chapter","file":"%s","depth":0}\n' "$f"; done | jq -s '{config:{book:{render:.}}}' >"$pasta/inspect.json"
+}
+titulos() {
+  arquivo=$1; shift; mkdir -p "$(dirname "$arquivo")"
+  { echo 'Texto.'; for i in "$@"; do printf '\n# Título {#%s}\n' "$i"; done; } >"$arquivo"
+}
+inspeciona "$tmp/sem-projeto" index.qmd capitulos/01.qmd
+titulos "$tmp/sem-projeto/capitulos/01.qmd" sec-introducao
 
 roda() { QUARTO_PROJECT_OUTPUT_DIR="$tmp/saida" sh "$script" >"$tmp/saida.txt" 2>&1; }
 pagina() { unzip -p "$tmp/saida/livro.epub" EPUB/text/ch001.xhtml; }
@@ -62,6 +79,7 @@ confere "$(unzip -p "$tmp/saida/livro.epub" EPUB/content.opf | grep -c '<referen
 
 roda
 confere "$?" 0 "rodar de novo não falha"
+confere "$(grep -c 'início da leitura em text/ch001.xhtml' "$tmp/saida.txt")" 1 "rodar de novo diz a mesma página"
 confere "$(unzip -p "$tmp/saida/livro.epub" EPUB/nav.xhtml | grep -c 'epub:type="bodymatter">Início da leitura')" 1 "rodar de novo não repete o marco"
 confere "$(unzip -p "$tmp/saida/livro.epub" EPUB/content.opf | grep -c '<reference type="text"')" 1 "rodar de novo não repete a referência text"
 
@@ -88,23 +106,29 @@ QUARTO_PROJECT_OUTPUT_DIR="$tmp/vazia" sh "$script" >"$tmp/vazia.txt" 2>&1
 confere "$?" 0 "sem EPUB na pasta, não falha"
 confere "$(wc -c <"$tmp/vazia.txt" | tr -d ' ')" 0 "sem EPUB na pasta, não escreve nada"
 
-# O começo da leitura é o primeiro capítulo de capitulos/ na ordem do _quarto.yml, com qualquer identificador.
-# monta_livro cria um EPUB com duas páginas antes dos capítulos; o índice tem uma subseção, que não conta.
+# Estrutura que mudou: sem o capítulo de começo, falha com mensagem
+sed 's/id="sec-introducao"/id="outro"/' "$tmp/pacote/EPUB/text/ch001.xhtml" >"$tmp/ch.novo" && mv "$tmp/ch.novo" "$tmp/pacote/EPUB/text/ch001.xhtml"
+mkdir -p "$tmp/semcap" && (cd "$tmp/pacote" && zip -q -X -0 "$tmp/semcap/livro.epub" mimetype && zip -q -X -r -D "$tmp/semcap/livro.epub" . -x mimetype)
+QUARTO_PROJECT_OUTPUT_DIR="$tmp/semcap" sh "$script" >"$tmp/semcap.txt" 2>&1
+confere "$?" 1 "sem o capítulo de começo, falha"
+confere "$(grep -c 'nenhuma página do EPUB com o título de capitulos/01.qmd (id="sec-introducao")' "$tmp/semcap.txt")" 1 "sem o capítulo de começo, diz o motivo"
+
+# O começo da leitura é a página com o primeiro título "#" do primeiro capítulo de capitulos/, com qualquer identificador.
 monta_livro() {
   rm -rf "$tmp/livro"; mkdir -p "$tmp/livro/pacote/EPUB/text" "$tmp/livro/saida"
   printf 'application/epub+zip' >"$tmp/livro/pacote/mimetype"
-  {
-    printf '<nav epub:type="toc" id="toc"><ol class="toc"><li id="toc-li-0"><a href="text/title_page.xhtml">livro</a></li><li id="toc-li-1"><a href="text/ch001.xhtml#p">Prefácio</a></li>\n'
-    printf '<li id="toc-li-2"><a href="text/ch002.xhtml#c">Coleção</a><ol class="toc"><li id="toc-li-3"><a href="text/ch002.xhtml#c1">Sagas</a></li></ol></li>\n'
-    printf '<li id="toc-li-4"><a href="text/ch003.xhtml#sec-contar">Contar sem números</a></li>\n'
-    printf '<li id="toc-li-5"><a href="text/ch004.xhtml#sec-introducao">Outro</a></li></ol></nav>\n'
-    printf '<nav epub:type="landmarks" id="guide"><ol>\n<li><a href="#toc" epub:type="toc">Sumário</a></li>\n</ol></nav>\n'
-  } >"$tmp/livro/pacote/EPUB/nav.xhtml"
+  printf '<nav epub:type="toc"></nav>\n<nav epub:type="landmarks"><ol>\n<li><a href="#toc" epub:type="toc">Sumário</a></li>\n</ol></nav>\n' >"$tmp/livro/pacote/EPUB/nav.xhtml"
   printf '<package><guide>\n</guide></package>\n' >"$tmp/livro/pacote/EPUB/content.opf"
-  printf '<section id="sec-contar"></section>\n' >"$tmp/livro/pacote/EPUB/text/ch003.xhtml"
-  (cd "$tmp/livro/pacote" && zip -q -X -0 "$tmp/livro/saida/l.epub" mimetype && zip -q -X -r -D "$tmp/livro/saida/l.epub" . -x mimetype)
-  printf '{"config":{"book":{"render":[%s]}}}' '{"type":"chapter","file":"index.qmd","depth":0},{"type":"chapter","file":"colecao.qmd","depth":0},{"type":"chapter","file":"capitulos/01-contar.qmd","depth":0},{"type":"chapter","file":"capitulos/02-outro.qmd","depth":0}' >"$tmp/livro/inspect.json"
+  printf '<section id="prefacio"></section>\n' >"$tmp/livro/pacote/EPUB/text/ch001.xhtml"
+  printf '<section id="sec-contar"><a href="#sec-outro">x</a></section>\n' >"$tmp/livro/pacote/EPUB/text/ch002.xhtml"
+  printf '<section id="sec-outro"></section>\n' >"$tmp/livro/pacote/EPUB/text/ch003.xhtml"
+  refaz_livro
+  inspeciona "$tmp/livro" index.qmd extras/capitulos/x.qmd ./capitulos/01-contar.qmd capitulos/02-outro.qmd
+  titulos "$tmp/livro/capitulos/01-contar.qmd" sec-contar sec-outro
+  titulos "$tmp/livro/extras/capitulos/x.qmd" prefacio
+  titulos "$tmp/livro/capitulos/02-outro.qmd" sec-outro
 }
+refaz_livro() { rm -f "$tmp/livro/saida/l.epub"; (cd "$tmp/livro/pacote" && zip -q -X -0 "$tmp/livro/saida/l.epub" mimetype && zip -q -X -r -D "$tmp/livro/saida/l.epub" . -x mimetype); }
 roda_livro() { QUARTO_PROJECT_DIR="$tmp/livro" QUARTO_PROJECT_OUTPUT_DIR="$tmp/livro/saida" sh "$script" >"$tmp/saida.txt" 2>&1; }
 comeco() { unzip -p "$tmp/livro/saida/l.epub" EPUB/content.opf | sed -n 's/.*<reference type="text"[^>]*href="\([^"]*\)".*/\1/p'; }
 nao_muda() { # descrição, mensagem esperada
@@ -118,44 +142,47 @@ nao_muda() { # descrição, mensagem esperada
 monta_livro
 roda_livro
 confere "$?" 0 "livro sem introdução: ajusta o EPUB"
-confere "$(comeco)" text/ch003.xhtml "livro sem introdução: o começo da leitura é o primeiro capítulo de capitulos/"
-confere "$(unzip -p "$tmp/livro/saida/l.epub" EPUB/nav.xhtml | grep -c '<a href="text/ch003.xhtml" epub:type="bodymatter">')" 1 "livro sem introdução: o marco do índice aponta para o mesmo capítulo"
+confere "$(comeco)" text/ch002.xhtml "o começo é o primeiro título do primeiro capítulo, mesmo com ./ no caminho, segundo título e pasta parecida antes"
+confere "$(unzip -p "$tmp/livro/saida/l.epub" EPUB/nav.xhtml | grep -c '<a href="text/ch002.xhtml" epub:type="bodymatter">')" 1 "o marco do índice aponta para o mesmo capítulo"
 
-# Um marco já no EPUB e o outro não: o que falta vai para o mesmo capítulo
 monta_livro
-printf '<package><guide>\n<reference type="text" title="x" href="text/ch003.xhtml" />\n</guide></package>\n' >"$tmp/livro/pacote/EPUB/content.opf"
-(cd "$tmp/livro/pacote" && zip -q "$tmp/livro/saida/l.epub" EPUB/content.opf)
+inspeciona "$tmp/livro" index.qmd capitulos/01.ipynb
+printf '{"cells":[{"cell_type":"code","source":["# Código {#prefacio}"]},{"cell_type":"markdown","source":["Texto."]},{"cell_type":"markdown","source":["# Caderno {#sec-outro}"]},{"cell_type":"markdown","source":"# Depois {#sec-contar}"}]}' >"$tmp/livro/capitulos/01.ipynb"
 roda_livro
-confere "$(unzip -p "$tmp/livro/saida/l.epub" EPUB/nav.xhtml | grep -c '<a href="text/ch003.xhtml" epub:type="bodymatter">')" 1 "só o marco do índice faltando: aponta para o primeiro capítulo"
+confere "$(comeco)" text/ch003.xhtml "capítulo em .ipynb: o primeiro título das células de texto, e não o das de código"
 monta_livro
-printf '<nav epub:type="landmarks"><ol>\n<li><a href="text/ch003.xhtml" epub:type="bodymatter">Início da leitura</a></li>\n<li><a href="#toc" epub:type="toc">Sumário</a></li>\n</ol></nav>\n' >"$tmp/livro/novo"
-sed -n '/<nav epub:type="landmarks"/q;p' "$tmp/livro/pacote/EPUB/nav.xhtml" >"$tmp/livro/nav" && cat "$tmp/livro/novo" >>"$tmp/livro/nav" && mv "$tmp/livro/nav" "$tmp/livro/pacote/EPUB/nav.xhtml"
-(cd "$tmp/livro/pacote" && zip -q "$tmp/livro/saida/l.epub" EPUB/nav.xhtml)
-roda_livro
-confere "$(comeco)" text/ch003.xhtml "só a referência do guide faltando: aponta para o primeiro capítulo"
+inspeciona "$tmp/livro" index.qmd capitulos/01.ipynb
+printf 'não é um notebook' >"$tmp/livro/capitulos/01.ipynb"
+nao_muda "notebook que não é JSON" 'não consegui ler o notebook'
 
-# Sem o jq no PATH, diz o motivo
-monta_livro
-mkdir -p "$tmp/sem-jq"
-for c in sh mktemp unzip zip grep sed awk mv cp cat rm mkdir dirname basename head tail wc; do ln -sf "$(command -v "$c")" "$tmp/sem-jq/$c"; done
-ln -sf "$tmp/bin/quarto" "$tmp/sem-jq/quarto"
-PATH="$tmp/sem-jq" QUARTO_PROJECT_DIR="$tmp/livro" QUARTO_PROJECT_OUTPUT_DIR="$tmp/livro/saida" sh "$script" >"$tmp/saida.txt" 2>&1
-confere "$?" 1 "sem o jq: falha"
-confere "$(grep -c 'precisam do quarto e do jq' "$tmp/saida.txt")" 1 "sem o jq: diz o motivo"
 
 monta_livro
-printf '{"config":{"book":{"render":[{"type":"chapter","file":"index.qmd","depth":0}]}}}' >"$tmp/livro/inspect.json"
+inspeciona "$tmp/livro" index.qmd extras/capitulos/x.qmd
 nao_muda "livro sem capítulo em capitulos/" 'nenhum capítulo de capitulos/'
 monta_livro
-jq -c '.config.book.render += [{"type":"chapter","file":"capitulos/03.qmd","depth":0}]' "$tmp/livro/inspect.json" >"$tmp/livro/novo" && mv "$tmp/livro/novo" "$tmp/livro/inspect.json"
-nao_muda "índice com menos entradas que o livro" 'o índice do nav.xhtml não bate'
+titulos "$tmp/livro/capitulos/01-contar.qmd"
+nao_muda "capítulo sem título #" 'capitulos/01-contar.qmd sem título'
 monta_livro
-FALHAR_QUARTO=1; export FALHAR_QUARTO
-nao_muda "o quarto inspect falha no livro sem partes" 'o quarto inspect falhou'
-unset FALHAR_QUARTO
+printf '<section id="sec-contar"></section>\n' >"$tmp/livro/pacote/EPUB/text/ch003.xhtml"; refaz_livro
+nao_muda "título em duas páginas" 'mais de uma página'
 monta_livro
-printf 'não é json' >"$tmp/livro/inspect.json"
-nao_muda "saída do quarto que não é JSON, sem partes" 'não é o JSON esperado'
+rm "$tmp/livro/capitulos/01-contar.qmd"
+nao_muda "o quarto pandoc falha" 'o quarto pandoc não leu capitulos/01-contar.qmd'
+monta_livro
+echo LIXO >"$tmp/livro/capitulos/01-contar.qmd"
+nao_muda "saída do quarto pandoc que não é JSON" 'a saída do quarto pandoc não é o JSON esperado'
+
+# Sem o jq ou sem o quarto no PATH, diz o motivo
+for falta in jq quarto; do
+  monta_livro
+  rm -rf "$tmp/sem-ferramenta"; mkdir "$tmp/sem-ferramenta"
+  for c in sh mktemp unzip zip grep sed awk mv cp cat rm mkdir dirname basename head tail wc jq; do ln -s "$(command -v "$c")" "$tmp/sem-ferramenta/$c"; done
+  ln -s "$tmp/bin/quarto" "$tmp/sem-ferramenta/quarto"
+  rm "$tmp/sem-ferramenta/$falta"
+  PATH="$tmp/sem-ferramenta" QUARTO_PROJECT_DIR="$tmp/livro" QUARTO_PROJECT_OUTPUT_DIR="$tmp/livro/saida" "$tmp/sem-ferramenta/sh" "$script" >"$tmp/saida.txt" 2>&1
+  confere "$?" 1 "sem o $falta: falha"
+  confere "$(grep -c 'precisa do quarto e do jq' "$tmp/saida.txt")" 1 "sem o $falta: diz o motivo"
+done
 
 
 # Partes do livro no índice. monta_partes cria o EPUB (título, prefácio, três capítulos, um solto e um apêndice) e o
@@ -182,6 +209,7 @@ monta_partes() {
   printf '<package><guide>\n</guide></package>\n' >"$tmp/partes/pacote/EPUB/content.opf"
   printf '<section id="sec-introducao"></section>\n' >"$tmp/partes/pacote/EPUB/text/ch002.xhtml"
   (cd "$tmp/partes/pacote" && zip -q -X -0 "$tmp/partes/saida/l.epub" mimetype && zip -q -X -r -D "$tmp/partes/saida/l.epub" . -x mimetype)
+  titulos "$tmp/partes/capitulos/01.qmd" sec-introducao
   printf 'book:\n  chapters:\n    - part: "x"\n' >"$tmp/partes/_quarto.yml"
   cat >"$tmp/partes/inspect.json" <<'J'
 {"config":{"book":{"render":[
@@ -233,7 +261,7 @@ printf 'book:\n  chapters:\n    - index.qmd\n' >"$tmp/partes/_quarto.yml"
 antes=$(indice toc.ncx)
 FALHAR_QUARTO=1; export FALHAR_QUARTO
 roda_partes
-confere "$?" 1 "livro sem partes: o quarto também diz a ordem dos capítulos"
+confere "$?" 1 "livro sem partes: sem o quarto, falha"
 unset FALHAR_QUARTO
 roda_partes
 confere "$(indice toc.ncx)" "$antes" "livro sem partes: o toc.ncx não muda"
