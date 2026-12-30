@@ -4,6 +4,13 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.44.0] · Capa na estrutura inicial - 2026-12-30
+
+### Alterado
+
+- A capa do livro novo sai na estrutura inicial, em tarefa própria, ao lado da tarefa das páginas iniciais. Antes, ela só era proposta na leitura final, junto da publicação. A leitura final passa a conferir a capa e a refazê-la, com a mesma arte, se o título, o subtítulo, a coleção ou a saga mudaram ou se o número do volume foi confirmado e ainda não está nela. A publicação segue em tarefa à parte.
+- A regra da capa diz que o título e o subtítulo vêm da especificação aprovada do livro, e não da ficha da KDP, que só é preenchida no fim.
+
 ## [2.43.2] · EPUB na largura do celular - 2026-12-30
 
 ### Corrigido

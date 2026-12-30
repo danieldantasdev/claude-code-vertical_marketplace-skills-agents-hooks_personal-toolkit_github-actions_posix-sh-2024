@@ -411,7 +411,7 @@ A capa de todo volume segue o mesmo desenho, que o Daniel escolheu em 28/12/2026
 | Parte | Como é |
 | --- | --- |
 | Coleção | Numa faixa colorida no alto, de ponta a ponta: a palavra "COLEÇÃO" à esquerda e o nome dela à direita |
-| Título e subtítulo | Abaixo da faixa, iguais aos dos dados da KDP |
+| Título e subtítulo | Abaixo da faixa, iguais aos da especificação aprovada, que os dados da KDP repetem depois |
 | Arte | No meio, própria de cada livro e ligada ao assunto dele: código, objeto, diagrama ou gravura |
 | Saga | Embaixo, acima do nome do autor |
 | Número do volume | Fica de fora até o Daniel confirmar o número daquele livro; depois, à direita do nome do autor |
