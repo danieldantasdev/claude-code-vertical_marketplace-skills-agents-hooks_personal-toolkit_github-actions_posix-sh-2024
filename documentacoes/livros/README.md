@@ -452,4 +452,4 @@ Valem nos volumes da saga 1 que tratam da escrita dos números: "Contagem e sist
 | Sistema multiplicativo | sistema de numeração que diz quantos há de cada grupo, como o chinês | sistema híbrido |
 | Sistema posicional | sistema de numeração em que a casa muda o valor do sinal | notação posicional |
 | Resto | o que não completa um grupo | resíduo, sobra (o substantivo; o verbo "sobrar" vale) |
-| Correspondência um a um | ligar cada coisa de um conjunto a uma, e só uma, do outro | bijeção, correspondência biunívoca |
+| Correspondência um a um | ligação entre as coisas de dois conjuntos em que cada uma, de um lado e do outro, fica com uma, e só uma, do outro lado; o verbo é "combinar um a um" | bijeção, correspondência biunívoca |
