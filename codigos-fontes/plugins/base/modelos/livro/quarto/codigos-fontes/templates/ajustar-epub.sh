@@ -29,7 +29,7 @@ pagina_do_comeco() {
     command -v "$ferramenta" >/dev/null 2>&1 || falha "o começo da leitura precisa do quarto e do jq"
   done
   quarto inspect "$projeto" >"$trabalho/comeco.json" || falha "o quarto inspect falhou em $projeto"
-  capitulo=$(jq -r 'first(.config.book.render[]? | .file // empty | ltrimstr("./") | select(startswith("capitulos/")))' \
+  capitulo=$(jq -r 'first(.config.book.render[]? | select(.type != "part") | .file // empty | ltrimstr("./") | select(startswith("capitulos/")))' \
     "$trabalho/comeco.json") || falha "a saída do quarto inspect não é o JSON esperado"
   [ -n "$capitulo" ] || falha "nenhum capítulo de capitulos/ no _quarto.yml"
   fonte="$projeto/$capitulo"
@@ -40,11 +40,13 @@ pagina_do_comeco() {
       fonte="$trabalho/capitulo.md" ;;
   esac
   quarto pandoc -f markdown -t json "$fonte" >"$trabalho/capitulo.json" || falha "o quarto pandoc não leu $capitulo"
+  [ "$(jq -r '.meta.title // empty | 1' "$trabalho/capitulo.json" 2>/dev/null)" != 1 ] ||
+    falha "$capitulo com title: no YAML: escreva o título do capítulo num \"#\""
   titulo=$(jq -r 'first(.. | objects | select(.t? == "Header" and .c[0] == 1) | .c[1][0])' "$trabalho/capitulo.json") ||
     falha "a saída do quarto pandoc não é o JSON esperado"
-  [ -n "$titulo" ] || falha "$capitulo sem título \"#\": o começo da leitura é a página dele"
-  paginas=$(grep -l -F "id=\"$titulo\"" "$1"/EPUB/text/*.xhtml || true)
-  [ -n "$paginas" ] || falha "nenhuma página do EPUB com o título de $capitulo (id=\"$titulo\")"
+  [ -n "$titulo" ] || falha "$capitulo sem título \"#\": escreva-o no próprio arquivo, e não num include"
+  paginas=$(grep -l -F "<section id=\"$titulo\" class=\"level1" "$1"/EPUB/text/*.xhtml || true)
+  [ -n "$paginas" ] || falha "nenhuma página do EPUB abre com o título de $capitulo: ponha nele um identificador, como {#sec-nome} (procurei id=\"$titulo\")"
   [ "$(printf '%s\n' "$paginas" | wc -l)" -eq 1 ] || falha "mais de uma página do EPUB com o título de $capitulo (id=\"$titulo\")"
   echo "text/$(basename "$paginas")"
 }

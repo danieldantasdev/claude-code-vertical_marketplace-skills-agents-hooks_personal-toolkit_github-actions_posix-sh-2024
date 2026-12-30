@@ -29,7 +29,7 @@ cat >"$tmp/pacote/EPUB/content.opf" <<'X'
 </guide></package>
 X
 cat >"$tmp/pacote/EPUB/text/ch001.xhtml" <<'X'
-<section id="sec-introducao"><div id="fig-a" class="quarto-float quarto-figure quarto-figure-center" alt="Fluxo em dois passos."><figure><img src="a.png" alt="Fluxo em dois passos."/></figure></div></section>
+<section id="sec-introducao" class="level1"><div id="fig-a" class="quarto-float quarto-figure quarto-figure-center" alt="Fluxo em dois passos."><figure><img src="a.png" alt="Fluxo em dois passos."/></figure></div></section>
 <div alt="Antes da classe" class="quarto-float" id="fig-b"><img src="b.png" alt="Antes da classe"/></div>
 <div id="fig-c" class="quarto-float" alt="Um"></div><div id="fig-d" class="figura" alt="Dois &quot;com aspas&quot;"></div>
 <p alt="de outro elemento">texto</p>
@@ -46,7 +46,8 @@ case $1 in
     [ "$3" = markdown ] && [ -f "$6" ] || exit 1
     if grep -q LIXO "$6"; then echo 'não é json'; exit 0; fi
     awk 'antes == "" && /^# .*[{]#[^}]*[}]$/ { sub(/.*[{]#/, ""); sub(/[}]$/, ""); print } { antes = $0 }' "$6" | jq -R '{t:"Header",c:[1,[.,[],[]],[]]}' |
-      jq -s '{blocks:([{t:"Header",c:[2,["subsecao",[],[]],[]]}]+.)}' ;;
+      jq -s --arg m "$(sed -n 's/^title: //p' "$6")" '{meta:(if $m == "" then {} else {title:$m} end),
+        blocks:([{t:"Outro",c:[1,["nao-e-titulo",[],[]]]},{t:"Header",c:[2,["subsecao",[],[]],[]]}]+.)}' ;;
   *) exit 1 ;;
 esac
 Q
@@ -111,7 +112,7 @@ sed 's/id="sec-introducao"/id="outro"/' "$tmp/pacote/EPUB/text/ch001.xhtml" >"$t
 mkdir -p "$tmp/semcap" && (cd "$tmp/pacote" && zip -q -X -0 "$tmp/semcap/livro.epub" mimetype && zip -q -X -r -D "$tmp/semcap/livro.epub" . -x mimetype)
 QUARTO_PROJECT_OUTPUT_DIR="$tmp/semcap" sh "$script" >"$tmp/semcap.txt" 2>&1
 confere "$?" 1 "sem o capítulo de começo, falha"
-confere "$(grep -c 'nenhuma página do EPUB com o título de capitulos/01.qmd (id="sec-introducao")' "$tmp/semcap.txt")" 1 "sem o capítulo de começo, diz o motivo"
+confere "$(grep -c 'nenhuma página do EPUB abre com o título de capitulos/01.qmd: .* (procurei id="sec-introducao")' "$tmp/semcap.txt")" 1 "sem o capítulo de começo, diz o motivo"
 
 # O começo da leitura é a página com o primeiro título "#" do primeiro capítulo de capitulos/, com qualquer identificador.
 monta_livro() {
@@ -119,9 +120,9 @@ monta_livro() {
   printf 'application/epub+zip' >"$tmp/livro/pacote/mimetype"
   printf '<nav epub:type="toc"></nav>\n<nav epub:type="landmarks"><ol>\n<li><a href="#toc" epub:type="toc">Sumário</a></li>\n</ol></nav>\n' >"$tmp/livro/pacote/EPUB/nav.xhtml"
   printf '<package><guide>\n</guide></package>\n' >"$tmp/livro/pacote/EPUB/content.opf"
-  printf '<section id="prefacio"></section>\n' >"$tmp/livro/pacote/EPUB/text/ch001.xhtml"
-  printf '<section id="sec-contar"><a href="#sec-outro">x</a></section>\n' >"$tmp/livro/pacote/EPUB/text/ch002.xhtml"
-  printf '<section id="sec-outro"></section>\n' >"$tmp/livro/pacote/EPUB/text/ch003.xhtml"
+  printf '<section id="prefacio" class="level1"><section id="sec-contar" class="level2"></section></section>\n' >"$tmp/livro/pacote/EPUB/text/ch001.xhtml"
+  printf '<section id="sec-contar" class="level1 unnumbered"><a href="#sec-outro">x</a></section>\n' >"$tmp/livro/pacote/EPUB/text/ch002.xhtml"
+  printf '<section id="sec-outro" class="level1"></section>\n' >"$tmp/livro/pacote/EPUB/text/ch003.xhtml"
   refaz_livro
   inspeciona "$tmp/livro" index.qmd extras/capitulos/x.qmd ./capitulos/01-contar.qmd capitulos/02-outro.qmd
   titulos "$tmp/livro/capitulos/01-contar.qmd" sec-contar sec-outro
@@ -145,6 +146,35 @@ confere "$?" 0 "livro sem introdução: ajusta o EPUB"
 confere "$(comeco)" text/ch002.xhtml "o começo é o primeiro título do primeiro capítulo, mesmo com ./ no caminho, segundo título e pasta parecida antes"
 confere "$(unzip -p "$tmp/livro/saida/l.epub" EPUB/nav.xhtml | grep -c '<a href="text/ch002.xhtml" epub:type="bodymatter">')" 1 "o marco do índice aponta para o mesmo capítulo"
 
+# A parte com arquivo próprio não vira página, mesmo dentro de capitulos/
+monta_livro
+jq '.config.book.render |= [{type:"part",file:"capitulos/parte.qmd",depth:0}] + .' "$tmp/livro/inspect.json" >"$tmp/livro/novo" && mv "$tmp/livro/novo" "$tmp/livro/inspect.json"
+titulos "$tmp/livro/capitulos/parte.qmd" sec-outro
+roda_livro
+confere "$(comeco)" text/ch002.xhtml "o arquivo de uma parte não é o primeiro capítulo"
+
+# O identificador vale como texto, e não como expressão: o ponto não casa com qualquer letra
+monta_livro
+printf '<section id="sec-c-1" class="level1"></section>\n' >"$tmp/livro/pacote/EPUB/text/ch003.xhtml"
+printf '<section id="sec-c.1" class="level1"></section>\n' >"$tmp/livro/pacote/EPUB/text/ch002.xhtml"; refaz_livro
+titulos "$tmp/livro/capitulos/01-contar.qmd" sec-c.1
+roda_livro
+confere "$(comeco)" text/ch002.xhtml "identificador com ponto"
+
+# Guide com duas referências text: a mensagem usa a primeira
+monta_livro
+printf '<package><guide>\n<reference type="text" title="a" href="text/ch002.xhtml" />\n<reference type="text" title="b" href="text/ch003.xhtml" />\n</guide></package>\n' >"$tmp/livro/pacote/EPUB/content.opf"; refaz_livro
+roda_livro
+confere "$(grep -c 'início da leitura em text/ch002.xhtml$' "$tmp/saida.txt")" 1 "guide com duas referências: vale a primeira"
+confere "$(grep -c 'ch003' "$tmp/saida.txt")" 0 "guide com duas referências: a segunda não entra na mensagem"
+
+monta_livro
+printf 'title: No YAML\n\n# Segundo {#sec-contar}\n' >"$tmp/livro/capitulos/01-contar.qmd"
+nao_muda "título no YAML" 'capitulos/01-contar.qmd com title: no YAML'
+monta_livro
+titulos "$tmp/livro/capitulos/01-contar.qmd" sec-ausente
+nao_muda "título que não abre nenhuma página" 'ponha nele um identificador'
+
 monta_livro
 inspeciona "$tmp/livro" index.qmd capitulos/01.ipynb
 printf '{"cells":[{"cell_type":"code","source":["# Código {#prefacio}"]},{"cell_type":"markdown","source":["Texto."]},{"cell_type":"markdown","source":["# Caderno {#sec-outro}"]},{"cell_type":"markdown","source":"# Depois {#sec-contar}"}]}' >"$tmp/livro/capitulos/01.ipynb"
@@ -163,7 +193,7 @@ monta_livro
 titulos "$tmp/livro/capitulos/01-contar.qmd"
 nao_muda "capítulo sem título #" 'capitulos/01-contar.qmd sem título'
 monta_livro
-printf '<section id="sec-contar"></section>\n' >"$tmp/livro/pacote/EPUB/text/ch003.xhtml"; refaz_livro
+printf '<section id="sec-contar" class="level1"></section>\n' >"$tmp/livro/pacote/EPUB/text/ch003.xhtml"; refaz_livro
 nao_muda "título em duas páginas" 'mais de uma página'
 monta_livro
 rm "$tmp/livro/capitulos/01-contar.qmd"
@@ -207,7 +237,7 @@ monta_partes() {
     printf '</navMap></ncx>\n'
   } >"$tmp/partes/pacote/EPUB/toc.ncx"
   printf '<package><guide>\n</guide></package>\n' >"$tmp/partes/pacote/EPUB/content.opf"
-  printf '<section id="sec-introducao"></section>\n' >"$tmp/partes/pacote/EPUB/text/ch002.xhtml"
+  printf '<section id="sec-introducao" class="level1"></section>\n' >"$tmp/partes/pacote/EPUB/text/ch002.xhtml"
   (cd "$tmp/partes/pacote" && zip -q -X -0 "$tmp/partes/saida/l.epub" mimetype && zip -q -X -r -D "$tmp/partes/saida/l.epub" . -x mimetype)
   titulos "$tmp/partes/capitulos/01.qmd" sec-introducao
   printf 'book:\n  chapters:\n    - part: "x"\n' >"$tmp/partes/_quarto.yml"
