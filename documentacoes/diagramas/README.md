@@ -4,12 +4,12 @@ Os diagramas de arquitetura do repositório, em Mermaid, por tipo de pasta (ADR0
 
 | Assunto | Tipo | Diagrama | Pergunta que responde | Última conferência |
 | --- | --- | --- | --- | --- |
-| Visão geral | Contexto | [visao-geral](contexto/visao-geral.md) | Quem está ao redor do repositório central? | 2026-12-29 |
+| Visão geral | Contexto | [visao-geral](contexto/visao-geral.md) | Quem está ao redor do repositório central? | 2026-12-30 |
 | Sessões | Contexto | [sessoes-do-aplicativo](contexto/sessoes-do-aplicativo.md) | Que sessões do aplicativo do Claude existem, o que cada uma faz e qual coordena qual? | 2026-12-29 |
 | Plugin | Contêineres | [plugin](conteineres/plugin.md) | Que peças formam o plugin `base` e como o Claude Code as usa? | 2026-12-29 |
-| Testes | Contêineres | [testes-de-livro](conteineres/testes-de-livro.md) | Como o CI de um livro roda os três tipos de teste que vivem no repositório central? | 2026-12-29 |
+| Testes | Contêineres | [testes-de-livro](conteineres/testes-de-livro.md) | Como o CI de um livro roda os três tipos de teste que vivem no repositório central? | 2026-12-30 |
 | Fluxo de trabalho | Processo | [da-tarefa-ao-release](processos/da-tarefa-ao-release.md) | Que passos uma mudança percorre, da ideia ao release, e onde o Daniel decide? | 2026-12-29 |
-| Testes | Sequência | [livro-chama-o-modelo-de-testes](sequencias/livro-chama-o-modelo-de-testes.md) | Em que ordem o CI de um livro baixa o central e roda os três tipos de teste? | 2026-12-29 |
+| Testes | Sequência | [livro-chama-o-modelo-de-testes](sequencias/livro-chama-o-modelo-de-testes.md) | Em que ordem o CI de um livro baixa o central e roda os três tipos de teste? | 2026-12-30 |
 | Publicação | Sequência | [publicar-e-mover-a-tag-v2](sequencias/publicar-e-mover-a-tag-v2.md) | O que acontece depois do merge que fecha uma versão do central? | 2026-12-18 |
 | Fluxo de trabalho | Processo | [do-repositorio-vazio-a-primeira-tarefa](processos/do-repositorio-vazio-a-primeira-tarefa.md) | O que nasce no GitHub, e em que ordem, quando o Daniel pede um repositório novo, até a primeira tarefa estar pronta? | 2026-12-29 |
 | Fluxo de trabalho | Processo | [hooks-por-momento](processos/hooks-por-momento.md) | Que hook roda em que momento, e o que cada um bloqueia ou avisa? | 2026-12-26 |
@@ -23,6 +23,6 @@ Os diagramas de arquitetura do repositório, em Mermaid, por tipo de pasta (ADR0
 | Fluxo de trabalho | Processo | [apoio-durante-a-tarefa](processos/apoio-durante-a-tarefa.md) | Que peças entram no meio de uma tarefa, e quem as chama? | 2026-12-29 |
 | Fluxo de trabalho | Sequência | [da-sessao-longa-a-sessao-seguinte](sequencias/da-sessao-longa-a-sessao-seguinte.md) | Quem fala com quem, e em que ordem, quando o trabalho passa de uma sessão longa para uma limpa? | 2026-12-28 |
 | Fluxo de trabalho | Processo | [Adoção](processos/adocao-de-repositorio-existente.md) | Como um repositório que já existe recebe o padrão sem perder o que tem? | 2026-12-29 |
-| Produção de livros | Contêineres | [producao-de-livros](conteineres/producao-de-livros.md) | Que peças produzem um livro, e em que lugar cada uma vive? | 2026-12-29 |
-| Produção de livros | Processo | [do-tema-as-tarefas-do-livro](processos/do-tema-as-tarefas-do-livro.md) | Que passos levam o tema de um volume até as tarefas dos capítulos, e onde o Daniel decide? | 2026-12-29 |
-| Produção de livros | Processo | [do-capitulo-ao-livro](processos/do-capitulo-ao-livro.md) | Que passos levam a tarefa de um capítulo até o livro publicado, e onde o Daniel decide? | 2026-12-29 |
+| Produção de livros | Contêineres | [producao-de-livros](conteineres/producao-de-livros.md) | Que peças produzem um livro, e em que lugar cada uma vive? | 2026-12-30 |
+| Produção de livros | Processo | [do-tema-as-tarefas-do-livro](processos/do-tema-as-tarefas-do-livro.md) | Que passos levam o tema de um volume até as tarefas dos capítulos, e onde o Daniel decide? | 2026-12-30 |
+| Produção de livros | Processo | [do-capitulo-ao-livro](processos/do-capitulo-ao-livro.md) | Que passos levam a tarefa de um capítulo até o livro publicado, e onde o Daniel decide? | 2026-12-30 |

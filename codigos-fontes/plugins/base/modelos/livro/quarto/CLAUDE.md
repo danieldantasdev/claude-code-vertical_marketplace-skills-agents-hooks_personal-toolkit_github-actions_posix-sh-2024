@@ -33,7 +33,7 @@ quarto preview             # pré-visualiza com recarga automática
 ## Onde cada coisa roda
 
 - **Build em cada PR:** `.github/workflows/livro.yml`, job `construir` (chama o `modelo-livro-quarto.yml` do central; as opções estão no cabeçalho dele).
-- **Testes em cada PR:** `.github/workflows/livro.yml`, job `testes` (chama o `modelo-testes-livro.yml`; as regras 01 a 09 estão em `codigos-fontes/testes-de-livro/` do repositório central, junto do `gerar-capa.sh` e do `modelo-da-capa.svg`, que o modelo de repositório não traz).
+- **Testes em cada PR:** `.github/workflows/livro.yml`, job `testes` (chama o `modelo-testes-livro.yml`; as regras 01 a 10 estão em `codigos-fontes/testes-de-livro/` do repositório central, junto do `gerar-capa.sh` e do `modelo-da-capa.svg`, que o modelo de repositório não traz).
 - **Página da coleção:** `codigos-fontes/colecao.qmd`, depois do prefácio, mostra a coleção, a saga, o volume e as sagas da coleção. Os dados vêm da seção "Coleção, saga e volume" da especificação; livro fora das sagas não tem a página.
 - **Agradecimentos e "Sobre o autor":** `codigos-fontes/agradecimentos.qmd` e `codigos-fontes/sobre-o-autor.qmd`, antes do primeiro capítulo. O texto do "Sobre o autor" é o mesmo em todos os livros, menos a saga, que vai sem o número do volume; nos agradecimentos, só muda o que nasce marcado para preencher.
 - **Capa:** em volume de saga, segue a seção "Capa" do `documentacoes/livros/README.md` do repositório central: a coleção numa faixa no alto, a saga embaixo e cores próprias de cada livro, escolhidas pelo autor.
