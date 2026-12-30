@@ -113,6 +113,43 @@ for campo in Coleção Saga Volume; do
 done
 confere "$(grep -c '^- \*\*Número confirmado pelo autor em:\*\* ainda não (sem a data, o número não aparece' "$saida/livro/quarto/$espec")" 1 "livro/quarto: o número do volume nasce sem a confirmação do autor"
 confere "$(sed -n '/^    - index.qmd$/{n;p;}' "$saida/livro/quarto/codigos-fontes/_quarto.yml")" "    - colecao.qmd" "livro/quarto: a página da coleção vem logo depois do prefácio"
+confere "$(sed -n '/^    - colecao.qmd$/{n;p;n;p;}' "$saida/livro/quarto/codigos-fontes/_quarto.yml" | tr -d ' ' | tr '\n' ' ')" "-agradecimentos.qmd -sobre-o-autor.qmd " "livro/quarto: depois da coleção vêm os agradecimentos e o Sobre o autor"
+autor="$saida/livro/quarto/codigos-fontes/sobre-o-autor.qmd"
+confere "$(grep -c '^# Sobre o autor {.unnumbered}$' "$autor")$(grep -o '(preencher' "$autor" | wc -l | tr -d ' ')$(grep -c 'Este livro faz parte da saga \*(preencher)\*\.$' "$autor")$(grep -c 'volume [0-9]' "$autor" || true)" 1110 "livro/quarto: o Sobre o autor nasce escrito, só com a saga por preencher e sem número de volume"
+prefacio="$saida/livro/quarto/codigos-fontes/index.qmd"
+confere "$(grep -oE '^(\(preencher: (a pergunta|por que|a saga|a ordem|o que o leitor)|Uma história)' "$prefacio" | tr '\n' '|')$(grep -c . "$prefacio")" "(preencher: a pergunta|(preencher: por que|(preencher: a saga|Uma história|(preencher: a ordem|(preencher: o que o leitor|7" "livro/quarto: o prefácio traz as seis partes do roteiro, na ordem"
+# o texto que o autor vai seguir é conferido inteiro, linha por linha
+while IFS=: read -r arquivo linha; do
+  confere "$(grep -cxF -- "$linha" "$saida/livro/quarto/$arquivo")" 1 "livro/quarto: $arquivo traz a linha \"$(printf '%s' "$linha" | cut -c1-60)\""
+done <<'X'
+codigos-fontes/index.qmd:# Prefácio {.unnumbered}
+codigos-fontes/index.qmd:(preencher: a pergunta que o livro responde, a partir do que o leitor usa ou vê no dia a dia)
+codigos-fontes/index.qmd:(preencher: por que o autor escreveu este livro, só com o que ele disser)
+codigos-fontes/index.qmd:(preencher: a saga, sem o número do volume, o que este livro conta e o que fica para outro volume; em livro fora das sagas, só o que ele conta e o que fica de fora)
+codigos-fontes/index.qmd:Uma história como esta tem muito a contar e muito a esquecer. Por isso o livro adota uma regra: toda data, número e afirmação sobre o que aconteceu vem de uma fonte que foi consultada, e a fonte está citada. Quando uma fonte não existe ou não foi possível consultá-la, o texto diz isso em vez de preencher o vazio. Quando o livro interpreta, ele avisa que é interpretação. O que as pessoas pensavam ou queriam só aparece quando elas mesmas o disseram em público.
+codigos-fontes/index.qmd:(preencher: a ordem dos capítulos, o que cada um traz e o que há nos apêndices)
+codigos-fontes/index.qmd:(preencher: o que o leitor precisa saber antes, tirado da seção Público da especificação)
+codigos-fontes/agradecimentos.qmd:# Agradecimentos {.unnumbered}
+codigos-fontes/agradecimentos.qmd:Agradeço à minha esposa, Evellin de Oliveira, companheira de muitos anos, que me acompanha desde o começo. Ela ouviu trechos deste livro, mais de uma vez, e me apoiou nas muitas noites de escrita. (preencher: confirmar com o autor que ela ouviu trechos deste livro e apagar esta marca; se não ouviu, a frase fica "Ela me apoiou nas muitas noites de escrita.") Ela é parte essencial da minha vida, e este livro também é dela.
+codigos-fontes/agradecimentos.qmd:Agradeço a (preencher: quem criou o que o livro conta, com o que cada pessoa fez e o capítulo que traz a história).
+codigos-fontes/agradecimentos.qmd:Agradeço a (preencher: as empresas, os museus, as bibliotecas ou as instituições que criaram, guardam ou abriram o material consultado; se não houver, apagar o parágrafo).
+codigos-fontes/agradecimentos.qmd:Agradeço também a (preencher: a comunidade que estuda, usa ou mantém o assunto; se não houver, apagar o parágrafo).
+codigos-fontes/agradecimentos.qmd:Agradeço aos meus professores, que me ensinaram a perguntar antes de responder e a ir atrás das fontes. Há muito do que aprendi com eles nestas páginas.
+codigos-fontes/agradecimentos.qmd:Agradeço, por fim, a você, que lê. Espero que este livro mostre que até o que hoje parece natural nasceu de uma pergunta, de uma discussão e de uma escolha.
+CLAUDE.md:- **Agradecimentos e "Sobre o autor":** `codigos-fontes/agradecimentos.qmd` e `codigos-fontes/sobre-o-autor.qmd`, antes do primeiro capítulo. O texto do "Sobre o autor" é o mesmo em todos os livros, menos a saga, que vai sem o número do volume; nos agradecimentos, só muda o que nasce marcado para preencher.
+X
+# shellcheck disable=SC2016 # crases do Markdown
+confere "$(sed -n '/^## Antes de enviar o livro$/,/^## No dia da publicação$/p' "$saida/livro/quarto/documentacoes/plano-de-lancamento.md" | grep -cxF '| Prefácio, coleção (em volume de saga), agradecimentos e "Sobre o autor", em `codigos-fontes/`, sem nenhum `(preencher` | autor | capítulos escritos |')" 1 "livro/quarto: o plano de lançamento confere essas páginas antes do envio"
+# livro fora das sagas: seguida a instrução da especificação, o livro continua inteiro e a saga não sobra
+avulso="$saida/livro-avulso"
+cp -R "$saida/livro/quarto" "$avulso"
+rm "$avulso/codigos-fontes/colecao.qmd"
+sed '/^    - colecao.qmd$/d' "$saida/livro/quarto/codigos-fontes/_quarto.yml" >"$avulso/codigos-fontes/_quarto.yml"
+sed 's/ Este livro faz parte da saga .*$//' "$saida/livro/quarto/codigos-fontes/sobre-o-autor.qmd" >"$avulso/codigos-fontes/sobre-o-autor.qmd"
+confere "$(sh "$raiz/codigos-fontes/testes-de-livro/regra-03-capitulos.sh" "$avulso" codigos-fontes >/dev/null 2>&1 && echo passa || echo falha)" passa "livro/quarto: fora das sagas, a regra 3 dos capítulos passa"
+confere "$(grep -c '(preencher' "$avulso/codigos-fontes/sobre-o-autor.qmd" || true)$(grep -c 'autor de sagas sobre a história' "$avulso/codigos-fontes/sobre-o-autor.qmd")" 01 "livro/quarto: fora das sagas, o Sobre o autor não deixa nada por preencher"
+s=0; sh "$raiz/codigos-fontes/workflows/conferir-estrutura-do-projeto.sh" --aviso "$avulso" >"$saida/avulso.out" 2>&1 || s=$?
+confere "$s $(grep -oE 'codigos-fontes/[a-z-]+\.qmd' "$saida/avulso.out" | sort -u | tr '\n' ' ')" "0 codigos-fontes/agradecimentos.qmd codigos-fontes/index.qmd " "livro/quarto: fora das sagas, a conferência acusa só o prefácio e os agradecimentos"
 confere "$(sh "$raiz/codigos-fontes/testes-de-livro/regra-03-capitulos.sh" "$saida/livro/quarto" codigos-fontes >/dev/null 2>&1 && echo passa || echo falha)" passa "livro/quarto: a regra 3 dos capítulos passa com a página da coleção"
 confere "$(grep -c '^## As sagas da coleção {.unnumbered .unlisted}$' "$saida/livro/quarto/codigos-fontes/colecao.qmd")" 1 "livro/quarto: a página lista as sagas da coleção"
 confere "$(sed -n '/^## As sagas da coleção/,$p' "$saida/livro/quarto/codigos-fontes/colecao.qmd" | grep -c '^Esta era a lista em (preencher o mês e o ano); ter o nome nela não quer dizer que a saga já tivesse livro publicado\.$')" 1 "livro/quarto: junto da lista, a página diz que estar nela não quer dizer ter livro publicado"
@@ -231,7 +268,8 @@ for ligavel in citacoes status glossario apendices; do
   if sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$cresce" "$ligavel" >"$saida/$ligavel.out" 2>&1; then resultado=passa; else resultado=$(cat "$saida/$ligavel.out"); fi
   confere "$resultado" passa "livro/quarto: $ligavel passa depois do que o PADROES.md pede"
 done
-alheio=$(grep -rnIE -e 'C#' -e '\.NET' -e 'dotnet' "$saida/livro/quarto/PADROES.md" "$saida/livro/quarto/CLAUDE.md" "$saida/livro/quarto/README.md" "$saida/livro/quarto/documentacoes" "$saida/livro/quarto/codigos-fontes" || true)
+# o Sobre o autor cita o C# e o .NET porque fala do trabalho do autor, e não de um livro
+alheio=$(grep -rnIE --exclude=sobre-o-autor.qmd -e 'C#' -e '\.NET' -e 'dotnet' "$saida/livro/quarto/PADROES.md" "$saida/livro/quarto/CLAUDE.md" "$saida/livro/quarto/README.md" "$saida/livro/quarto/documentacoes" "$saida/livro/quarto/codigos-fontes" || true)
 confere "$alheio" "" "livro/quarto: o livro gerado não cita os livros já feitos"
 # as conferências ligadas pegam um capítulo com defeito, e não só passam em branco
 cp -R "$saida/livro/quarto" "$saida/livro-com-defeito"

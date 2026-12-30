@@ -103,7 +103,8 @@ ci_sem_projeto() {
 # O conteúdo de exemplo do livro não vai para um repositório que já existe
 e_conteudo() {
   case "$1" in
-    codigos-fontes/index.qmd | codigos-fontes/colecao.qmd | codigos-fontes/referencias.* | codigos-fontes/capitulos/* | \
+    codigos-fontes/index.qmd | codigos-fontes/colecao.qmd | codigos-fontes/agradecimentos.qmd | \
+      codigos-fontes/sobre-o-autor.qmd | codigos-fontes/referencias.* | codigos-fontes/capitulos/* | \
       codigos-fontes/apendices/* | codigos-fontes/capa/* | codigos-fontes/codigo/* | codigos-fontes/figuras/* | \
       documentacoes/especificacoes/especificacao-do-livro.md) return 0 ;;
   esac

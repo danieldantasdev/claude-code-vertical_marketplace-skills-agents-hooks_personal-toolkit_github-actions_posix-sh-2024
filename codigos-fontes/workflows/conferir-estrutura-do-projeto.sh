@@ -1,7 +1,8 @@
 #!/bin/sh
 # Confere que o projeto criado pela skill github-criar-repositorio mudou o que devia: nenhum
 # marcador "(preencher" esquecido em CLAUDE.md, PADROES.md e README.md, nenhum "(definir"
-# esquecido no ROADMAP.md (os quatro arquivos são obrigatórios), a raiz só com codigos-fontes/,
+# esquecido no ROADMAP.md (os quatro arquivos são obrigatórios), nenhum "(preencher" nos
+# .qmd que ficam direto em codigos-fontes/ (num livro, o prefácio, por exemplo), a raiz só com codigos-fontes/,
 # documentacoes/, testes/, arquivos .md, licença e dotfiles, e o índice de diagramas sem linha
 # sem data (a regra 8 de arquitetura confere o resto dos diagramas).
 # POSIX sh.
@@ -31,8 +32,13 @@ raiz=${1-.}
 [ -n "$raiz" ] || erro "a raiz do projeto está vazia"
 raiz=$(CDPATH='' cd -- "$raiz" 2>/dev/null && pwd) || erro "raiz inválida: $1"
 
-# 1. marcador esquecido: "(preencher" em CLAUDE.md, PADROES.md e README.md; "(definir" no ROADMAP.md
-for par in CLAUDE.md:preencher PADROES.md:preencher README.md:preencher ROADMAP.md:definir; do
+# 1. marcador esquecido: "(preencher" em CLAUDE.md, PADROES.md, README.md e codigos-fontes/*.qmd; "(definir" no ROADMAP.md
+set -- CLAUDE.md:preencher PADROES.md:preencher README.md:preencher ROADMAP.md:definir
+for pagina in "$raiz"/codigos-fontes/*.qmd; do
+  [ -f "$pagina" ] || continue
+  set -- "$@" "codigos-fontes/${pagina##*/}:preencher"
+done
+for par in "$@"; do
   arquivo=${par%%:*} marcador=${par#*:}
   if [ ! -f "$raiz/$arquivo" ]; then achado "$arquivo: o arquivo não existe na raiz"; continue; fi
   saida=$(grep -nF "($marcador" "$raiz/$arquivo" 2>&1); estado=$?

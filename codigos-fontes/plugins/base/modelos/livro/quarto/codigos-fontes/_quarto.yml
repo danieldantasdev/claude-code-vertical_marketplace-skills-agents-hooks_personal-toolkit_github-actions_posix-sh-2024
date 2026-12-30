@@ -13,6 +13,8 @@ book:
   chapters:
     - index.qmd
     - colecao.qmd
+    - agradecimentos.qmd
+    - sobre-o-autor.qmd
     - capitulos/01-introducao.qmd
     - referencias.qmd
 

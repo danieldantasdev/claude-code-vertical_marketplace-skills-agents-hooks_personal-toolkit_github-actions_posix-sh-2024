@@ -58,6 +58,19 @@ for arquivo in CLAUDE.md PADROES.md README.md; do
   contem "$saida" "$arquivo:3: marcador (preencher esquecido" "o achado do $arquivo cita o arquivo e a linha"
 done
 
+# prefácio e as outras páginas soltas de um livro: todo .qmd de codigos-fontes/, e só ele, é conferido
+novo; printf '# Prefácio\n\nPronto.\n' >"$tmp/p/codigos-fontes/index.qmd"; roda "$tmp/p"
+confere "$estado$saida" 0 ".qmd preenchido em codigos-fontes/ não é acusado"
+printf '# Prefácio\n\n(preencher: a pergunta)\n' >"$tmp/p/codigos-fontes/index.qmd"
+printf 'saga *(preencher)*\n' >"$tmp/p/codigos-fontes/sobre-o-autor.qmd"; roda "$tmp/p"
+confere "$estado" 1 "marcador esquecido num .qmd de codigos-fontes/ sai com 1"
+contem "$saida" "codigos-fontes/index.qmd:3: marcador (preencher esquecido" "o achado cita a página e a linha"
+contem "$saida" "codigos-fontes/sobre-o-autor.qmd:1: marcador (preencher esquecido" "a segunda página também é acusada"
+roda --aviso "$tmp/p"
+confere "$estado$(printf '%s\n' "$saida" | grep -c '^::warning::')" 02 "com --aviso, os .qmd só avisam"
+novo; mkdir -p "$tmp/p/codigos-fontes/capitulos"; printf '(preencher)\n' >"$tmp/p/codigos-fontes/capitulos/01.qmd"; printf '(preencher)\n' >"$tmp/p/codigos-fontes/notas.txt"; roda "$tmp/p"
+confere "$estado" 0 "capítulo e arquivo que não é .qmd ficam de fora"
+
 # (definir esquecido: só o ROADMAP.md é conferido, e cada marcador vale só no seu arquivo
 novo; printf '## Agora\n- (definir)\n- (definir o que não fazer)\n' >>"$tmp/p/ROADMAP.md"; roda "$tmp/p"
 confere "$estado" 1 "(definir esquecido no ROADMAP.md sai com 1"

@@ -1,0 +1,24 @@
+# Sobre o autor {.unnumbered}
+
+Daniel Dantas é arquiteto, analista e desenvolvedor de sistemas. Transforma necessidades de negócio em soluções que funcionam, se mantêm e crescem, com foco no back-end com C#, .NET e ASP.NET Core. Une a visão de quem desenha a arquitetura à prática de quem escreve o código, e atua em todas as etapas do ciclo de um sistema.
+
+Em análise de sistemas, levanta e analisa requisitos com quem vai usar a solução, registra-os em histórias de usuário com critérios de aceite e entende o problema antes de escolher a tecnologia. Modela os processos de negócio com a BPMN (*Business Process Model and Notation*) e os dados com o diagrama entidade-relacionamento. Modela o sistema com a UML (*Unified Modeling Language*, linguagem de modelagem unificada): diagramas de casos de uso, para mostrar o que cada pessoa faz com o sistema; de classes, para a estrutura do domínio; de sequência, para a troca de mensagens entre as partes; de atividades, para os fluxos de trabalho; de estados, para o ciclo de vida de cada objeto; e de componentes e de implantação, para a organização do software e onde ele roda. O resultado é o caminho entre o que o negócio precisa e o que a equipe vai construir.
+
+Em arquitetura de sistemas, usa o *C4 model* para descrever o software em níveis, do contexto ao código, e registros de decisão de arquitetura (ADR, *Architecture Decision Records*) para deixar escrito o porquê de cada escolha. Aplica o projeto orientado ao domínio (DDD, *Domain-Driven Design*), a arquitetura limpa e a hexagonal, a separação entre comandos e consultas (CQRS, *Command Query Responsibility Segregation*) e a arquitetura orientada a eventos, com mensageria em RabbitMQ e Kafka. Projeta desde monólitos modulares, que separam bem as responsabilidades numa única aplicação, até microsserviços, quando as partes precisam evoluir e escalar de forma independente. Já atuou em sistemas de pequeno e médio porte e em sistemas distribuídos e de alta escala, com cache distribuído para aliviar o banco de dados e responder mais depressa.
+
+Em arquitetura de soluções, trabalha com o TOGAF (*The Open Group Architecture Framework*) para alinhar a tecnologia aos objetivos da organização. Tem larga experiência com computação em nuvem, no Azure: desenha soluções que escalam conforme a demanda, empacota aplicações em contêineres com Docker, orquestra-as com Kubernetes e cuida da observabilidade, com registros, métricas e rastreamento, para saber o que acontece em produção.
+
+Em desenvolvimento de sistemas, segue os princípios SOLID (sigla formada pelos nomes em inglês dos princípios de responsabilidade única, aberto e fechado, substituição de Liskov, segregação de interfaces e inversão de dependência) e o DRY (*Don't Repeat Yourself*, não se repita). Usa os padrões de projeto das três famílias: os criacionais, que organizam como os objetos são criados; os estruturais, que definem como se combinam; e os comportamentais, que tratam de como colaboram e dividem responsabilidades. Revisa código com atenção à qualidade e à facilidade de manutenção, cuida da evolução do que está em uso, inclusive de sistemas legados, e apoia a equipe nas decisões técnicas.
+
+Começou como desenvolvedor autônomo, com aplicações web e de computador em .NET para clientes de diferentes segmentos. Passou pela Tardis Tecnologia e pela 2Flex Telecom, onde trabalhou também no front-end, com Angular e TypeScript, e pelo Grupo Iter, dedicado ao back-end. No Departamento Nacional do Senac, atuou na evolução de sistemas legados e na liderança técnica de uma equipe responsável por sistemas nacionais, e assumiu a arquitetura da educação a distância (EAD) do Senac, na sua incorporação ao Departamento Nacional.
+
+É graduado em Análise e Desenvolvimento de Sistemas pelo Senac RJ. No Instituto Militar de Engenharia (IME), ingressou no mestrado em Sistemas e Computação, na linha de Engenharia de Software. Especializou-se pela XP Educação em Inteligência Artificial Aplicada e em Arquitetura de Software e Soluções, e pela Anhanguera em Docência em Sistemas de Informação, em Matemática Orientada à Computação Aplicada e em Engenharia de Software.
+
+Escreve artigos técnicos no Medium sobre desenvolvimento de software, arquitetura e boas práticas. Também é autor de sagas sobre a história da computação, das linguagens e das plataformas de que dependemos todos os dias. Este livro faz parte da saga *(preencher)*.
+
+## Onde me encontrar {.unnumbered}
+
+- E-mail: [contatodanieldantasdev&#64;gmail.com](mailto:contatodanieldantasdev&#64;gmail.com)
+- LinkedIn: [linkedin.com/in/danieldantasdev](https://www.linkedin.com/in/danieldantasdev)
+- GitHub: [github.com/danieldantasdev](https://github.com/danieldantasdev)
+- Medium: [medium.com/&#64;danieldantasdev](https://medium.com/&#64;danieldantasdev)
