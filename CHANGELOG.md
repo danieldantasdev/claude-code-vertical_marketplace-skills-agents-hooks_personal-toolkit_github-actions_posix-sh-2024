@@ -4,6 +4,16 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.43.1] · Conferências antes do PR - 2026-12-30
+
+### Alterado
+
+- O checklist do PR cobra duas conferências que só a revisão de código vinha achando: os termos novos, com o lugar de cada um no glossário, e os textos que dizem a mesma coisa que a regra ou instrução mudada. A `github-mesclar-pr` exige os dois itens preenchidos.
+
+### Corrigido
+
+- A tarefa de configuração inicial de um livro não pede mais para dar o tema do projeto à primeira milestone: ela fica com o título do sumário.
+
 ## [2.43.0] · Páginas e entregas prontas no modelo de livro - 2026-12-30
 
 ### Adicionado
