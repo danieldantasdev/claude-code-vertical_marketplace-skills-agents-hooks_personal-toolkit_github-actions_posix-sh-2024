@@ -1,8 +1,8 @@
 #!/bin/sh
 # Confere que o projeto criado pela skill github-criar-repositorio mudou o que devia: nenhum
 # marcador "(preencher" esquecido em CLAUDE.md, PADROES.md e README.md, nenhum "(definir"
-# esquecido no ROADMAP.md (os quatro arquivos são obrigatórios), nenhum "(preencher" nas páginas
-# iniciais de um livro (codigos-fontes/*.qmd, quando há), a raiz só com codigos-fontes/,
+# esquecido no ROADMAP.md (os quatro arquivos são obrigatórios), nenhum "(preencher" nos
+# .qmd que ficam direto em codigos-fontes/ (num livro, o prefácio, por exemplo), a raiz só com codigos-fontes/,
 # documentacoes/, testes/, arquivos .md, licença e dotfiles, e o índice de diagramas sem linha
 # sem data (a regra 8 de arquitetura confere o resto dos diagramas).
 # POSIX sh.
