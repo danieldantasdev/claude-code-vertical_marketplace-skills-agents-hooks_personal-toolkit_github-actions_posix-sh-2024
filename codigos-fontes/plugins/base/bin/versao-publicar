@@ -72,7 +72,9 @@ fi
 if [ "$fechar_milestone" -eq 1 ]; then
   if ! numero=$(gh api --paginate "repos/{owner}/{repo}/milestones?state=open&per_page=100" \
     --jq ".[] | select(.title | startswith(\"$tag \") or . == \"$tag\") | .number"); then
-    printf 'aviso: não consegui listar as milestones; feche a de %s à mão\n' "$tag" >&2
+    aviso="aviso: "
+    [ -z "${GITHUB_ACTIONS:-}" ] || aviso="::warning::"
+    printf '%snão consegui listar as milestones; feche a de %s à mão\n' "$aviso" "$tag" >&2
   elif [ -n "$numero" ]; then
     numero=$(printf '%s\n' "$numero" | head -1)
     gh api -X PATCH "repos/{owner}/{repo}/milestones/$numero" -f state=closed >/dev/null

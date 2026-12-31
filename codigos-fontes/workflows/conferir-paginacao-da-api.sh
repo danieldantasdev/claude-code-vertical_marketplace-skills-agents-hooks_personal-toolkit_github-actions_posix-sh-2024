@@ -2,10 +2,12 @@
 # Avisa da consulta com gh api a uma lista do GitHub que lê só a primeira página: a API entrega 30 itens por vez (100
 # com per_page=100), e o que vem depois some sem aviso (foi o que fez o milestone-conferir não achar a milestone 101).
 # Lê scripts e textos com comandos (skills, agentes, workflows). É lista o endereço que termina num dos nomes de
-# "listas", abaixo. Passa a consulta com --paginate, a que grava (-X, --method, --input ou -f campo=valor) e a que pede
-# um item só de propósito, com per_page=1.
-# O que ela não vê: lista cujo nome não está em "listas", endereço que vem inteiro de uma variável ou de uma função, os
-# comandos de lista do gh (gh issue list), que têm o --limit, e o GraphQL.
+# "listas", abaixo. Passa a consulta com --paginate, a que grava (-X ou --method que não seja GET, --input ou campo com
+# -f ou -F) e a que pede um item só de propósito, com per_page=1. O comando vai até o "|", ";", "&", ")" ou crase fora
+# de aspas: opção de outro comando não vale por ele.
+# O que ela não vê: lista cujo nome não está em "listas", endereço que vem inteiro de uma variável ou de uma função,
+# opção do gh api que recebe valor e não está em "com_valor", os comandos de lista do gh (gh issue list), que têm o
+# --limit, e o GraphQL. Opção escrita depois de um filtro de várias linhas também não é vista, e a consulta é acusada.
 # Saída: 0 sem achado, 1 com algum (uma linha "aviso:" por achado) e 2 para erro de uso ou se não conseguiu ler.
 # POSIX sh.
 #
@@ -25,28 +27,51 @@ awk '
   BEGIN {
     n = split("artifacts assignees blocked_by blocking branches check-runs check-suites collaborators comments commits deployments environments events fields files forks hooks issues items jobs labels milestones notifications projectsV2 pulls releases repos reviews rulesets runs secrets statuses sub_issues tags teams timeline variables workflows", nomes, " ")
     for (i = 1; i <= n; i++) listas[nomes[i]] = 1
+    n = split("-X --method -f --raw-field -F --field --input -H --header -q --jq -t --template --cache --hostname -p --preview", nomes, " ")
+    for (i = 1; i <= n; i++) com_valor[nomes[i]] = 1
   }
-  function conferir(texto, linha,    trecho, resto, partes, k, i, endereco, nome) {
-    while (match(texto, /gh api[ \t]/)) {
-      resto = substr(texto, RSTART + RLENGTH)
-      trecho = resto
-      if (match(trecho, /gh api[ \t]/)) trecho = substr(trecho, 1, RSTART - 1)
-      if (match(trecho, /`/)) trecho = substr(trecho, 1, RSTART - 1)
-      texto = resto
-      if (trecho ~ /(-X|--method)[ =]*"?(POST|PUT|PATCH|DELETE)/ || trecho ~ /--input/) continue
-      if (trecho !~ /(-X|--method)[ =]*"?GET/ && trecho ~ /[ \t]-[fF][ \t]*["\047]?[A-Za-z_]+(\[\])?=/) continue
-      if (trecho ~ /--paginate/ || trecho ~ /[?&]per_page=1([^0-9]|$)/) continue
-      k = split(trecho, partes, /[ \t"\047]+/)
-      endereco = ""
-      for (i = 1; i <= k && endereco == ""; i++)
-        if (partes[i] ~ /\// && partes[i] !~ /^application\//) endereco = partes[i]
+  # Separa em "palavras" o comando que começa em texto, até o primeiro separador fora de aspas
+  function separar(texto,    i, c, aspas, palavra, dentro, total) {
+    total = 0; aspas = ""; palavra = ""; dentro = 0
+    for (i = 1; i <= length(texto); i++) {
+      c = substr(texto, i, 1)
+      if (c == "`") break
+      if (aspas != "") {
+        if (c == aspas) aspas = ""
+        else if (c == "\\" && aspas == "\"") { i++; palavra = palavra substr(texto, i, 1) }
+        else palavra = palavra c
+      } else if (c == "\"" || c == "\047") { aspas = c; dentro = 1 }
+      else if (c == " " || c == "\t") { if (dentro) palavras[++total] = palavra; palavra = ""; dentro = 0 }
+      else if (c ~ /[|;)]/ || (c == "&" && palavra !~ />$/) || (c == "#" && !dentro)) break
+      else { palavra = palavra c; dentro = 1 }
+    }
+    if (dentro) palavras[++total] = palavra
+    return total
+  }
+  function conferir(texto, linha,    total, i, opcao, valor, endereco, metodo, campo, paginada, nome) {
+    while (match(texto, /gh[ \t]+api[ \t]/)) {
+      texto = substr(texto, RSTART + RLENGTH)
+      total = separar(texto)
+      endereco = metodo = ""; campo = paginada = 0
+      for (i = 1; i <= total; i++) {
+        opcao = palavras[i]
+        if (opcao !~ /^-/) { if (endereco == "") endereco = opcao; continue }
+        valor = ""
+        if (opcao ~ /^--[a-z-]+=/) { valor = opcao; sub(/^[^=]*=/, "", valor); sub(/=.*/, "", opcao) }
+        else if (opcao in com_valor) valor = palavras[++i]
+        if (opcao == "--paginate") paginada = 1
+        else if (opcao == "-X" || opcao == "--method") metodo = valor
+        else if (opcao == "--input" || opcao == "-f" || opcao == "-F" || opcao == "--field" || opcao == "--raw-field") campo = 1
+      }
+      if (paginada || (metodo == "" && campo) || (metodo != "" && metodo != "GET")) continue
+      if (endereco ~ /[?&]per_page=1(&|$)/) continue
       sub(/\?.*/, "", endereco)
-      sub(/[),;]+$/, "", endereco)
+      sub(/\/$/, "", endereco)
       nome = endereco
       sub(/.*\//, "", nome)
       if (nome in listas) {
         printf "aviso: %s:%d: a consulta lê só a primeira página de %s; use --paginate (ou per_page=1, se só o primeiro item interessa)\n", FILENAME, linha, nome
-        total++
+        total_de_avisos++
       }
     }
   }
@@ -58,5 +83,5 @@ awk '
     conferir(junto $0, inicio)
     junto = ""
   }
-  END { exit total > 0 }
+  END { exit total_de_avisos > 0 }
 ' "$@"

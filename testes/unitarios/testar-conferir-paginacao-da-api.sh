@@ -33,10 +33,25 @@ gh api \
 gh	api	"repos/x"; gh api	"repos/$repo/commits/$sha/check-runs"
 gh api "repos/$repo/labels"; gh api --paginate "repos/$repo/tags"
 x=$(gh api repos/dono/repo/labels)
+gh api "repos/x/labels" | grep -F a=b
+gh api "repos/x/labels" && curl -X POST http://y
+gh api repos/x/labels; echo "--paginate"
+gh api --jq '.[] | "a/b"' "repos/x/labels"
+gh  api "repos/x/labels"
+gh api "repos/x/labels/"
+gh api repos/x/labels # --paginate
+gh api --method=GET repos/x/labels --field=a=b
+gh api -X "GET" repos/x/labels -f a=b
+gh api --jq "a \" b" repos/x/labels
+gh api repos/x/labels 2>&1 | cat
+gh	api	repos/x/labels	--jq	.x
+gh api repos/x/labels \
+# comentário
+--paginate
 F
 sh "$cmd" "$tmp/ruim.sh" >"$tmp/saida" 2>&1
 confere "$?" 1 "sai com 1 quando há lista sem paginar"
-confere "$(acusadas)" "1 2 3 4 5 6 7 8 9 10 11 12 13 15 16 17" "acusa cada lista, com aspas ou sem, com filtro, com GET explícito, no meio da linha e na linha continuada"
+confere "$(acusadas)" "1 2 3 4 5 6 7 8 9 10 11 12 13 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30" "acusa cada lista, com aspas ou sem, com filtro, com GET explícito, no meio da linha e na linha continuada"
 confere "$(head -1 "$tmp/saida")" "aviso: $tmp/ruim.sh:1: a consulta lê só a primeira página de rulesets; use --paginate (ou per_page=1, se só o primeiro item interessa)" "a mensagem diz o arquivo, a linha, a lista e o que fazer"
 
 # O que não é lista lida pela metade fica de fora
@@ -65,11 +80,40 @@ gh api -X POST "repos/$repo/forks"
 gh api -X "PATCH" "repos/$repo/labels"
 gh api --method=DELETE "repos/$repo/labels"
 gh api repos/dono/repo/labels?per_page=1
+gh api repos/x/labels --field name=x
+gh api repos/x/labels --raw-field name=x
+gh api repos/x/labels --raw-field=name=x
+gh api --jq '.[] | ")"' --paginate repos/x/labels
+gh api repos/x/labels 2>&1 --paginate
+gh api -H "a: b" -q .x -t y --header c --template d --cache 1h --hostname h -p z --preview w "repos/x" labels
+gh api \
+# fora do comentário
+gh api repos/x/labels --jq "a \" ; b" --paginate
+	# gh api repos/x/labels
+gh api repos/x/labels#b --paginate
 gh api graphql -f query="$q"
 gh issue list --limit 500
 F
 sh "$cmd" "$tmp/boa.sh" >"$tmp/saida" 2>&1
 confere "$? $(acusadas)" "0 " "não acusa a consulta paginada, a de um item, a que grava, o comentário nem o GraphQL"
+
+# Cada nome da lista é acusado
+sed -n 's/^ *n = split("\(artifacts[^"]*\)".*/\1/p' "$cmd" | tr ' ' '\n' | sed 's|^|gh api repos/x/|' >"$tmp/nomes.sh"
+sh "$cmd" "$tmp/nomes.sh" >"$tmp/saida" 2>&1
+confere "$(grep -c '^aviso: ' "$tmp/saida")" "$(grep -c . "$tmp/nomes.sh")" "acusa cada um dos nomes de listas"
+for nome in blocked_by comments issues labels milestones pulls reviews rulesets sub_issues timeline; do
+  confere "$(grep -c "página de $nome;" "$tmp/saida")" 1 "acusa a lista $nome"
+done
+
+# O valor de cada opção não é tomado pelo endereço, mesmo com barra
+for opcao in -H --header -q --jq -t --template --cache --hostname -p --preview "-X GET -f" "-X GET --raw-field" "-X GET -F" "-X GET --field" "-X GET --input"; do
+  printf 'gh api %s a/b=c repos/x/labels\n' "$opcao" >"$tmp/opcao.sh"
+  sh "$cmd" "$tmp/opcao.sh" >"$tmp/saida" 2>&1
+  confere "$? $(acusadas)" "1 1" "o valor de $opcao não é o endereço"
+done
+printf 'gh api --method GET repos/x/labels\ngh api -X GET repos/x/labels\n' >"$tmp/opcao.sh"
+sh "$cmd" "$tmp/opcao.sh" >"$tmp/saida" 2>&1
+confere "$? $(acusadas)" "1 1 2" "o GET antes do endereço não é o endereço"
 
 # Em Markdown, o comando acaba na crase: o que o texto diz depois não vale por ele
 cat >"$tmp/texto.md" <<'F'
@@ -82,7 +126,7 @@ confere "$? $(acusadas)" "1 1" "em texto, o --paginate de outro comando não val
 
 # Vários arquivos: a linha é contada em cada um, e a continuação não passa de um para o outro
 printf 'gh api %s\n' \\ >"$tmp/a.sh"
-printf ': "repos/x/labels"\ngh api "repos/x/labels"\n' >"$tmp/b.sh"
+printf '"repos/x/labels"\ngh api "repos/x/labels"\n' >"$tmp/b.sh"
 sh "$cmd" "$tmp/a.sh" "$tmp/b.sh" >"$tmp/saida" 2>&1
 confere "$? $(acusadas)" "1 2" "vários arquivos: a linha é a de cada um"
 
@@ -90,6 +134,14 @@ sh "$cmd" >"$tmp/saida" 2>&1
 confere "$?" 2 "sem arquivo: erro de uso"
 sh "$cmd" "$tmp/boa.sh" "$tmp/nao-existe.sh" >"$tmp/saida" 2>&1
 confere "$? $(grep -c "^erro: não consegui ler $tmp/nao-existe.sh$" "$tmp/saida")" "2 1" "arquivo que não existe: erro"
+
+sh "$cmd" "$tmp" >"$tmp/saida" 2>&1
+confere "$? $(grep -c "^erro: não consegui ler $tmp$" "$tmp/saida")" "2 1" "pasta no lugar de arquivo: erro"
+cp "$tmp/boa.sh" "$tmp/fechado.sh"; chmod 000 "$tmp/fechado.sh"
+if [ -r "$tmp/fechado.sh" ]; then echo "aviso: o usuário lê qualquer arquivo; caso do arquivo sem permissão pulado"; else
+  sh "$cmd" "$tmp/fechado.sh" >"$tmp/saida" 2>&1
+  confere "$? $(grep -c '^erro: não consegui ler ' "$tmp/saida")" "2 1" "arquivo sem permissão de leitura: erro"
+fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

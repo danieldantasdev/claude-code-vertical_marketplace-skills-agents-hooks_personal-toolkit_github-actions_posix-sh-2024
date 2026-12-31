@@ -25,6 +25,9 @@ if [ "${2:-}" = --paginate ]; then paginas=sim; a=$1; u=$3; set -- "$a" "$u"; fi
 if [ -n "${FALHAR:-}" ]; then case "${2:-}" in *"$FALHAR"*) exit 1 ;; esac; fi
 # INVALIDA=trecho: a consulta cuja URL contém o trecho responde o que não é JSON, com saída 0
 if [ -n "${INVALIDA:-}" ]; then case "${2:-}" in *"$INVALIDA"*) echo '<html>'; exit 0 ;; esac; fi
+# FALHAR_EXATA e INVALIDA_EXATA fazem o mesmo só com a URL inteira
+[ "${2:-}" != "${FALHAR_EXATA:-nenhuma}" ] || exit 1
+[ "${2:-}" != "${INVALIDA_EXATA:-nenhuma}" ] || { echo '<html>'; exit 0; }
 segunda() {
   [ -n "$paginas" ] || return 0
   case $1 in
@@ -120,6 +123,13 @@ confere "$(grep -c 'absorvida por .*, fechada com PR' "$falso/erros")" 3 "mostra
 confere "$(grep -c '#7 absorvida e feita: absorvida por dono/repo#8, fechada com PR' "$falso/erros")" 1 "absorvida por tarefa do mesmo repositório"
 confere "$(grep -c '#11 .*outro/repo#5' "$falso/erros")" 1 "absorvida por tarefa de outro repositório (dono/repo#N)"
 confere "$(grep -c '#12 .*central/repo#73' "$falso/erros")" 1 "\"do central\" usa o repositório de --central"
+
+for falha in 'repos/dono/repo/issues/8' 'repos/dono/repo/issues/8/timeline?per_page=100'; do
+  saida=$(FALHAR_EXATA=$falha sh "$cmd" --milestone v2.9.0 --central central/repo 2>/dev/null)
+  confere "$?:$(printf '%s\n' "$saida" | grep -c '^#7 absorvida e feita \[absorvida por dono/repo#8, que não consegui ler\]$')" "1:1" "falha em $falha: continua acusada, e diz que não leu a tarefa que a absorveu"
+done
+saida=$(INVALIDA_EXATA='repos/dono/repo/issues/8' sh "$cmd" --milestone v2.9.0 --central central/repo 2>/dev/null)
+confere "$?:$(printf '%s\n' "$saida" | grep -c '^#7 .*#8, que não consegui ler\]$')" "1:1" "tarefa que absorveu com resposta que não é JSON: diz que não leu"
 
 # Sem o jq, falha aberto: avisa e não bloqueia
 sem_jq=$(mktemp -d)

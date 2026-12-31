@@ -46,5 +46,16 @@ confere "$(depois_de_marcar "$corpo" | grep -c '^- \[x\] fazer isto$')" 1 "o ite
 confere "$(depois_de_marcar "$corpo" | grep -c '^\* \[x\] com asterisco$')" 1 "o item com asterisco virou marcado"
 confere "$(depois_de_marcar "$corpo" | grep -c '(.- \[ \].,')" 1 "o texto entre crases ficou como estava"
 
+# O comando de contar, inteiro, com um gh de mentira: leitura que falha não dá 0
+# shellcheck disable=SC2016 # crases do Markdown
+comando=$(sed -n 's/.*Conferir que não sobrou nenhum `- \[ \]`: `\(.*\)` deve dar 0.*/\1/p' "$skill")
+confere "$([ -n "$comando" ] && echo achou || echo nao-achou)" achou "o comando de contar está inteiro na skill"
+# shellcheck disable=SC2016 # o texto é expandido pelo sh que o roda
+rodar_contagem() { FALSO=$1 dono_repo=dono/repo tarefa=1 sh -c 'gh() { [ "$FALSO" != falha ] || return 1; printf "%s\n" "$FALSO"; }
+'"$comando" 2>/dev/null; }
+confere "$(rodar_contagem falha)" "" "leitura que falha: nenhum número"
+confere "$(rodar_contagem "$item_pendente")" 1 "item pendente lido da API conta"
+confere "$(rodar_contagem "- [x] feito")" 0 "sem item pendente: 0"
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

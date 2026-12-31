@@ -13,7 +13,7 @@ confere() {
   if [ "$1" = "$2" ]; then printf 'ok    %s\n' "$3"; else printf 'FALHA %s (esperado %s, obtido %s)\n' "$3" "$2" "$1"; falhas=$((falhas + 1)); fi
 }
 
-# gh simulado: registra as chamadas; a consulta de milestones acha a 7 e a 8 só na segunda página, ou
+# gh simulado: registra as chamadas e aplica o --jq de verdade; a consulta de milestones acha a 7 e a 8 só na segunda página, ou
 # nenhuma, com SEM_MILESTONE. FALHAR (trecho do comando) faz a chamada falhar.
 mkdir "$base_teste/falsos"
 cat >"$base_teste/falsos/gh" <<'GH'
@@ -21,7 +21,11 @@ cat >"$base_teste/falsos/gh" <<'GH'
 printf '%s\n' "$*" >>"$FALSO_DIR/gh.log"
 case "$*" in
   *"${FALHAR:-nada a falhar}"*) exit 1 ;;
-  *--paginate*"milestones?state=open"*) [ -n "${SEM_MILESTONE:-}" ] || printf '7\n8\n' ;;
+  *"milestones?state=open"*)
+    for filtro in "$@"; do :; done
+    { echo '[{"number":5,"title":"v2.1.0-beta"},{"number":6,"title":"v9.0.0 · Outra"}]'
+      case "$*" in *--paginate*) [ -n "${SEM_MILESTONE:-}" ] || echo '[{"number":7,"title":"v2.1.0 · Publicação automática"},{"number":8,"title":"v2.1.0"},{"number":9,"title":"v2.1.5"}]' ;; esac
+    } | jq -r "$filtro" ;;
 esac
 exit 0
 GH
@@ -97,10 +101,21 @@ confere "$([ "$codigo" -ne 0 ] && echo falhou || echo passou)" falhou "busca das
 printf '# Histórico\n\n## [Não lançado]\n\n## [2.1.3] · Correção - 2026-12-16\n\n- ajuste\n' >CHANGELOG.md
 git commit -qam "fecha a 2.1.3" && git push -q origin main
 : >"$base_teste/gh.log"
-saida=$(FALHAR='milestones?' sh "$cmd" --fechar-milestone 2>"$base_teste/erro"); codigo=$?
+saida=$(GITHUB_ACTIONS='' FALHAR='milestones?' sh "$cmd" --fechar-milestone 2>"$base_teste/erro"); codigo=$?
 confere "$codigo $(printf '%s\n' "$saida" | grep -c '^publicou=sim$')" "0 1" "milestones ilegíveis: a versão é publicada"
 confere "$(grep -c 'milestones?' "$base_teste/gh.log")" 1 "milestones ilegíveis: a lista foi pedida"
 confere "$(grep -c '^aviso: não consegui listar as milestones; feche a de v2.1.3 à mão$' "$base_teste/erro") $(printf '%s\n' "$saida" | grep -c 'Nenhuma milestone')" "1 0" "milestones ilegíveis: avisa, sem dizer que não há milestone"
+
+printf '# Histórico\n\n## [Não lançado]\n\n## [2.1.4] · Correção - 2026-12-17\n\n- ajuste\n' >CHANGELOG.md
+git commit -qam "fecha a 2.1.4" && git push -q origin main
+GITHUB_ACTIONS=true FALHAR='milestones?' sh "$cmd" --fechar-milestone >/dev/null 2>"$base_teste/erro"
+confere "$(grep -c '^::warning::não consegui listar as milestones; feche a de v2.1.4 à mão$' "$base_teste/erro")" 1 "milestones ilegíveis no GitHub Actions: o aviso aparece no resumo"
+
+# 9. Milestone com o título só da versão, sem tema
+printf '# Histórico\n\n## [Não lançado]\n\n## [2.1.5] · Correção - 2026-12-18\n\n- ajuste\n' >CHANGELOG.md
+git commit -qam "fecha a 2.1.5" && git push -q origin main
+sh "$cmd" --fechar-milestone >/dev/null
+confere "$(grep -c 'milestones/9 -f state=closed$' "$base_teste/gh.log")" 1 "milestone só com a versão no título: fechada"
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
