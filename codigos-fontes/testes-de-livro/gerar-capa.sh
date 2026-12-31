@@ -2,7 +2,8 @@
 # Gera as peças da capa de um volume a partir dos modelos da pasta da capa, dos dados do volume (dados.env)
 # e do desenho dele, ou a prévia de uma capa alternativa (alternativas/NOME.svg, SVG completo, sem dados.env):
 #   modelo.svg                    capa.jpg, a capa digital (1600 x 2560 px)
-#   modelo-da-contracapa.svg      contracapa.jpg, a contracapa digital (1600 x 2560 px)
+#   modelo-da-contracapa.svg      contracapa.jpg, a contracapa digital (1920 x 2560 px: a proporção da tela do
+#                                 Kindle E-reader, com 160 px de fundo de cada lado do modelo)
 #   modelo-da-capa-aberta.svg     impressa-aberta.pdf, a capa do livro impresso, que vai para a gráfica;
 #                                 impressa-aberta-linhas.jpg, a mesma, com as linhas de dobra e de corte, só
 #                                 para conferir; e impressa-frente.jpg, impressa-lombada.jpg e
@@ -332,7 +333,7 @@ exportar() { # exportar <svg> <largura px> <altura px> <janela: x y largura altu
 }
 
 exportar "$tmp/completo.svg" 1600 2560 "0 0 1600 2560" "$saida"
-if [ -n "$contracapa" ]; then exportar "$tmp/contracapa.svg" 1600 2560 "0 0 1600 2560" "$dir/$volume/contracapa.jpg"; fi
+if [ -n "$contracapa" ]; then exportar "$tmp/contracapa.svg" 1920 2560 "-160 0 1920 2560" "$dir/$volume/contracapa.jpg"; fi
 if [ -n "$aberta" ]; then
   exportar "$tmp/aberta.svg" "$px_aberta" 2556 "-34.31 -34.31 $largura_aberta 2338.25" "$dir/$volume/impressa-aberta.pdf"
   exportar "$tmp/linhas.svg" "$px_aberta" 2556 "-34.31 -34.31 $largura_aberta 2338.25" "$dir/$volume/impressa-aberta-linhas.jpg"
