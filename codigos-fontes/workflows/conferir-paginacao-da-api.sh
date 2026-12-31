@@ -7,7 +7,8 @@
 # de aspas: opção de outro comando não vale por ele.
 # O que ela não vê: lista cujo nome não está em "listas", endereço que vem inteiro de uma variável ou de uma função,
 # opção do gh api que recebe valor e não está em "com_valor", os comandos de lista do gh (gh issue list), que têm o
-# --limit, e o GraphQL. Opção escrita depois de um filtro de várias linhas também não é vista, e a consulta é acusada.
+# --limit, o GraphQL e o endereço sem aspas colado num ">" ou com $(...) que tenha espaço ou outro comando dentro.
+# Acusa sem precisar a consulta com a opção escrita depois de um filtro de várias linhas ou com -f per_page=1.
 # Saída: 0 sem achado, 1 com algum (uma linha "aviso:" por achado) e 2 para erro de uso ou se não conseguiu ler.
 # POSIX sh.
 #
@@ -57,7 +58,8 @@ awk '
         opcao = palavras[i]
         if (opcao !~ /^-/) { if (endereco == "") endereco = opcao; continue }
         valor = ""
-        if (opcao ~ /^--[a-z-]+=/) { valor = opcao; sub(/^[^=]*=/, "", valor); sub(/=.*/, "", opcao) }
+        if (opcao ~ /^--[a-z-]+=/) { valor = opcao; sub(/.*=/, "", valor); sub(/=.*/, "", opcao) }
+        else if (opcao ~ /^-[XfF]./) { valor = substr(opcao, 3); sub(/^=/, "", valor); opcao = substr(opcao, 1, 2) }
         else if (opcao in com_valor) valor = palavras[++i]
         if (opcao == "--paginate") paginada = 1
         else if (opcao == "-X" || opcao == "--method") metodo = valor

@@ -57,5 +57,23 @@ confere "$(rodar_contagem falha)" "" "leitura que falha: nenhum número"
 confere "$(rodar_contagem "$item_pendente")" 1 "item pendente lido da API conta"
 confere "$(rodar_contagem "- [x] feito")" 0 "sem item pendente: 0"
 
+# O bloco de marcar, inteiro: leitura que falha não grava a descrição vazia
+bloco=$(awk '/^ *corpo=\$\(mktemp\)$/ { dentro = 1 } /^ *```$/ { if (dentro) exit } dentro' "$skill")
+confere "$(printf '%s\n' "$bloco" | grep -c -- '-X PATCH')" 2 "o bloco de marcar grava as duas descrições"
+gravadas=$(mktemp)
+# shellcheck disable=SC2016 # o texto é expandido pelo sh que o roda
+marcar_tudo() { : >"$gravadas"; FALSO=$1 GRAVADAS=$gravadas dono_repo=dono/repo tarefa=1 pr=2 sh -c 'gh() {
+  case "$*" in *PATCH*) for a in "$@"; do case $a in body=@*) cat "${a#body=@}" >>"$GRAVADAS" ;; esac; done; printf "fim %s\n" "$4" >>"$GRAVADAS" ;;
+    *"$FALSO"*) return 1 ;;
+    *) printf "%s\n" "- [ ] $2" ;; esac; }
+'"$bloco"; }
+confere "$(marcar_tudo nada; tr '\n' '|' <"$gravadas")" "- [x] repos/dono/repo/issues/1|fim repos/dono/repo/issues/1|- [x] repos/dono/repo/pulls/2|fim repos/dono/repo/pulls/2|" "marca a tarefa e o PR"
+saida=$(marcar_tudo issues/1)
+confere "$(printf '%s\n' "$saida" | grep -cxF 'a descrição da tarefa não foi marcada: repetir uma vez e, falhando de novo, parar e avisar o usuário') $(grep -c '^fim' "$gravadas") $(grep -c 'issues/1' "$gravadas")" "1 1 0" "leitura da tarefa que falha: avisa e não a grava"
+saida=$(marcar_tudo pulls/2)
+confere "$(printf '%s\n' "$saida" | grep -cxF 'a descrição do PR não foi marcada: repetir uma vez e, falhando de novo, parar e avisar o usuário') $(grep -c '^fim' "$gravadas") $(grep -c 'pulls/2' "$gravadas")" "1 1 0" "leitura do PR que falha: avisa e não o grava"
+rm -f "$gravadas"
+confere "$(grep -cF 'deve dar 0 (sem número nenhum, a leitura falhou: repetir uma vez e, falhando de novo, parar e avisar o usuário;' "$skill")" 1 "sem número, a skill manda repetir uma vez e parar"
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

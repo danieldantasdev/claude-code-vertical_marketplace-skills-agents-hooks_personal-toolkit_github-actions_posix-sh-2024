@@ -48,10 +48,15 @@ gh	api	repos/x/labels	--jq	.x
 gh api repos/x/labels \
 # comentário
 --paginate
+gh api -XGET repos/x/labels -f state=open
+gh api -X POST repos/x/labels -f a=b; gh api repos/x/labels
+gh api repos/x/labels?outro_per_page=1
+gh api --jq '\' repos/x/labels ' --paginate'
+gh api -X=GET repos/x/labels -f state=open
 F
 sh "$cmd" "$tmp/ruim.sh" >"$tmp/saida" 2>&1
 confere "$?" 1 "sai com 1 quando há lista sem paginar"
-confere "$(acusadas)" "1 2 3 4 5 6 7 8 9 10 11 12 13 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30" "acusa cada lista, com aspas ou sem, com filtro, com GET explícito, no meio da linha e na linha continuada"
+confere "$(acusadas)" "1 2 3 4 5 6 7 8 9 10 11 12 13 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 33 34 35 36 37" "acusa cada lista, com aspas ou sem, com filtro, com GET explícito, no meio da linha e na linha continuada"
 confere "$(head -1 "$tmp/saida")" "aviso: $tmp/ruim.sh:1: a consulta lê só a primeira página de rulesets; use --paginate (ou per_page=1, se só o primeiro item interessa)" "a mensagem diz o arquivo, a linha, a lista e o que fazer"
 
 # O que não é lista lida pela metade fica de fora
@@ -91,6 +96,10 @@ gh api \
 gh api repos/x/labels --jq "a \" ; b" --paginate
 	# gh api repos/x/labels
 gh api repos/x/labels#b --paginate
+gh api -XPOST repos/x/labels
+gh api -XDELETE repos/x/labels
+gh api repos/x/labels -fname=x
+gh api repos/x/labels -Fname=x
 gh api graphql -f query="$q"
 gh issue list --limit 500
 F
@@ -110,6 +119,11 @@ for opcao in -H --header -q --jq -t --template --cache --hostname -p --preview "
   printf 'gh api %s a/b=c repos/x/labels\n' "$opcao" >"$tmp/opcao.sh"
   sh "$cmd" "$tmp/opcao.sh" >"$tmp/saida" 2>&1
   confere "$? $(acusadas)" "1 1" "o valor de $opcao não é o endereço"
+done
+for opcao in -Ha/b -q.a/b -ta/b -pa/b; do
+  printf 'gh api %s repos/x/labels --paginate\ngh api %s repos/x/labels\n' "$opcao" "$opcao" >"$tmp/opcao.sh"
+  sh "$cmd" "$tmp/opcao.sh" >"$tmp/saida" 2>&1
+  confere "$? $(acusadas)" "1 2" "o valor colado em $opcao não é o endereço"
 done
 printf 'gh api --method GET repos/x/labels\ngh api -X GET repos/x/labels\n' >"$tmp/opcao.sh"
 sh "$cmd" "$tmp/opcao.sh" >"$tmp/saida" 2>&1

@@ -64,13 +64,17 @@ Commit novo na branch em qualquer passo abaixo, fora o que fecha a versão, volt
    Com todos os itens conferidos e feitos, marcar de uma vez (vale para a tarefa e para o PR):
    ```sh
    corpo=$(mktemp)
-   gh api "repos/$dono_repo/issues/$tarefa" --jq .body | sed 's/^\([[:space:]]*[-*]\) \[ \]/\1 [x]/' >"$corpo"
-   gh api -X PATCH "repos/$dono_repo/issues/$tarefa" -F body=@"$corpo" >/dev/null
-   gh api "repos/$dono_repo/pulls/$pr" --jq .body | sed 's/^\([[:space:]]*[-*]\) \[ \]/\1 [x]/' >"$corpo"
-   gh api -X PATCH "repos/$dono_repo/pulls/$pr" -F body=@"$corpo" >/dev/null
+   texto=$(gh api "repos/$dono_repo/issues/$tarefa" --jq .body) &&
+     printf '%s\n' "$texto" | sed 's/^\([[:space:]]*[-*]\) \[ \]/\1 [x]/' >"$corpo" &&
+     gh api -X PATCH "repos/$dono_repo/issues/$tarefa" -F body=@"$corpo" >/dev/null ||
+     echo "a descrição da tarefa não foi marcada: repetir uma vez e, falhando de novo, parar e avisar o usuário"
+   texto=$(gh api "repos/$dono_repo/pulls/$pr" --jq .body) &&
+     printf '%s\n' "$texto" | sed 's/^\([[:space:]]*[-*]\) \[ \]/\1 [x]/' >"$corpo" &&
+     gh api -X PATCH "repos/$dono_repo/pulls/$pr" -F body=@"$corpo" >/dev/null ||
+     echo "a descrição do PR não foi marcada: repetir uma vez e, falhando de novo, parar e avisar o usuário"
    rm -f "$corpo"
    ```
-   Conferir que não sobrou nenhum `- [ ]`: `corpo=$(gh api "repos/$dono_repo/issues/$tarefa" --jq .body) && printf '%s\n' "$corpo" | grep -c '^[[:space:]]*[-*] \[ \]'` deve dar 0 (sem número nenhum, a leitura falhou: repetir; o padrão só conta item de checklist, e não o texto `- [ ]` entre crases). Nunca mesclar com item feito sem marcar.
+   Conferir que não sobrou nenhum `- [ ]`: `corpo=$(gh api "repos/$dono_repo/issues/$tarefa" --jq .body) && printf '%s\n' "$corpo" | grep -c '^[[:space:]]*[-*] \[ \]'` deve dar 0 (sem número nenhum, a leitura falhou: repetir uma vez e, falhando de novo, parar e avisar o usuário; o padrão só conta item de checklist, e não o texto `- [ ]` entre crases). Nunca mesclar com item feito sem marcar.
 6. **Documentação em dia**: o PR atualiza o `CHANGELOG.md` (item em `## [Não lançado]`) ou tem o rótulo `sem changelog`, e os demais documentos afetados (README, CLAUDE.md, ROADMAP, registros de decisão e, havendo `documentacoes/especificacoes/` ou `documentacoes/diagramas/`, as specs e os diagramas que o diff toca) foram conferidos, como na skill `github-criar-pr`; os itens "Termos novos conferidos", "Textos que dizem a mesma coisa comparados" (os dois com o que foi conferido escrito neles), "Specs conferidas" e "Diagramas conferidos" do PR estão marcados. Havendo `documentacoes/diagramas/`, rodar `diagramas-listar --base "origin/$base" --ate "pr/$pr"` (as referências de "Revisão de código"; em PR com a revisão dispensada, buscá-las antes com o `git fetch` de lá): cada diagrama da lista mudou na branch, com a data nova, ou, se a data já era a do dia, está citado no item "Diagramas conferidos" do PR. O que não estiver é conferido agora, e, se o comando der erro, resolver a causa antes de mesclar. O commit que fecha a versão, no passo seguinte, não pede outra conferência. O PR que fecha a issue-mãe de uma spec deixa a "Situação" dela em `em vigor`. Desses quatro, o que faltar no corpo do PR, ou que ainda traga o texto do modelo de PR, é conferido agora e escrito na descrição do PR, já marcado. Faltando algo, completar na branch do PR (commit `docs`) e esperar o CI antes de mesclar. O workflow `changelog` também confere isso.
 7. **Fechar a versão no último PR da milestone**: o PR é o último quando ele fecha alguma tarefa e **toda** tarefa aberta da milestone está entre as que ele fecha ("O que o PR fecha", acima). O PR parcial (`Refs #N`, como o do arquivo de uma spec) nunca é o último, mesmo que a issue-mãe seja a única tarefa aberta; o da última sub-issue é, porque fecha também a issue-mãe. Contar só tarefas, nunca o contador da milestone na API, que conta também os PRs abertos, inclusive o deste merge: a lista `issues?milestone=` da REST traz PRs junto, então o filtro `has("pull_request") | not` os tira. Consulta que falha dá "não é o último": publicar antes da hora não tem volta.
    ```sh
