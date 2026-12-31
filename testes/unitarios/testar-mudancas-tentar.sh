@@ -2,6 +2,7 @@
 # Testa o comando mudancas-tentar em repositórios de exemplo, com scripts e testes pequenos.
 # shellcheck disable=SC2016 # os textos entre aspas simples são trechos de script, para gravar e comparar
 set -eu
+export LC_ALL=C # o arquivo de exemplo com byte que não é UTF-8 é lido pelo awk daqui
 
 raiz=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
 cmd="$raiz/codigos-fontes/plugins/base/bin/mudancas-tentar"
@@ -77,12 +78,12 @@ mudanca '[ $# -eq 2 ] || exit 1' ': || exit 1'
 mudanca '*[!0-9]*)' '*[!0-9a]*)'
 mudanca '$1 + $2' '$1 - $2'
 mudanca '&2; exit 1' '&2; exit 0'
-printf '\n# comentário da lista\narquivo:   codigos-fontes/soma.sh  \n--- original\n|| sair\n--- estragado\n--- fim\n' >>"$lista"
+printf '\n# comentário da lista\n \t \narquivo: \t codigos-fontes/soma.sh \t \n--- original\n|| sair\n--- estragado\n--- fim\n' >>"$lista"
 roda --base main --lista "$lista"
 confere "$codigo" 1 "mudança que não derruba teste: sai com 1"
 tem "Mudanças tentadas: 5, e 3 derrubam o teste" "conta as tentadas e as que derrubam"
 confere "$(secao "Mudanças que não provam nada")" '  o teste não cai: codigos-fontes/soma.sh:4: [ $# -eq 2 ] || exit 1 → : || exit 1 [linha 3 da lista; sh testes/testar.sh]
-  o texto original não foi achado: codigos-fontes/soma.sh: || sair →  [linha 32 da lista; sh testes/testar.sh]' "lista a que não derruba e a que não achou o texto, com o motivo e o lugar"
+  o texto original não foi achado: codigos-fontes/soma.sh: || sair →  [linha 33 da lista; sh testes/testar.sh]' "lista a que não derruba e a que não achou o texto, com o motivo e o lugar"
 confere "$(secao "Mudanças que derrubam o teste" | cut -d: -f1,2 | tr -d ' ' | tr '\n' ' ')" "codigos-fontes/soma.sh:6 codigos-fontes/soma.sh:9 codigos-fontes/soma.sh:6 " "lista as que derrubam, com a linha"
 confere "$(condicoes)" "codigos-fontes/soma.sh:5 codigos-fontes/soma.sh:8 " "a linha tocada sai da lista; a da mudança que não achou o texto não conta"
 
@@ -120,10 +121,25 @@ printf '%s\n' 'gif a' 'ifa a' 'a_if a' 'a if_' 'a & b' 'a = b' 'a > 2' 'a?b' '${
 printf 'echo "\347"\n' >>"$repo/sem.sh"
 { printf '%s\n' 'then' 'do' 'done' 'fi' 'else' 'esac' '{' '}' '(' ')' ';;' 'fi;' 'done ;;' 'fi  ' '  # a' '' '  '; printf '\t}\t;;\t\n'; } >"$repo/nada.sh"
 gravar aparencia
+codigo=0
+(cd "$repo" && LC_ALL=C.UTF-8 sh "$cmd" --base main >"$dir/saida" 2>"$dir/erro") || codigo=$?
+confere "$codigo $(grep -c 'sem.sh:' "$dir/saida") $(cat "$dir/erro")" "3 15 " "num terminal em UTF-8, lê até o fim o texto que não é UTF-8"
 roda --base main
 confere "$(condicoes | tr ' ' '\n' | grep -c '^com')" "$(wc -l <"$repo/com.sh" | tr -d ' ')" "cada palavra e cada sinal de condição põe a linha na primeira lista"
 confere "$(outras | tr ' ' '\n' | grep -c '^sem')" "$(wc -l <"$repo/sem.sh" | tr -d ' ')" "a linha que só se parece com uma condição ou com um fecho fica na segunda"
 nao_tem "nada.sh" "a linha que só abre ou fecha um bloco, a de comentário e a vazia não aparecem"
+# a configuração do git de quem roda não muda o que se lê
+g switch -q -c configurado
+sed -e '2s/$/ x/' -e '5s/$/ x/' "$repo/sem.sh" >"$dir/t"; cp "$dir/t" "$repo/sem.sh"
+g mv com.sh renomeado.sh; echo 'a b' >>"$repo/renomeado.sh"
+echo 'sem.sh diff=trocado' >"$repo/.gitattributes"
+gravar configurado
+roda --base aparencia
+confere "$(condicoes)$(outras)" "renomeado.sh:$(wc -l <"$repo/renomeado.sh" | tr -d ' ') sem.sh:2 sem.sh:5 " "do arquivo renomeado e do mudado em duas linhas, só o que mudou"
+cp "$dir/saida" "$dir/sem-configuracao"
+printf '[diff]\n\texternal = true\n\tnoprefix = true\n\trenames = false\n\tinterHunkContext = 5\n[color]\n\tui = always\n[diff "trocado"]\n\ttextconv = wc -c\n' >"$dir/configuracao"
+(cd "$repo" && GIT_CONFIG_GLOBAL="$dir/configuracao" sh "$cmd" --base aparencia >"$dir/saida" 2>&1) || true
+confere "$(diff "$dir/sem-configuracao" "$dir/saida")" "" "a configuração do git de quem roda não muda a saída"
 g switch -q -c scripts main
 mkdir -p "$repo/codigos-fontes/testes" "$repo/testes"
 n=0
@@ -136,7 +152,7 @@ confere "$(outras)" "codigos-fontes/testes/dentro.sh:1 com ação.sh:1 sim-1:2 s
 g switch -q pequena
 
 # --- o teste que já cai
-printf 'echo "a causa está aqui"; exit 1\n' >"$repo/testes/ja-cai.sh"
+printf 'for n in 1 2 3 4 5 6 7 8 9 10 11; do echo "linha $n"; done; exit 1\n' >"$repo/testes/ja-cai.sh"
 comecar_lista ja-cai
 mudanca '$1 + $2' '$1 - $2'
 teste='sh testes/ja-cai.sh'
@@ -145,8 +161,17 @@ roda --base main --lista "$lista"
 confere "$codigo" 2 "teste que já cai antes da mudança: sai com 2"
 confere "$(cat "$dir/saida")" "" "e nada aparece como tentado nem como derrubado"
 confere "$(cat "$dir/erro")" 'O teste já cai na cópia sem mudança: sh testes/ja-cai.sh
-  a causa está aqui
-erro: nenhuma mudança foi tentada: com o teste caindo antes dela, todas pareceriam derrubá-lo' "e diz qual teste e por quê"
+  linha 2
+  linha 3
+  linha 4
+  linha 5
+  linha 6
+  linha 7
+  linha 8
+  linha 9
+  linha 10
+  linha 11
+erro: nenhuma mudança foi tentada: com o teste caindo antes dela, todas pareceriam derrubá-lo' "e diz qual teste e o fim do que ele imprimiu"
 rm "$repo/testes/ja-cai.sh"
 
 # --- o clone fica igual, também com o teste que grava na pasta em que roda e com mudança fora de commit
@@ -155,7 +180,7 @@ echo segredo >"$repo/ignorado"
 echo '# fora de commit' >>"$repo/regra.md"
 printf '#!/bin/sh\n[ -n "$1" ]\n' >"$repo/codigos-fontes/novo.sh"
 printf 'echo sujo >regra.md; echo novo >criado; git add -A; git -c user.name=T -c user.email=t@example.com commit -qm x; git push -q origin HEAD:refs/heads/invadiu; git tag invadiu; sh testes/testar.sh\n' >"$repo/testes/suja.sh"
-retrato() { (cd "$repo" && git status --porcelain --ignored && git for-each-ref && git stash list && git config --list --local && find . -type f ! -name index -exec cksum {} + | sort -k3); }
+retrato() { (cd "$repo" && git status --porcelain --ignored && git for-each-ref && git stash list && git config --list --local && find . -type f ! -name index -exec cksum {} + | sort -k3 && find .git/objects -type f -perm -200); }
 retrato >"$dir/antes"
 comecar_lista suja
 teste='sh testes/suja.sh'
@@ -165,7 +190,7 @@ retrato >"$dir/depois"
 confere "$(diff "$dir/antes" "$dir/depois")" "" "o clone fica igual, com o teste que grava, faz commit e envia"
 tem "e 1 derrubam o teste" "e a mudança foi mesmo tentada"
 tem "codigos-fontes/novo.sh:2: " "o arquivo fora de commit conta"
-(cd "$repo" && GIT_DIR="$repo/.git" GIT_WORK_TREE="$repo" GIT_INDEX_FILE="$repo/.git/index" sh "$cmd" --base main --lista "$lista") >"$dir/saida" 2>&1 || true
+(cd "$repo" && GIT_DIR="$repo/.git" GIT_WORK_TREE="$repo" GIT_INDEX_FILE="$repo/.git/index" GIT_COMMON_DIR="$repo/.git" GIT_OBJECT_DIRECTORY="$repo/.git/objects" sh "$cmd" --base main --lista "$lista") >"$dir/saida" 2>&1 || true
 tem "e 1 derrubam o teste" "com o repositório passado ao git por variável, como num hook, tenta a mudança"
 retrato >"$dir/depois"
 confere "$(diff "$dir/antes" "$dir/depois")" "" "e o clone continua igual"
@@ -261,6 +286,58 @@ tem "Mudanças tentadas: 3, e 1 derrubam o teste" "serve às mudanças em texto"
 tem "  o teste não cai: regra.md:3: vai no commit → não vai no commit [" "em texto, a que não derruba é listada"
 tem "  o teste não cai: regra.md:3: O motivo → if ( [" "a sintaxe só é conferida em script"
 
+# --- o teste roda com o idioma de quem chamou, e o que ele deixa não atrapalha
+comecar_lista idioma
+teste='[ "${LC_ALL-nenhum}" = C.UTF-8 ] && sh testes/testar.sh'
+mudanca '$1 + $2' '$1 - $2'
+codigo=0; (cd "$repo" && LC_ALL=C.UTF-8 sh "$cmd" --base main --lista "$lista" >"$dir/saida" 2>&1) || codigo=$?
+tem "e 1 derrubam o teste" "o teste recebe o LC_ALL de quem chamou"
+comecar_lista sem-idioma
+teste='[ "${LC_ALL-nenhum}" = nenhum ] && sh testes/testar.sh'
+mudanca '$1 + $2' '$1 - $2'
+(cd "$repo" && unset LC_ALL && sh "$cmd" --base main --lista "$lista" >"$dir/saida" 2>&1) || true
+tem "e 1 derrubam o teste" "e fica sem ele quando quem chamou não tinha"
+comecar_lista trancada
+teste='mkdir -p x/y && chmod 555 x/y x && sh testes/testar.sh'
+mudanca '$1 + $2' '$1 - $2'
+roda --base main --lista "$lista" --limite "100$$"
+confere "$codigo $(ls "$dir/temporarios")" "3 " "o teste que deixa pasta sem permissão de escrita não atrapalha, e a pasta é apagada"
+sobra=$(ps -A -o pid= -o args= | awk -v linha="sleep 100$$" '{ p = $1; sub(/^ *[0-9]+ +/, ""); if ($0 == linha) print p }')
+confere "$sobra" "" "terminado o teste, a contagem do limite não fica rodando"
+[ -z "$sobra" ] || printf '%s\n' "$sobra" | xargs kill
+
+# --- passo que falha: sai com 2, diz o que não conseguiu e não deixa nada
+git_de_verdade=$(command -v git)
+printf '#!/bin/sh\ncase " $* " in *" $GIT_FALHA "*) echo "falha de mentira" >&2; exit 1 ;; esac\nexec "%s" "$@"\n' "$git_de_verdade" >"$dir/bin/git"
+chmod +x "$dir/bin/git"
+retrato >"$dir/antes"
+interno="um passo interno falhou, e nada foi conferido"
+while IFS='|' read -r passo mensagem; do
+  export GIT_FALHA="$passo"
+  roda --base main
+  confere "$codigo $(tail -n 1 "$dir/erro")$(ls "$dir/temporarios")" "2 erro: $mensagem" "git $passo com falha"
+done <<FIM
+clone|não consegui copiar o repositório: falha de mentira
+remote|$interno
+checkout|não consegui montar a cópia: falha de mentira
+add|não consegui copiar a pasta de trabalho: falha de mentira
+write-tree|$interno
+commit-tree|$interno
+reset|$interno
+diff|não consegui comparar com main: falha de mentira
+repack|$interno
+hash-object|não consegui ler codigos-fontes/antigo.sh
+FIM
+unset GIT_FALHA
+rm "$dir/bin/git"
+retrato >"$dir/depois"
+confere "$(diff "$dir/antes" "$dir/depois")" "" "com passo falhando, o clone também fica igual"
+printf '#!/bin/sh\ncase $1 in -R) echo "falha de mentira" >&2; exit 1 ;; esac\nexec /bin/cp "$@"\n' >"$dir/bin/cp"
+chmod +x "$dir/bin/cp"
+roda --base main --lista "$lista"
+confere "$codigo $(cat "$dir/saida" "$dir/erro")" "2 erro: uma das filas de testes parou: falha de mentira" "cópia que falha numa fila"
+rm "$dir/bin/cp"
+
 # --- limite de tempo. Os testes parados terminam sozinhos, para um defeito não prender este teste
 printf 'n=0; while [ "$(sh codigos-fontes/soma.sh 2 3)" != 5 ] && [ "$n" -lt 12 ]; do n=$((n + 1)); sleep 1; done\n' >"$repo/testes/laco.sh"
 comecar_lista limite
@@ -278,14 +355,16 @@ mudanca '$1 + $2' '$1 - $2'
 roda --base main --lista "$lista" --limite 1
 confere "$codigo $(head -n 1 "$dir/erro")" "2 O teste passou do limite de tempo na cópia sem mudança: sh testes/parado.sh" "teste que não termina nem sem mudança: para com 2"
 confere "$(parados)" 0 "nenhum processo do teste parado fica rodando"
-rm "$dir/onde"
-(cd "$repo" && PATH="$dir/bin:$PATH" exec sh "$cmd" --base main --lista "$lista" >/dev/null 2>&1) &
-interrompido=$!
-n=0; while [ ! -s "$dir/onde" ] && [ "$n" -lt 100 ]; do n=$((n + 1)); sleep 0.1; done
-kill -TERM "$interrompido"
-codigo=0; wait "$interrompido" || codigo=$?
-confere "$codigo $(parados) $(ls "$dir/temporarios")" "2 0 " "interrompido, sai com 2 e não deixa processo nem arquivo"
-printf 'sleep 2; sh testes/testar.sh\n' >"$repo/testes/lento.sh"
+for sinal in TERM HUP; do
+  rm -f "$dir/onde"
+  (cd "$repo" && PATH="$dir/bin:$PATH" exec sh "$cmd" --base main --lista "$lista" >/dev/null 2>&1) &
+  interrompido=$!
+  n=0; while [ ! -s "$dir/onde" ] && [ "$n" -lt 100 ]; do n=$((n + 1)); sleep 0.1; done
+  kill -"$sinal" "$interrompido"
+  codigo=0; wait "$interrompido" || codigo=$?
+  confere "$codigo $(parados) $(ls "$dir/temporarios")" "2 0 " "interrompido por $sinal, sai com 2 e não deixa processo nem arquivo"
+done
+printf 'sleep 2; sh testes/testar.sh || { sleep 3; exit 1; }\n' >"$repo/testes/lento.sh"
 comecar_lista lento
 teste='sh testes/lento.sh'
 mudanca '$1 + $2' '$1 - $2'
@@ -356,6 +435,9 @@ opcao() { mensagem=$1; descricao=$2; shift 2; roda "$@"; confere "$codigo $(cat 
 opcao "informe --base, a branch de destino do PR" "sem --base"
 opcao "a opção --base precisa de um valor" "--base sem valor" --base
 opcao "a opção --lista precisa de um valor" "--lista vazia" --base main --lista ""
+echo '# nada' >"$dir/fechada.txt"; chmod 000 "$dir/fechada.txt"
+opcao "não consegui ler a lista: $dir/fechada.txt" "lista sem permissão de leitura" --base main --lista "$dir/fechada.txt"
+opcao "não consegui ler a lista: $dir" "pasta no lugar da lista" --base main --lista "$dir"
 opcao "não consegui ler a lista: nao-existe" "lista que não existe" --base main --lista nao-existe
 opcao "a opção --juntas precisa de um número inteiro maior que zero" "--juntas 0" --base main --juntas 0
 opcao "a opção --limite precisa de um número inteiro maior que zero" "--limite com letra" --base main --limite 5s

@@ -2,7 +2,7 @@
 # Mostra as linhas de script que a branch mudou e que nenhuma mudança tentada toca, e roda as mudanças
 # tentadas de uma lista: estraga o arquivo numa cópia do repositório e confere que o teste cai.
 # Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
-# POSIX sh. Requer git.
+# POSIX sh. Requer git e ps.
 #
 # Uso: mudancas-tentar --base BRANCH [--lista ARQUIVO] [--ate REF] [--juntas N] [--limite SEGUNDOS]
 #   --base    branch de destino do PR (por exemplo, origin/main)
@@ -31,6 +31,7 @@
 # Saída: 0 se todas derrubam o teste e nenhuma linha ficou sem mudança tentada; 1 se alguma não derruba,
 # passa do limite, quebra a sintaxe do script ou não tem o texto original achado uma vez só; 3 se só
 # restam linhas sem mudança tentada; 2 se não conseguiu conferir, inclusive com o teste que já caía.
+# Num clone raso, o commit pedido pode faltar: completar antes, com git fetch --unshallow.
 #
 # O que não vê:
 # - a linha tocada por uma mudança pode ter outra condição, que ninguém tentou;
@@ -70,23 +71,40 @@ base_sha=$(commit_de "$base")
 ate_sha=$(commit_de "${ate:-HEAD}")
 excluidos=$(git rev-parse --git-path info/exclude)
 
+# Os textos são lidos byte a byte: em UTF-8, o cut e o awk do macOS param no byte que não é dele. O teste
+# roda com o idioma de quem chamou.
+idioma=${LC_ALL-}
+export LC_ALL=C
+
 # Processo e descendentes: o pai cai primeiro, para não abrir outro filho
 matar() {
   filhos=$(ps -A -o pid= -o ppid= | awk -v pai="$1" '$2 == pai { print $1 }')
   [ "$1" = "$$" ] || kill -KILL "$1" 2>/dev/null || :
   for filho in $filhos; do matar "$filho"; done
 }
+# O teste pode deixar uma pasta sem permissão de escrita
+apagar() { chmod -R u+rwX "$1" 2>/dev/null || :; rm -rf "$1" || :; }
+# Só sai com 0, 1 ou 3 quem chegou ao fim: a falha de um passo interno não passa por resultado
+concluiu=""
+terminar() {
+  codigo=$1
+  matar "$$"
+  apagar "$tmp"
+  [ -z "$concluiu" ] || exit "$codigo"
+  [ "$codigo" -eq 2 ] || echo "erro: um passo interno falhou, e nada foi conferido" >&2
+  exit 2
+}
 tmp=$(mktemp -d)
-trap 'matar "$$"; rm -rf "$tmp"' EXIT
+trap 'terminar "$?"' EXIT
 trap 'exit 2' HUP INT TERM
 tmp=$(cd "$tmp" && pwd -P)
 
 # Num hook, o git recebe por estas variáveis o repositório de origem, e a cópia e o teste mexeriam nele
-unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY
 
 # A cópia: um clone sem ligação com o de origem, com o que está fora de commit gravado só nela
 modelo="$tmp/modelo"
-git clone -q --no-checkout "$clone" "$modelo" 2>"$tmp/erro" || erro "não consegui copiar o repositório: $(cat "$tmp/erro")"
+git clone -q --no-hardlinks --no-checkout "$clone" "$modelo" 2>"$tmp/erro" || erro "não consegui copiar o repositório: $(cat "$tmp/erro")"
 [ ! -f "$excluidos" ] || cp "$excluidos" "$modelo/.git/info/exclude"
 copia_git() { git -C "$modelo" -c core.quotepath=false -c user.name=copia -c user.email=copia@localhost "$@"; }
 copia_git remote set-url origin "$tmp/sem-remoto"
@@ -98,9 +116,9 @@ if [ -z "$ate" ]; then
 fi
 
 # As linhas novas ou mudadas, como "arquivo<TAB>linha<TAB>texto"
-copia_git diff -U0 -M --no-color --no-ext-diff --no-textconv --src-prefix=a/ --dst-prefix=b/ "$base_sha...HEAD" >"$tmp/diff" 2>"$tmp/erro" ||
+copia_git diff -U0 --inter-hunk-context=0 -M --no-color --no-ext-diff --no-textconv --dst-prefix=b/ "$base_sha...HEAD" >"$tmp/diff" 2>"$tmp/erro" ||
   erro "não consegui comparar com $base: $(cat "$tmp/erro")"
-LC_ALL=C awk '
+awk '
   postas > 0 && /^\+/ { postas--; print arquivo "\t" linha++ "\t" substr($0, 2); next }
   /^\+\+\+ / { arquivo = substr($0, 7); sub(/\t$/, "", arquivo) }
   /^@@ / {
@@ -113,19 +131,23 @@ copia_git repack -adq
 
 e_script() {
   case $1 in testes/*) return 1 ;; *.sh) return 0 ;; esac
-  head -n 1 "$modelo/$1" 2>/dev/null | LC_ALL=C grep -Eq '^#!.*[/ ](sh|bash|dash|ksh|zsh)( |$)'
+  head -n 1 "$modelo/$1" 2>/dev/null | grep -Eq '^#!.*[/ ](sh|bash|dash|ksh|zsh)( |$)'
 }
-cut -f1 "$tmp/postas" | sort -u | while IFS= read -r arquivo; do
-  if e_script "$arquivo"; then printf '%s\t%s\n' "$(git hash-object --no-filters "$modelo/$arquivo")" "$arquivo"; fi
-done >"$tmp/scripts"
+cut -f1 "$tmp/postas" >"$tmp/repetidos"
+sort -u "$tmp/repetidos" >"$tmp/arquivos"
+while IFS= read -r arquivo; do
+  e_script "$arquivo" || continue
+  resumo=$(git hash-object --no-filters "$modelo/$arquivo") || erro "não consegui ler $arquivo"
+  printf '%s\t%s\n' "$resumo" "$arquivo"
+done <"$tmp/arquivos" >"$tmp/scripts"
 
 # Lê a lista: grava os textos em N.original e N.estragado e imprime "N<TAB>linha da lista<TAB>arquivo<TAB>teste"
 mkdir "$tmp/textos"
 : >"$tmp/mudancas"
 if [ -n "$lista" ]; then
-  LC_ALL=C awk -v pasta="$tmp/textos/" '
+  awk -v pasta="$tmp/textos/" '
     function parar(texto) { print "linha " NR " da lista: " texto > "/dev/stderr"; falhou = 1; exit 2 }
-    function campo(s) { sub(/^[a-z]*:[ \t]*/, "", s); sub(/[ \t\r]+$/, "", s); return s }
+    function campo(s) { sub(/^[a-z]*:[ \t]*/, "", s); sub(/[ \t]+$/, "", s); return s }
     $0 == "--- original" {
       if (parte != "") parar("um texto começou sem o \"--- fim\" do anterior")
       if (arquivo == "") parar("falta o \"arquivo:\" antes do texto")
@@ -147,7 +169,7 @@ if [ -n "$lista" ]; then
       parte = ""; next
     }
     parte != "" { texto = texto (linhas++ ? "\n" : "") $0; next }
-    /^[ \t\r]*$/ || /^#/ { next }
+    /^[ \t]*$/ || /^#/ { next }
     /^arquivo:/ { arquivo = campo($0); if (arquivo == "") parar("\"arquivo:\" sem valor"); next }
     /^teste:/ { teste = campo($0); if (teste == "") parar("\"teste:\" sem valor"); next }
     { parar("não entendi: " $0) }
@@ -170,7 +192,7 @@ done <"$tmp/mudancas"
 # que mudam de fato ("12 13 13"; com nada do original saindo, a última vem antes da primeira); fora do
 # caso de achar uma vez só, sai com 1 e imprime as linhas em que ele está.
 trocar() { # original, estragado, arquivo e destino
-  LC_ALL=C awk -v destino="$4" '
+  awk -v destino="$4" '
     function ler(nome,   s, l, n) { while ((getline l < nome) > 0) s = s (n++ ? "\n" : "") l; close(nome); return s }
     function quebras(s) { return gsub(/\n/, "", s) }
     BEGIN {
@@ -191,7 +213,11 @@ trocar() { # original, estragado, arquivo e destino
 
 # Roda o teste $2 na cópia $1/repositorio, com $3 segundos de limite. Grava em $1/resultado: passou, caiu ou limite.
 rodar() {
-  (cd "$1/repositorio" && exec sh -c "$2") >"$1/saida" 2>&1 &
+  (
+    cd "$1/repositorio"
+    if [ -n "$idioma" ]; then LC_ALL=$idioma; else unset LC_ALL; fi
+    exec sh -c "$2"
+  ) >"$1/saida" 2>&1 &
   teste_pid=$!
   (sleep "$3"; : >"$1/estourou"; matar "$teste_pid") >/dev/null 2>&1 &
   vigia=$!
@@ -201,7 +227,7 @@ rodar() {
   wait "$vigia" 2>/dev/null || :
   [ ! -f "$1/estourou" ] || resultado=limite
   echo "$resultado" >"$1/resultado"
-  rm -rf "$1/repositorio"
+  apagar "$1/repositorio"
 }
 
 # Cada fila pega o próximo número livre; o mkdir garante que só uma o pega
@@ -257,7 +283,7 @@ FIM
     return 0
   fi
   echo "$linhas" >"$2/linhas"
-  if e_script "$arquivo" && sh -n "$modelo/$arquivo" 2>/dev/null && ! sh -n "$2/novo" 2>/dev/null; then
+  if e_script "$arquivo" && sh -n "$modelo/$arquivo" && ! sh -n "$2/novo"; then
     echo sintaxe >"$2/resultado"
     return 0
   fi
@@ -294,7 +320,7 @@ while IFS='	' read -r n onde arquivo teste; do
 done <"$tmp/mudancas"
 
 # Arquivos iguais contam como um só: a mudança tentada num vale para os outros
-LC_ALL=C awk -F '\t' -v condicoes="$tmp/condicoes" -v outras="$tmp/outras" '
+awk -F '\t' -v condicoes="$tmp/condicoes" -v outras="$tmp/outras" '
   FILENAME == ARGV[1] {
     if ($1 in primeiro) { igual[$2] = primeiro[$1]; iguais[primeiro[$1]] = iguais[primeiro[$1]] ", igual em " $2 }
     else { primeiro[$1] = $2; igual[$2] = $2 }
@@ -325,6 +351,7 @@ mostrar "Mudanças que derrubam o teste" "$tmp/derrubaram"
 mostrar "Linhas sem mudança tentada, com condição, alternativa, filtro ou saída de erro" "$tmp/condicoes"
 mostrar "Outras linhas sem mudança tentada" "$tmp/outras"
 
+concluiu=1
 [ ! -s "$tmp/falharam" ] || exit 1
 [ ! -s "$tmp/condicoes" ] && [ ! -s "$tmp/outras" ] || exit 3
 [ -s "$tmp/scripts" ] || echo "a branch não muda nenhum script de shell fora de testes/" >&2

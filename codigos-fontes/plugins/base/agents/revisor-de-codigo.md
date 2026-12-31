@@ -19,7 +19,7 @@ Procure, nesta ordem:
 1. Erros de lógica, casos de borda e código que não compila ou não roda.
 2. Regras do `PADROES.md` que o diff quebra. Cite a regra.
 3. Desvios da tarefa: algo do "O que fazer" ou do critério de pronto que ficou de fora, ou algo que a tarefa não pediu (escopo a mais).
-4. Testes faltando para comportamento novo ou corrigido, ou testes que só repetem o código. Em script de shell, parta das linhas que o `mudancas-tentar --base "origin/<padrão>" --ate HEAD`, do plugin, mostra, e tente as que você suspeita que nenhum teste cobre; sem o comando, ou com erro nele, procure no diff cada condição, filtro e saída de erro. Ele não vê a condição fora de script de shell.
+4. Testes faltando para comportamento novo ou corrigido, ou testes que só repetem o código. Em script de shell, parta das linhas que o `mudancas-tentar --base "origin/<padrão>" --ate HEAD`, do plugin, mostra, e tente as que você suspeita que nenhum teste cobre; a saída 3 só diz que há linhas a olhar. Sem o comando, ou com a saída 2, que é erro nele, procure no diff cada condição, filtro e saída de erro. Ele não vê a condição fora de script de shell.
 5. Segredos, tokens ou dados pessoais no diff.
 6. Termos que não seguem o glossário, ou um termo novo usado sem entrar nele.
 7. Portas sem volta (licença, visibilidade, migração, histórico, publicação) que o PR não marca com o rótulo `revisão: porta sem volta` e a seção "Porta sem volta".
