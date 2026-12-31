@@ -108,6 +108,12 @@ agrupa() {
   ' "$1" >"$trabalho/indice.novo" && mv "$trabalho/indice.novo" "$1"
 }
 
+# As duas partes do dado $1 do dados.env em $2, numa linha só e prontas para um atributo de HTML.
+campo() {
+  sed -n "s/^$1_[12]=\"\(.*\)\"\$/\1/p" "$2" | tr '\n' ' ' |
+    sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g; s/  */ /g; s/^ //; s/ $//'
+}
+
 # Põe a imagem $2 na última página do EPUB aberto em $1.
 poe_contracapa() {
   case $2 in
@@ -120,8 +126,9 @@ poe_contracapa() {
   cp "$2" "$1/EPUB/$imagem"
   texto=""
   if [ -f "$(dirname "$2")/dados.env" ]; then
-    texto=$(sed -n 's/^CONTRA_T[A-Z]*_[12]="\(.*\)"$/\1/p' "$(dirname "$2")/dados.env" | tr '\n' ' ' |
-      sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g; s/  */ /g; s/^ //; s/ $//')
+    chamada=$(campo CONTRA_TITULO "$(dirname "$2")/dados.env")
+    case $chamada in "" | *. | *! | *\? | *…) ;; *) chamada="$chamada." ;; esac
+    texto="${chamada:+$chamada }$(campo CONTRA_TEXTO "$(dirname "$2")/dados.env")"
   fi
   cat >"$1/EPUB/text/contracapa.xhtml" <<FIM
 <?xml version="1.0" encoding="UTF-8"?>
@@ -155,7 +162,7 @@ if grep -q '^contracapa:' "$projeto"/_quarto*.yml 2>/dev/null; then
     command -v "$ferramenta" >/dev/null 2>&1 || falha "a contracapa precisa do quarto e do jq"
   done
   quarto inspect "$projeto" >"$trabalho/config.json" || falha "o quarto inspect falhou em $projeto"
-  contracapa=$(jq -r '.config.contracapa // empty | strings' "$trabalho/config.json") || falha "a saída do quarto inspect não é o JSON esperado"
+  contracapa=$(jq -r '.config.contracapa // empty' "$trabalho/config.json") || falha "a saída do quarto inspect não é o JSON esperado"
 fi
 
 for epub in "$pasta"/*.epub; do

@@ -232,7 +232,7 @@ confere "$?:$(grep -c ' e contracapa no fim$' "$tmp/saida.txt")" "0:1" "contraca
 confere "$(do_livro content.opf | grep -B 1 '</spine>' | head -n 1)" '    <itemref idref="contracapa_xhtml" />' "contracapa: é a última página do livro"
 confere "$(do_livro content.opf | grep -c '^    <item id="contracapa_xhtml" href="text/contracapa.xhtml" media-type="application/xhtml+xml" />$')$(do_livro content.opf | grep -c '^    <item id="contracapa_imagem" href="media/contracapa.jpg" media-type="image/jpeg" />$')" 11 "contracapa: a página e a imagem estão no manifesto"
 confere "$(do_livro media/contracapa.jpg)" imagem "contracapa: a imagem entra no pacote"
-confere "$(do_livro text/contracapa.xhtml | grep -c '<img src="../media/contracapa.jpg" alt="Contracapa: Uma linguagem C &amp; &lt;C++&gt;. Fim." />')" 1 "contracapa: o texto alternativo é o texto dela, só o dela"
+confere "$(do_livro text/contracapa.xhtml | grep -c '<img src="../media/contracapa.jpg" alt="Contracapa: Uma linguagem. C &amp; &lt;C++&gt;. Fim." />')" 1 "contracapa: o texto alternativo é o texto dela, só o dela"
 confere "$(do_livro nav.xhtml | grep -c contracapa)" 0 "contracapa: fica fora do índice"
 antes=$(do_livro content.opf)
 roda_livro
@@ -245,6 +245,24 @@ confere "$(grep -c . "$tmp/saida.txt")" 1 "contracapa sem dados.env não deixa a
 com_contracapa "capa/volume-1/contracapa.jpeg"
 roda_livro
 confere "$?:$(do_livro content.opf | grep -c 'href="media/contracapa.jpeg" media-type="image/jpeg"')" "0:1" "contracapa em .jpeg"
+for fim in . '!' '?' …; do
+  com_contracapa "capa/volume-1/contracapa.jpg"
+  printf 'CONTRA_TITULO_1="Uma"\nCONTRA_TITULO_2="linguagem%s"\nCONTRA_TEXTO_1="Fim."\n' "$fim" >"$tmp/livro/capa/volume-1/dados.env"
+  roda_livro
+  confere "$(do_livro text/contracapa.xhtml | grep -cF "alt=\"Contracapa: Uma linguagem$fim Fim.\" />")" 1 "contracapa: chamada que termina em $fim não ganha ponto"
+done
+com_contracapa "capa/volume-1/contracapa.jpg"
+printf 'CONTRA_TITULO_1=" "\nCONTRA_TITULO_2=" "\nCONTRA_TEXTO_1="Fim."\n' >"$tmp/livro/capa/volume-1/dados.env"
+roda_livro
+confere "$(do_livro text/contracapa.xhtml | grep -c 'alt="Contracapa: Fim." />')" 1 "contracapa: sem a chamada, só o texto"
+com_contracapa "capa/volume-1/contracapa.jpg"
+mv "$tmp/livro/capa/volume-1/contracapa.jpg" "$tmp/guardada.jpg"
+roda_livro # ajusta o começo da leitura, sem a contracapa
+mv "$tmp/guardada.jpg" "$tmp/livro/capa/volume-1/contracapa.jpg"
+FALHAR_QUARTO=1; export FALHAR_QUARTO
+roda_livro
+confere "$?:$(grep -c 'o quarto inspect falhou' "$tmp/saida.txt")" "1:1" "contracapa: quarto inspect que falha não passa em silêncio"
+unset FALHAR_QUARTO
 com_contracapa "capa/volume-1/contracapa.gif"
 roda_livro
 confere "$?:$(grep -c 'a contracapa é .jpg ou .png' "$tmp/saida.txt")" "1:1" "contracapa em outro formato falha"

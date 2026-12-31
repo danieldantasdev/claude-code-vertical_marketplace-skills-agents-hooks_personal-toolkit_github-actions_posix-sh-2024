@@ -55,6 +55,7 @@ for ultimo in "$@"; do :; done
 saida=
 while [ $# -gt 0 ]; do case $1 in -o) saida=$2; shift ;; esac; shift; done
 [ "${SEM_IMAGEM:-0}" = 1 ] && exit 0
+[ -n "${SEM_IMAGEM_DEPOIS:-}" ] && [ -f "$FALSO_SVG.n" ] && exit 0
 cp "$ultimo" "$saida/$(basename "$ultimo").png"
 cp "$ultimo" "$FALSO_SVG"
 n=$(($(cat "$FALSO_SVG.n" 2>/dev/null || echo 0) + 1)); echo "$n" >"$FALSO_SVG.n"; cp "$ultimo" "$FALSO_SVG.$n"
@@ -252,6 +253,7 @@ com "VOLUME=VOLUME 94"; roda "$novo" volume-t; confere "$status:$(mensagem 'VOLU
 com "LINHA_TOPO=ABCDEFGHIJKL ÇÃOÇÃOÇÃOÇÃO "; roda "$novo" volume-t; confere "$(peca 1 | grep -c '>COLEÇÃO 1: ABCDEFGHIJKL ÇÃOÇÃOÇÃOÇÃO </text>')" 1 "nome de coleção com 26 letras fica numa linha, contando letra e não byte"
 com "LINHA_TOPO=A INTELIGÊNCIA ARTIFICIAL E OS ROBÔS"; roda "$novo" volume-t
 confere "$(peca 1 | grep -c '<tspan x="800" dy="-32">COLEÇÃO 1: A INTELIGÊNCIA</tspan><tspan x="800" dy="62">ARTIFICIAL E OS ROBÔS</tspan>')" 1 "nome de coleção longo quebra no espaço mais perto do meio"
+com "LINHA_TOPO=PESQUISA & ENSINO"; roda "$novo" volume-t; confere "$(peca 1 | grep -c ">COLEÇÃO 1: PESQUISA &amp; ENSINO</text>")" 1 "nome de coleção com & numa linha só"
 for dado in COLECAO_NUMERO SAGA_NUMERO; do
   for valor in "dois" " "; do com "$dado=$valor"; roda "$novo" volume-t; confere "$status:$(mensagem "$dado é um número inteiro")" "1:1" "$dado com \"$valor\" falha"; done
 done
@@ -275,21 +277,23 @@ confere "$(peca 2 | grep -c '<tspan x="800" dy="0">Um parágrafo da contracapa q
 confere "$(peca 2 | grep -c 'desenho\|<circle r="7"/>')" 0 "a contracapa não repete o desenho"
 confere "$(peca 3 | grep -c '^<g display="none" fill="none"')$(peca 4 | grep -c '^<g display="inline" fill="none"')$(peca 5 | grep -c '^<g display="none" fill="none"')$(peca 6 | grep -c '^<g display="none" fill="none"')$(peca 7 | grep -c '^<g display="none" fill="none"')" 11111 "as linhas de dobra e de corte só aparecem na peça de conferir"
 confere "$(peca 3 | grep -c 'viewBox="-34.31 -34.31 3405.83 2338.25"')$(peca 5 | grep -c 'viewBox="1737.22 0 1600 2269.64"')$(peca 6 | grep -c 'viewBox="1600 0 137.22 2269.64"')$(peca 7 | grep -c 'viewBox="0 0 1600 2269.64"')" 1111 "cada peça impressa é a parte certa da capa aberta, com a sangria só na aberta"
-lombada() { # título, selo, tamanho do título e do autor na lombada, com PAGINAS=$1 e os dados seguintes trocados
+lombada() { # título, selo, tamanho do título, do autor e do selo na lombada, com PAGINAS=$1 e os dados seguintes trocados
   com "PAGINAS=$1"; [ -z "${2:-}" ] || com "PAGINAS=$1" "$2"
   roda "$novo" volume-t; [ "$status" = 0 ] || { echo "erro $status"; return; }
   peca 3 | awk '/rotate\(90\)/ { t = /inline/ ? "titulo" : "vazia" } /translate\(0 150\)/ { s = /inline/ ? "selo" : "sem-selo" }
-    /text-anchor:start/ { a = $0; sub(/.*font-size:/, "", a) } /text-anchor:end/ { b = $0; sub(/.*font-size:/, "", b) } END { print t, s, a + 0, b + 0 }'
+    /text-anchor:start/ { a = $0; sub(/.*font-size:/, "", a) } /text-anchor:end/ { b = $0; sub(/.*font-size:/, "", b) } /translate\(0 150\)/ { e = $0; sub(/.*scale\(/, "", e); sub(/\).*/, "", e) } END { print t, s, a + 0, b + 0, e }'
 }
-confere "$(lombada 93)" "vazia sem-selo 26 26" "com 93 páginas a lombada fica vazia"
-confere "$(lombada 94)" "titulo sem-selo 27 27" "com 94 páginas entram o título e o autor, na letra mínima da KDP"
-confere "$(lombada 189)" "titulo sem-selo 56 36" "com 189 páginas ainda não cabe o selo"
-confere "$(lombada 190)" "titulo selo 56 36" "com 190 páginas entra o selo"
-confere "$(lombada 776)" "titulo selo 110 71" "a letra da lombada cresce com ela, até um limite"
-confere "$(lombada 300 'VOLUME= ')" "titulo sem-selo 93 60" "sem o número confirmado a lombada não tem selo"
-confere "$(lombada 300 'TITULO_2=da Computação Confiável e dos Sistemas de Tempo Real')" "titulo selo 43 34" "título longo diminui para caber na lombada, e o autor o acompanha"
+confere "$(lombada 93)" "vazia sem-selo 26 26 0.350" "com 93 páginas a lombada fica vazia"
+confere "$(lombada 94)" "titulo sem-selo 27 27 0.350" "com 94 páginas entram o título e o autor, na letra mínima da KDP"
+confere "$(lombada 189)" "titulo sem-selo 56 36 0.350" "com 189 páginas ainda não cabe o selo"
+confere "$(lombada 190)" "titulo selo 56 36 0.350" "com 190 páginas entra o selo"
+confere "$(lombada 776)" "titulo selo 110 71 0.700" "a letra da lombada cresce com ela, até um limite"
+confere "$(lombada 300 'VOLUME= ')" "titulo sem-selo 93 60 0.558" "sem o número confirmado a lombada não tem selo"
+confere "$(lombada 300 'TITULO_2=da Computação Confiável e dos Sistemas de Tempo Real')" "titulo selo 43 34 0.558" "título longo diminui para caber na lombada, e o autor o acompanha"
 for paginas in 23 777; do com "PAGINAS=$paginas"; roda "$novo" volume-t; confere "$status:$(mensagem 'PAGINAS vai de 24 a 776')" "1:1" "$paginas páginas falha"; done
 for paginas in 24 776; do com "PAGINAS=$paginas"; roda "$novo" volume-t; confere "$status" 0 "$paginas páginas passa"; done
+com "TITULO_1= " "TITULO_2=da Computação Confiável e dos Sistemas de Tempo Real"; roda "$novo" volume-t; curto=$(peca 3 | grep -c "font-size:55px"); confere "$curto" 1 "título de uma linha só não perde tamanho pelo espaço da outra"
+cp "$tmp/novo.env" "$novo/volume-t/dados.env"; rm -f "$tmp"/quadrado.svg.*; roda_com SEM_IMAGEM_DEPOIS=1 "$novo" volume-t; confere "$status:$(mensagem "o Quick Look não gerou a imagem")" "1:1" "Quick Look que falha na segunda peça não repete a imagem da primeira"
 com "PAGINAS=muitas"; roda "$novo" volume-t; confere "$status:$(mensagem 'PAGINAS é um número inteiro')" "1:1" "PAGINAS com palavra falha"
 arquivos >/dev/null
 com "PAGINAS= "; roda "$novo" volume-t; confere "$status:$(mensagem 'sem PAGINAS: as peças do livro impresso ficam'):$(arquivos)" "0:1:capa.jpg contracapa.jpg " "sem o número de páginas saem só as duas peças digitais, com aviso"

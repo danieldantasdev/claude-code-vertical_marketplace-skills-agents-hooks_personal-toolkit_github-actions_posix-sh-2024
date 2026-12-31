@@ -61,8 +61,8 @@ for troca in 's/todo:\*\* 2 /todo:** 3 /' 's/, 2 sagas/, 3 sagas/' 's/ e 5 volum
   montar; trocar README.md "$troca"; case "$troca" in *'~'*) tr '~' '\n' <"$livros/README.md" >"$tmp/t"; cat "$tmp/t" >"$livros/README.md" ;; esac
   caso 1 'README: a linha "Ao todo" devia ser "**Ao todo:** 2 coleções, 2 sagas e 5 volumes.", e é "' "total trocado por: $troca"
 done
-montar; i=3; while [ "$i" -lt 1003 ]; do i=$((i + 1)); echo "| $i | Tema $i | 2001 | Ideia | | sem fonte; nada |"; done >>"$livros/$um/ideias.md"
-sed -e 's/3 volumes)/1003 volumes)/' -e 's/ideias.md) | 3 |/ideias.md) | 1003 |/' -e 's/ e 5 volumes/ e 1.005 volumes/' "$livros/README.md" >"$tmp/t"; cat "$tmp/t" >"$livros/README.md"; trocar "$um/README.md" 's/| 3 | 0 |/| 1003 | 0 |/'
+montar; i=3; while [ "$i" -lt 998 ]; do i=$((i + 1)); echo "| $i | Tema $i | 2001 | Ideia | | sem fonte; nada |"; done >>"$livros/$um/ideias.md"
+sed -e 's/3 volumes)/998 volumes)/' -e 's/ideias.md) | 3 |/ideias.md) | 998 |/' -e 's/ e 5 volumes/ e 1.000 volumes/' "$livros/README.md" >"$tmp/t"; cat "$tmp/t" >"$livros/README.md"; trocar "$um/README.md" 's/| 3 | 0 |/| 998 | 0 |/'
 caso 0 "" "total acima de mil leva o ponto e os zeros"
 montar; trocar README.md 's/no máximo 2/poucos/'; caso 1 "sem o limite" "limite apagado"
 montar; trocar README.md 's/ideias.md) | 3 |/ideias.md) | 4 |/'; caso 1 "README.md: a saga 1 diz 4 volumes, e a lista tem 3" "contagem errada no README geral"

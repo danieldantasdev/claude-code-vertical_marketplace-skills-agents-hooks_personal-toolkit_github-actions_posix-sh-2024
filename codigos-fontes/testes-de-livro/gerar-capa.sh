@@ -154,7 +154,8 @@ if [ "$modo" = volume ]; then
   # Medidas da KDP para o A5 (5,83 x 8,27 polegadas): folha creme de 0,0025 polegada, sangria de 0,125 e
   # texto da lombada a 0,0625 da dobra, com letra de 7 pontos ou mais. O modelo tem 1600 unidades na largura
   # da página. O texto entra na lombada quando cabe com essas folgas, o que já passa das 79 páginas que a
-  # KDP pede; o selo, quando o número dentro dele chega aos 7 pontos.
+  # KDP pede; o selo, quando o número dentro dele chega aos 7 pontos. Os endereços das páginas da KDP estão na
+  # seção "Capa" da lista das sagas (documentacoes/livros/README.md do repositório central).
   if [ -n "$aberta" ] && em_branco "$PAGINAS"; then
     aberta=""
     echo "$volume/dados.env está sem PAGINAS: as peças do livro impresso ficam para quando ele for definido"
