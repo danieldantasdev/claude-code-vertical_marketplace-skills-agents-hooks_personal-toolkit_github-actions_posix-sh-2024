@@ -4,7 +4,7 @@
 - **Tipo:** sequência
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/hooks/hooks.json`, `codigos-fontes/plugins/base/agents/`
-- **Última conferência:** 2026-12-30
+- **Última conferência:** 2026-12-31
 
 ```mermaid
 sequenceDiagram

@@ -4,7 +4,7 @@
 - **Tipo:** contexto
 - **Assunto:** sessões
 - **Descreve:** `documentacoes/livros/`, `codigos-fontes/plugins/base/skills/sessao-organizar-saga/`, `codigos-fontes/plugins/base/skills/sessao-criar-passagem/`, `documentacoes/registros-de-decisao-de-arquitetura/ADR014-producao-de-livros-por-saga.md`
-- **Última conferência:** 2026-12-30
+- **Última conferência:** 2026-12-31
 
 Retrato das sessões da seção `github` da barra lateral. A sessão central coordena um assunto e repassa o pedido à sessão que o executa, no projeto dela. Nenhuma conferência percebe uma sessão aberta, renomeada ou arquivada: quem muda as sessões atualiza este arquivo. O primeiro desenho mostra as três centrais do topo; os dois seguintes continuam a `open-source-central` e a `projetos-central`, e o último continua a `livros-central`.
 
@@ -33,18 +33,22 @@ flowchart TD
 ```mermaid
 flowchart TD
     abertos["open-source-central<br/>prioridades, inventário e acompanhamento"]
-    dotnet["dotnet-central<br/>alvos e discussões do .NET,<br/>CommunityToolkit e Microsoft"]
+    dotnet["dotnet-central<br/>alvos e discussões do .NET"]
+    toolkit["communitytoolkit-central<br/>organização CommunityToolkit"]
+    microsoft["microsoft-central<br/>organização Microsoft"]
     dapperlib["dapper-lib-central<br/>organização DapperLib"]
-    sdk["dotnet-sdk"]
-    docs["dotnet-docs"]
-    mqtt["dotnet-mqttnet"]
+    repos["uma sessão por repositório<br/>dotnet-docs, dotnet-extensions,<br/>dotnet-mqttnet, dotnet-orleans,<br/>dotnet-roslyn, dotnet-sdk<br/>e dotnet-skiasharp"]
+    toolkitdotnet["communitytoolkit-dotnet"]
+    msrepos["uma sessão por repositório<br/>microsoft-aspire e microsoft-kiota"]
     dapper["dapper<br/>DapperLib/Dapper"]
 
     abertos --> dotnet
     abertos --> dapperlib
-    dotnet --> sdk
-    dotnet --> docs
-    dotnet --> mqtt
+    abertos --> toolkit
+    abertos --> microsoft
+    dotnet --> repos
+    toolkit --> toolkitdotnet
+    microsoft --> msrepos
     dapperlib --> dapper
 ```
 
@@ -79,10 +83,19 @@ flowchart TD
 | `patrocínio` | Patrocínio pelo GitHub | `conta-central` |
 | `patreon` | Página no Patreon | `conta-central` |
 | `open-source-central` | Prioridades, inventário e acompanhamento das contribuições de código aberto | Daniel |
-| `dotnet-central` | Alvos e discussões do .NET, do CommunityToolkit e da Microsoft | `open-source-central` |
+| `dotnet-central` | Alvos e discussões do .NET | `open-source-central` |
 | `dotnet-sdk` | Contribuições ao repositório do SDK do .NET | `dotnet-central` |
 | `dotnet-docs` | Contribuições ao repositório da documentação do .NET | `dotnet-central` |
 | `dotnet-mqttnet` | Contribuições ao MQTTnet | `dotnet-central` |
+| `dotnet-extensions` | Contribuições ao repositório dotnet/extensions | `dotnet-central` |
+| `dotnet-orleans` | Contribuições ao repositório dotnet/orleans | `dotnet-central` |
+| `dotnet-roslyn` | Contribuições ao repositório dotnet/roslyn | `dotnet-central` |
+| `dotnet-skiasharp` | Contribuições ao repositório dotnet/SkiaSharp | `dotnet-central` |
+| `communitytoolkit-central` | A organização CommunityToolkit | `open-source-central` |
+| `communitytoolkit-dotnet` | Contribuições ao repositório CommunityToolkit/dotnet | `communitytoolkit-central` |
+| `microsoft-central` | A organização Microsoft | `open-source-central` |
+| `microsoft-aspire` | Contribuições ao repositório microsoft/aspire | `microsoft-central` |
+| `microsoft-kiota` | Contribuições ao repositório microsoft/kiota | `microsoft-central` |
 | `dapper-lib-central` | A organização DapperLib | `open-source-central` |
 | `dapper` | Contribuições ao repositório DapperLib/Dapper | `dapper-lib-central` |
 | `projetos-central` | Visão geral dos projetos do Daniel | Daniel |
