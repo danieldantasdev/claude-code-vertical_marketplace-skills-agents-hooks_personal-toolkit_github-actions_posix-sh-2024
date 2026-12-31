@@ -24,7 +24,7 @@ montar() { # lista certa; cada caso estraga uma coisa
     '| 1 | C# | 2000 | Publicado | r3 | [anúncio](http://a.b/e) |' '| 2 | Go | 2009 | Ideia | | a conferir |' >"$livros/$quatro/linguas.md"
   printf '%s\n' '# Coleção 1 · A origem' '' '| Saga | Nome | Volumes | Anos a conferir |' '| --- | --- | --- | --- |' '| 1 | [Ideias](ideias.md) | 3 | 0 |' >"$livros/$um/README.md"
   printf '%s\n' '# Coleção 4 · As línguas' '' '| Saga | Nome | Volumes | Anos a conferir |' '| --- | --- | --- | --- |' '| 2 | [Línguas](linguas.md) | 2 | 1 |' >"$livros/$quatro/README.md"
-  printf '%s\n' '# Livros' '' '- **Volumes abertos ao mesmo tempo:** no máximo 2, somando.' '' '## Coleções' '' \
+  printf '%s\n' '# Livros' '' '**Ao todo:** 2 coleções, 2 sagas e 5 volumes.' '' '- **Volumes abertos ao mesmo tempo:** no máximo 2, somando.' '' '## Coleções' '' \
     '<details>' '<summary><strong>Coleção 1 · A origem</strong> (1 saga, 3 volumes)</summary>' '' "[README da coleção]($um/README.md)" '' '| Saga | Nome | Volumes | Na capa |' '| --- | --- | --- | --- |' "| 1 | [Ideias]($um/ideias.md) | 3 | 1 |" '' '</details>' '' \
     '<details>' '<summary><strong>Coleção 4 · As línguas</strong> (1 saga, 2 volumes)</summary>' '' "[README da coleção]($quatro/README.md)" '' '| Saga | Nome | Volumes | Na capa |' '| --- | --- | --- | --- |' "| 2 | [Línguas]($quatro/linguas.md) | 2 | 1 |" '' '</details>' '' '## Fronteiras' '' '| Assunto | Um | Outro |' '| --- | --- | --- |' \
     '| Rede | Saga 1, vol. 2 (Redes) e vol. 3 (Nuvem): a ideia | Saga 2, vol. 2 (Go): a língua |' \
@@ -37,7 +37,7 @@ juntar() { # leva a saga 2 para a coleção 1, com os README certos
   mv "$livros/$quatro/linguas.md" "$livros/$um/"; rm -r "${livros:?}/$quatro"
   printf '%s\n' "| 2 | [Línguas](linguas.md) | 2 | $1 |" >>"$livros/$um/README.md"
   sed -e '/^<summary>.*As línguas/,/^<\/details>/d' "$livros/README.md" | awk -v l="| 2 | [Línguas]($um/linguas.md) | 2 | 2 |" '/^<details>$/ && ++n == 2 { next } { print } /^\| 1 \| \[Ideias/ { print l }' >"$tmp/t"
-  sed 's/(1 saga, 3 volumes)/(2 sagas, 5 volumes)/' "$tmp/t" >"$livros/README.md"
+  sed -e 's/(1 saga, 3 volumes)/(2 sagas, 5 volumes)/' -e 's/todo:\*\* 2 coleções/todo:** 1 coleção/' "$tmp/t" >"$livros/README.md"
 }
 caso() { # status, trecho esperado na saída, descrição e quantas linhas a saída tem (1)
   s=0
@@ -57,6 +57,13 @@ montar; trocar "$um/ideias.md" 's/| Ideia |/| Talvez |/'; caso 1 "situação des
 montar; trocar "$um/ideias.md" 's/| Escrito | r1 |/| Escrito | |/'; caso 1 "Escrito sem repositório" "volume começado sem repositório"
 montar; trocar "$um/ideias.md" 's/| Ideia | |/| Aberto | r5 |/'; caso 0 "" "no limite de volumes abertos"
 montar; trocar "$um/ideias.md" 's/| Ideia | |/| Aberto | r5 |/'; trocar "$quatro/linguas.md" 's/| Ideia | | a conferir |/| Aberto | r4 | [x](https:\/\/a.b) |/'; faltam "$quatro" 0; caso 1 "3 volumes abertos, acima do limite de 2" "acima do limite, somando as sagas"
+for troca in 's/todo:\*\* 2 /todo:** 3 /' 's/, 2 sagas/, 3 sagas/' 's/ e 5 volumes/ e 6 volumes/' 's/ e 5 volumes\./ e 5 volumes, por ora./' '/^\*\*Ao todo/d' 's/^\*\*Ao todo.*/&~&/'; do
+  montar; trocar README.md "$troca"; case "$troca" in *'~'*) tr '~' '\n' <"$livros/README.md" >"$tmp/t"; cat "$tmp/t" >"$livros/README.md" ;; esac
+  caso 1 'README: a linha "Ao todo" devia ser "**Ao todo:** 2 coleções, 2 sagas e 5 volumes.", e é "' "total trocado por: $troca"
+done
+montar; i=3; while [ "$i" -lt 1003 ]; do i=$((i + 1)); echo "| $i | Tema $i | 2001 | Ideia | | sem fonte; nada |"; done >>"$livros/$um/ideias.md"
+sed -e 's/3 volumes)/1003 volumes)/' -e 's/ideias.md) | 3 |/ideias.md) | 1003 |/' -e 's/ e 5 volumes/ e 1.005 volumes/' "$livros/README.md" >"$tmp/t"; cat "$tmp/t" >"$livros/README.md"; trocar "$um/README.md" 's/| 3 | 0 |/| 1003 | 0 |/'
+caso 0 "" "total acima de mil leva o ponto e os zeros"
 montar; trocar README.md 's/no máximo 2/poucos/'; caso 1 "sem o limite" "limite apagado"
 montar; trocar README.md 's/ideias.md) | 3 |/ideias.md) | 4 |/'; caso 1 "README.md: a saga 1 diz 4 volumes, e a lista tem 3" "contagem errada no README geral"
 montar; trocar "$um/README.md" 's/| 3 | 0 |/| 4 | 0 |/'; caso 1 "$um/README.md: a saga 1 diz 4 volumes, e a lista tem 3" "contagem errada no README da coleção"
@@ -68,7 +75,7 @@ montar; trocar README.md "s#$um/ideias.md#$quatro/linguas.md#"; caso 1 "a saga 1
 montar; trocar "$um/README.md" 's#(ideias.md)#(outra.md)#'; caso 1 "a saga 1 aponta para $um/outra.md, que não é dela" "README da coleção aponta para arquivo que não existe"
 montar; trocar README.md 's/\[Ideias\]/[Ideia]/'; caso 1 'a saga 1 se chama "Ideias", e não "Ideia"' "nome da saga trocado no README geral"
 montar; trocar "$um/README.md" 's/\[Ideias\]/[Ideia]/'; caso 1 "$um/README.md: a saga 1 se chama" "nome da saga trocado no README da coleção"
-montar; printf '# Outra\n\n- **Saga:** 3\n' >"$livros/$um/outra.md"; trocar README.md 's/(1 saga, 3 volumes)/(2 sagas, 3 volumes)/'; printf '%s\n' '| 3 | [Outra](outra.md) | 0 | 0 |' >>"$livros/$um/README.md"; caso 1 "README lista 2 sagas, e há 3 arquivos" "arquivo de saga fora do README geral"
+montar; printf '# Outra\n\n- **Saga:** 3\n' >"$livros/$um/outra.md"; trocar README.md 's/(1 saga, 3 volumes)/(2 sagas, 3 volumes)/'; printf '%s\n' '| 3 | [Outra](outra.md) | 0 | 0 |' >>"$livros/$um/README.md"; caso 1 "README lista 2 sagas, e há 3 arquivos" "arquivo de saga fora do README geral" 2
 montar; trocar "$um/README.md" '/^| 1 /d'; caso 1 "o README da coleção 1 lista 0 sagas, e a pasta tem 1" "arquivo de saga fora da README da coleção"
 montar; printf '%s\n' '| 1 | [Ideias](ideias.md) | 3 | 0 |' >>"$livros/$um/README.md"; caso 1 "$um/README.md: a saga 1 aparece duas vezes" "saga repetida no README da coleção" 2
 montar; trocar README.md 's/^| 2 | \[Lí/| 9 | [Lí/'; caso 1 "a saga 9 aponta para $quatro/linguas.md, que não é dela" "saga com número que nenhum arquivo tem"
@@ -80,10 +87,10 @@ montar; trocar README.md 's/linguas.md) | 2 | 1 |/linguas.md) | 2 | 2 |/'; caso 
 montar; trocar README.md 's/ideias.md) | 3 | 1 |/ideias.md) | 3 |/'; caso 1 'README: a saga 1 diz nada na coluna "Na capa", e é a 1ª da coleção' "saga sem o número na capa"
 montar; printf '# Solta\n' >"$livros/$um/solta.md"; caso 1 "$um/solta.md: sem a linha \"Saga\"" "arquivo que não é de saga na pasta da coleção"
 montar; : >"$livros/$um/solta.md"; caso 1 "$um/solta.md: sem a linha \"Saga\"" "arquivo vazio na pasta da coleção"
-montar; trocar "$um/ideias.md" '/^- \*\*Saga/d'; caso 1 "$um/ideias.md: sem a linha \"Saga\"" "arquivo de saga sem a linha Saga" 8
+montar; trocar "$um/ideias.md" '/^- \*\*Saga/d'; caso 1 "$um/ideias.md: sem a linha \"Saga\"" "arquivo de saga sem a linha Saga" 9
 montar; trocar README.md "s#^\[README da coleção\]($um#[README da coleção]($quatro#"; caso 1 "a coleção 1 não aponta para o README da pasta dela" "link da coleção para a pasta de outra"
 montar; trocar README.md '/^\[README da coleção\].*04/d'; caso 1 "a coleção 4 não aponta para o README da pasta dela" "coleção sem o link"
-montar; mkdir "$livros/colecoes/01-outra"; printf '# Outra\n\n- **Saga:** 3\n' >"$livros/colecoes/01-outra/outra.md"; caso 1 "a coleção 1 tem duas pastas: 01-a-origem e 01-outra" "duas pastas com o mesmo número" 5
+montar; mkdir "$livros/colecoes/01-outra"; printf '# Outra\n\n- **Saga:** 3\n' >"$livros/colecoes/01-outra/outra.md"; caso 1 "a coleção 1 tem duas pastas: 01-a-origem e 01-outra" "duas pastas com o mesmo número" 6
 montar; rm -r "${livros:?}/colecoes"; caso 2 "nenhum arquivo de saga" "sem a pasta das coleções"
 for lugar in solta.md colecoes/solta.md "$um/funda/solta.md"; do
   montar; mkdir -p "$livros/$um/funda"; printf '# Solta\n' >"$livros/$lugar"; caso 1 "$lugar: fora da pasta de uma coleção" "arquivo fora do lugar: $lugar"

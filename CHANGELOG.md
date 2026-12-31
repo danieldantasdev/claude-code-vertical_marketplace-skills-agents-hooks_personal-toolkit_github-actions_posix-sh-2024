@@ -8,7 +8,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 - O `gerar-capa.sh` tira sete peças dos dados do volume: a capa e a contracapa digitais e, para o livro impresso em A5, a frente, a lombada, a contracapa e a capa aberta, sem e com as linhas de dobra e de corte. A lombada é calculada pelo número de páginas. O `modelo-da-contracapa.svg` e o `modelo-da-capa-aberta.svg` são novos.
 - O EPUB e o PDF do modelo de livro terminam na contracapa, quando ela existe. O livro que já existe copia o `ajustar-epub.sh` novo e põe no `_quarto.yml` a chave `contracapa` e o trecho do PDF.
-- A lista dos livros mostra a cor das 19 coleções numa imagem e traz a coluna "Na capa", com o número da saga dentro da coleção, que o `conferir-sagas.sh` confere.
+- A lista dos livros mostra a cor das 19 coleções numa imagem e traz a coluna "Na capa", com o número da saga dentro da coleção, e o total de coleções, sagas e volumes. O `conferir-sagas.sh` confere os dois.
 
 ### Alterado
 
