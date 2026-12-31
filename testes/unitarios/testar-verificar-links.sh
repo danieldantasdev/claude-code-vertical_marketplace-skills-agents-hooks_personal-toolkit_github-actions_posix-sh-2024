@@ -32,7 +32,7 @@ cat >"$tmp/falsos/gh" <<'GH'
 printf '%s\n' "$*" >>"$FALSO_DIR/gh.log"
 case "$1 $2" in
   "issue list") cat "$FALSO_DIR/abertas" 2>/dev/null ;;
-  "api repos/{owner}/{repo}/milestones?state=open&sort=due_on&direction=asc") [ -f "$FALSO_DIR/sem-milestone" ] || echo "v1.1.0 · Publicação" ;;
+  "api repos/{owner}/{repo}/milestones?state=open&sort=due_on&direction=asc&per_page=1") [ -f "$FALSO_DIR/sem-milestone" ] || echo "v1.1.0 · Publicação" ;;
 esac
 exit 0
 GH

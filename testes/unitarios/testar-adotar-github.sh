@@ -18,7 +18,7 @@ confere() {
 mkdir "$tmp/bin"
 cat >"$tmp/bin/gh" <<'FIM'
 #!/bin/sh
-# Variáveis: FALHAR (trecho do comando que deve falhar), PRIVADO, APAGAR, ALERTAS, PROJETOS, REGRAS, EXIGIDAS
+# Variáveis: FALHAR (trecho do comando que deve falhar), PRIVADO, APAGAR, ALERTAS, PROJETOS, REGRAS, EXIGIDAS, SEGUNDA (segunda página dos rulesets, só com --paginate)
 printf '%s\n' "$*" >>"$CHAMADAS"
 case "$*" in *"${FALHAR:-nada a falhar}"*) echo "HTTP 500" >&2; exit 1 ;; esac
 case "$*" in
@@ -29,7 +29,7 @@ case "$*" in
   "api graphql"*) echo "${PROJETOS:-0}" ;;
   *vulnerability-alerts) [ "${ALERTAS:-nao}" = sim ] || { echo "HTTP 404" >&2; exit 1; } ;;
   *rulesets/7) printf '{"rules":[{"type":"deletion"}%s]}\n' "${EXIGIDAS:-}" ;;
-  *rulesets) printf '%s\n' "${REGRAS:-[]}" ;;
+  *rulesets | *"rulesets?"*) printf '%s\n' "${REGRAS:-[]}"; case "$*" in *--paginate*) printf '%s\n' "${SEGUNDA:-}" ;; esac ;;
   *) printf '{"private":%s,"delete_branch_on_merge":%s,"topics":["a","b"]}\n' "${PRIVADO:-false}" "${APAGAR:-false}" ;;
 esac
 FIM
@@ -65,6 +65,8 @@ PATH="$tmp/bin:$PATH" REGRAS="$protegida" EXIGIDAS="$(exige 'changelog / conferi
 confere "$(item checagem-falta | paste -sd ';' -)" "estrutura / estrutura;changelog / milestone;ci / ci" "proteção com parte das checagens: mostra só as que faltam, pelo nome inteiro"
 PATH="$tmp/bin:$PATH" REGRAS='[{"id":3,"name":"Outra"}]' sh "$script" dono/repo >"$tmp/saida"
 confere "$(item protecao) $(item checagem-falta | grep -c . || true)" "falta 0" "sem a proteção, as checagens não são listadas à parte"
+PATH="$tmp/bin:$PATH" REGRAS='[{"id":3,"name":"Outra"}]' SEGUNDA='[{"id":7,"name":"Proteção da main"}]' sh "$script" dono/repo >"$tmp/saida"
+confere "$(item protecao)" ligada "proteção na segunda página: é achada"
 PATH="$tmp/bin:$PATH" PRIVADO=true sh "$script" dono/repo >"$tmp/saida"
 confere "$(item protecao)" "não se aplica (privado)" "privado não tem ruleset no plano Free"
 

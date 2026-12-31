@@ -19,13 +19,13 @@ confere() {
 mkdir "$tmp/bin"
 cat >"$tmp/bin/gh" <<'FIM_GH'
 #!/bin/sh
-# Variáveis: LISTA e ATUAL (arquivos com as respostas), FALHAR (trecho do comando que deve falhar), MENSAGEM
+# Variáveis: LISTA e ATUAL (arquivos com as respostas), SEGUNDA (segunda página da lista, só com --paginate), FALHAR (trecho do comando que deve falhar), MENSAGEM
 printf '%s\n' "$*" >>"$CHAMADAS"
 case "$*" in *"${FALHAR:-nada a falhar}"*) echo "${MENSAGEM:-HTTP 500}" >&2; exit 1 ;; esac
 case "$*" in
   *"-X P"*) cat >"$GRAVADO" ;;
   *rulesets/7) cat "$ATUAL" ;;
-  *rulesets) cat "$LISTA" ;;
+  *rulesets | *"rulesets?"*) cat "$LISTA"; case "$*" in *--paginate*) printf '%s\n' "${SEGUNDA:-}" ;; esac ;;
 esac
 FIM_GH
 chmod +x "$tmp/bin/gh"
@@ -138,7 +138,12 @@ for caso in "--tipo tipo/nenhum" "--tipo comum" "--tipo ../checagens/comum" "--t
 done
 roda dono/repo --checagem ""
 confere "$s $(gravou)" "1 não" "recusa checagem vazia, sem gravar"
-for falha in "api repos/dono/repo/rulesets" "api repos/dono/repo/rulesets/7" "-X PUT"; do
+cp "$LISTA" "$tmp/lista-inteira"
+printf '[{"id":3,"name":"Outra regra"}]\n' >"$LISTA"
+export SEGUNDA='[{"id":7,"name":"Proteção da main"}]'; roda dono/repo; unset SEGUNDA
+confere "$s $(metodo)" "0 PUT repos/dono/repo/rulesets/7" "proteção na segunda página: atualiza, sem criar outra"
+cp "$tmp/lista-inteira" "$LISTA"
+for falha in "repos/dono/repo/rulesets?" "api repos/dono/repo/rulesets/7" "-X PUT"; do
   export FALHAR="$falha"; roda dono/repo; unset FALHAR
   confere "$s $(gravou) $(grep -c -- "$falha" "$CHAMADAS" | awk '$1 > 0 { print "chamado" }') $(grep -c 'Branch padrão' "$tmp/saida" || true)" "1 não chamado 0" "falha em $falha: erro, sem gravar nem dizer que protegeu"
 done

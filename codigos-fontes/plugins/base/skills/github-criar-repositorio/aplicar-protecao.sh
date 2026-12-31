@@ -53,7 +53,7 @@ esac
 command -v jq >/dev/null 2>&1 || erro "jq não encontrado"
 
 nome="Proteção da main"
-if ! existentes=$(gh api "repos/$repo/rulesets" 2>&1); then
+if ! existentes=$(gh api --paginate "repos/$repo/rulesets?per_page=100" 2>&1); then
   case "$existentes" in
     *"Upgrade to GitHub Pro"*)
       printf 'aviso: o plano Free não protege branch de repositório privado. Assine o GitHub Pro ou deixe o repositório público; enquanto isso, o hook bloquear-push-na-main impede push direto na main pelo Claude.\n' >&2
