@@ -22,6 +22,7 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Agente | Subagente do Claude Code com contexto próprio: os do plugin, em `agents/`, e os que já vêm com o Claude Code, como o `general-purpose` | bot |
 | Hook | Script que o Claude Code ou o git rodam num momento fixo (antes de um comando do agente, no início da sessão, antes de um push) e que pode bloquear a ação | gatilho |
 | Comando | Script em `bin/` que fica no PATH enquanto o plugin está ativo | utilitário |
+| Trava | Arquivo que uma execução cria antes de começar e apaga no fim, para que outra não rode ao mesmo tempo | lock, bloqueio (esse é entre tarefas) |
 | Tarefa | Issue completa no GitHub Project do repositório: tipo, campos, milestone e Status | card, ticket |
 | Tarefa vertical | Tarefa que entrega um comportamento inteiro, atravessando todas as camadas, que dá para demonstrar sozinho; o contrário é cortar por camada | fatia vertical, tracer bullet |
 | Issue-mãe | A tarefa que acompanha uma spec: aponta para o arquivo dela, e as tarefas verticais ficam ligadas a ela como sub-issues | épico, issue pai |

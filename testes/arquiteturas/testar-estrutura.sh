@@ -1870,5 +1870,14 @@ done <<'X'
 X
 if [ -z "$faltou" ]; then ok "o PADROES.md manda rodar o teste do script mudado também em UTF-8"; else falha "o PADROES.md não traz, em Testes, a regra do teste em UTF-8"; fi
 
+# 86. O PADROES.md diz que trava entre processos não usa mkdir. A regra confere o texto, e não se um script a segue
+faltou=""
+while IFS= read -r regra; do
+  sed -n '/^## Scripts$/,/^## Nomes e textos$/p' PADROES.md | grep -Fxq -- "$regra" || faltou=1
+done <<'X'
+- Trava entre processos não usa `mkdir`: o do Ubuntu 26.04 pode responder sucesso a duas execuções que criam a mesma pasta no mesmo instante (tarefa 434). A trava é um arquivo criado com `set -C` num subshell, `(set -C; : >"$trava") 2>/dev/null`, e só quem a criou a apaga. Como conferir: o teste usa um `mkdir` falso que aceita a pasta que já existe, como o `testar-tarefas-executar.sh` (ele começa a segunda execução com a primeira já dona da trava, e por isso não prova a criação no mesmo instante: trava que confere e só depois cria passa nele), e o `revisor-de-codigo` procura no diff a trava nova; a regra 86 de arquitetura confere só se este texto está aqui, e não se uma trava usa `mkdir`.
+X
+if [ -z "$faltou" ]; then ok "o PADROES.md diz que trava entre processos não usa mkdir"; else falha "o PADROES.md não traz, em Scripts, a regra da trava sem mkdir"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
