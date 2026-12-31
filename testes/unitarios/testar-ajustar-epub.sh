@@ -215,6 +215,82 @@ for falta in jq quarto; do
 done
 
 
+# A contracapa na última página: a chave contracapa do _quarto.yml, pela resposta do "quarto inspect"
+com_contracapa() { # com_contracapa ARQUIVO: livro novo, com a chave e a imagem
+  monta_livro
+  printf '<package><manifest>\n  </manifest>\n  <spine toc="ncx">\n    <itemref idref="ch003_xhtml" />\n  </spine>\n<guide>\n</guide></package>\n' >"$tmp/livro/pacote/EPUB/content.opf"
+  refaz_livro
+  printf 'contracapa: %s\n' "$1" >"$tmp/livro/_quarto.yml"
+  jq -c --arg c "$1" '.config.contracapa = $c' "$tmp/livro/inspect.json" >"$tmp/i.json" && mv "$tmp/i.json" "$tmp/livro/inspect.json"
+  mkdir -p "$tmp/livro/$(dirname "$1")"; printf 'imagem' >"$tmp/livro/$1"
+}
+do_livro() { unzip -p "$tmp/livro/saida/l.epub" "EPUB/$1" 2>/dev/null; }
+com_contracapa "capa/volume-1/contracapa.jpg"
+printf 'TITULO_1="Não entra"\nCONTRA_TITULO_1="Uma linguagem"\nCONTRA_TITULO_2=" "\nCONTRA_TEXTO_1="C & <C++>."\nCONTRA_TEXTO_2="Fim."\nPAGINAS="9"\n' >"$tmp/livro/capa/volume-1/dados.env"
+roda_livro
+confere "$?:$(grep -c ' e contracapa no fim$' "$tmp/saida.txt")" "0:1" "contracapa: entra e avisa"
+confere "$(do_livro content.opf | grep -B 1 '</spine>' | head -n 1)" '    <itemref idref="contracapa_xhtml" />' "contracapa: é a última página do livro"
+confere "$(do_livro content.opf | grep -c '^    <item id="contracapa_xhtml" href="text/contracapa.xhtml" media-type="application/xhtml+xml" />$')$(do_livro content.opf | grep -c '^    <item id="contracapa_imagem" href="media/contracapa.jpg" media-type="image/jpeg" />$')" 11 "contracapa: a página e a imagem estão no manifesto"
+confere "$(do_livro media/contracapa.jpg)" imagem "contracapa: a imagem entra no pacote"
+confere "$(do_livro text/contracapa.xhtml | grep -c '<img src="../media/contracapa.jpg" alt="Contracapa: Uma linguagem. C &amp; &lt;C++&gt;. Fim." />')" 1 "contracapa: o texto alternativo é o texto dela, só o dela"
+confere "$(do_livro nav.xhtml | grep -c contracapa)" 0 "contracapa: fica fora do índice"
+antes=$(do_livro content.opf)
+roda_livro
+confere "$?:$(grep -c ' e contracapa no fim$' "$tmp/saida.txt")" "0:1" "contracapa: rodar de novo não falha"
+confere "$(do_livro content.opf)" "$antes" "contracapa: rodar de novo não a repete"
+com_contracapa "capa/volume-1/contracapa.png"
+roda_livro
+confere "$?:$(do_livro content.opf | grep -c 'href="media/contracapa.png" media-type="image/png"'):$(do_livro text/contracapa.xhtml | grep -c 'alt="Contracapa" />')" "0:1:1" "contracapa em PNG e sem dados.env"
+confere "$(grep -c . "$tmp/saida.txt")" 1 "contracapa sem dados.env não deixa aviso"
+com_contracapa "capa/volume-1/contracapa.jpeg"
+roda_livro
+confere "$?:$(do_livro content.opf | grep -c 'href="media/contracapa.jpeg" media-type="image/jpeg"')" "0:1" "contracapa em .jpeg"
+for fim in . '!' '?' …; do
+  com_contracapa "capa/volume-1/contracapa.jpg"
+  printf 'CONTRA_TITULO_1="Uma"\nCONTRA_TITULO_2="linguagem%s"\nCONTRA_TEXTO_1="Fim."\n' "$fim" >"$tmp/livro/capa/volume-1/dados.env"
+  roda_livro
+  confere "$(do_livro text/contracapa.xhtml | grep -cF "alt=\"Contracapa: Uma linguagem$fim Fim.\" />")" 1 "contracapa: chamada que termina em $fim não ganha ponto"
+done
+com_contracapa "capa/volume-1/contracapa.jpg"
+printf 'CONTRA_TITULO_1=" "\nCONTRA_TITULO_2=" "\nCONTRA_TEXTO_1="Fim."\n' >"$tmp/livro/capa/volume-1/dados.env"
+roda_livro
+confere "$(do_livro text/contracapa.xhtml | grep -c 'alt="Contracapa: Fim." />')" 1 "contracapa: sem a chamada, só o texto"
+com_contracapa "capa/volume-1/contracapa.jpg"
+printf 'CONTRA_TITULO_1=" "\nCONTRA_TITULO_2="Fim."\n' >"$tmp/livro/capa/volume-1/dados.env"
+roda_livro
+confere "$(do_livro text/contracapa.xhtml | grep -c 'alt="Contracapa: Fim. *" />')" 1 "contracapa: linha em branco no começo não deixa espaço"
+com_contracapa "capa/volume-1/contracapa.jpg"
+mv "$tmp/livro/capa/volume-1/contracapa.jpg" "$tmp/guardada.jpg"
+roda_livro # ajusta o começo da leitura, sem a contracapa
+mv "$tmp/guardada.jpg" "$tmp/livro/capa/volume-1/contracapa.jpg"
+printf 'não é json' >"$tmp/livro/inspect.json"
+roda_livro
+confere "$?:$(grep -c 'a saída do quarto inspect não é o JSON esperado' "$tmp/saida.txt")" "1:1" "contracapa: resposta que não é JSON não passa em silêncio"
+rm -f "$tmp/livro/inspect.json"
+com_contracapa "capa/volume-1/contracapa.jpg"
+mv "$tmp/livro/capa/volume-1/contracapa.jpg" "$tmp/guardada.jpg"
+roda_livro # ajusta o começo da leitura, sem a contracapa
+mv "$tmp/guardada.jpg" "$tmp/livro/capa/volume-1/contracapa.jpg"
+FALHAR_QUARTO=1; export FALHAR_QUARTO
+roda_livro
+confere "$?:$(grep -c 'o quarto inspect falhou' "$tmp/saida.txt")" "1:1" "contracapa: quarto inspect que falha não passa em silêncio"
+unset FALHAR_QUARTO
+com_contracapa "capa/volume-1/contracapa.gif"
+roda_livro
+confere "$?:$(grep -c 'a contracapa é .jpg ou .png' "$tmp/saida.txt")" "1:1" "contracapa em outro formato falha"
+com_contracapa "capa/volume-1/contracapa.jpg"
+rm "$tmp/livro/capa/volume-1/contracapa.jpg"
+roda_livro
+confere "$?:$(do_livro content.opf | grep -c contracapa):$(grep -c 'contracapa' "$tmp/saida.txt")" "0:0:0" "sem o arquivo da contracapa, o livro termina como antes"
+com_contracapa "capa/volume-1/contracapa.jpg"
+mv "$tmp/livro/_quarto.yml" "$tmp/livro/_quarto-kdp.yml"
+roda_livro
+confere "$?:$(do_livro content.opf | grep -c 'idref="contracapa_xhtml"')" "0:1" "contracapa declarada só no perfil também entra"
+com_contracapa "capa/volume-1/contracapa.jpg"
+sed '/<\/spine>/d' "$tmp/livro/pacote/EPUB/content.opf" >"$tmp/o" && cp "$tmp/o" "$tmp/livro/pacote/EPUB/content.opf"; refaz_livro
+roda_livro
+confere "$?:$(grep -c 'a contracapa não entrou no content.opf' "$tmp/saida.txt")" "1:1" "contracapa: estrutura que mudou falha, com o motivo"
+
 # Partes do livro no índice. monta_partes cria o EPUB (título, prefácio, três capítulos, um solto e um apêndice) e o
 # _quarto.yml do projeto; o primeiro argumento troca o endereço da subseção do capítulo 1.
 monta_partes() {

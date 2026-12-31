@@ -55,13 +55,16 @@ for ultimo in "$@"; do :; done
 saida=
 while [ $# -gt 0 ]; do case $1 in -o) saida=$2; shift ;; esac; shift; done
 [ "${SEM_IMAGEM:-0}" = 1 ] && exit 0
+[ -n "${SEM_IMAGEM_DEPOIS:-}" ] && [ -f "$FALSO_SVG.n" ] && exit 0
 cp "$ultimo" "$saida/$(basename "$ultimo").png"
 cp "$ultimo" "$FALSO_SVG"
+n=$(($(cat "$FALSO_SVG.n" 2>/dev/null || echo 0) + 1)); echo "$n" >"$FALSO_SVG.n"; cp "$ultimo" "$FALSO_SVG.$n"
 X
-# sips falso: grava o arquivo de --out e não faz mais nada.
+# sips falso: grava o arquivo de --out e anota os argumentos, sem a pasta temporária.
 cat >"$tmp/bin/sips" <<'X'
 #!/bin/sh
 [ "${FALHAR_SIPS:-0}" = 1 ] && exit 1
+for a in "$@"; do printf '%s ' "${a##*/}"; done >>"$FALSO_SVG.sips"; echo >>"$FALSO_SVG.sips"
 saida=
 while [ $# -gt 0 ]; do case $1 in --out) saida=$2; shift ;; esac; shift; done
 [ -n "$saida" ] && : >"$saida"
@@ -77,6 +80,7 @@ chmod +x "$tmp/bin/qlmanage" "$tmp/bin/sips" "$tmp/bin/base64"
 
 # roda [argumentos]: guarda a saída e o status; as variáveis FALHAR_*/SEM_IMAGEM passam por env
 roda() {
+  rm -f "$tmp"/quadrado.svg.*
   env FALSO_SVG="$tmp/quadrado.svg" PATH="$tmp/bin:$PATH" sh "$script" "$@" >"$tmp/saida.txt" 2>&1
   status=$?
 }
@@ -195,15 +199,18 @@ done
 confere "$(grep -c 'fill="#000000"/>' "$tmp/quadrado.svg")" 1 "a alternativa usa o fundo preto do quadrado"
 confere "$([ -f "$capa/alternativas/teste.jpg" ] && echo sim || echo nao)" sim "grava a prévia da alternativa"
 
-# O modelo da capa dos volumes novos: a arte é uma imagem, e só valem os dados, a arte e a fonte que ele usa
+# Os três modelos da capa dos volumes novos
+modelos="$raiz/codigos-fontes/testes-de-livro"
 novo="$tmp/novo"
 mkdir -p "$novo/volume-t" "$novo/fontes"
-cp "$raiz/codigos-fontes/testes-de-livro/modelo-da-capa.svg" "$novo/modelo.svg"
+cp "$modelos/modelo-da-capa.svg" "$novo/modelo.svg"
 cp "$capa/fontes/SourceSerif4.ttf" "$novo/fontes/"
 cat >"$novo/volume-t/dados.env" <<'X'
+COLECAO_NUMERO="1"
 LINHA_TOPO="A ORIGEM"
+SAGA_NUMERO="2"
 SAGA="HISTÓRIAS DA COMPUTAÇÃO"
-VOLUME=" "
+VOLUME="94"
 TITULO_1="Título um"
 TITULO_2="Título dois"
 TAMANHO_TITULO="211"
@@ -212,51 +219,106 @@ APOIO="Apoio um"
 APOIO_2="Apoio & dois"
 AUTOR="Autora"
 FUNDO="#17120b"
+CONTRA_TITULO_1="Chamada um"
+CONTRA_TITULO_2="Chamada & dois"
+CONTRA_TEXTO_1="Um parágrafo da contracapa que passa de quarenta letras e por isso quebra."
+CONTRA_TEXTO_2="Segundo & último."
+PAGINAS="200"
 X
-printf 'imagem jpg' >"$novo/volume-t/gravura.jpg"
-printf 'O pedido inteiro\n' >"$novo/volume-t/gravura.md"
+printf '<circle r="7"/>\n' >"$novo/volume-t/desenho.svg"
 cp "$novo/volume-t/dados.env" "$tmp/novo.env"
-roda "$novo" volume-t; confere "$status:$(grep -c '@@' "$tmp/quadrado.svg")" "0:0" "o modelo da capa gera sem codigo.svg, sem as outras fontes e sem marca sobrando"
-confere "$(grep -cF "href=\"data:image/jpeg;base64,$(printf 'imagem jpg' | base64)\"" "$tmp/quadrado.svg")" 1 "a gravura.jpg entra embutida"
-confere "$(grep -cxF '<rect width="1600" height="1210" fill="#17120b"/>' "$tmp/quadrado.svg")" 1 "o alto da capa usa a cor da coleção"
-for texto in "COLEÇÃO: A ORIGEM" "Apoio um" "Apoio &amp; dois" "SAGA: HISTÓRIAS DA COMPUTAÇÃO" Autora; do
-  confere "$(grep -c "^<text x=.*>$texto</text>$" "$tmp/quadrado.svg")" 1 "a capa traz o texto $texto"
-done
-for linha in "-.35em:um" ".7em:dois"; do
-  confere "$(grep -cF "<text x=\"800\" y=\"650\" dy=\"${linha%:*}\" class=\"topo\" style=\"font-size:211px;font-weight:800\">Título ${linha#*:}</text>" "$tmp/quadrado.svg")" 1 "a linha ${linha#*:} do título tem o tamanho do dados.env e posição própria"
-done
-confere "$(grep -c 'font-size:37px.*>SAGA: HISTÓRIAS DA COMPUTAÇÃO</text>$' "$tmp/quadrado.svg")" 1 "a saga usa o tamanho do dados.env"
-confere "$(grep -c '^<text x="1480" y="2500".*> </text>$' "$tmp/quadrado.svg")" 1 "sem a confirmação, o lugar do número fica vazio"
+peca() { cat "$tmp/quadrado.svg.$1"; } # o SVG da peça, pela ordem em que saiu
+arquivos() { (cd "$novo/volume-t" && for a in *.jpg *.pdf; do [ -f "$a" ] && printf '%s ' "$a"; done); rm -f "$novo"/volume-t/*.jpg "$novo"/volume-t/*.pdf; }
+com() { # com DADO=valor...: o dados.env certo com esses dados trocados
+  cp "$tmp/novo.env" "$novo/volume-t/dados.env"
+  for par in "$@"; do
+    grep -v "^${par%%=*}=" "$novo/volume-t/dados.env" >"$tmp/t"; printf '%s="%s"\n' "${par%%=*}" "${par#*=}" >>"$tmp/t"
+    cp "$tmp/t" "$novo/volume-t/dados.env"
+  done
+}
 
-printf 'imagem png' >"$novo/volume-t/gravura.png"
-roda "$novo" volume-t; confere "$status:$(mensagem 'deixe só a escolhida')" "1:1" "duas gravuras falham"
-rm -f "$novo/volume-t/gravura.jpg"
-roda "$novo" volume-t; confere "$status:$(grep -cF "href=\"data:image/png;base64,$(printf 'imagem png' | base64)\"" "$tmp/quadrado.svg")" "0:1" "a gravura.png entra embutida, com o tipo dela"
+# Só com o modelo.svg sai só a capa digital, e nenhum dado da contracapa nem do impresso é pedido
+sed '/^CONTRA_/d; /^PAGINAS=/d' "$tmp/novo.env" >"$novo/volume-t/dados.env"
+roda "$novo" volume-t; confere "$status:$(arquivos)" "0:capa.jpg " "só com o modelo da capa sai só a capa digital"
+confere "$(grep -c '@@' "$tmp/quadrado.svg")" 0 "a capa digital sai sem marca sobrando"
+confere "$(peca 1 | grep -c '^<rect width="1600" height="2560" fill="#17120b"/>$')" 1 "o fundo é a cor da coleção"
+confere "$(peca 1 | grep -A 1 'stroke-linecap="round"' | tail -n 1)" '<circle r="7"/>' "o desenho entra no lugar dele"
+for texto in "COLEÇÃO 1: A ORIGEM" "Apoio um" "Apoio &amp; dois" "SAGA 2: HISTÓRIAS DA COMPUTAÇÃO" Autora VOL. 94; do
+  confere "$(peca 1 | grep -c "^<text .*>$texto</text>$")" 1 "a capa traz o texto $texto"
+done
+confere "$(peca 1 | grep -c '^\.titulo{font-size:211px;')$(peca 1 | grep -c '^\.saga{font-size:37px;')" 11 "título e saga usam os tamanhos do dados.env"
+confere "$(peca 1 | grep -c ' display="inline">')" 1 "com o número, o selo aparece"
+com "VOLUME= "; roda "$novo" volume-t; confere "$status:$(peca 1 | grep -c ' display="none">')" "0:1" "sem a confirmação do número, o selo não aparece"
+com "VOLUME=VOLUME 94"; roda "$novo" volume-t; confere "$status:$(mensagem 'VOLUME é só o número')" "1:1" "VOLUME com palavra falha"
+com "LINHA_TOPO=ABCDEFGHIJKL ÇÃOÇÃOÇÃOÇÃO "; roda "$novo" volume-t; confere "$(peca 1 | grep -c '>COLEÇÃO 1: ABCDEFGHIJKL ÇÃOÇÃOÇÃOÇÃO </text>')" 1 "nome de coleção com 26 letras fica numa linha, contando letra e não byte"
+com "LINHA_TOPO=A INTELIGÊNCIA ARTIFICIAL E OS ROBÔS"; roda "$novo" volume-t
+confere "$(peca 1 | grep -c '<tspan x="800" dy="-32">COLEÇÃO 1: A INTELIGÊNCIA</tspan><tspan x="800" dy="62">ARTIFICIAL E OS ROBÔS</tspan>')" 1 "nome de coleção longo quebra no espaço mais perto do meio"
+com "LINHA_TOPO=PESQUISA & ENSINO"; roda "$novo" volume-t; confere "$(peca 1 | grep -c ">COLEÇÃO 1: PESQUISA &amp; ENSINO</text>")" 1 "nome de coleção com & numa linha só"
+for dado in COLECAO_NUMERO SAGA_NUMERO; do
+  for valor in "dois" " "; do com "$dado=$valor"; roda "$novo" volume-t; confere "$status:$(mensagem "$dado é um número inteiro")" "1:1" "$dado com \"$valor\" falha"; done
+done
+cp "$tmp/novo.env" "$novo/volume-t/dados.env"
+rm "$novo/volume-t/desenho.svg"; roda "$novo" volume-t; confere "$status:$(mensagem 'sem volume-t/desenho.svg')" "1:1" "sem o desenho falha"
+: >"$novo/volume-t/desenho.svg"; roda "$novo" volume-t; confere "$status:$(mensagem 'ou ele está vazio')" "1:1" "desenho vazio falha"
+printf '<svg><circle r="7"/></svg>\n' >"$novo/volume-t/desenho.svg"; roda "$novo" volume-t; confere "$status:$(mensagem 'sem a marca <svg>')" "1:1" "desenho com a marca svg falha"
+printf '<circle r="7"/>\n' >"$novo/volume-t/desenho.svg"
 roda_com FALHAR_BASE64=1 "$novo" volume-t; confere "$status" 1 "base64 que falha reprova também no modelo novo"
-mv "$novo/volume-t/gravura.png" "$tmp/gravura.png"
-roda "$novo" volume-t; confere "$status:$(mensagem 'sem volume-t/gravura.png nem volume-t/gravura.jpg')" "1:1" "sem a gravura falha"
-mv "$tmp/gravura.png" "$novo/volume-t/gravura.png"
-cp "$raiz/codigos-fontes/testes-de-livro/modelo-da-gravura.md" "$novo/volume-t/gravura.md"
-roda "$novo" volume-t; confere "$status:$(mensagem 'campo por preencher')" "1:1" "gravura.md copiado do modelo e não preenchido falha"
-printf '| Gerada em | (preencher a data) |\n' >"$novo/volume-t/gravura.md"
-roda "$novo" volume-t; confere "$status:$(mensagem 'campo por preencher')" "1:1" "um campo só por preencher já falha"
-rm -f "$novo/volume-t/gravura.md"
-roda "$novo" volume-t; confere "$status:$(mensagem 'sem volume-t/gravura.md')" "1:1" "sem o pedido da gravura falha"
-: >"$novo/volume-t/gravura.md"
-roda "$novo" volume-t; confere "$status:$(mensagem 'sem volume-t/gravura.md')" "1:1" "pedido da gravura vazio falha"
-printf 'O pedido inteiro\n' >"$novo/volume-t/gravura.md"
-while IFS= read -r linha; do
-  confere "$(grep -cxF -- "$linha" "$raiz/codigos-fontes/testes-de-livro/modelo-da-gravura.md")" 1 "o modelo-da-gravura.md traz: $linha"
-done <<'X'
-| Arquivo | (preencher: `gravura.png` ou `gravura.jpg`) |
-| Gerada em | (preencher a data) |
-| Ferramenta | (preencher: o notebook e o destino escolhido nele) |
-| Gerador de imagens | (preencher: o nome dele e a versão da biblioteca que o roda) |
-| Tamanho pedido | (preencher: largura x altura, em pixels) |
-| Semente | (preencher: a da imagem escolhida) |
-| Outros ajustes | (preencher: os que a ferramenta usa, como o número de passos, ou "nenhum") |
-(preencher: o texto inteiro, como foi colado na ferramenta)
-X
+
+# Com os três modelos saem as sete peças
+cp "$modelos/modelo-da-contracapa.svg" "$modelos/modelo-da-capa-aberta.svg" "$novo/"
+rm -f "$novo"/volume-t/*.jpg
+roda "$novo" volume-t
+confere "$status:$(arquivos)" "0:capa.jpg contracapa.jpg impressa-aberta-linhas.jpg impressa-contracapa.jpg impressa-frente.jpg impressa-lombada.jpg impressa-aberta.pdf " "com os três modelos saem as sete peças"
+confere "$(cat "$tmp"/quadrado.svg.[1-7] | grep -c '@@')" 0 "nenhuma peça sai com marca sobrando"
+confere "$(grep -c . "$tmp/quadrado.svg.n"):$(cat "$tmp/quadrado.svg.n")" "1:7" "cada peça é desenhada uma vez"
+confere "$(grep '^-c' "$tmp/quadrado.svg.sips" | cut -d ' ' -f 2,3 | tr '\n' ';')" "2560 1600;2560 1600;2556 3724;2556 3724;2482 1750;2482 150;2482 1750;" "os tamanhos das peças, em pixels, com 200 páginas"
+confere "$(grep -c '^-s dpiWidth 300 -s dpiHeight 300 -s format pdf .*impressa-aberta.pdf $' "$tmp/quadrado.svg.sips")" 1 "a capa aberta sai em PDF, a 300 pontos por polegada"
+confere "$(peca 2 | grep -c '<tspan x="800" dy="0">Um parágrafo da contracapa que passa</tspan><tspan x="800" dy="1.48em">de quarenta letras e por isso quebra.</tspan><tspan x="800" dy="2.4em">Segundo &amp; último.</tspan>')$(peca 2 | grep -c '>Chamada &amp; dois</text>')" 11 "a contracapa traz a chamada e os parágrafos quebrados e equilibrados"
+confere "$(peca 2 | grep -c 'desenho\|<circle r="7"/>')" 0 "a contracapa não repete o desenho"
+confere "$(peca 3 | grep -c '^<g display="none" fill="none"')$(peca 4 | grep -c '^<g display="inline" fill="none"')$(peca 5 | grep -c '^<g display="none" fill="none"')$(peca 6 | grep -c '^<g display="none" fill="none"')$(peca 7 | grep -c '^<g display="none" fill="none"')" 11111 "as linhas de dobra e de corte só aparecem na peça de conferir"
+confere "$(peca 3 | grep -c 'viewBox="-34.31 -34.31 3405.83 2338.25"')$(peca 5 | grep -c 'viewBox="1737.22 0 1600 2269.64"')$(peca 6 | grep -c 'viewBox="1600 0 137.22 2269.64"')$(peca 7 | grep -c 'viewBox="0 0 1600 2269.64"')" 1111 "cada peça impressa é a parte certa da capa aberta, com a sangria só na aberta"
+lombada() { # título, selo, tamanho do título, do autor e do selo na lombada, com PAGINAS=$1 e os dados seguintes trocados
+  com "PAGINAS=$1"; [ -z "${2:-}" ] || com "PAGINAS=$1" "$2"
+  roda "$novo" volume-t; [ "$status" = 0 ] || { echo "erro $status"; return; }
+  peca 3 | awk '/rotate\(90\)/ { t = /inline/ ? "titulo" : "vazia" } /translate\(0 150\)/ { s = /inline/ ? "selo" : "sem-selo" }
+    /text-anchor:start/ { a = $0; sub(/.*font-size:/, "", a) } /text-anchor:end/ { b = $0; sub(/.*font-size:/, "", b) } /translate\(0 150\)/ { e = $0; sub(/.*scale\(/, "", e); sub(/\).*/, "", e) } END { print t, s, a + 0, b + 0, e }'
+}
+confere "$(lombada 93)" "vazia sem-selo 26 26 0.350" "com 93 páginas a lombada fica vazia"
+confere "$(lombada 94)" "titulo sem-selo 27 27 0.350" "com 94 páginas entram o título e o autor, na letra mínima da KDP"
+confere "$(lombada 189)" "titulo sem-selo 56 36 0.350" "com 189 páginas ainda não cabe o selo"
+confere "$(lombada 190)" "titulo selo 56 36 0.350" "com 190 páginas entra o selo"
+confere "$(lombada 776)" "titulo selo 110 71 0.700" "a letra da lombada cresce com ela, até um limite"
+confere "$(lombada 300 'VOLUME= ')" "titulo sem-selo 93 60 0.558" "sem o número confirmado a lombada não tem selo"
+confere "$(lombada 300 'TITULO_2=da Computação Confiável e dos Sistemas de Tempo Real')" "titulo selo 43 34 0.558" "título longo diminui para caber na lombada, e o autor o acompanha"
+for paginas in 23 777; do com "PAGINAS=$paginas"; roda "$novo" volume-t; confere "$status:$(mensagem 'PAGINAS vai de 24 a 776')" "1:1" "$paginas páginas falha"; done
+for paginas in 24 776; do com "PAGINAS=$paginas"; roda "$novo" volume-t; confere "$status" 0 "$paginas páginas passa"; done
+com "TITULO_1= " "TITULO_2=da Computação Confiável e dos Sistemas de Tempo Real"; roda "$novo" volume-t; curto=$(peca 3 | grep -c "font-size:55px"); confere "$curto" 1 "título de uma linha só não perde tamanho pelo espaço da outra"
+com "TITULO_1=da Computação Confiável e dos Sistemas de Tempo Real" "TITULO_2= "; roda "$novo" volume-t; curto=$(peca 3 | grep -c "font-size:55px"); confere "$curto" 1 "nem com a segunda linha em branco"
+cp "$tmp/novo.env" "$novo/volume-t/dados.env"; rm -f "$tmp"/quadrado.svg.*; roda_com SEM_IMAGEM_DEPOIS=1 "$novo" volume-t; confere "$status:$(mensagem "o Quick Look não gerou a imagem")" "1:1" "Quick Look que falha na segunda peça não repete a imagem da primeira"
+com "PAGINAS=muitas"; roda "$novo" volume-t; confere "$status:$(mensagem 'PAGINAS é um número inteiro')" "1:1" "PAGINAS com palavra falha"
+arquivos >/dev/null
+com "PAGINAS= "; roda "$novo" volume-t; confere "$status:$(mensagem 'sem PAGINAS: as peças do livro impresso ficam'):$(arquivos)" "0:1:capa.jpg contracapa.jpg " "sem o número de páginas saem só as duas peças digitais, com aviso"
+grep -v '^PAGINAS=' "$tmp/novo.env" >"$novo/volume-t/dados.env"; roda "$novo" volume-t; confere "$status:$(mensagem 'não define PAGINAS')" "1:1" "com a capa aberta, PAGINAS é obrigatório"
+com "CONTRA_TEXTO_1= "; roda "$novo" volume-t; confere "$status:$(mensagem 'o texto da contracapa (CONTRA_TEXTO_1) está em branco')" "1:1" "contracapa sem texto falha"
+com "CONTRA_TEXTO_2= "; roda "$novo" volume-t; confere "$status:$(peca 2 | grep -c '2.4em')" "0:0" "contracapa de um parágrafo só passa"
+for dado in CONTRA_TEXTO_1 CONTRA_TEXTO_2; do
+  grep -v "^$dado=" "$tmp/novo.env" >"$novo/volume-t/dados.env"; roda "$novo" volume-t; confere "$status:$(mensagem "não define $dado")" "1:1" "com a contracapa, $dado é obrigatório"
+done
+com "CONTRA_TEXTO_1=ççççççççççççççççççç aaaaaaaaaaaaaaaaaaaa"; roda "$novo" volume-t; confere "$(peca 2 | grep -c 'dy="0">ççççççççççççççççççç aaaaaaaaaaaaaaaaaaaa</tspan>')" 1 "linha da contracapa com 40 letras não quebra"
+com "CONTRA_TEXTO_1=ççççççççççççççççççç aaaaaaaaaaaaaaaaaaaaa"; roda "$novo" volume-t; confere "$(peca 2 | grep -c 'dy="0">ççççççççççççççççççç</tspan>')" 1 "com 41 letras quebra"
+linha40="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+cinco="$linha40 $linha40 $linha40 $linha40 $linha40"
+com "CONTRA_TEXTO_1=$cinco" "CONTRA_TEXTO_2=$cinco"; roda "$novo" volume-t; confere "$status" 0 "contracapa com 10 linhas passa"
+com "CONTRA_TEXTO_1=$cinco a" "CONTRA_TEXTO_2=$cinco"; roda "$novo" volume-t; confere "$status:$(mensagem 'dá 11 linhas')" "1:1" "contracapa com 11 linhas falha"
+cp "$tmp/novo.env" "$novo/volume-t/dados.env"
+for modelo in modelo-da-contracapa modelo-da-capa-aberta; do
+  sed '1s/width="[0-9]*"/width="9"/' "$modelos/$modelo.svg" >"$novo/$modelo.svg"
+  roda "$novo" volume-t; confere "$status:$(mensagem "primeira linha de $modelo.svg")" "1:1" "primeira linha do $modelo alterada falha"
+  sed 's/@@CONTRA_TEXTO@@/@@OUTRA@@/' "$modelos/$modelo.svg" >"$novo/$modelo.svg"
+  roda "$novo" volume-t; confere "$status:$(mensagem "$modelo.svg tem a marca @@OUTRA@@")" "1:1" "marca desconhecida no $modelo falha"
+  cp "$modelos/$modelo.svg" "$novo/"
+done
+rm "$novo/modelo-da-contracapa.svg" "$novo/modelo-da-capa-aberta.svg"
 
 for tamanho in 21.5 grande; do
   for dado in TAMANHO_TITULO TAMANHO_SAGA; do

@@ -4,6 +4,8 @@
 # Cada coleção é uma pasta, colecoes/NN-nome/, com um README.md e um arquivo por saga: todo .md dela, menos o
 # README.md, é um arquivo de saga. O README geral e o da coleção repetem o nome e a contagem de cada saga, e os
 # dois precisam bater com os arquivos.
+# No README geral, a coluna "Na capa" é a posição da saga na coleção, contada a partir do 1.
+# A linha "Ao todo" do README geral traz quantas coleções, sagas e volumes há nos arquivos.
 # O nome da pasta só é conferido pelo número, e a numeração das sagas pode ter falhas: os dois passam sem aviso.
 # Todo volume diz o marco: com a fonte, "a conferir" ou "sem fonte". Coleção com ano a conferir não pode ter
 # volume aberto.
@@ -56,6 +58,10 @@ defeitos=$(awk -F' *[|] *' '
     if (nome[alvo] != rotulo) print caminho ": a saga " saga " se chama \"" nome[alvo] "\", e não \"" rotulo "\""
     if (total[saga] != volumes) print caminho ": a saga " saga " diz " volumes " volumes, e a lista tem " total[saga]
   }
+  function contado(n, um, varios,   texto) {
+    texto = n; if (n > 999) texto = int(n / 1000) "." sprintf("%03d", n % 1000)
+    return texto " " (n == 1 ? um : varios)
+  }
   FNR == 1 {
     caminho = FILENAME; partes = split(caminho, parte, "/"); geral = partes == 1
     indice = !geral && parte[partes] == "README.md"; saga = ""; ultimo = 0; secao = ""
@@ -96,6 +102,7 @@ defeitos=$(awk -F' *[|] *' '
 
   !geral { next }
   /^- \*\*Volumes abertos ao mesmo tempo:\*\* no máximo [0-9]+/ { limite = $0; sub(/.*no máximo /, "", limite); limite += 0 }
+  /^\*\*Ao todo:\*\*/ { ao_todo = ao_todo $0 }
   /^<details>$/ { blocos++ }
   /^<\/details>$/ { fechados++; dona = "" }
   secao == "## Coleções" && /^<summary>/ {
@@ -113,6 +120,7 @@ defeitos=$(awk -F' *[|] *' '
     if (dona == "") print "README: a saga " $2 " está fora do bloco de uma coleção"
     else if (($2 in pasta_da) && pasta_da[$2] != dona) print "README: a saga " $2 " está na coleção " dona ", e o arquivo, na pasta da coleção " pasta_da[$2]
     listada("", $2, $3, $4)
+    if ($5 != ++na_capa[dona]) print "README: a saga " $2 " diz " ($5 == "" ? "nada" : $5) " na coluna \"Na capa\", e é a " na_capa[dona] "ª da coleção"
   }
   secao == "## Fronteiras" && /^\|/ && $2 != "Assunto" && $2 !~ /^-+$/ { fronteira($3, "fronteira"); fronteira($4, "fronteira") }
   $0 == "## Assuntos sem volume próprio" { assuntos = 1 }
@@ -139,6 +147,9 @@ defeitos=$(awk -F' *[|] *' '
       else if (na_pagina[dona] != sagas_da[dona]) print "o README da coleção " dona " lista " na_pagina[dona] + 0 " sagas, e a pasta tem " sagas_da[dona]
       if (a_conferir[dona] && abertos_da[dona]) print "a coleção " dona " tem volume aberto e " a_conferir[dona] " com o ano a conferir"
     }
+    for (dona in sagas_da) { pastas++; volumes += volumes_da[dona] }
+    certo = "**Ao todo:** " contado(pastas, "coleção", "coleções") ", " contado(arquivos, "saga", "sagas") " e " contado(volumes, "volume", "volumes") "."
+    if (ao_todo != certo) print "README: a linha \"Ao todo\" devia ser \"" certo "\", e é \"" ao_todo "\""
     if (!assuntos) print "README sem a seção \"Assuntos sem volume próprio\""
     if (!limite) print "README sem o limite de volumes abertos"
     else if (abertos > limite) print abertos " volumes abertos, acima do limite de " limite

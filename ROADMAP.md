@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.45.1 · Provas da revisão e da regra visual faz o revisor testar só numa cópia e a regra visual ser provada nos extremos.
+- Nenhuma versão em andamento: a v2.46.0 · Capa com selo e desenho traz a capa nova das sagas, com o desenho de cada livro e as peças do livro impresso, e a contracapa no fim do EPUB e do PDF.
 
 ## Próximo
 
