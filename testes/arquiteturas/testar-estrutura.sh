@@ -9,6 +9,12 @@ cd "$raiz"
 falhas=0
 falha() { printf 'FALHA %s\n' "$1"; falhas=$((falhas + 1)); }
 ok() { printf 'ok    %s\n' "$1"; }
+# Recortes para limitar a busca de uma frase ao lugar dela (PADROES.md, "Testes")
+frente() { awk '/^---$/ { n++; next } n == 1' "$1"; } # cabeçalho entre os dois ---
+corpo_de() { # arquivo e título de uma seção "## "; sem título, a abertura (o que vem antes da primeira, e nada se o arquivo não tem seção); o "## " dentro de um bloco de código não conta
+  awk -v titulo="## $2" '/^```/ { bloco = !bloco } /^## / && !bloco { if (titulo == "## ") { printf "%s", abertura; exit } d = $0 == titulo; next } d { print } { abertura = abertura $0 "\n" }' "$1"
+}
+glossario() { sed -n '/^| Termo | O que é | Evitar |$/,/^$/p' documentacoes/glossario.md; }
 
 # 1. Na raiz só ficam codigos-fontes/, documentacoes/, testes/, os .md, a licença e dotfiles
 restantes=$(git ls-files | cut -d/ -f1 | sort -u | grep -Ev '^(\.[^.].*|[A-Z_]+\.md|LICENSE|codigos-fontes|documentacoes|testes)$' || true)
@@ -31,7 +37,7 @@ for pasta in codigos-fontes/plugins/*/skills/*/; do
   arquivo="$pasta/SKILL.md"
   if [ ! -f "$arquivo" ]; then falha "skill $nome sem SKILL.md"; continue; fi
   [ "$(sed -n 's/^name: //p' "$arquivo" | head -1)" = "$nome" ] || falha "skill $nome: name diferente da pasta"
-  grep -q '^description: .' "$arquivo" || falha "skill $nome: sem description"
+  frente "$arquivo" | grep -q '^description: .' || falha "skill $nome: sem description"
 done
 ok "skills com SKILL.md"
 
@@ -40,7 +46,7 @@ for arquivo in codigos-fontes/plugins/*/agents/*.md; do
   [ -f "$arquivo" ] || continue
   nome=$(basename "$arquivo" .md)
   [ "$(sed -n "s/^name: //p" "$arquivo" | head -1)" = "$nome" ] || falha "agente $nome: name diferente do arquivo"
-  grep -q "^description: ." "$arquivo" || falha "agente $nome: sem description"
+  frente "$arquivo" | grep -q "^description: ." || falha "agente $nome: sem description"
 done
 ok "agentes com name e description"
 
@@ -114,12 +120,14 @@ if grep -q 'epubcheck.jar' "$modelo"; then ok "modelo-livro-quarto: roda o EPUBC
 # 11. A skill github-mesclar-pr acha o último PR da milestone contando só issues, pela REST (a lista da API traz PRs também e o GraphQL tem limite)
 skill=codigos-fontes/plugins/base/skills/github-mesclar-pr/SKILL.md
 if grep -q 'open_issues' "$skill"; then falha "github-mesclar-pr usa open_issues, que conta PRs"; else ok "github-mesclar-pr não usa open_issues"; fi
-if grep -q 'issues?milestone=' "$skill" && grep -q 'has("pull_request") | not' "$skill"; then ok "github-mesclar-pr conta só issues da milestone, pela REST"; else falha "github-mesclar-pr não conta só issues da milestone pela REST"; fi
+antes=$(corpo_de "$skill" 'Antes de mesclar')
+if printf '%s\n' "$antes" | grep -q 'issues?milestone=' && printf '%s\n' "$antes" | grep -q 'has("pull_request") | not'; then ok "github-mesclar-pr conta só issues da milestone, pela REST"; else falha "github-mesclar-pr não conta só issues da milestone pela REST"; fi
 if grep -q 'gh issue list' "$skill"; then falha "github-mesclar-pr usa gh issue list, que usa o GraphQL"; else ok "github-mesclar-pr não usa gh issue list"; fi
 
 # 12. Tarefa e PR sempre têm milestone: as skills github-criar-pr e github-criar-tarefa dizem isso
-for nome in github-criar-pr github-criar-tarefa; do
-  if grep -qi 'sem milestone' "codigos-fontes/plugins/base/skills/$nome/SKILL.md"; then ok "$nome não deixa tarefa ou PR sem milestone"; else falha "$nome não diz que tarefa e PR sempre têm milestone"; fi
+for par in 'github-criar-pr|Antes de criar' 'github-criar-tarefa|Regras'; do
+  nome=${par%%|*}
+  if corpo_de "codigos-fontes/plugins/base/skills/$nome/SKILL.md" "${par#*|}" | grep -qi 'sem milestone'; then ok "$nome não deixa tarefa ou PR sem milestone"; else falha "$nome não diz que tarefa e PR sempre têm milestone"; fi
 done
 
 # 12b. A skill github-criar-pr manda rodar as três pastas de teste antes do PR, na seção "Antes de criar"
@@ -163,22 +171,27 @@ if grep -q "^  cancel-in-progress: \${{ github.event_name == 'pull_request' }}$"
 if grep -q 'cancel-in-progress: false' .github/workflows/publicar.yml && ! grep -q 'cancel-in-progress' .github/workflows/modelo-publicar.yml; then ok "o publicar não cancela execução"; else falha "o publicar deve manter cancel-in-progress: false e o modelo-publicar não cancela"; fi
 
 # 15. A URL do PR vem do gh pr view, nunca da saída do gh pr create (o aviso "hint" do gh entra na captura)
-for arq in codigos-fontes/plugins/base/skills/github-criar-pr/SKILL.md codigos-fontes/plugins/base/bin/tarefas-executar; do
+pr=codigos-fontes/plugins/base/skills/github-criar-pr/SKILL.md
+if corpo_de "$pr" 'Criar' | grep -q 'gh pr view .*--json url'; then ok "github-criar-pr pega a URL com gh pr view"; else falha "github-criar-pr não pega a URL do PR com gh pr view"; fi
+loop=codigos-fontes/plugins/base/bin/tarefas-executar
+if grep -q 'gh pr view .*--json url' "$loop"; then ok "tarefas-executar pega a URL com gh pr view"; else falha "tarefas-executar não pega a URL do PR com gh pr view"; fi
+for arq in "$pr" "$loop"; do
   if grep -qF "\$(gh pr create" "$arq"; then falha "$(basename "$arq") captura a saída do gh pr create"; else ok "$(basename "$arq") não captura a saída do gh pr create"; fi
-  if grep -q 'gh pr view .*--json url' "$arq"; then ok "$(basename "$arq") pega a URL com gh pr view"; else falha "$(basename "$arq") não pega a URL do PR com gh pr view"; fi
 done
 
 # 16. A branch ligada à tarefa fecha a tarefa no merge mesmo com Refs no corpo do PR: as skills mandam conferir closingIssuesReferences e a git-criar-branch diz como desligar a branch
-for nome in git-criar-branch github-criar-pr github-mesclar-pr; do
-  if grep -q 'closingIssuesReferences' "codigos-fontes/plugins/base/skills/$nome/SKILL.md"; then ok "$nome manda conferir closingIssuesReferences"; else falha "$nome não manda conferir closingIssuesReferences"; fi
+for par in 'git-criar-branch|PR que só faz parte da tarefa' 'github-criar-pr|Criar' 'github-mesclar-pr|Antes de mesclar'; do
+  nome=${par%%|*}
+  if corpo_de "codigos-fontes/plugins/base/skills/$nome/SKILL.md" "${par#*|}" | grep -q 'closingIssuesReferences'; then ok "$nome manda conferir closingIssuesReferences"; else falha "$nome não manda conferir closingIssuesReferences"; fi
 done
-if grep -q 'deleteLinkedBranch' codigos-fontes/plugins/base/skills/git-criar-branch/SKILL.md; then ok "git-criar-branch diz como desligar a branch da tarefa"; else falha "git-criar-branch não diz como desligar a branch da tarefa (deleteLinkedBranch)"; fi
+if corpo_de codigos-fontes/plugins/base/skills/git-criar-branch/SKILL.md 'PR que só faz parte da tarefa' | grep -q 'deleteLinkedBranch'; then ok "git-criar-branch diz como desligar a branch da tarefa"; else falha "git-criar-branch não diz como desligar a branch da tarefa (deleteLinkedBranch)"; fi
 
 # 17. A retrospectiva confirma a causa nos dados antes de propor tarefa; causa sem confirmação vira hipótese
 skill=codigos-fontes/plugins/base/skills/github-fazer-retrospectiva/SKILL.md
-if grep -qi 'confirmar a causa' "$skill"; then ok "github-fazer-retrospectiva manda confirmar a causa nos dados"; else falha "github-fazer-retrospectiva não manda confirmar a causa nos dados"; fi
-if grep -qi 'hipótese' "$skill"; then ok "github-fazer-retrospectiva trata causa não confirmada como hipótese"; else falha "github-fazer-retrospectiva não trata causa não confirmada como hipótese"; fi
-if grep -q 'closingIssuesReferences' "$skill"; then ok "github-fazer-retrospectiva traz o exemplo da branch ligada"; else falha "github-fazer-retrospectiva sem o exemplo da branch ligada (closingIssuesReferences)"; fi
+causa=$(sed -n '/^### Confirmar a causa nos dados$/,/^## /p' "$skill")
+if printf '%s\n' "$causa" | grep -q 'Uma causa só vai para a lista depois de \*\*confirmar a causa\*\* nos dados'; then ok "github-fazer-retrospectiva manda confirmar a causa nos dados"; else falha "github-fazer-retrospectiva não manda confirmar a causa nos dados"; fi
+if printf '%s\n' "$causa" | grep -qi 'hipótese'; then ok "github-fazer-retrospectiva trata causa não confirmada como hipótese"; else falha "github-fazer-retrospectiva não trata causa não confirmada como hipótese"; fi
+if printf '%s\n' "$causa" | grep -q 'closingIssuesReferences'; then ok "github-fazer-retrospectiva traz o exemplo da branch ligada"; else falha "github-fazer-retrospectiva sem o exemplo da branch ligada (closingIssuesReferences)"; fi
 if sed -n '/^## [0-9]*\. Contar os usos$/,/^## [0-9]*\. Achar a causa/p' "$skill" | grep -qx 'git fetch --tags --force'; then ok "github-fazer-retrospectiva busca as tags mesmo com a principal movida"; else falha "github-fazer-retrospectiva busca as tags sem --force"; fi
 
 # 18. O EPUB com capa não muda quem não o usa: capa-do-epub tem padrão vazio, o EPUBCheck valida todos os EPUBs e a release sobe todos
@@ -193,7 +206,8 @@ if grep -q 'livro/\*.epub$' "$modelo"; then ok "modelo-livro-quarto: a release s
 if grep -q 'gerar-epub-com-capa.sh' "$modelo" && [ -f codigos-fontes/testes-de-livro/gerar-epub-com-capa.sh ]; then ok "modelo-livro-quarto: usa o gerar-epub-com-capa.sh"; else falha "modelo-livro-quarto: não usa o gerar-epub-com-capa.sh"; fi
 
 # 19. Lógica de passo de workflow tem teste de comportamento: o PADROES.md traz a regra e o passo com mais de uma condição que nenhum teste de modelo exercita reprova (conferir-passos-de-workflow.sh, com teste próprio)
-if grep -qi 'passo de workflow' PADROES.md && grep -q 'testar-conferencia-formatos-modelo.sh' PADROES.md; then
+testes=$(corpo_de PADROES.md Testes)
+if printf '%s\n' "$testes" | grep -qi 'passo de workflow' && printf '%s\n' "$testes" | grep -q 'testar-conferencia-formatos-modelo.sh'; then
   ok "PADROES.md manda testar a lógica de passo de workflow, com o exemplo"
 else
   falha "PADROES.md não traz a regra do passo de workflow (com o exemplo testar-conferencia-formatos-modelo.sh)"
@@ -205,7 +219,7 @@ else
 fi
 
 # 20. Teste de script roda também com o dash e grava a entrada simulada com printf: o PADROES.md traz a regra e nenhum teste grava argumento com echo (conferir-echo-de-argumentos.sh, com teste próprio)
-if grep -q 'dash testes/unitarios' PADROES.md && grep -q 'conferir-echo-de-argumentos.sh' PADROES.md && [ -f testes/unitarios/testar-conferir-echo-de-argumentos.sh ]; then
+if printf '%s\n' "$testes" | grep -q 'dash testes/unitarios' && printf '%s\n' "$testes" | grep -q 'conferir-echo-de-argumentos.sh' && [ -f testes/unitarios/testar-conferir-echo-de-argumentos.sh ]; then
   ok "PADROES.md manda rodar o teste de script com o dash e gravar a entrada simulada com printf, e o conferidor tem teste"
 else
   falha "PADROES.md não traz a regra do dash e do printf (com o conferir-echo-de-argumentos.sh), ou o conferidor está sem teste"
@@ -225,9 +239,9 @@ esac
 
 # 21. O modelo comum nasce com a pasta de diagramas e a regra: README com o índice, seção "Diagramas" no PADROES.md, a pasta no README e o item no modelo de PR; o modelo do livro não repete a seção
 modelo=codigos-fontes/plugins/base/modelos
-if [ -f "$modelo/comum/documentacoes/diagramas/README.md" ] && grep -q '^## Diagramas$' "$modelo/comum/PADROES.md" &&
-  grep -q '^| \[documentacoes/diagramas\](documentacoes/diagramas/README.md) |' "$modelo/comum/README.md" && grep -q '^| Assunto | Tipo | Diagrama | Pergunta que responde | Última conferência |$' "$modelo/comum/documentacoes/diagramas/README.md" &&
-  grep -q '^- \[ \] Diagramas conferidos' "$modelo/comum/.github/pull_request_template.md"; then
+if [ -f "$modelo/comum/documentacoes/diagramas/README.md" ] && [ -n "$(corpo_de "$modelo/comum/PADROES.md" Diagramas)" ] &&
+  corpo_de "$modelo/comum/README.md" 'Documentação do projeto' | grep -q '^| \[documentacoes/diagramas\](documentacoes/diagramas/README.md) |' && sed '/^| --- /q' "$modelo/comum/documentacoes/diagramas/README.md" | grep -q '^| Assunto | Tipo | Diagrama | Pergunta que responde | Última conferência |$' &&
+  corpo_de "$modelo/comum/.github/pull_request_template.md" Checklist | grep -q '^- \[ \] Diagramas conferidos'; then
   ok "modelo comum traz a pasta de diagramas, a regra no PADROES.md, a linha no README e o item no PR"
 else
   falha "modelo comum sem a pasta de diagramas, a seção \"Diagramas\" no PADROES.md, a linha no README ou o item \"Diagramas conferidos\" no PR"
@@ -242,16 +256,16 @@ fi
 padroes="$modelo/comum/PADROES.md"
 faltou=""
 for secao in Testes Scripts Trabalho; do
-  grep -q "^## ${secao}[[:space:]]*$" "$padroes" || faltou="$faltou $secao"
+  [ -n "$(corpo_de "$padroes" "$secao")" ] || faltou="$faltou $secao"
 done
 # a condição fica logo abaixo do cabeçalho da sua seção (a linha em branco e a frase)
 # As duas linhas da régua, buscadas só na seção "Régua de qualidade" (o ponto no lugar das crases do `main` evita o SC2016 do ShellCheck; não trocar por crases)
 regua=$(sed -n '/^## Régua de qualidade/,/^## Regras/p' "$padroes")
 printf '%s\n' "$regua" | grep -q '^| Código ou conteúdo que vai para a .main., com testes automatizados | .\{10,\} |$' || faltou="$faltou (linha da régua com testes automatizados)"
 printf '%s\n' "$regua" | grep -q '^| Código ou conteúdo que vai para a .main., sem testes automatizados | .\{10,\} |$' || faltou="$faltou (linha da régua sem testes automatizados)"
-grep -A2 '^## Testes[[:space:]]*$' "$padroes" | grep -q '^Estas regras valem onde o repositório tem testes automatizados\.' || faltou="$faltou (condição dos testes)"
-grep -A2 '^## Testes[[:space:]]*$' "$padroes" | grep -q 'a régua de qualidade diz como o conteúdo é conferido' || faltou="$faltou (Testes apontando para a régua)"
-grep -A2 '^## Scripts[[:space:]]*$' "$padroes" | grep -q '^Estas regras valem onde o repositório tem scripts de shell\.' || faltou="$faltou (condição dos scripts)"
+corpo_de "$padroes" Testes | head -n 2 | grep -q '^Estas regras valem onde o repositório tem testes automatizados\.' || faltou="$faltou (condição dos testes)"
+corpo_de "$padroes" Testes | head -n 2 | grep -q 'a régua de qualidade diz como o conteúdo é conferido' || faltou="$faltou (Testes apontando para a régua)"
+corpo_de "$padroes" Scripts | head -n 2 | grep -q '^Estas regras valem onde o repositório tem scripts de shell\.' || faltou="$faltou (condição dos scripts)"
 if [ -z "$faltou" ]; then
   ok "PADROES.md do modelo comum traz Testes, Scripts e Trabalho, cada um com a sua condição"
 else
@@ -306,8 +320,9 @@ citacoes=$(find codigos-fontes/plugins/base/skills "$modelo" documentacoes teste
 # o teste do conferidor fica de fora: os casos de defeito dele são citações por número de mentira
 # o status do find não vale (o do -exec ... + não repete o do script): a saída vazia é que diz que não há citação nem erro
 if [ -z "$citacoes" ]; then ok "nenhum documento cita passo de skill ou de comando pelo número"; else falha "citação de passo pelo número (cite pelo nome do passo): $citacoes"; fi
-for padroes in PADROES.md "$modelo/comum/PADROES.md"; do
-  if grep -q 'pelo nome.*nunca pelo número' "$padroes"; then ok "$padroes traz a regra de citar o passo pelo nome"; else falha "$padroes sem a regra de citar o passo pelo nome"; fi
+for par in 'PADROES.md|Nomes e textos' "$modelo/comum/PADROES.md|Trabalho"; do
+  padroes=${par%%|*}
+  if corpo_de "$padroes" "${par#*|}" | grep -q 'pelo nome.*nunca pelo número'; then ok "$padroes traz a regra de citar o passo pelo nome"; else falha "$padroes sem a regra de citar o passo pelo nome"; fi
 done
 
 # 25. O CLAUDE.md do modelo livro/quarto é curto: o cabeçalho do modelo comum, a seção Comandos e uma linha por comando ou workflow (nenhuma linha passa de 400 bytes, que seria um parágrafo), e cada arquivo .yml ou .sh que ele cita entre crases existe no modelo ou no repositório central
@@ -317,10 +332,10 @@ if [ -f "$claude" ]; then
   # LC_ALL=C: o awk conta bytes em qualquer sistema (com acento, 400 bytes são uns 360 caracteres)
   longas=$(LC_ALL=C awk 'length($0) > 400 { printf " %d", NR }' "$claude")
   faltou=""
-  grep -q '^# {{NOME}}$' "$claude" || faltou="$faltou (título {{NOME}})"
-  grep -q '^GitHub Project: {{PROJETO}}' "$claude" || faltou="$faltou (linha do Project)"
-  grep -q '^## Comandos' "$claude" || faltou="$faltou (seção Comandos)"
-  grep -q '^## Onde cada coisa roda' "$claude" || faltou="$faltou (seção Onde cada coisa roda)"
+  corpo_de "$claude" '' | grep -q '^# {{NOME}}$' || faltou="$faltou (título {{NOME}})"
+  corpo_de "$claude" '' | grep -q '^GitHub Project: {{PROJETO}}' || faltou="$faltou (linha do Project)"
+  [ -n "$(corpo_de "$claude" Comandos)" ] || faltou="$faltou (seção Comandos)"
+  [ -n "$(corpo_de "$claude" 'Onde cada coisa roda')" ] || faltou="$faltou (seção Onde cada coisa roda)"
   # cada .yml ou .sh citado entre crases existe (pelo nome do arquivo) no modelo do livro, nos workflows ou nos testes de livro do central
   # shellcheck disable=SC2016 # a crase do padrão é literal
   for citado in $(grep -o '`[^`]*\.\(yml\|sh\)`' "$claude" | tr -d '`' | sort -u); do
@@ -377,7 +392,7 @@ for fluxo in livro publicar; do
   grep -q '^      capa-do-epub:' "$livro/.github/workflows/$fluxo.yml" && faltou="$faltou $fluxo.yml(capa-do-epub ligada sem capa)"
 done
 kdp=$livro/documentacoes/publicacao-kdp.md
-{ [ -f "$kdp" ] && grep -q '^## O que não escrever aqui$' "$kdp" && grep -q 'ASIN' "$kdp" && grep -q '^## Metadados$' "$kdp" && grep -q '^## Decisões$' "$kdp"; } || faltou="$faltou documentacoes/publicacao-kdp.md(regra, Metadados e Decisões)"
+{ [ -f "$kdp" ] && corpo_de "$kdp" 'O que não escrever aqui' | grep -q 'ASIN' && [ -n "$(corpo_de "$kdp" Metadados)" ] && [ -n "$(corpo_de "$kdp" Decisões)" ]; } || faltou="$faltou documentacoes/publicacao-kdp.md(regra, Metadados e Decisões)"
 if [ -z "$faltou" ]; then ok "o modelo livro/quarto traz o ajustar-epub igual ao do central, a capa comentada nos workflows e o publicacao-kdp.md"; else falha "modelo livro/quarto sem:$faltou"; fi
 
 # 29. O modelo livro/quarto traz os quatro diagramas (da-fonte-ao-livro, da-tarefa-ao-release, publicar-depois-do-merge e do-epub-ao-painel-da-kdp), cada um no índice com a data, com bloco mermaid, legenda e a linha Última conferência, e sem citar ASIN nem valor de royalties
@@ -386,10 +401,11 @@ faltou=""
 for par in conteineres/da-fonte-ao-livro processos/da-tarefa-ao-release sequencias/publicar-depois-do-merge processos/do-epub-ao-painel-da-kdp; do
   arq=$dia/$par.md
   if [ ! -f "$arq" ]; then faltou="$faltou $par(ausente)"; continue; fi
-  grep -q '^```mermaid$' "$arq" || faltou="$faltou $par(sem bloco mermaid)"
-  grep -q '^\*\*Legenda:\*\*' "$arq" || faltou="$faltou $par(sem legenda)"
-  grep -qE '^- \*\*Última conferência:\*\* [0-9]{4}-[0-9]{2}-[0-9]{2}$' "$arq" || faltou="$faltou $par(sem data)"
-  grep -qF "]($par.md) |" "$dia/README.md" || faltou="$faltou $par(fora do índice)"
+  # shellcheck disable=SC2016 # crases do Markdown
+  sed -n '/^```mermaid$/,/^```$/p' "$arq" | grep -q '^```$' || faltou="$faltou $par(sem bloco mermaid)"
+  sed -n '/^```$/,$p' "$arq" | grep -q '^\*\*Legenda:\*\*' || faltou="$faltou $par(sem legenda)"
+  sed '/^```mermaid$/q' "$arq" | grep -qE '^- \*\*Última conferência:\*\* [0-9]{4}-[0-9]{2}-[0-9]{2}$' || faltou="$faltou $par(sem data)"
+  sed -n '/^| Assunto | Tipo |/,/^$/p' "$dia/README.md" | grep -qF "]($par.md) |" || faltou="$faltou $par(fora do índice)"
 done
 grep -qE '\bB0[A-Z0-9]{8}\b|(R|US)\$ *[0-9]|USD' "$dia"/*/*.md && faltou="$faltou (diagrama com ASIN ou valor)"
 if [ -z "$faltou" ]; then ok "o modelo livro/quarto traz os quatro diagramas, no índice, com data, legenda e sem dados do painel"; else falha "modelo livro/quarto, diagramas:$faltou"; fi
@@ -429,12 +445,12 @@ if [ -z "$faltou" ]; then ok "o modelo comum chama o modelo-estrutura.yml@v2, qu
 # 32. As regras da retrospectiva da v2.22.0: a lista da skill github-criar-repositorio cita todo workflow do modelo comum, a github-criar-pr manda conferi-la e o PADROES.md proíbe promessa de tarefa futura (a seção Não lançado do CHANGELOG não traz "tarefa seguinte")
 criar=codigos-fontes/plugins/base/skills/github-criar-repositorio/SKILL.md
 faltou=""
-lista=$(grep -F 'arquivos de comunidade, em português' "$criar" || true)
+lista=$(corpo_de "$criar" Passos | grep -F 'arquivos de comunidade, em português' || true)
 for arq in "$modelo"/comum/.github/workflows/*.yml; do
   nome=$(basename "$arq" .yml)
   # shellcheck disable=SC2016 # o texto procurado traz crases da skill, que não são expansão
   printf '%s\n' "$lista" | grep -qF "workflow \`$nome\`" || faltou="$faltou (workflow $nome fora da lista da skill github-criar-repositorio)"
-  grep -qF "| \`.github/workflows/$nome.yml\` |" README.md || faltou="$faltou (workflow $nome fora da tabela do README)"
+  corpo_de README.md "Plugin \`base\`" | grep -qF "| \`.github/workflows/$nome.yml\` |" || faltou="$faltou (workflow $nome fora da tabela do README)"
 done
 docs=$(sed -n '/^[0-9]*\. \*\*Documentação em dia\*\*/,/^[0-9]*\. /p' "$pr")
 # shellcheck disable=SC2016 # o texto procurado traz crases da skill, que não são expansão
@@ -453,7 +469,7 @@ grep -q 'pasta-da-capa' "$capa" 2>/dev/null || faltou="$faltou (gerar-capa.sh se
 regra9=codigos-fontes/testes-de-livro/regra-09-capa.sh
 { [ -f "$regra9" ] && grep -q 'REGRA_CAPA' "$regra9" && grep -q 'cmp -s' "$regra9"; } || faltou="$faltou (regra-09-capa.sh ausente, sem o gatilho REGRA_CAPA ou sem cmp)"
 # shellcheck disable=SC2016 # o texto procurado traz crases do README, que não são expansão
-grep -qF '`gerar-capa.sh`' README.md || faltou="$faltou (README sem o gerar-capa.sh)"
+corpo_de README.md Desenvolver | grep -qF '`gerar-capa.sh`' || faltou="$faltou (README sem o gerar-capa.sh)"
 # o modelo livro/quarto traz tudo o que a capa pede: as cópias iguais às daqui, a fonte com a licença e a pasta do volume
 capa_do_livro="$modelo/livro/quarto/codigos-fontes/capa"
 for copia in gerar-capa.sh:gerar-capa.sh modelo-da-capa.svg:modelo.svg modelo-da-contracapa.svg:modelo-da-contracapa.svg modelo-da-capa-aberta.svg:modelo-da-capa-aberta.svg; do
@@ -501,7 +517,7 @@ passo=$(sed -n '/^[0-9]*\. \*\*Testes em dia\*\*/,/^[0-9]*\. /p' "$pr")
 printf '%s\n' "$passo" | grep -qF 'se prova contra o código antigo: falha antes da correção e passa depois' || faltou="$faltou (prova contra o código antigo na github-criar-pr)"
 tarefa=codigos-fontes/plugins/base/skills/github-criar-tarefa/SKILL.md
 # shellcheck disable=SC2016 # o texto procurado traz crases da skill, que não são expansão
-grep -qF 'parte da última tag (`git tag --sort=-v:refname' "$tarefa" || faltou="$faltou (última tag na github-criar-tarefa)"
+corpo_de "$tarefa" 'O que montar' | grep -qF 'parte da última tag (`git tag --sort=-v:refname' || faltou="$faltou (última tag na github-criar-tarefa)"
 if [ -z "$faltou" ]; then ok "PADROES, github-criar-pr e github-criar-tarefa trazem as regras da retrospectiva da v2.26.0"; else falha "regra da retrospectiva da v2.26.0 ausente:$faltou"; fi
 
 # 37. O CI do repositório central renderiza os diagramas com o mmdc: script executável, teste próprio e passo do ci.yml que chama o script com --exigir e a versão do mermaid-cli fixada
@@ -566,11 +582,14 @@ passo=$(sed -n '/^[0-9]*\. \*\*Documentação em dia\*\*/,/^[0-9]*\. /p' $base/s
 printf '%s\n' "$passo" | grep -qF 'documentacoes/especificacoes/' || faltou="$faltou (Documentação em dia na github-criar-pr)"
 passo=$(sed -n '/^[0-9]*\. \*\*Documentação em dia\*\*/,/^[0-9]*\. /p' $base/skills/github-mesclar-pr/SKILL.md)
 printf '%s\n' "$passo" | grep -qF 'documentacoes/especificacoes/' || faltou="$faltou (Documentação em dia na github-mesclar-pr)"
-for arquivo in $base/agents/implementador.md $base/agents/revisor-de-codigo.md $base/loop/instrucoes.md PADROES.md $base/modelos/comum/PADROES.md; do
-  grep -qF 'documentacoes/especificacoes/' "$arquivo" || faltou="$faltou ($arquivo)"
+for par in "$base/agents/implementador.md|Antes de mudar qualquer arquivo" 'PADROES.md|GitHub' "$base/modelos/comum/PADROES.md|Trabalho"; do
+  arquivo=${par%%|*}
+  corpo_de "$arquivo" "${par#*|}" | grep -qF 'documentacoes/especificacoes/' || faltou="$faltou ($arquivo)"
 done
+sed -n '/^Antes do diff, leia:$/,/^Procure, nesta ordem:$/p' $base/agents/revisor-de-codigo.md | grep -qF 'documentacoes/especificacoes/' || faltou="$faltou (leitura da spec no revisor-de-codigo)"
+sed -n '/^Faça, nesta ordem:$/,/^[0-9]*\. Se faltar uma decisão/p' $base/loop/instrucoes.md | grep -qF 'documentacoes/especificacoes/' || faltou="$faltou (leitura da spec no loop)"
 for arquivo in $base/skills/github-criar-pr/SKILL.md .github/pull_request_template.md $base/modelos/comum/.github/pull_request_template.md; do
-  grep -qF -- '- [ ] Specs conferidas' "$arquivo" || faltou="$faltou (item do PR em $arquivo)"
+  sed -n '/^## Documentação$/,/^## Observações$/p; /^## Checklist$/,/^## Observações$/p' "$arquivo" | grep -qF -- '- [ ] Specs conferidas' || faltou="$faltou (item do PR em $arquivo)"
 done
 if [ -z "$faltou" ]; then ok "a spec é um arquivo versionado, lido e conferido pelas skills, agentes e modelos"; else falha "specs versionadas (ADR015):$faltou"; fi
 
@@ -613,25 +632,26 @@ passo=$(sed -n '/^## Revisão de código$/,/^## Antes de mesclar$/p' "$mesclar")
 for frase in 'git range-diff "origin/$base" "${revisado:?falta o commit revisado}" "pr/$pr"' 'Sem revisão só passam a correção de um achado e o fechamento da versão' 'quando a seção faltar, estiver com o texto do modelo ou disser "ainda não feita"' 'quando a dispensa não couber ou quando houver commit sem revisão' 'sem correção nem o sim do usuário, impede o merge' 'gh pr ready "$pr"' 'volta para esta seção e depois para o CI'; do
   printf '%s\n' "$passo" | grep -qF -- "$frase" || faltou="$faltou (github-mesclar-pr: $frase)"
 done
-grep -q '^| Mudança mínima | ' documentacoes/glossario.md || faltou="$faltou (Mudança mínima no glossário)"
-grep -qF 'git rev-parse --short HEAD' $base/agents/revisor-de-codigo.md || faltou="$faltou (commit revisado no agente)"
-grep -qF -- '--merges --remerge-diff <commit>..HEAD' $base/agents/revisor-de-codigo.md || faltou="$faltou (conflito resolvido à mão no agente)"
+glossario | grep -q '^| Mudança mínima | ' || faltou="$faltou (Mudança mínima no glossário)"
+sed -n '/^Comece pelo commit revisado/,/^$/p' $base/agents/revisor-de-codigo.md | grep -qF 'git rev-parse --short HEAD' || faltou="$faltou (commit revisado no agente)"
+sed -n '/^Você revisa as mudanças/,/^Antes do diff, leia:$/p' $base/agents/revisor-de-codigo.md | grep -qF -- '--merges --remerge-diff <commit>..HEAD' || faltou="$faltou (conflito resolvido à mão no agente)"
 for arquivo in CONTRIBUTING.md $base/modelos/comum/CONTRIBUTING.md; do
-  grep -q 'Todo PR passa por uma revisão de código' "$arquivo" || faltou="$faltou ($arquivo)"
+  corpo_de "$arquivo" 'Fluxo de trabalho' | grep -q 'Todo PR passa por uma revisão de código' || faltou="$faltou ($arquivo)"
 done
 sed -n '/^## Regras/,$p' "$mesclar" | grep -qF 'sem a revisão de código ou a dispensa escrita no PR' || faltou="$faltou (Regras da github-mesclar-pr)"
 for arquivo in "$criar" .github/pull_request_template.md $base/modelos/comum/.github/pull_request_template.md; do
   sed -n '/^## Revisão$/,/^## Porta sem volta/p' "$arquivo" | grep -q '^- .*revisão de código até o commit' || faltou="$faltou (seção Revisão em $arquivo)"
 done
-for arquivo in PADROES.md $base/modelos/comum/PADROES.md; do
+for par in 'PADROES.md|GitHub' "$base/modelos/comum/PADROES.md|Trabalho"; do
+  arquivo=${par%%|*}
   # shellcheck disable=SC2016 # crases do Markdown
-  grep -q '^- Todo PR passa pelo .*`revisor-de-codigo` antes de abrir (.*antes do merge), salvo mudança mínima' "$arquivo" || faltou="$faltou ($arquivo)"
+  corpo_de "$arquivo" "${par#*|}" | grep -q '^- Todo PR passa pelo .*`revisor-de-codigo` antes de abrir (.*antes do merge), salvo mudança mínima' || faltou="$faltou ($arquivo)"
 done
 modificador=$(git grep -nE '\$[A-Za-z_][A-Za-z0-9_]*:[a-z&]' -- '*.md' ':!PADROES.md' || true)
 [ -z "$modificador" ] || faltou="$faltou (\$var:letra é modificador no zsh: $modificador)"
 # shellcheck disable=SC2016 # variável do comando documentado
-grep -qF 'pulls/$pr/merge" -f merge_method=merge -f sha="${conferido:?falta o commit conferido}" &&' "$mesclar" || faltou="$faltou (o merge não exige o commit conferido)"
-grep -qF 'em todo PR de quem não é o usuário' "$mesclar" || faltou="$faltou (PR de fora aceito com a seção do autor)"
+corpo_de "$mesclar" 'Mesclar e limpar' | grep -qF 'pulls/$pr/merge" -f merge_method=merge -f sha="${conferido:?falta o commit conferido}" &&' || faltou="$faltou (o merge não exige o commit conferido)"
+corpo_de "$mesclar" 'Revisão de código' | grep -qF 'em todo PR de quem não é o usuário' || faltou="$faltou (PR de fora aceito com a seção do autor)"
 antigas=$(git grep -lE 'Revisão opcional|obrigatóri[oa] previst[oa], #248' -- "$base" documentacoes README.md PADROES.md || true)
 [ -z "$antigas" ] || faltou="$faltou (texto antigo em $antigas)"
 if [ -z "$faltou" ]; then ok "a revisão de código é obrigatória antes do PR e conferida no merge"; else falha "revisão de código obrigatória:$faltou"; fi
@@ -645,7 +665,6 @@ secao=$(sed -n '/^## Usar o modelo sugerido/,/^## Com o limite/p' "$branch")
 for frase in 'tarefa-ler-sugestao --issue "$issue"' '`set_session_model` e `set_session_effort` em `self`' 'O pedido de troca não prova que ela valeu' 'echo "$CLAUDE_EFFORT"' 'Iguais: seguir' 'parar antes da primeira edição, dizer ao usuário o que escolher em `/model` e `/effort`' 'avisar o que falta e não inventar o resto' 'Se o usuário escolheu outro modelo' 'Agente `implementador`: passar na chamada o modelo e o esforço sugeridos'; do
   printf '%s\n' "$secao" | grep -qF -- "$frase" || faltou="$faltou (git-criar-branch: $frase)"
 done
-frente() { awk '/^---$/ { n++; next } n == 1' "$1"; }
 frente $base/agents/implementador.md | grep -qE '^(model|effort):' && faltou="$faltou (implementador com modelo fixo)"
 [ "$(frente $base/agents/revisor-de-codigo.md | grep -cE '^(model: opus|effort: high)$')" -eq 2 ] || faltou="$faltou (modelo e esforço do revisor-de-codigo)"
 if [ -z "$faltou" ]; then ok "a sugestão de modelo da tarefa é aplicada ao começar"; else falha "aplicação do modelo sugerido:$faltou"; fi
@@ -703,7 +722,7 @@ faltou=""
   exige sessao-criar-passagem '^- Falhou' '^- Fora' 'não renomear nada'
   exige sessao-criar-passagem '^- Fora do aplicativo' '^## Regras' 'devolver a frase de continuação'
   exige sessao-criar-passagem '^## Regras' '^não há$' 'Nunca abrir sessão sem o sim do usuário. Oferta recusada não se repete na mesma tarefa.'
-  regra=$(grep -F 'oferecer a skill `sessao-criar-passagem`' codigos-fontes/claude-md/CLAUDE.md || true)
+  regra=$(corpo_de codigos-fontes/claude-md/CLAUDE.md 'Fluxo de trabalho no GitHub' | grep -F 'oferecer a skill `sessao-criar-passagem`' || true)
 }
 case "$regra" in *'já foi resumida automaticamente'*'só com o sim do Daniel'*'não oferecer de novo na mesma tarefa'*) ;; *) faltou="$faltou (CLAUDE.md global: quando oferecer)" ;; esac
 if [ -z "$faltou" ]; then ok "a passagem abre a sessão seguinte só com o sim do usuário"; else falha "passagem de contexto:$faltou"; fi
@@ -793,7 +812,7 @@ exige_em() { # arquivo, começo e fim do trecho e a frase que ele precisa ter
 }
 for arquivo in documentacoes/livros/colecoes/*/historias-*.md; do
   for frase in 'A ordem segue a primeira versão ou publicação documentada do assunto, com o mês como desempate.' 'A coluna "Marco" diz o que o ano representa e onde ele foi conferido; com "a conferir", o ano e a posição são provisórios.'; do
-    grep -qF -- "$frase" "$arquivo" || faltou="$faltou ($arquivo: $frase)"
+    sed '/^| Volume/q' "$arquivo" | grep -qF -- "$frase" || faltou="$faltou ($arquivo: $frase)"
   done
 done
 if [ -z "$faltou" ]; then ok "a lista das sagas é coerente e a sessao-organizar-saga diz como usá-la"; else falha "sagas:$faltou"; fi
@@ -907,8 +926,10 @@ done
 for item in '- Endereço:' '- Situação: lida | lida em parte' '- Sustenta:' '- Consultada em:' '"Existência confirmada em"' '**O que ficou sem fonte:**' '**O que as fontes contradizem:**' '**Fontes que discordam entre si:**' '**O que fica com o autor:**' 'releia cada item de "Sustenta" contra o trecho dele'; do
   printf '%s\n' "$relatorio" | grep -qF -- "$item" || faltou="$faltou (relatório sem $item)"
 done
-for frase in 'Você não altera nenhum arquivo do repositório' 'devolva a pergunta e pare' 'servem para achar a fonte, e não como fonte' 'O resumo que a busca mostra também não' 'nunca entra no relatório como fato' 'pede duas fontes que não copiem uma da outra'; do
-  grep -qF "$frase" "$pesquisador" || faltou="$faltou ($frase)"
+corpo_de "$pesquisador" '' | grep -qF 'Você não altera nenhum arquivo do repositório' || faltou="$faltou (não altera arquivos)"
+corpo_de "$pesquisador" 'Antes de procurar' | grep -qF 'devolva a pergunta e pare' || faltou="$faltou (devolva a pergunta e pare)"
+for frase in 'servem para achar a fonte, e não como fonte' 'O resumo que a busca mostra também não' 'nunca entra no relatório como fato' 'pede duas fontes que não copiem uma da outra'; do
+  corpo_de "$pesquisador" 'Que fonte procurar' | grep -qF "$frase" || faltou="$faltou ($frase)"
 done
 antigas=$(git grep -nE 'previst.*#241|#241.*previst|previstos: pesquisador' -- "$base" documentacoes README.md || true)
 [ -z "$antigas" ] || faltou="$faltou (ainda previsto em $antigas)"
@@ -937,17 +958,19 @@ done
 for frase in 'A soma das marcas é igual ao total' '**Não conferido:**' 'A lista fica inteira' '**O que não foi olhado:**' 'Nunca apresente uma conferência parcial como completa' 'releia cada "confere" como se fosse de outra pessoa'; do
   printf '%s\n' "$relatorio" | grep -qF -- "$frase" || faltou="$faltou (relatório: $frase)"
 done
+corpo_de "$verificador" '' | grep -qF 'Você não altera nenhum arquivo do repositório' || faltou="$faltou (não altera arquivos)"
 # shellcheck disable=SC2016 # crases do Markdown
-for frase in 'Você não altera nenhum arquivo do repositório' 'leia o arquivo com `git show HEAD:caminho`' "-- '*.qmd' '*.bib' '*.svg'" '**O capítulo inteiro,** e não só as linhas do diff' 'devolva a pergunta e pare' 'não são prova' 'abra a fonte do mesmo jeito'; do
-  grep -qF -- "$frase" "$verificador" || faltou="$faltou ($frase)"
+for frase in 'leia o arquivo com `git show HEAD:caminho`' "-- '*.qmd' '*.bib' '*.svg'" '**O capítulo inteiro,** e não só as linhas do diff' 'devolva a pergunta e pare' 'não são prova' 'abra a fonte do mesmo jeito'; do
+  corpo_de "$verificador" 'O que conferir' | grep -qF -- "$frase" || faltou="$faltou ($frase)"
 done
 comando_de() { awk '/^   `+sh$/ { dentro = 1 } dentro { print } /^   `+$/ { dentro = 0 }' "$1"; }
 comando=$(comando_de "$verificador")
 [ -n "$comando" ] && [ "$comando" = "$(comando_de "$pesquisador")" ] || faltou="$faltou (comando de conferência diferente do pesquisador-de-fontes)"
 # shellcheck disable=SC2016 # crases do Markdown
 for frase in 'renomeie para `pagina.pdf`, porque a `Read` decide pela extensão' 'Página gratuita que saiu do ar ou que recusa o acesso automático pode ter cópia no Internet Archive' 'Sem resultado no `grep`, tente um pedaço mais curto'; do
-  for arquivo in "$pesquisador" "$verificador"; do
-    grep -qF -- "$frase" "$arquivo" || faltou="$faltou ($(basename "$arquivo" .md) sem: $frase)"
+  for par in "$pesquisador|Abrir e registrar" "$verificador|Conferir cada uma"; do
+    arquivo=${par%%|*}
+    corpo_de "$arquivo" "${par#*|}" | grep -qF -- "$frase" || faltou="$faltou ($(basename "$arquivo" .md) sem: $frase)"
   done
 done
 antigas=$(git grep -nE 'previst.*#242|#242.*previst|previstos: verificador-de-fatos' -- "$base" documentacoes README.md || true)
@@ -981,9 +1004,10 @@ for frase in 'A soma das marcas é igual ao total' '**Não conferido:**' '**Não
 done
 ordem=$(printf '%s\n' "$relatorio" | grep -oE '\*\*(Não confere|Não conferido|Confere):\*\*' | tr -d '*\n')
 [ "$ordem" = "Não confere:Não conferido:Confere:" ] || faltou="$faltou (ordem do relatório: $ordem)"
+corpo_de "$matematico" '' | grep -qF 'Você não altera nenhum arquivo do repositório' || faltou="$faltou (não altera arquivos)"
 # shellcheck disable=SC2016 # crases do Markdown
-for frase in 'Você não altera nenhum arquivo do repositório' 'git diff --name-only' 'leia o arquivo com `git show HEAD:caminho`' 'modelos/livro/quarto/padroes.extra' "-- '*.qmd' '*.svg' '*.png'" '**O capítulo inteiro,** e não só as linhas do diff' 'devolva a pergunta e pare' 'não são prova: refaça'; do
-  grep -qF -- "$frase" "$matematico" || faltou="$faltou ($frase)"
+for frase in 'git diff --name-only' 'leia o arquivo com `git show HEAD:caminho`' 'modelos/livro/quarto/padroes.extra' "-- '*.qmd' '*.svg' '*.png'" '**O capítulo inteiro,** e não só as linhas do diff' 'devolva a pergunta e pare' 'não são prova: refaça'; do
+  corpo_de "$matematico" 'O que conferir' | grep -qF -- "$frase" || faltou="$faltou ($frase)"
 done
 antigas=$(git grep -nE 'previst.*#252|#252.*previst|previstos: verificador-de-matematica' -- "$base" documentacoes README.md || true)
 [ -z "$antigas" ] || faltou="$faltou (ainda previsto em $antigas)"
@@ -1011,7 +1035,7 @@ revisao=$(sed -n '/^## Revisão de código$/,/^## Antes de mesclar$/p' $base/ski
 for frase in '**Em livro,** PR que muda `.qmd`, `referencias.bib` ou figura' '(`verificador-de-fatos`, `verificador-de-matematica`, `revisor-de-texto`)' '("Verificação do texto do livro") antes do `revisor-de-codigo`' 'não vale nem como verificação nem como dispensa' 'passando a cada agente o commit que ele leu'; do
   printf '%s\n' "$revisao" | grep -qF -- "$frase" || faltou="$faltou (github-mesclar-pr: $frase)"
 done
-grep -qF 'Termine dizendo até que commit você leu' $base/agents/revisor-de-texto.md || faltou="$faltou (commit lido no revisor-de-texto)"
+sed -n '/^Responda em português/,/^$/p' $base/agents/revisor-de-texto.md | grep -qF 'Termine dizendo até que commit você leu' || faltou="$faltou (commit lido no revisor-de-texto)"
 # as tarefas do volume, na ordem, e o que cada uma traz
 ordem=$(printf '%s\n' "$livro" | sed -n 's/^\([1-9]\)\. \*\*\([^*]*\),\*\*.*/\1 \2/p' | tr '\n' ';')
 [ "$ordem" = "1 Issue-mãe e PR com o arquivo;2 A tarefa das páginas iniciais;3 A tarefa da capa;4 Uma tarefa por capítulo;5 A tarefa dos apêndices e do prefácio final;6 A tarefa de leitura final;" ] || faltou="$faltou (ordem das tarefas do volume: $ordem)"
@@ -1101,11 +1125,14 @@ perguntas=$(trecho livro-planejar-volume '^## Entrevistar' '^## Levantar' | sed 
 }
 # os campos que a skill manda gravar existem no modelo de especificação
 especificacao=$base/modelos/livro/quarto/documentacoes/especificacoes/especificacao-do-livro.md
-for campo in '## Público' '## O que o leitor aprende' '## Fora do escopo' '## Nível de matemática' '## Partes e capítulos' '## Decisões' '## Perguntas abertas' '- **Título e subtítulo:** (preencher' '- **Recorte:** (preencher' '- **Termos:** (preencher' '- **O que o livro mostra:** (preencher' '- **Issue-mãe:** (preencher' '- **Aprovada pelo autor em:** (preencher'; do
-  grep -qF -- "$campo" "$especificacao" || faltou="$faltou (o modelo de especificação não tem: $campo)"
+for titulo in 'Público' 'O que o leitor aprende' 'Fora do escopo' 'Nível de matemática' 'Partes e capítulos' 'Decisões' 'Perguntas abertas'; do
+  [ -n "$(corpo_de "$especificacao" "$titulo")" ] || faltou="$faltou (o modelo de especificação não tem a seção: $titulo)"
+done
+for par in '|- **Issue-mãe:** (preencher' '|- **Aprovada pelo autor em:** (preencher' 'Nível de matemática|- **O que o livro mostra:** (preencher' 'Decisões|- **Título e subtítulo:** (preencher' 'Decisões|- **Recorte:** (preencher' 'Decisões|- **Termos:** (preencher'; do
+  corpo_de "$especificacao" "${par%%|*}" | grep -qF -- "${par#*|}" || faltou="$faltou (o modelo de especificação não tem: ${par#*|})"
 done
 while IFS= read -r linha; do
-  grep -qxF -- "$linha" "$especificacao" || faltou="$faltou (o modelo de especificação não tem a linha: $linha)"
+  corpo_de "$especificacao" 'Coleção, saga e volume' | grep -qxF -- "$linha" || faltou="$faltou (o modelo de especificação não tem a linha: $linha)"
 done <<'X'
 Os nomes são os da lista das sagas do repositório central. Livro fora das sagas: deixar aqui só "Livro fora das sagas, porque" com o motivo, e apagar o `codigos-fontes/colecao.qmd`, a linha dele no `codigos-fontes/_quarto.yml` e as outras menções a ele: em "Descreve" acima, no `CLAUDE.md`, na linha "Coleção" do `documentacoes/publicacao-kdp.md` e no diagrama `documentacoes/diagramas/conteineres/da-fonte-ao-livro.md`. Apagar também, em `codigos-fontes/sobre-o-autor.qmd`, a frase que começa com "Este livro faz parte da saga".
 - **Número confirmado pelo autor em:** ainda não (sem a data, o número não aparece na capa, na página da coleção nem na KDP)
@@ -1121,7 +1148,7 @@ X
 sed -n '/^## Milestones$/,$p' "$base/modelos/livro/quarto/documentacoes/sumario.md" | grep -qxF 'A tabela nasce com a divisão padrão: a capa e as páginas iniciais, uma milestone por parte, os apêndices e a leitura final. No livro com mais ou menos partes, acrescentar ou tirar linhas e renumerar as seguintes. No livro curto, sem partes, uma linha só, `v0.2.0 · Capítulos`, com a descrição "Todos os capítulos", fica no lugar das partes, e as seguintes são renumeradas. No livro fora das sagas, a coleção sai da primeira linha. Com a tabela preenchida, apagar este parágrafo.' || faltou="$faltou (o sumário do livro não diz como ajustar a divisão padrão)"
 # shellcheck disable=SC2016 # crases do Markdown
 grep -qxF 'Confirmar a divisão das entregas em `documentacoes/sumario.md`, com as partes do livro e as datas, e preencher, antes de desenhar, o `documentacoes/plano-das-figuras.md`' "$base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt" || faltou="$faltou (a lista do que mudar não pede para confirmar a divisão das entregas)"
-grep -qxF '| [documentacoes/sumario.md](documentacoes/sumario.md) | As milestones, já com a divisão padrão das entregas por confirmar, o que cada uma entrega e até quando; os capítulos ficam na especificação, quando há |' "$base/modelos/livro/quarto/CLAUDE.md" || faltou="$faltou (o CLAUDE.md do livro não diz que a divisão das entregas já vem pronta)"
+corpo_de "$base/modelos/livro/quarto/CLAUDE.md" Planejamento | grep -qxF '| [documentacoes/sumario.md](documentacoes/sumario.md) | As milestones, já com a divisão padrão das entregas por confirmar, o que cada uma entrega e até quando; os capítulos ficam na especificação, quando há |' || faltou="$faltou (o CLAUDE.md do livro não diz que a divisão das entregas já vem pronta)"
 # shellcheck disable=SC2016 # crases do Markdown
 grep -qxF 'Preencher a página da coleção em `codigos-fontes/colecao.qmd` ou, em livro fora das sagas, apagá-la como manda a seção "Coleção, saga e volume" da especificação' "$base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt" || faltou="$faltou (a lista do que mudar não pede a página da coleção)"
 # shellcheck disable=SC2016 # crases do Markdown
@@ -1174,12 +1201,12 @@ continuar=$(sed -n '/^## Continuar uma leitura/,/^## Relatório$/p' "$inteiro")
 for frase in 'confira se o commit é o mesmo do ' 'siga do primeiro arquivo sem ficha' 'com o conjunto inteiro'; do
   printf '%s\n' "$continuar" | grep -qF -- "$frase" || faltou="$faltou (continuação: $frase)"
 done
-grep -q 'Antes da primeira ficha, grave nela o arquivo .commit\.txt.' "$inteiro" || faltou="$faltou (não grava o commit na pasta das fichas)"
-grep -qF 'Você não altera nenhum arquivo do repositório' "$inteiro" || faltou="$faltou (não altera arquivos)"
+corpo_de "$inteiro" '' | grep -q 'Antes da primeira ficha, grave nela o arquivo .commit\.txt.' || faltou="$faltou (não grava o commit na pasta das fichas)"
+corpo_de "$inteiro" '' | grep -qF 'Você não altera nenhum arquivo do repositório' || faltou="$faltou (não altera arquivos)"
 final=$(sed -n '/^[0-9]*\. \*\*A tarefa de leitura final,\*\*/,/^A lista das tarefas/p' $base/skills/github-criar-spec/SKILL.md)
 # shellcheck disable=SC2016 # crases do Markdown
 [ "$(printf '%s\n' "$final" | grep '^   - ' | head -n 1 | grep -c '^   - rodar o agente `revisor-do-livro-inteiro`')" -eq 1 ] || faltou="$faltou (a leitura final não começa pelo agente)"
-grep -q 'com .execução: com humano., como sub-issues' codigos-fontes/plugins/base/skills/github-criar-spec/SKILL.md || faltou="$faltou (rótulo das tarefas de correção)"
+corpo_de codigos-fontes/plugins/base/skills/github-criar-spec/SKILL.md 'Num livro' | grep -q 'com .execução: com humano., como sub-issues' || faltou="$faltou (rótulo das tarefas de correção)"
 for frase in 'criar tarefa e PR próprios' 'como sub-issues que bloqueiam esta e entram' 'entram no "O que fazer" da issue-mãe' 'a pasta das fichas, a lista dos achados' 'isso ainda é a primeira leitura' 'o que o autor decidiu não corrigir' 'rodar o agente de novo, com o commit que ele leu' 'não rodar uma terceira vez' 'a leitura do autor, do livro completo'; do
   printf '%s\n' "$final" | grep -qF -- "$frase" || faltou="$faltou (github-criar-spec: $frase)"
 done
@@ -1194,8 +1221,9 @@ figura=codigos-fontes/testes-de-livro/gerar-figura.sh
 grep -q 'pasta-das-figuras' "$figura" 2>/dev/null || faltou="$faltou (sem a pasta das figuras como argumento)"
 [ -f testes/unitarios/testar-gerar-figura.sh ] || faltou="$faltou (testar-gerar-figura.sh ausente)"
 grep -q '^      conferencias: .*referencias' "$modelo/livro/quarto/.github/workflows/livro.yml" || faltou="$faltou (referencias desligada no modelo)"
-for regras in padroes.extra CLAUDE.md; do
-  grep -q 'testes-de-livro/gerar-figura\.sh' "$modelo/livro/quarto/$regras" || faltou="$faltou ($regras sem o gerar-figura.sh)"
+for par in 'padroes.extra|Figuras' 'CLAUDE.md|Onde cada coisa roda'; do
+  regras=${par%%|*}
+  corpo_de "$modelo/livro/quarto/$regras" "${par#*|}" | grep -q 'testes-de-livro/gerar-figura\.sh' || faltou="$faltou ($regras sem o gerar-figura.sh)"
 done
 # shellcheck disable=SC2016 # crases do Markdown
 grep -qF '| `conferir-referencias.sh` acusa o número digitado' "$modelo/livro/quarto/padroes.extra" || faltou="$faltou (regra da referência cruzada sem a conferência)"
@@ -1271,12 +1299,18 @@ faltou=""
 for agente in "$base"/agents/*.md; do
   nome=$(basename "$agente" .md)
   case "$nome" in
+    diagnosticador-de-repositorio) lugar=$(corpo_de "$agente" 'Rede de segurança') ;;
+    revisor-de-codigo) lugar=$(sed -n '/^Comece pelo commit revisado/,$p' "$agente") ;;
+    revisor-de-texto) lugar=$(sed -n '/^Responda em português/,$p' "$agente") ;;
+    *) lugar=$(corpo_de "$agente" '') ;;
+  esac
+  case "$nome" in
     implementador) set -- 'Não baixe nem instale ferramenta ou programa que falte, nem numa pasta temporária: diga no relato o que faltou e o que ficou sem conferir.' 'A dependência que o próprio projeto declara nos arquivos dele pode ser restaurada.' ;;
     diagnosticador-de-repositorio) set -- 'Não baixe nem instale ferramenta, programa ou pacote: se o comando precisar de um que falta, use `--no-restore` ou o equivalente e diga no relatório o que faltou e o que ficou sem conferir.' ;;
     *) set -- 'Não baixe nem instale ferramenta, programa ou pacote: faltando um, diga no relatório o que faltou e o que ficou sem conferir.' ;;
   esac
   for frase in "$@"; do
-    grep -qF -- "$frase" "$agente" || faltou="$faltou ($nome: $frase)"
+    printf '%s\n' "$lugar" | grep -qF -- "$frase" || faltou="$faltou ($nome: $frase)"
   done
 done
 if [ -z "$faltou" ]; then ok "todo agente traz a regra da ferramenta que falta"; else falha "agente sem a regra da ferramenta que falta:$faltou"; fi
@@ -1314,7 +1348,7 @@ for frase in \
 done
 printf '%s\n' "$corrigir" | grep -qF -- 'conferir o texto novo contra o caso reproduzido em cada arquivo mudado, ensaiando de novo' || faltou="$faltou (Corrigir: cada arquivo mudado)"
 sed -n '/^## 2\. Transformar em teste/,/^## /p' "$diag" | grep -qF -- 'o teste confere a frase, e não o comportamento' || faltou="$faltou (Transformar em teste: o que o teste confere)"
-grep -qF -- 'Sem como ensaiar uma instrução, dizer que ficou sem conferir' "$diag" || faltou="$faltou (Regras: sem ensaio, sem conferir)"
+corpo_de "$diag" Regras | grep -qF -- 'Sem como ensaiar uma instrução, dizer que ficou sem conferir' || faltou="$faltou (Regras: sem ensaio, sem conferir)"
 if [ -z "$faltou" ]; then ok "a codigo-diagnosticar-erro cobre o erro em instrução de agente ou de skill"; else falha "erro em instrução ausente da codigo-diagnosticar-erro:$faltou"; fi
 
 # 64. Em texto, as mudanças tentadas saem das condições da instrução, e não das frases que o teste procura: o PADROES.md (Testes) e a github-criar-pr (Testes em dia) dizem isso. A regra confere o texto, e não quais mudanças foram tentadas: isso a lista do PR mostra
@@ -1676,7 +1710,7 @@ if [ -z "$faltou" ]; then ok "a lista das sagas diz como é a capa de todo volum
 # 77. No PADROES.md (Testes), o do repositório e o do modelo comum, a busca limitada à seção vale para todo teste que confere uma linha ou frase, e a que prova a ausência olha o arquivo inteiro. A regra confere o texto, e não se cada teste a segue: isso é da revisão.
 faltou=""
 # shellcheck disable=SC2016 # as crases fazem parte da frase conferida
-sed -n '/^## Testes/,/^## Termos/p' PADROES.md | grep -Fxq -- '- Todo teste que confere uma linha ou frase limita a busca à seção do arquivo que a deve conter (por `sed -n` entre dois títulos), e não ao arquivo inteiro. A busca que prova a ausência de uma frase olha o arquivo inteiro. As mudanças tentadas (a regra acima) incluem a linha em outra tabela, a coluna vazia e a frase revertida; sem elas o teste passa com a linha no lugar errado, como nos PRs 163, 168, 362 e 367.' || faltou="$faltou (PADROES.md)"
+sed -n '/^## Testes/,/^## Termos/p' PADROES.md | grep -Fxq -- '- Todo teste que confere uma linha ou frase limita a busca à seção do arquivo que a deve conter (por `sed -n` entre dois títulos), e não ao arquivo inteiro. A busca que prova a ausência de uma frase olha o arquivo inteiro. As mudanças tentadas (a regra acima) incluem a linha em outra tabela, a coluna vazia e a frase revertida; sem elas o teste passa com a linha no lugar errado, como nos PRs 163, 168, 362 e 367. Como conferir: a regra 84 de arquitetura (`conferir-busca-no-documento-inteiro.sh`) reprova, em `testes/arquiteturas/`, o `grep` de presença que recebe um `.md` inteiro; a busca que precisa do documento todo entra em `testes/arquiteturas/buscas-no-documento-inteiro.txt`, com o motivo, e só avisa. O que ela não vê, como o recorte largo demais e a busca feita com `awk`, está no cabeçalho do script. O recorte é provado numa cópia, movendo a frase para fora dele: o que começa na própria linha procurada, ou o que pega o arquivo todo porque ele não tem seções, parece limitar e não limita.' || faltou="$faltou (PADROES.md)"
 # shellcheck disable=SC2016 # as crases fazem parte da frase conferida
 awk '$0 == "## Testes" { d = 1; next } /^## / { d = 0 } d' "$base/modelos/comum/PADROES.md" | grep -Fxq -- '- Teste que confere uma linha ou frase de um arquivo limita a busca à seção que a deve conter (por `sed -n` entre dois títulos), e não ao arquivo inteiro; na cópia mudada, a linha em outra seção ou a coluna vazia faz o teste cair. A busca que prova a ausência de uma frase olha o arquivo inteiro.' || faltou="$faltou (modelo comum)"
 if [ -z "$faltou" ]; then ok "os padrões limitam à seção a busca de frase e ressalvam a de ausência"; else falha "busca por seção ou ressalva da ausência sem estar em:$faltou"; fi
@@ -1689,7 +1723,7 @@ faltou=""
   awk '$0 == "## Diagramas" { d = 1; next } /^## / { d = 0 } d' PADROES.md | grep -Fxq -- '| Mudou a arquitetura ou o processo que um diagrama mostra: o mesmo PR atualiza o diagrama e a data | O `diagramas-listar --base origin/<branch padrão>`, comando do plugin `base`, lista os diagramas tocados, e o item "Diagramas conferidos" do corpo do PR traz o nome de cada um; o `revisor-de-codigo` confere os da lista contra o diff. A lista não vê o diagrama que mostra o que mudou e não cita o caminho na linha "Descreve:", nem se o desenho está certo |' || faltou="$faltou (PADROES.md)"
   awk '$0 == "## Diagramas" { d = 1; next } /^## / { d = 0 } d' "$base/modelos/comum/PADROES.md" | grep -Fxq -- '| Mudou a arquitetura ou o processo que um diagrama mostra: o mesmo PR atualiza o diagrama e a data | O `diagramas-listar --base origin/<branch padrão>`, comando do plugin `base`, lista os diagramas tocados, e o item "Diagramas conferidos" do corpo do PR traz o nome de cada um. A lista não vê o diagrama que mostra o que mudou e não cita o caminho na linha "Descreve:", nem se o desenho está certo |' || faltou="$faltou (modelo comum)"
   sed -n '/^## Decisão/,/^## Consequências/p' documentacoes/registros-de-decisao-de-arquitetura/ADR012-*.md | grep -Fxq -- 'A manutenção tem três camadas: o item "Diagramas conferidos" na lista "Documentação" do PR, que parte da lista do comando `diagramas-listar`, a data em cada arquivo e a regra 8 de arquitetura (`testes-de-livro/`), que confere que todo diagrama está no índice e tem a data. Nenhuma delas confere se o desenho está certo; isso continua sendo leitura humana.' || faltou="$faltou (ADR012)"
-  grep -Fxq -- '| Diagrama tocado | Diagrama de arquitetura que a mudança de uma branch altera, ou cuja linha "Descreve:" cita um arquivo mudado ou uma pasta que o contém; quem os lista é o comando `diagramas-listar` | diagrama afetado |' documentacoes/glossario.md || faltou="$faltou (glossário)"
+  glossario | grep -Fxq -- '| Diagrama tocado | Diagrama de arquitetura que a mudança de uma branch altera, ou cuja linha "Descreve:" cita um arquivo mudado ou uma pasta que o contém; quem os lista é o comando `diagramas-listar` | diagrama afetado |' || faltou="$faltou (glossário)"
 }
 if [ -z "$faltou" ]; then ok "os textos sobre diagramas partem da lista do diagramas-listar"; else falha "diagramas-listar ou diagrama tocado sem estar em:$faltou"; fi
 
@@ -1758,7 +1792,7 @@ faltou=""
   printf '%s\n' "$passo" | grep -qF -- 'os itens "Termos novos conferidos", "Textos que dizem a mesma coisa comparados" (os dois com o que foi conferido escrito neles), "Specs conferidas" e "Diagramas conferidos" do PR estão marcados.' || faltou="$faltou (itens na github-mesclar-pr)"
   printf '%s\n' "$passo" | grep -qF -- 'Desses quatro, o que faltar no corpo do PR, ou que ainda traga o texto do modelo de PR, é conferido agora e escrito na descrição do PR, já marcado. ' || faltou="$faltou (item que falta na github-mesclar-pr)"
   grep -qF -- 'Dar à milestone inicial o tema do projeto (em livro, ela fica com o título do sumário) e conferir a data de entrega' "$base/skills/github-criar-repositorio/lista-do-que-mudar/comum.txt" || faltou="$faltou (milestone inicial na lista do que mudar)"
-  grep -F -- '**A tarefa de configuração inicial,**' "$base/skills/github-criar-spec/SKILL.md" | grep -qF -- 'Sai também, sem passar a outra tarefa, o pedido de dar à milestone inicial o tema do projeto, porque ela fica com o título do sumário; a conferência da data de entrega continua.' || faltou="$faltou (milestone inicial na github-criar-spec)"
+  corpo_de "$base/skills/github-criar-spec/SKILL.md" 'Num livro' | grep -F -- '**A tarefa de configuração inicial,**' | grep -qF -- 'Sai também, sem passar a outra tarefa, o pedido de dar à milestone inicial o tema do projeto, porque ela fica com o título do sumário; a conferência da data de entrega continua.' || faltou="$faltou (milestone inicial na github-criar-spec)"
 }
 if [ -z "$faltou" ]; then ok "o PR cobra os termos novos e os textos parecidos, e a configuração inicial do livro mantém o título da milestone"; else falha "regra da retrospectiva da v2.43.0 ausente:$faltou"; fi
 
@@ -1767,7 +1801,7 @@ faltou=""
 # shellcheck disable=SC2016 # crases do Markdown
 {
   sed -n '/^Comece pelo commit revisado/,$p' "$base/agents/revisor-de-codigo.md" | grep -Fxq -- 'Não altere arquivos do repositório: só aponte. Mudança tentada (como estragar o código para ver se o teste cai) é feita só numa cópia. Com o comando `mudancas-tentar`, passe `--ate HEAD` e a `--lista` escrita numa pasta temporária: ele cria a cópia, prova antes que o teste passa sem a mudança e não toca no repositório (o formato está em `mudancas-tentar --ajuda`). Sem o comando, ou no que ele não faz, a cópia é sua: antes, anote `git status --porcelain --ignored` e `git rev-parse HEAD` do repositório e crie a cópia com `copia=$(mktemp -d) && git clone -q . "$copia/repo" && echo "$copia/repo"`. A pasta atual e a variável não passam de uma chamada do Bash para outra: toda chamada que muda ou testa a cópia começa por `cd "<caminho da cópia>" || exit 1`, com o caminho escrito por extenso. Sem conseguir entrar nela, pare a tentativa e diga isso no relatório. O diff é lido no repositório: a cópia serve só para a tentativa e não traz o que não está em commit. No fim, confira que os dois comandos anotados dão o mesmo resultado; se mudou, liste o que foi, e não desfaça.' || faltou="$faltou (cópia no revisor-de-codigo)"
-  grep -F -- '**Ensaio que o repositório pede:**' "$base/skills/github-criar-pr/SKILL.md" | grep -qF -- 'Pedindo, ele é feito no momento que o `PADROES.md` diz e, sem momento dito, antes do merge (o que ele manda gerar e olhar antes da revisão de código é feito antes dela), e o PR diz em "Como testar" o que mostrou;' || faltou="$faltou (momento do ensaio na github-criar-pr)"
+  corpo_de "$base/skills/github-criar-pr/SKILL.md" 'Antes de criar' | grep -F -- '**Ensaio que o repositório pede:**' | grep -qF -- 'Pedindo, ele é feito no momento que o `PADROES.md` diz e, sem momento dito, antes do merge (o que ele manda gerar e olhar antes da revisão de código é feito antes dela), e o PR diz em "Como testar" o que mostrou;' || faltou="$faltou (momento do ensaio na github-criar-pr)"
   sed -n '/^## Testes$/,/^## /p' PADROES.md | grep -Fxq -- '- Regra ou instrução que diz como montar algo que se vê (capa, página, figura) é provada antes da revisão de código: gera-se e olha-se o resultado em cada variação que ela permite e no limite de cada faixa, e o PR diz em "Como testar" o que foi gerado e o que se viu. Ler o texto não mostra o defeito: na capa das sagas, o título longo saía cortado e o de uma linha encostava no subtítulo, e nenhuma capa gerada antes da revisão tinha esses casos (PR 428). Como conferir: antes do merge, quem mescla compara o que "Como testar" diz ter gerado com as variações e as faixas da regra.' || faltou="$faltou (regra visual no PADROES.md)"
 }
 if [ -z "$faltou" ]; then ok "o revisor prova numa cópia, e a regra visual é provada nos extremos"; else falha "prova em cópia e regra visual:$faltou"; fi
@@ -1781,13 +1815,13 @@ done <<'X'
 - Consulta com `gh api` a uma lista (milestones, tarefas, rótulos, comentários) lê todas as páginas, com `--paginate`, ou pede `per_page=1` quando só o primeiro item interessa: a API entrega 30 itens por vez, no máximo 100, e o resto some sem aviso (PR 444). O `--jq` roda em cada página, e por isso o filtro devolve os itens, e não a contagem nem a lista montada. Como conferir: a regra 82 de arquitetura (`conferir-paginacao-da-api.sh`) reprova a lista sem paginar em `codigos-fontes/` e `.github/`; o que ela não vê está no cabeçalho do script.
 - Comando que confere algo e não consegue ler os dados termina com erro e diz o que não leu, sem responder que está tudo certo nem que não há nada: o `gh` fica fora do `|`, que esconde a falha dele (PR 444). São três exceções: o hook, pela regra acima; o comando que roda sem o `gh` ou sem o `jq`; e a conferência do CI que não pode ler a tarefa. As duas últimas só valem quando o cabeçalho do script diz que falha aberto, e aí ele avisa o que não conferiu. Como conferir: o teste do comando tem um caso em que cada leitura falha, e o `revisor-de-codigo` o procura.
 X
-while IFS='|' read -r arquivo instrucao; do
-  grep -qF -- "$instrucao" "codigos-fontes/plugins/base/$arquivo" || faltou="$faltou ($arquivo: $(printf '%.40s' "$instrucao")...)"
+while IFS='|' read -r arquivo titulo instrucao; do
+  corpo_de "codigos-fontes/plugins/base/$arquivo" "$titulo" | grep -qF -- "$instrucao" || faltou="$faltou ($arquivo: $(printf '%.40s' "$instrucao")...)"
 done <<'X'
-skills/github-criar-tarefa/SKILL.md|A milestone aberta a que a tarefa pertence (`gh api --paginate "repos/{dono}/{repo}/milestones?per_page=100" --jq '.[].title'`)
-skills/github-criar-pr/SKILL.md|Escolher a milestone aberta a que a tarefa pertence (`gh api --paginate "repos/{dono}/{repo}/milestones?per_page=100" --jq '.[].title'`)
-skills/github-criar-pr/SKILL.md|Se esta for a última sub-issue aberta dela (`gh api --paginate "repos/{owner}/{repo}/issues/<mãe>/sub_issues?per_page=100" --jq '.[] | select(.state == "open") | .number'` mostra só o número desta), acrescentar `Closes #<mãe>`,
-agents/implementador.md|Se a tarefa estiver bloqueada por outra ainda aberta (`gh api --paginate "repos/{owner}/{repo}/issues/<número>/dependencies/blocked_by?per_page=100"`), parar e avisar.
+skills/github-criar-tarefa/SKILL.md|O que montar|A milestone aberta a que a tarefa pertence (`gh api --paginate "repos/{dono}/{repo}/milestones?per_page=100" --jq '.[].title'`)
+skills/github-criar-pr/SKILL.md|Antes de criar|Escolher a milestone aberta a que a tarefa pertence (`gh api --paginate "repos/{dono}/{repo}/milestones?per_page=100" --jq '.[].title'`)
+skills/github-criar-pr/SKILL.md|Descrição|Se esta for a última sub-issue aberta dela (`gh api --paginate "repos/{owner}/{repo}/issues/<mãe>/sub_issues?per_page=100" --jq '.[] | select(.state == "open") | .number'` mostra só o número desta), acrescentar `Closes #<mãe>`,
+agents/implementador.md|Antes de mudar qualquer arquivo|Se a tarefa estiver bloqueada por outra ainda aberta (`gh api --paginate "repos/{owner}/{repo}/issues/<número>/dependencies/blocked_by?per_page=100"`), parar e avisar.
 X
 [ -f testes/unitarios/testar-conferir-paginacao-da-api.sh ] || faltou="$faltou (teste do conferidor)"
 if [ -z "$faltou" ]; then ok "o PADROES.md, as skills e o implementador mandam ler todas as páginas, e parar quando a leitura falha"; else falha "leitura da API:$faltou"; fi
@@ -1815,9 +1849,17 @@ linha=$(sed -n '/^## Antes de mesclar/,/^## Mesclar e limpar/p' "$base/skills/gi
   sed -n '/^Procure, nesta ordem:/,/^Se o repositório não tiver/p' "$base/agents/revisor-de-codigo.md" | sed 's/^[0-9]*\. //' | grep -Fxq -- 'Testes faltando para comportamento novo ou corrigido, ou testes que só repetem o código. Em script de shell, parta das linhas que o `mudancas-tentar --base "origin/<padrão>" --ate HEAD`, do plugin, mostra, e tente as que você suspeita que nenhum teste cobre; a saída 3 só diz que há linhas a olhar. Sem o comando, ou com a saída 2, que é erro nele, procure no diff cada condição, filtro e saída de erro. Ele não vê a condição fora de script de shell.' || faltou="$faltou (revisor-de-codigo)"
   awk '$0 == "## Testes" { d = 1; next } /^## / { d = 0 } d' PADROES.md | grep '^- Antes do PR, muda-se numa cópia' | grep -qF -- 'a opção, o valor ou a frase que um teste confere e, em texto, com as da instrução. As mudanças são tentadas com o `mudancas-tentar`, comando do plugin `base`, e não com um programa escrito para a tarefa, salvo no que ele não faz, como apagar um arquivo: ele mostra as linhas de script que nenhuma toca e só tenta depois de provar que cada teste passa sem a mudança. No PR 432, com a lista feita de memória, a revisão achou onze casos sem teste, e o programa daquela tarefa contava como derrubado o teste que já caía. O comando não vê a segunda condição de uma linha já tocada nem a condição fora de script de shell, e por isso não dispensa a comparação da lista com o diff.' || faltou="$faltou (PADROES.md)"
   awk '$0 == "## Testes" { d = 1; next } /^## / { d = 0 } d' "$base/modelos/comum/PADROES.md" | grep '^- Antes do PR, muda-se o código numa cópia' | grep -qF -- 'O PR lista as mudanças tentadas e o que cada uma mostrou. Quem tenta é o `mudancas-tentar --base origin/<branch padrão> --lista <arquivo>`, comando do plugin `base`, que também mostra as linhas de script de shell que nenhuma mudança toca; ele não vê a segunda condição de uma linha já tocada nem a condição em outra linguagem, que se procura no diff.' || faltou="$faltou (modelo comum)"
-  grep -Fxq -- '| Mudança tentada | Alteração feita de propósito numa cópia do que foi mudado, para ver o teste cair; a que não derruba teste é caso que falta. Quem as tenta, e mostra as linhas de script que nenhuma toca, é o comando `mudancas-tentar` | alteração proposital, cópia mudada |' documentacoes/glossario.md || faltou="$faltou (glossário)"
+  glossario | grep -Fxq -- '| Mudança tentada | Alteração feita de propósito numa cópia do que foi mudado, para ver o teste cair; a que não derruba teste é caso que falta. Quem as tenta, e mostra as linhas de script que nenhuma toca, é o comando `mudancas-tentar` | alteração proposital, cópia mudada |' || faltou="$faltou (glossário)"
 }
 if [ -z "$faltou" ]; then ok "os textos sobre mudanças tentadas mandam usar o mudancas-tentar e dizem o que ele não vê"; else falha "mudancas-tentar sem estar em:$faltou"; fi
+
+# 84. Teste de arquitetura procura a frase só na seção que a deve ter: nenhum grep de presença recebe um .md inteiro, salvo os de buscas-no-documento-inteiro.txt, cada um com o motivo, que só avisam (conferir-busca-no-documento-inteiro.sh, com teste próprio; o que ele não vê está no cabeçalho). O texto da regra no PADROES.md é conferido na regra 77
+if [ -f testes/unitarios/testar-conferir-busca-no-documento-inteiro.sh ]; then ok "a conferência da busca no documento inteiro tem teste"; else falha "conferir-busca-no-documento-inteiro.sh sem teste"; fi
+if sh codigos-fontes/workflows/conferir-busca-no-documento-inteiro.sh testes/arquiteturas/buscas-no-documento-inteiro.txt testes/arquiteturas/*.sh; then
+  ok "nenhum teste de arquitetura procura frase no documento inteiro fora da lista de exceções"
+else
+  falha "há teste que procura frase no documento inteiro, ou a conferência falhou (veja acima)"
+fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
