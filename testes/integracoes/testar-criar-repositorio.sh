@@ -355,6 +355,17 @@ confere "$(existe "$(dirname "$script")/../../modelos" generico)" não "sem a pa
 for invalido in backend generico ../modelos/comum backend/dotnet/x; do
   confere "$(sh "$script" --nome teste_invalido --descricao teste --tipo "$invalido" --destino "$saida/invalido" --visibilidade privado --simular >/dev/null 2>&1 && echo aceita || echo recusa)" recusa "--tipo $invalido: recusa"
 done
+# No sh do macOS, a faixa a-z de um case aceita maiúscula e letra com acento quando o terminal não está em C
+cria_em() { # cria_em <idioma> <nome> <tipo> <pasta>
+  LC_ALL=$1 sh "$script" --nome "$2" --descricao teste --tipo "$3" --destino "$saida/$4" --visibilidade privado --simular >"$saida/saida-do-idioma" 2>&1 && echo aceita || echo recusa
+}
+for idioma in C pt_BR.UTF-8; do
+  for invalido in Backend/dotnet backend/dotNet backend/dótnet backend/dotnet/x /backend backend/ ../modelos; do
+    confere "$(cria_em "$idioma" teste_idioma "$invalido" invalido):$(grep -c 'tipo inválido' "$saida/saida-do-idioma")" recusa:1 "$idioma: --tipo $invalido é inválido"
+  done
+  confere "$(cria_em "$idioma" teste_açaí backend/dotnet invalido):$(grep -c 'o nome só pode ter letras' "$saida/saida-do-idioma")" recusa:1 "$idioma: --nome com acento é inválido"
+  confere "$(cria_em "$idioma" Teste_Idioma-1.0 backend/dotnet "idioma-$idioma")" aceita "$idioma: --nome com maiúscula, número, ponto e hífen passa"
+done
 confere "$(grep -c -- '--enable-discussions=false' "$script")" 1 "repositório real nasce com o Discussions desligado"
 
 # Visibilidade: licença padrão, troca pela --licenca e parâmetro obrigatório
@@ -513,6 +524,15 @@ if command -v zip >/dev/null 2>&1; then
     confere "$(grep -c 'aviso: o README.md do conteúdo ficou dentro de codigos-fontes/' "$saida/zip-$caso.out")$(grep -c 'Decidir qual .README.md. fica na raiz' "$saida/corpo-zip-$caso.md")" 11 "conteúdo .zip $caso: aviso e item na tarefa"
   done
   confere "$(grep -c 'Decidir qual\|aviso: o README.md' "$saida/corpo-zip-sem-readme.md" "$saida/zip-sem-readme.out" | grep -vc ':0$' || true)" 0 "conteúdo .zip sem README: sem aviso e sem item"
+  # A pasta única com acento: sem o idioma na máquina (como no CI do Linux), o unzip não lista o nome certo, e o caso é pulado
+  mkdir -p "$zips/d/coleção"; printf '# do conteúdo\n' >"$zips/d/coleção/README.md"; (cd "$zips/d" && zip -q -r "$zips/com-acento.zip" coleção)
+  if LC_ALL=pt_BR.UTF-8 unzip -Z1 "$zips/com-acento.zip" | grep -qxF 'coleção/README.md'; then
+    LC_ALL=pt_BR.UTF-8 FAKE_CORPO="$saida/corpo-zip-com-acento.md" PATH="$fake:$PATH" sh "$script" --nome teste_zip_com_acento --descricao teste --projeto 1 \
+      --conteudo "$zips/com-acento.zip" --destino "$saida/zip-com-acento" --visibilidade privado >"$saida/zip-com-acento.out" 2>&1 && s=0 || s=$?
+    confere "$s:$(grep -c 'aviso: o README.md do conteúdo ficou dentro de codigos-fontes/' "$saida/zip-com-acento.out")" 0:1 "conteúdo .zip com pasta única com acento, em UTF-8: aviso do README"
+  else
+    echo "pulado: o unzip não lista nome com acento em pt_BR.UTF-8 nesta máquina"
+  fi
 else
   echo "pulado: zip não encontrado, sem os casos de .zip"
 fi

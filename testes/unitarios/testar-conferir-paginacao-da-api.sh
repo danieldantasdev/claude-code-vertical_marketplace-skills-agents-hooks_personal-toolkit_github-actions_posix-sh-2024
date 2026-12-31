@@ -59,6 +59,17 @@ confere "$?" 1 "sai com 1 quando há lista sem paginar"
 confere "$(acusadas)" "1 2 3 4 5 6 7 8 9 10 11 12 13 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 33 34 35 36 37" "acusa cada lista, com aspas ou sem, com filtro, com GET explícito, no meio da linha e na linha continuada"
 confere "$(head -1 "$tmp/saida")" "aviso: $tmp/ruim.sh:1: a consulta lê só a primeira página de rulesets; use --paginate (ou per_page=1, se só o primeiro item interessa)" "a mensagem diz o arquivo, a linha, a lista e o que fazer"
 
+# Letra com acento logo depois do gh api, em terminal UTF-8: o awk do macOS parava ao ler um pedaço da letra
+cat >"$tmp/acento.md" <<'F'
+o gh api não lê tudo
+gh api repos/x/labels --jq '.[] | "é"'
+gh api --paginate repos/x/labels --jq '"ação"'
+F
+for idioma in C pt_BR.UTF-8; do
+  LC_ALL=$idioma sh "$cmd" "$tmp/acento.md" >"$tmp/saida" 2>&1
+  confere "$? $(acusadas) $(wc -l <"$tmp/saida" | tr -d ' ')" "1 2 1" "$idioma: texto com acento é lido até o fim"
+done
+
 # O que não é lista lida pela metade fica de fora
 cat >"$tmp/boa.sh" <<'F'
 # gh api "repos/$repo/rulesets"

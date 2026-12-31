@@ -15,7 +15,10 @@ cd "$raiz"
 selecionadas=""
 for nome in "$@"; do
   if [ "$nome" = todas ]; then selecionadas=""; break; fi
-  case "$nome" in '' | *[!a-z]*) printf 'Nome de conferência inválido: "%s" (use letras minúsculas: termos aspas ... ou todas)\n' "$nome" >&2; exit 2 ;; esac
+  # LC_ALL=C só aqui: em UTF-8, a faixa a-z do sh do macOS aceita maiúscula e acento; as conferências seguem no idioma de quem chamou
+  if (LC_ALL=C; case "$nome" in '' | *[!a-z]*) exit 0 ;; esac; exit 1); then
+    printf 'Nome de conferência inválido: "%s" (use letras minúsculas: termos aspas ... ou todas)\n' "$nome" >&2; exit 2
+  fi
   [ -f "$aqui/conferir/conferir-$nome.sh" ] || { printf 'Conferência que não existe: %s\n' "$nome" >&2; exit 2; }
   selecionadas="$selecionadas $nome"
 done

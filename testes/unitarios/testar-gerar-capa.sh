@@ -99,7 +99,13 @@ roda "" volume-t; confere "$status:$(mensagem 'pasta da capa inexistente')" "1:1
 roda "$capa"; confere "$status:$(mensagem 'nome inválido')" "1:1" "só a pasta da capa, sem o alvo, é nome inválido"
 roda "$capa" ../x; confere "$status:$(mensagem 'nome inválido')" "1:1" "../x é nome inválido"
 roda "$capa" alternativas/../volume-t; confere "$status:$(mensagem 'nome inválido')" "1:1" "alternativas/../volume é nome inválido"
-roda "$capa" Volume-T; confere "$status:$(mensagem 'nome inválido')" "1:1" "maiúscula é nome inválido"
+# No sh do macOS, a faixa a-z de um case aceita maiúscula e letra com acento quando o terminal não está em C
+for idioma in C pt_BR.UTF-8; do
+  for nome in Volume-T voLume-t volume-ç alternativas/B alternativas/bB alternativas/é; do
+    roda_com "LC_ALL=$idioma" "$capa" "$nome"; confere "$status:$(mensagem 'nome inválido')" "1:1" "$idioma: $nome é nome inválido"
+  done
+  roda_com "LC_ALL=$idioma" "$capa" volume-t; confere "$status" 0 "$idioma: volume-t gera a capa"
+done
 roda "$capa" alternativas/; confere "$status:$(mensagem 'nome inválido')" "1:1" "alternativas/ sem nome é inválido"
 roda "$capa" volume-9; confere "$status:$(mensagem 'sem volume-9/dados.env')" "1:1" "volume inexistente falha"
 roda "$capa" alternativas/nao-existe; confere "$status:$(mensagem 'sem alternativas/nao-existe.svg')" "1:1" "alternativa inexistente falha"
@@ -161,6 +167,12 @@ rm -f executou
 roda "$capa" volume-t; confere "$status:$(mensagem 'fora do formato')" "1:1" "linha sem aspas falha"
 { cat "$tmp/dados-original"; printf 'DESCONHECIDA="x"\n'; } >"$capa/volume-t/dados.env"
 roda "$capa" volume-t; confere "$status:$(mensagem 'variável desconhecida: DESCONHECIDA')" "1:1" "chave desconhecida falha"
+for idioma in C pt_BR.UTF-8; do
+  for linha in 'tITULO_1="x"' 'ÉTITULO="x"'; do
+    { cat "$tmp/dados-original"; printf '%s\n' "$linha"; } >"$capa/volume-t/dados.env"
+    roda_com "LC_ALL=$idioma" "$capa" volume-t; confere "$status:$(mensagem 'fora do formato')" "1:1" "$idioma: $linha não começa por maiúscula sem acento"
+  done
+done
 
 # Valor que o script recusa: marca própria, @@, aspas duplas e barra invertida dentro, chave com espaço
 for caso in 'TITULO_1="@@TITULO_1@@"|tem @@' 'TITULO_1="a @@ b"|tem @@' 'TITULO_1="a "b" c"|aspas duplas dentro' 'TITULO_1="a\\nb"|barra invertida' 'LINHA_TOPO SAGA="x"|variável desconhecida'; do
