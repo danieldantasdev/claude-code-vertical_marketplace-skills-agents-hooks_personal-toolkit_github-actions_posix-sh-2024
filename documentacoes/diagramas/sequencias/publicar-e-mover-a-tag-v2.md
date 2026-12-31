@@ -4,7 +4,7 @@
 - **Tipo:** sequência
 - **Assunto:** publicação
 - **Descreve:** `.github/workflows/publicar.yml`, `.github/workflows/modelo-publicar.yml`, `codigos-fontes/plugins/base/bin/versao-publicar`
-- **Última conferência:** 2026-12-18
+- **Última conferência:** 2026-12-31
 
 ```mermaid
 sequenceDiagram

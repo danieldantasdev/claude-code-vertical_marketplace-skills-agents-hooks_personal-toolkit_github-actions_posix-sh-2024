@@ -134,6 +134,7 @@ confere "$s" 3 "conversa que começou depois da versão: sai com 3"
 
 contar --versao v9.9.9
 confere "$s$(grep -c 'v9.9.9 não existe neste clone' "$tmp/erro")" 11 "versão que não existe: erro"
+confere "$(grep -c 'git fetch --tags --force' "$tmp/erro")" 1 "versão que não existe: sugere buscar as tags com --force"
 contar --versao
 confere "$s" 1 "--versao sem valor: erro"
 contar --pasta relativa

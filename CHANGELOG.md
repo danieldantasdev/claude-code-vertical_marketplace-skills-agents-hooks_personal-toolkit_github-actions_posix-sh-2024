@@ -4,6 +4,11 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Corrigido
+
+- O `versao-publicar`, rodado à mão num clone com a tag principal (`v2`) desatualizada, não para mais sem mensagem ao buscar as tags.
+- A skill `github-fazer-retrospectiva` e o aviso do `usos-contar` mandam buscar as tags com `git fetch --tags --force`: sem o `--force`, a busca falha quando a tag principal foi movida.
+
 ## [2.47.1] · Milestones além da centésima - 2026-12-31
 
 ### Corrigido

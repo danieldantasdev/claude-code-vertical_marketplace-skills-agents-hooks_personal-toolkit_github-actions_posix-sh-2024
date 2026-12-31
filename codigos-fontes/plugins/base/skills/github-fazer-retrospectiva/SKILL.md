@@ -25,7 +25,7 @@ Também contam: commits `bugfix` ou `hotfix` da milestone, tarefas reabertas, pe
 O teste de arquitetura do repositório central prova que a ligação entre as skills e os agentes está escrita; a contagem mostra se ela é seguida. Dentro do clone:
 
 ```sh
-git fetch --tags
+git fetch --tags --force
 usos-contar --versao "${milestone%% *}"   # milestone ainda aberta: sem --versao, da última versão até agora
 ```
 
