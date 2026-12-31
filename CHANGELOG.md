@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.47.0] · Capa no livro novo - 2026-12-31
+
 ### Adicionado
 
 - O livro novo já traz em `codigos-fontes/capa/` tudo o que gera as sete peças da capa: o `gerar-capa.sh`, os três modelos, a fonte Source Serif 4 com a licença e a pasta `volume-N/`, com um `dados.env` que diz o que preencher em cada linha. Só o desenho é feito em cada livro.
