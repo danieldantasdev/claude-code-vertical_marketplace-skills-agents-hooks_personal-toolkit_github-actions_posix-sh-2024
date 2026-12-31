@@ -1,10 +1,10 @@
 #!/bin/sh
 # Avisa, sem bloquear, quando o commit, a criação do PR ou o merge roda sem a skill do passo ter
 # sido chamada na conversa. Só conta a chamada feita depois da criação da última branch. O resumo
-# automático tira da conversa o texto das skills e, logo depois, devolve o das chamadas num anexo:
-# a que ele não devolve deixa de contar. A criação só é ignorada quando há como provar que foi em
-# outro repositório: o nome está escrito no comando e não é branch nem aparece no reflog do
-# repositório do passo. Na dúvida, conta.
+# automático tira as skills da conversa e devolve as chamadas num anexo, logo depois: a que o anexo
+# não lista deixa de contar. O hook vê o nome no anexo, e não se o texto voltou inteiro. A criação
+# só é ignorada quando há como provar que foi em outro repositório: o nome está escrito no comando
+# e não é branch nem aparece no reflog do repositório do passo. Na dúvida, conta.
 # O aviso chega ao agente junto do resultado do comando. Dentro de um agente (agent_id), sem o
 # arquivo da conversa ou com ele ilegível, não diz nada.
 # shellcheck source=comum.sh
@@ -58,7 +58,7 @@ eventos=$(grep -E '"name": ?"(Skill|Bash)"|"compact_boundary"|"invoked_skills"|<
     def cria_branch: sem_texto | test("(^|[;&|(\n])[ \t]*((then|do|else|env|sudo|[A-Za-z_][A-Za-z0-9_]*=[^ \t\n]*)[ \t]+)*(" +
       "git([ \t]+-C[ \t]+([^ \t\"\u0027]|\"[^\"]*\"|\u0027[^\u0027]*\u0027)+)?[ \t]+" +
         "(switch[^\n;&|]*[ \t](-[a-zA-Z]*[cC]|--create|--force-create)|checkout[^\n;&|]*[ \t]-[a-zA-Z]*[bB]|worktree[ \t]+add[^\n;&|]*[ \t]-[bB])" +
-      "|gh[ \t]+issue[ \t]+develop[ \t][^\n;&|]*(--checkout|[ \t]-c))([ \t=\n;&|)]|$)");
+      "|gh[ \t]+issue[ \t]+develop[ \t][^\n;&|]*(--checkout|[ \t]-c))([ \t=\n;&|)<>]|$)");
     fromjson? | objects |
     if .subtype? == "compact_boundary" then "resumo"
     elif .type == "attachment" then
@@ -105,7 +105,7 @@ criada_aqui() { # nomes das branches de um comando, ou "?"
   done
   return 1
 }
-# Sobra a skill chamada depois da última branch e que ainda está na conversa, sem o prefixo do plugin
+# Sobra, sem o prefixo do plugin, a skill chamada depois da última branch e que nenhum resumo tirou
 chamadas=$(printf '%s\n' "$eventos" | while IFS= read -r linha; do
   case $linha in
     ("cria "*) criada_aqui "${linha#cria }" && echo cria ;;
@@ -126,5 +126,5 @@ done
 [ -n "$faltam" ] || exit 0
 
 jq -n --arg s "$faltam" '{hookSpecificOutput: {hookEventName: "PreToolUse", additionalContext:
-  ("Aviso do plugin base (o comando não foi bloqueado): ele faz um passo que tem skill, e ela não foi chamada desde a criação da branch, ou o último resumo da conversa não trouxe de volta o texto dela: " + $s + ". Chame a skill agora, compare o que ela pede com o que foi feito e corrija o que faltou antes de seguir.")}}'
+  ("Aviso do plugin base (o comando não foi bloqueado): ele faz um passo que tem skill, e ela não foi chamada desde a criação da branch, ou não está entre as que o último resumo da conversa devolveu: " + $s + ". Chame a skill agora, compare o que ela pede com o que foi feito e corrija o que faltou antes de seguir.")}}'
 exit 0

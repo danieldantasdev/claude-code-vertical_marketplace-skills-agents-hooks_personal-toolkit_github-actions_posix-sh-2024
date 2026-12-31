@@ -7,7 +7,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 ### Corrigido
 
 - O `avisar-skill-nao-chamada` não avisa mais, depois de um resumo automático da conversa, da skill que foi chamada na branch e que o resumo trouxe de volta. O aviso continua quando a skill não foi chamada, foi chamada antes da criação da branch ou não voltou com o resumo.
-- O `avisar-skill-nao-chamada` reconhece a branch criada por `gh issue develop ... --checkout` com outro comando colado depois (`;`, `&&`, `|` ou `)`). Antes, a skill chamada na branch anterior calava o aviso.
+- O `avisar-skill-nao-chamada` reconhece a branch criada por `gh issue develop ... --checkout` com outro comando ou redirecionamento colado depois, como em `--checkout; git log`. Antes, a skill chamada na branch anterior calava o aviso.
 
 ## [2.46.0] · Capa com selo e desenho - 2026-12-30
 

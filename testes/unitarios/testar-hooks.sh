@@ -678,7 +678,7 @@ done
 for c in 'git switch -c feature/x/1' 'git switch -qc feature/x/1' 'git checkout -b feature/x/1' 'git fetch; gh issue develop 1 --name feature/x/1 --checkout' 'git -C pasta switch --create x' \
   'git -C "a b" switch -c x' 'git switch -q -c x' 'git switch --quiet --create x' 'git checkout --quiet -b x' 'git switch -C x' 'git switch --force-create x' 'git checkout -B x' \
   'git worktree add -b x ../x' 'gh issue develop --checkout 3 --name x' 'gh issue develop 3 -c' "gh issue develop 3 \\${nl}  --checkout" 'if true; then git switch -c x; fi' 'for i in 1; do git switch -c x; done' 'if false; then :; else git switch -c x; fi' \
-  'gh issue develop 3 --name x --checkout; git status' 'gh issue develop 3 --checkout&& ls' 'gh issue develop 3 --checkout|cat' '(gh issue develop 3 --checkout)' 'gh issue develop 3 -c; ls' \
+  'gh issue develop 3 --name x --checkout; git status' 'gh issue develop 3 --checkout&& ls' 'gh issue develop 3 --checkout|cat' '(gh issue develop 3 --checkout)' 'gh issue develop 3 -c; ls' 'gh issue develop 3 --checkout>/dev/null' 'gh issue develop 3 --checkout</dev/null' \
   'env A=1 git switch -c x' 'sudo git switch -c x' 'A=1 git switch -c x' "git -C 'a b' switch -c x" 'git worktree add -B x ../x' \
   "cat > a <<'E'${nl}texto${nl}E${nl}git switch -c x"; do
   { skill base:git-criar-commit; rodou "$c"; } >"$conversa"
