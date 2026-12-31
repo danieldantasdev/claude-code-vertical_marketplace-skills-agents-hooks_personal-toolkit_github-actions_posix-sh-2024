@@ -79,7 +79,57 @@ F
 rodar
 confere "$?" 1 "sai com 1 quando há busca no documento inteiro"
 confere "$(linhas erro)" "1 3 4 5 6 6 7 8 9 10 11 12 13 14 15 16 17 19 20 21 22 25 28 32 33 35 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 57" "acusa cada busca, com o arquivo escrito, em variável, no for, no read e num parâmetro"
-confere "$(sed -n 1p "$tmp/saida")" "erro: $tmp/teste.sh:1: a busca olha o documento inteiro; recorte a seção antes do grep ou ponha a busca em $tmp/lista.txt, com o motivo: grep -q 'frase' README.md" "a mensagem diz o lugar, o que fazer e a busca"
+confere "$(sed -n 1p "$tmp/saida")" "erro: $tmp/teste.sh:1: a busca olha o documento inteiro; recorte a seção antes do grep ou ponha a busca em $tmp/lista.txt, com o motivo (se ela prova ausência, use uma das formas do cabeçalho do script): grep -q 'frase' README.md" "a mensagem diz o lugar, o que fazer e a busca"
+
+# Presença com a forma parecida com a da prova de ausência, e o arquivo escondido na variável
+cat >"$tmp/teste.sh" <<'F'
+if [ "$(grep -c x README.md)" -eq 0 ]; then falha "sem"; fi
+if [ "$(grep -c x README.md)" -ne 1 ]; then falha "sem"; fi
+if [ -z "$(grep x README.md)" ]; then falha "sem"; fi
+if ! { [ -f README.md ] && grep -q x README.md; }; then falha "sem"; fi
+! { [ -f README.md ] && grep -q x README.md; } && falha "sem"
+[ -n "$(grep x README.md)" ] || falha "sem"
+[ -z "$(grep x README.md)" ] && falha "sem"
+[ "$(grep -c x README.md)" -eq 0 ] && falha "sem"
+[ "$(grep -c x README.md)" -gt 0 ] || falha "sem"
+[ "$(grep x README.md)" = "x" ] || falha "sem"
+[ -z "$(grep x README.md | wc -l)" ] || falha "x"
+if ! [ -n "$(grep x README.md)" ]; then falha "sem"; fi
+if grep x README.md | grep -qv y; then falha "x"; fi
+if ! grep -q x README.md; then falha "sem"; else ok "tem"; fi
+if ! grep -q x README.md; then ok "x"; elif true; then falha "x"; else falha "x"; fi
+if ! grep -q x README.md; then if true; then ok "x"; else falha "x"; fi; fi
+if ! grep -q x README.md; then ok "x"; fi
+grep -L x README.md && falha "sem"
+grep --files-without-match x README.md && falha "sem"
+sem=$(grep -L x README.md); [ -z "$sem" ] || falha "sem"
+case "$n" in a) grep -q x README.md || falha "sem" ;; esac
+doc=README.md
+for a in "$doc" x.sh; do grep -q x "$a" || falha "sem"; done
+um=x/SKILL.md
+dois=bin/y.sh
+for a in "$um" "$dois"; do grep -q x "$a" || falha "sem"; done
+for a in "$1" 'x.sh'; do grep -q x "$a" || falha "sem"; done
+arq=x.sh
+[ -f y ] && arq=README.md
+grep -q x "$arq" || falha "sem"
+f() { outro=README.md; grep -q x "$outro" || falha "sem"; }
+if ! grep -q x README.md
+then falha "sem"; fi
+volta="$volta/x"
+grep -q x "$volta" || falha "sem"
+grep -qL x README.md && falha "sem"
+ainda=README.md
+[ -f y ] && ainda=x.sh
+grep -q x "$ainda" || falha "sem"
+while read -r lido; do :; done
+[ -f y ] && lido=x.sh
+grep -q x "$lido" || falha "sem"
+if grep -q \
+  x README.md; then ok "tem"; else falha "sem"; fi
+F
+rodar
+confere "$(linhas erro)" "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 23 26 27 30 31 32 35 36 39 42 43" "acusa a presença escrita como a prova de ausência e o .md que é um dos valores da variável"
 
 # O que a regra permite: o trecho recortado, a prova de ausência e o arquivo que não é .md
 cat >"$tmp/teste.sh" <<'F'
@@ -104,6 +154,29 @@ antigas=$(grep -n 'outra' README.md || true)
 antigas="$(grep -n 'mais uma' README.md)"
 if [ -z "$antigas" ]; then ok "nenhuma"; else falha "$antigas"; fi
 if [ -f x ] || grep -q 'frase' README.md; then falha "x"; fi
+antigas=$(grep -n 'esta' README.md)
+if [ -n "$antigas" ]; then falha "$antigas"; fi
+[ "$(grep -c 'frase' README.md)" -eq 0 ] || falha "ainda tem"
+[ "$(grep -c 'frase' README.md)" -ne 0 ] && falha "ainda tem"
+[ "$(grep -c 'frase' README.md)" -gt 0 ] && falha "ainda tem"
+[ -z "$(grep 'frase' README.md)" ] || falha "ainda tem"
+[ -n "$(grep 'frase' README.md)" ] && falha "ainda tem"
+! [ -n "$(grep 'frase' README.md)" ] || falha "ainda tem"
+if [ "$(grep -c 'frase' README.md)" -ne 0 ]; then falha "ainda tem"; fi
+if [ -n "$(grep 'frase' README.md)" ]; then falha "ainda tem"; fi
+if [ "$(grep -c 'frase' README.md)" -eq 0 ]; then ok "não tem"; else falha "ainda tem"; fi
+if ! grep -q 'frase' README.md; then ok "não tem"; else falha "ainda tem"; fi
+if grep -q 'frase' README.md
+then falha "ainda tem"; fi
+if [ -f x ]; then
+  ok "x"
+elif grep -q 'frase' README.md
+then falha "ainda tem"; fi
+troca=README.md
+  troca=x.sh
+grep -q 'a' "$troca" || falha "x"
+[ -f x ] && so=x.sh
+grep -q 'a' "$so" || falha "x"
 wf=.github/workflows/ci.yml
 grep -q 'frase' "$wf" || falha "x"
 for a in x.sh "y.yml"; do grep -q 'frase' "$a" || falha "x"; done
@@ -125,7 +198,7 @@ grep -q  'a.md' x.sh || falha "x"
 grep -q 'a' "$1/x.sh" || falha "x"
 grep -q 'a' "${wf}" || falha "x"
 for a in "$1/x.sh"; do grep -q 'a' "$a" || falha "x"; done
-for a in "$1" 'x.sh'; do grep -q 'a' "$a" || falha "x"; done
+for a in 'x.sh' y.yml; do grep -q 'a' "$a" || falha "x"; done
 for a in "$1/x.sh"
 do grep -q 'a' "$a" || falha "x"; done
   fluxo=x.yml
@@ -167,9 +240,11 @@ linha=$(grep 'frase' README.md)
 [ -n "$linha" ] && ok "tem"
 linha=$(grep 'frase' README.md)
 [ -z "$outra" ] || falha "x"
+linha=$(grep 'frase' README.md)
+if [ -n "$linha" ]; then ok "tem"; fi
 F
 rodar
-confere "$(linhas erro)" "1 3 6 8 10" "a busca guardada numa variável só passa quando achar a frase reprova"
+confere "$(linhas erro)" "1 3 6 8 10 12" "a busca guardada numa variável só passa quando achar a frase reprova"
 
 # A lista de exceções
 cat >"$tmp/teste.sh" <<'F'
