@@ -152,9 +152,14 @@ y=$(grep a README.md)
 ! [ -z "$y" ] || falha "sem"
 z=$(grep a README.md)
 if ! [ -z "$z" ]; then ok "tem"; fi
+if ! LC_ALL=C LANG=C grep -q x README.md; then falha "sem"; fi
+! LC_ALL=C LANG=C grep -q x README.md && falha "sem"
+if ! LC_ALL=$loc grep -q x README.md; then falha "sem"; fi
+if ! LC_ALL="$loc" grep -q x README.md; then falha "sem"; fi
+[ -f x ] && ! LC_ALL=$loc grep -q x README.md && falha "sem"
 F
 rodar
-confere "$(linhas erro)" "1 2 3 4 5 6 7 8 9 10 11 12 13 14 16 18" "acusa a busca que não está em nenhuma das formas aceitas de prova de ausência"
+confere "$(linhas erro)" "1 2 3 4 5 6 7 8 9 10 11 12 13 14 16 18 20 21 22 23 24" "acusa a busca que não está em nenhuma das formas aceitas de prova de ausência"
 
 # A linha que começa com if e não tem then, como a de um programa awk, não esconde o que vem depois
 cat >"$tmp/teste.sh" <<'F'
@@ -229,6 +234,10 @@ LC_ALL=C grep -q 'frase' README.md && falha "ainda tem"
 ! LC_ALL=C grep -q 'frase' README.md || falha "ainda tem"
 [ "$(ls "$(pwd)")" = y ] && grep -q 'frase' README.md && falha "ainda tem"
 [ -f x ] || grep -q 'frase' README.md && falha "ainda tem"
+LC_ALL=C LANG=$loc grep -q 'frase' README.md && falha "ainda tem"
+[ ! -f x ] && grep -q 'frase' README.md && falha "ainda tem"
+[ ! -f x ] || grep -q 'frase' README.md && falha "ainda tem"
+! [ -f x ]; grep -q 'frase' README.md && falha "ainda tem"
 troca=README.md
   troca=x.sh
 grep -q 'a' "$troca" || falha "x"

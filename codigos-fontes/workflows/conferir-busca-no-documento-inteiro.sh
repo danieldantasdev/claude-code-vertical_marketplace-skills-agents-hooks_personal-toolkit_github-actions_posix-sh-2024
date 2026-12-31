@@ -80,7 +80,7 @@ awk '
     } else {
       nega = antes ~ /![ \t]*$/
       while (gsub(/\([^()]*\)/, "", antes)) continue
-      if (antes ~ /\$\(/) return 0
+      if (antes ~ /\$\(/ || antes ~ /(^|[ \t])![ \t]+[^ \t;&|][^;&|]*$/) return 0
     }
     if (se) {
       if (depois ~ /^\|[^|]/ || !match(depois, /[; \t]then[ \t]/)) return 0
