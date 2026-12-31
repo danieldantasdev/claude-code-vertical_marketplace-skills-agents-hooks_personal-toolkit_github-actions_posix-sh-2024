@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.48.0 · Conferência das provas traz o comando `mudancas-tentar`, que tenta as mudanças numa cópia, e o teste de arquitetura passa a reprovar a busca de frase no documento inteiro.
+- Nenhuma versão em andamento: a v2.48.1 · Terminal em português e trava do loop faz os scripts recusarem letra maiúscula e acento também com o terminal em UTF-8 e impede dois `tarefas-executar` ao mesmo tempo no mesmo repositório.
 
 ## Próximo
 

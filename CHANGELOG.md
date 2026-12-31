@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.48.1] · Terminal em português e trava do loop - 2026-12-31
+
 ### Adicionado
 
 - O `PADROES.md` passa a pedir que trava entre processos não use `mkdir`, com a regra 86 do teste de arquitetura.
