@@ -63,7 +63,7 @@ Um bloco por capítulo, na ordem de leitura. Nas fontes, dar a chave do `referen
 
 ## Decisões
 
-O que foi decidido sobre título, ordem, recorte e termos, e o que foi descartado.
+O que foi decidido sobre título, ordem, recorte, termos e fontes que discordam e ficam fora do texto, e o que foi descartado.
 
 - **Título e subtítulo:** (preencher)
 - **Recorte:** (preencher: onde a história começa, onde termina e o fio que liga os capítulos)
