@@ -46,7 +46,8 @@
 
 set -eu
 
-erro() { printf 'erro: %s\n' "$1" >&2; exit 2; }
+avisou=""
+erro() { avisou=1; printf 'erro: %s\n' "$1" >&2; exit 2; }
 valor() { [ $# -ge 2 ] && [ -n "$2" ] || erro "a opção $1 precisa de um valor"; }
 inteiro() { case $2 in *[!0-9]* | 0*) erro "a opção $1 precisa de um número inteiro maior que zero" ;; esac; }
 
@@ -76,11 +77,21 @@ excluidos=$(git rev-parse --git-path info/exclude)
 idioma=${LC_ALL-}
 export LC_ALL=C
 
-# Processo e descendentes: o pai cai primeiro, para não abrir outro filho
+# Derruba o processo $1 e os descendentes dele; se $1 é este script, só os descendentes. Para todos antes,
+# duas vezes, para alcançar o filho aberto entre o ps e o kill. Os números vão do ps ao kill por arquivo, na
+# pasta $2, e nunca por $(...): com a saída fechada, o sh do macOS mistura ali o texto que não escreveu.
 matar() {
-  filhos=$(ps -A -o pid= -o ppid= | awk -v pai="$1" '$2 == pai { print $1 }')
-  [ "$1" = "$$" ] || kill -KILL "$1" 2>/dev/null || :
-  for filho in $filhos; do matar "$filho"; done
+  for sinal in STOP STOP KILL; do
+    ps -A -o pid= -o ppid= 2>/dev/null >"$2/processos.$1" || return 0
+    awk -v raiz="$1" -v este="$$" '
+      function descer(p,   i) {
+        if (p != este) print p
+        for (i = 1; i <= NR; i++) if (pai[i] == p) descer(pid[i])
+      }
+      { pid[NR] = $1; pai[NR] = $2; if ($1 == raiz) existe = 1 }
+      END { if (existe && raiz > 1) descer(raiz) }' "$2/processos.$1" >"$2/alvos.$1" || return 0
+    [ ! -s "$2/alvos.$1" ] || xargs kill "-$sinal" <"$2/alvos.$1" 2>/dev/null || :
+  done
 }
 # O teste pode deixar uma pasta sem permissão de escrita
 apagar() { chmod -R u+rwX "$1" 2>/dev/null || :; rm -rf "$1" || :; }
@@ -88,15 +99,16 @@ apagar() { chmod -R u+rwX "$1" 2>/dev/null || :; rm -rf "$1" || :; }
 concluiu=""
 terminar() {
   codigo=$1
-  matar "$$"
+  trap '' HUP INT TERM
+  matar "$$" "$tmp"
   apagar "$tmp"
   [ -z "$concluiu" ] || exit "$codigo"
-  [ "$codigo" -eq 2 ] || echo "erro: um passo interno falhou, e nada foi conferido" >&2
+  [ -n "$avisou" ] || echo "erro: um passo interno falhou, e nada foi conferido" >&2
   exit 2
 }
 tmp=$(mktemp -d)
 trap 'terminar "$?"' EXIT
-trap 'exit 2' HUP INT TERM
+trap 'avisou=1; exit 2' HUP INT TERM
 tmp=$(cd "$tmp" && pwd -P)
 
 # Num hook, o git recebe por estas variáveis o repositório de origem, e a cópia e o teste mexeriam nele
@@ -219,11 +231,11 @@ rodar() {
     exec sh -c "$2"
   ) >"$1/saida" 2>&1 &
   teste_pid=$!
-  (sleep "$3"; : >"$1/estourou"; matar "$teste_pid") >/dev/null 2>&1 &
+  (sleep "$3"; : >"$1/estourou"; matar "$teste_pid" "$1") >/dev/null 2>&1 &
   vigia=$!
   if wait "$teste_pid" 2>/dev/null; then resultado=passou; else resultado=caiu; fi
   # Com o limite estourado, o vigia ainda está derrubando os descendentes do teste
-  [ -f "$1/estourou" ] || matar "$vigia"
+  [ -f "$1/estourou" ] || matar "$vigia" "$1"
   wait "$vigia" 2>/dev/null || :
   [ ! -f "$1/estourou" ] || resultado=limite
   echo "$resultado" >"$1/resultado"
@@ -250,7 +262,8 @@ em_filas() { # função, quantidade
   for fila in $filas; do wait "$fila" || erro "uma das filas de testes parou: $(cat "$tmp/erros-das-filas")"; done
 }
 
-cut -f4- "$tmp/mudancas" | sort -u >"$tmp/testes"
+cut -f4- "$tmp/mudancas" >"$tmp/provas"
+sort -u "$tmp/provas" >"$tmp/testes"
 provar() { # roda o teste na cópia sem mudança
   teste=$(sed -n "$1p" "$tmp/testes")
   cp -R "$modelo" "$2/repositorio"
@@ -273,8 +286,9 @@ done
 [ ! -f "$tmp/ja-cai" ] || erro "nenhuma mudança foi tentada: com o teste caindo antes dela, todas pareceriam derrubá-lo"
 
 tentar() {
+  mudanca=$(sed -n "$1p" "$tmp/mudancas")
   IFS='	' read -r _ onde arquivo teste <<FIM
-$(sed -n "$1p" "$tmp/mudancas")
+$mudanca
 FIM
   alvo="$2/repositorio/$arquivo"
   if ! linhas=$(trocar "$tmp/textos/$1.original" "$tmp/textos/$1.estragado" "$modelo/$arquivo" "$2/novo"); then
@@ -345,13 +359,16 @@ mostrar() { # título e arquivo com as linhas
   printf '%s (%s):\n' "$1" "$(($(wc -l <"$2")))"
   cat "$2"
 }
-[ -z "$lista" ] || printf 'Mudanças tentadas: %s, e %s derrubam o teste\n' "$total" "$(($(wc -l <"$tmp/derrubaram")))"
-mostrar "Mudanças que não provam nada" "$tmp/falharam"
-mostrar "Mudanças que derrubam o teste" "$tmp/derrubaram"
-mostrar "Linhas sem mudança tentada, com condição, alternativa, filtro ou saída de erro" "$tmp/condicoes"
-mostrar "Outras linhas sem mudança tentada" "$tmp/outras"
+{
+  [ -z "$lista" ] || printf 'Mudanças tentadas: %s, e %s derrubam o teste\n' "$total" "$(($(wc -l <"$tmp/derrubaram")))"
+  mostrar "Mudanças que não provam nada" "$tmp/falharam"
+  mostrar "Mudanças que derrubam o teste" "$tmp/derrubaram"
+  mostrar "Linhas sem mudança tentada, com condição, alternativa, filtro ou saída de erro" "$tmp/condicoes"
+  mostrar "Outras linhas sem mudança tentada" "$tmp/outras"
+} >"$tmp/relatorio"
 
 concluiu=1
+cat "$tmp/relatorio" || echo "aviso: a conferência terminou, mas a saída foi fechada antes do fim" >&2
 [ ! -s "$tmp/falharam" ] || exit 1
 [ ! -s "$tmp/condicoes" ] && [ ! -s "$tmp/outras" ] || exit 3
 [ -s "$tmp/scripts" ] || echo "a branch não muda nenhum script de shell fora de testes/" >&2

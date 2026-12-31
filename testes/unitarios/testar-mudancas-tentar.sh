@@ -16,11 +16,11 @@ tem() { if grep -qF -- "$1" "$dir/saida"; then s=sim; else s=não; fi; confere "
 nao_tem() { if grep -qF -- "$1" "$dir/saida"; then s=sim; else s=não; fi; confere "$s" não "$2"; }
 g() { git -C "$repo" -c user.name=Teste -c user.email=teste@example.com "$@"; }
 gravar() { g add -A; g commit -q -m "$1"; }
-# roda o comando no repositório: a saída fica em $dir/saida, a de erro em $dir/erro e o código em $codigo
 # o mktemp do macOS não segue o TMPDIR: este põe tudo numa pasta que o teste pode olhar
 mkdir "$dir/temporarios" "$dir/bin"
 printf '#!/bin/sh\nexec /usr/bin/mktemp -d "%s/temporarios/XXXXXX"\n' "$dir" >"$dir/bin/mktemp"
 chmod +x "$dir/bin/mktemp"
+# roda o comando no repositório: a saída fica em $dir/saida, a de erro em $dir/erro e o código em $codigo
 roda() { codigo=0; (cd "$repo" && PATH="$dir/bin:$PATH" sh "$cmd" "$@" >"$dir/saida" 2>"$dir/erro") || codigo=$?; }
 secao() { awk -v titulo="$1" '/^[^ ]/ { d = index($0, titulo) == 1; next } d' "$dir/saida"; }
 condicoes() { secao "Linhas sem mudança tentada" | sed 's/^  //; s/: .*//' | tr '\n' ' '; }
@@ -337,6 +337,57 @@ chmod +x "$dir/bin/cp"
 roda --base main --lista "$lista"
 confere "$codigo $(cat "$dir/saida" "$dir/erro")" "2 erro: uma das filas de testes parou: falha de mentira" "cópia que falha numa fila"
 rm "$dir/bin/cp"
+while IFS='|' read -r ferramenta opcao; do
+  printf '#!/bin/sh\ncase "$*" in *"%s"*) echo "falha de mentira" >&2; exit 2 ;; esac\nexec %s "$@"\n' "$opcao" "$(command -v "$ferramenta")" >"$dir/bin/$ferramenta"
+  chmod +x "$dir/bin/$ferramenta"
+  roda --base main --lista "$lista"
+  confere "$codigo $(grep -c '^erro: ' "$dir/erro") $(cat "$dir/saida")" "2 1 " "$ferramenta $opcao com falha: diz que nada foi conferido"
+  rm "$dir/bin/$ferramenta"
+done <<'FIM'
+cut|-f1
+cut|-f4-
+sort|/repetidos
+sort|/provas
+sed|/testes
+sed|/mudancas
+FIM
+printf '#!/bin/sh\n/bin/rm "$@"\nexit 1\n' >"$dir/bin/rm"
+chmod +x "$dir/bin/rm"
+roda --base main --lista "$lista"
+confere "$codigo" 3 "a limpeza que falha não muda o resultado"
+rm "$dir/bin/rm"
+comecar_lista uma-prova
+teste="echo x >>\"$dir/vezes\"; sh testes/testar.sh"
+mudanca '$1 + $2' '$1 - $2'
+mudanca '$1 + $2' '$1 * $2'
+roda --base main --lista "$lista"
+confere "$(wc -l <"$dir/vezes" | tr -d ' ')" 3 "o teste de duas mudanças é provado uma vez só"
+
+# --- saída fechada: a limpeza não mexe no que não é do comando. Este kill só derruba processo do grupo
+# deste teste, e anota o que recusou
+printf '#!/bin/sh\nsinal=$1; shift\nmeu=$(ps -o pgid= -p $$)\nfor p; do\n  case $p in "" | *[!0-9]* | 0 | 1) echo "$p" >>"%s"; continue ;; esac\n  grupo=$(ps -o pgid= -p "$p") || continue\n  if [ "$grupo" = "$meu" ]; then /bin/kill "$sinal" "$p"; else echo "$p" >>"%s"; fi\ndone\n' "$dir/recusados" "$dir/recusados" >"$dir/bin/kill"
+chmod +x "$dir/bin/kill"
+fechada() { # descrição e opções; quem lê a saída já terminou, e o comando tem 60 segundos
+  descricao=$1; shift
+  : >"$dir/recusados"; rm -f "$dir/codigo"
+  (
+    trap '' PIPE
+    cd "$repo"
+    {
+      saiu=0
+      PATH="$dir/bin:$PATH" sh -c 'echo "$$" >"$1"; shift; exec sh "$@"' _ "$dir/numero" "$cmd" "$@" 2>"$dir/erro" || saiu=$?
+      echo "$saiu" >"$dir/codigo"
+    } | true
+  ) &
+  aberto=$!
+  n=0; while [ ! -s "$dir/codigo" ] && [ "$n" -lt 600 ]; do n=$((n + 1)); sleep 0.1; done
+  [ -s "$dir/codigo" ] || { kill -KILL "$(cat "$dir/numero")"; sleep 1; echo preso >"$dir/codigo"; }
+  wait "$aberto" 2>/dev/null || :
+  confere "$(cat "$dir/codigo") $(tail -n 1 "$dir/erro") $(cat "$dir/recusados")$(ls "$dir/temporarios")" "3 aviso: a conferência terminou, mas a saída foi fechada antes do fim " "$descricao"
+}
+fechada "saída fechada, sem lista: termina, avisa e não derruba nada de fora" --base main
+fechada "e com lista também" --base main --lista "$lista"
+rm "$dir/bin/kill"
 
 # --- limite de tempo. Os testes parados terminam sozinhos, para um defeito não prender este teste
 printf 'n=0; while [ "$(sh codigos-fontes/soma.sh 2 3)" != 5 ] && [ "$n" -lt 12 ]; do n=$((n + 1)); sleep 1; done\n' >"$repo/testes/laco.sh"
@@ -357,12 +408,12 @@ confere "$codigo $(head -n 1 "$dir/erro")" "2 O teste passou do limite de tempo 
 confere "$(parados)" 0 "nenhum processo do teste parado fica rodando"
 for sinal in TERM HUP; do
   rm -f "$dir/onde"
-  (cd "$repo" && PATH="$dir/bin:$PATH" exec sh "$cmd" --base main --lista "$lista" >/dev/null 2>&1) &
+  (cd "$repo" && PATH="$dir/bin:$PATH" exec sh "$cmd" --base main --lista "$lista" >/dev/null 2>"$dir/erro") &
   interrompido=$!
   n=0; while [ ! -s "$dir/onde" ] && [ "$n" -lt 100 ]; do n=$((n + 1)); sleep 0.1; done
   kill -"$sinal" "$interrompido"
   codigo=0; wait "$interrompido" || codigo=$?
-  confere "$codigo $(parados) $(ls "$dir/temporarios")" "2 0 " "interrompido por $sinal, sai com 2 e não deixa processo nem arquivo"
+  confere "$codigo $(parados) $(ls "$dir/temporarios")$(grep '^erro' "$dir/erro")" "2 0 " "interrompido por $sinal, sai com 2, sem falar em falha, e não deixa processo nem arquivo"
 done
 printf 'sleep 2; sh testes/testar.sh || { sleep 3; exit 1; }\n' >"$repo/testes/lento.sh"
 comecar_lista lento
