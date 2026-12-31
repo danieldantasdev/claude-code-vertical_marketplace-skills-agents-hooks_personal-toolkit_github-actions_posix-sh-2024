@@ -23,6 +23,8 @@ printf '%s\n' "$*" >>"$(dirname "$0")/chamadas"
 paginas=""
 if [ "${2:-}" = --paginate ]; then paginas=sim; a=$1; u=$3; set -- "$a" "$u"; fi
 if [ -n "${FALHAR:-}" ]; then case "${2:-}" in *"$FALHAR"*) exit 1 ;; esac; fi
+# INVALIDA=trecho: a consulta cuja URL contém o trecho responde o que não é JSON, com saída 0
+if [ -n "${INVALIDA:-}" ]; then case "${2:-}" in *"$INVALIDA"*) echo '<html>'; exit 0 ;; esac; fi
 segunda() {
   [ -n "$paginas" ] || return 0
   case $1 in
@@ -94,6 +96,11 @@ confere "$?:$(printf '%s\n' "$saida" | tr '\n' '|')" "1:#2 da segunda página|" 
 for falha in 'milestones?:não consegui listar as milestones' 'issues?milestone=:não consegui listar as tarefas' '/timeline:não consegui ler a linha do tempo' '/comments:não consegui ler os comentários'; do
   erro=$(FALHAR=${falha%%:*} sh "$cmd" --milestone v2.7.0 2>&1)
   confere "$?:$(printf '%s\n' "$erro" | grep -c "${falha#*:}")" "2:1" "gh que falha em ${falha%%:*} não passa em silêncio"
+done
+
+for falha in 'milestones?:não consegui listar as milestones' 'issues?milestone=:não consegui listar as tarefas'; do
+  erro=$(INVALIDA=${falha%%:*} sh "$cmd" --milestone v2.7.0 2>&1)
+  confere "$?:$(printf '%s\n' "$erro" | grep -c "${falha#*:}")" "2:1" "resposta que não é JSON em ${falha%%:*} não passa em silêncio"
 done
 
 erro=$(sh "$cmd" --milestone v9.9.9 2>&1)
