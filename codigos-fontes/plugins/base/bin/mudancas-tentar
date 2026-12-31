@@ -245,7 +245,8 @@ rodar() {
   apagar "$1/repositorio"
 }
 
-# Cada fila pega o próximo número livre; o mkdir garante que só uma o pega
+# Cada fila pega o próximo número livre. O set -C só deixa uma criar o arquivo; o mkdir não serve, porque
+# o do Ubuntu 26.04 responde sucesso às duas que criam a pasta no mesmo instante
 em_filas() { # função, quantidade
   fila=0
   filas=""
@@ -256,7 +257,8 @@ em_filas() { # função, quantidade
       numero=0
       while [ "$numero" -lt "$2" ]; do
         numero=$((numero + 1))
-        mkdir "$tmp/$1.$numero" 2>/dev/null || continue
+        (set -C; : >"$tmp/$1.$numero.pego") 2>/dev/null || continue
+        mkdir "$tmp/$1.$numero"
         "$1" "$numero" "$tmp/$1.$numero"
       done
     ) 2>>"$tmp/erros-das-filas" &

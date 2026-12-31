@@ -470,6 +470,11 @@ mudanca '$1 + $2' '$1 * $2'
 roda --base main --lista "$lista"
 tem "e 2 derrubam o teste" "roda várias ao mesmo tempo, e uma não vê a mudança da outra"
 rm -f "$dir"/marca.*
+printf '#!/bin/sh\n/bin/mkdir "$@" 2>/dev/null || [ -d "$1" ]\n' >"$dir/bin/mkdir"
+chmod +x "$dir/bin/mkdir"
+roda --base main --lista "$lista"
+confere "$(cat "$dir/erro")$(head -n 1 "$dir/saida")" "Mudanças tentadas: 2, e 2 derrubam o teste" "com o mkdir que aceita a pasta que já existe, duas filas não pegam a mesma"
+rm "$dir/bin/mkdir" "$dir"/marca.*
 roda --base main --lista "$lista" --juntas 1
 tem "e 1 derrubam o teste" "com --juntas 1, uma de cada vez"
 
