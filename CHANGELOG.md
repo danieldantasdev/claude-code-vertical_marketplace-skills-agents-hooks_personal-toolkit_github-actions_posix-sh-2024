@@ -7,6 +7,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 ### Corrigido
 
 - O `conferir-apendices.sh` reprova a linha do apêndice A sem nenhuma chave na coluna "Fonte", vazia, só com texto ou só com referência cruzada, com o marco da linha na mensagem. Antes ela passava sem achado. O `PADROES.md` do modelo de livro passa a pedir a chave em cada linha para ligar a conferência `apendices`.
+- No PDF do livro criado pelo modelo, o sumário e os marcadores de um capítulo sem número (Prefácio, "A coleção deste livro", Agradecimentos, "Sobre o autor" e Referências) abrem a página do próprio título, e não a do título anterior. O livro que já existe recebe a correção copiando para o `include-in-header` do PDF, no `_quarto.yml` dele, depois de `\usepackage{tikz}`, as linhas `\AddtoDoHook{heading/branch/star/chapter}{\ancoradocapitulo}` e `\newcommand{\ancoradocapitulo}[1]{\phantomsection}`, e apagando, se o tiver, o bloco `\AddToHook{begindocument/end}{...}` inteiro do ajuste com `\kern` (e o `\usepackage{etoolbox}`, se nada mais o usar).
 
 ## [2.48.1] · Terminal em português e trava do loop - 2026-12-31
 

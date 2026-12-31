@@ -162,6 +162,8 @@ confere "$(sed -n '/^## Estrutura do capítulo$/,/^## Matemática$/p' "$saida/li
 confere "$(sed -n '/^    include-in-header:$/,$p' "$saida/livro/quarto/codigos-fontes/_quarto.yml")" '    include-in-header:
       - text: |
           \usepackage{tikz}
+          \AddtoDoHook{heading/branch/star/chapter}{\ancoradocapitulo}
+          \newcommand{\ancoradocapitulo}[1]{\phantomsection}
           \newcommand{\arquivocapa}{capa/volume-N/capa.jpg}
           \newcommand{\arquivocontracapa}{capa/volume-N/contracapa.jpg}
           \definecolor{fundocapa}{HTML}{FFFFFF}

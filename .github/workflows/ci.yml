@@ -50,6 +50,13 @@ jobs:
         shell: sh
         run: sh testes/integracoes/testar-testes-de-livro.sh
 
+      - name: Testes de integração (links do sumário no PDF do modelo de livro)
+        shell: sh
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends texlive-latex-recommended texlive-pictures
+          sh testes/integracoes/testar-links-do-pdf-modelo.sh
+
       - name: Regra 8 de arquitetura (diagramas) sobre este repositório
         shell: sh
         run: sh codigos-fontes/testes-de-livro/regra-08-diagramas.sh .
