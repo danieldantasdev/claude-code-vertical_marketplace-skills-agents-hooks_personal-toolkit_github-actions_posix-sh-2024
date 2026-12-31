@@ -298,6 +298,7 @@ mkdir "$base_teste/mkdir-falso"
 printf '#!/bin/sh\nexec %s -p "$@"\n' "$(command -v mkdir)" >"$base_teste/mkdir-falso/mkdir"
 chmod +x "$base_teste/mkdir-falso/mkdir"
 preparar duas-execucoes
+# shellcheck disable=SC2030,SC2031 # o PATH só vale no subshell, de propósito
 (PATH="$base_teste/mkdir-falso:$PATH" FALSO_SEGUNDA="$caso/repo" FALSO_CMD="$cmd" FALSO_TRAVA="$caso/repo/.git/tarefas-executar/trava" && export PATH FALSO_SEGUNDA FALSO_CMD FALSO_TRAVA && rodar --uma-vez)
 confere "$?" 0 "duas execuções: a primeira segue"
 confere "$(cat "$caso/registro/segunda.codigo")" 1 "duas execuções: a segunda para com erro"
@@ -314,6 +315,24 @@ git -C "$caso/repo" worktree add -q "$caso/outra" -b outra-pasta
 confere "$(cat "$caso/registro/segunda.codigo")" 1 "worktree: a segunda execução para com erro"
 confere "$(voltas_rodadas)" 1 "worktree: a segunda não chega ao container"
 confere "$(cat "$caso/registro/segunda.trava")" sim "worktree: a recusada não apaga a trava da primeira"
+
+# A limpeza da pasta temporária falha (o falso apaga e responde erro): a trava sai mesmo assim
+preparar limpeza-falha
+mkdir "$base_teste/rm-falso"
+# shellcheck disable=SC2016 # o texto é o script falso, que expande quando roda
+printf '#!/bin/sh\nfalha=0\n[ -d "${2:-}/contexto" ] && falha=1\n%s "$@"\nexit "$falha"\n' "$(command -v rm)" >"$base_teste/rm-falso/rm"
+chmod +x "$base_teste/rm-falso/rm"
+# shellcheck disable=SC2030,SC2031 # o PATH só vale no subshell, de propósito
+(PATH="$base_teste/rm-falso:$PATH" && export PATH && rodar --uma-vez)
+confere "$?" 0 "limpeza que falha: a execução termina sem erro"
+confere "$(test -e "$caso/repo/.git/tarefas-executar/trava" && echo sim || echo não)" não "limpeza que falha: solta a trava"
+
+# Com CDPATH exportado, o cd do .git comum não pode ir para o .git de outra pasta
+preparar cdpath
+mkdir -p "$base_teste/outra-raiz/.git"
+(CDPATH="$base_teste/outra-raiz" && export CDPATH && rodar --uma-vez)
+confere "$?" 0 "CDPATH exportado: a execução segue"
+confere "$(test -f "$caso/repo/.git/tarefas-executar/progresso.md" && echo sim || echo não)" sim "CDPATH exportado: o progresso fica no .git do repositório"
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
