@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.47.0 · Capa no livro novo traz a capa completa no livro novo e tira a moldura branca da contracapa no Kindle E-reader.
+- Nenhuma versão em andamento: a v2.47.1 · Milestones além da centésima faz o `milestone-conferir` ler todas as páginas da API e parar quando o `gh` falha.
 
 ## Próximo
 

@@ -18,10 +18,29 @@ confere() {
 cat >"$falso/gh" <<'GH'
 #!/bin/sh
 printf '%s\n' "$*" >>"$(dirname "$0")/chamadas"
+# Como o gh: sem --paginate vem só a primeira página; com ele, a segunda vem em seguida, em outro array.
+# FALHAR=trecho: a consulta cuja URL contém o trecho sai com erro, sem resposta
+paginas=""
+if [ "${2:-}" = --paginate ]; then paginas=sim; a=$1; u=$3; set -- "$a" "$u"; fi
+if [ -n "${FALHAR:-}" ]; then case "${2:-}" in *"$FALHAR"*) exit 1 ;; esac; fi
+# INVALIDA=trecho: a consulta cuja URL contém o trecho responde o que não é JSON, com saída 0
+if [ -n "${INVALIDA:-}" ]; then case "${2:-}" in *"$INVALIDA"*) echo '<html>'; exit 0 ;; esac; fi
+segunda() {
+  [ -n "$paginas" ] || return 0
+  case $1 in
+    "repos/dono/repo/milestones?state=all&per_page=100") echo '[{"number":136,"title":"v2.47.1 · Segunda página"},{"number":999,"title":"v2.7.0 · Tema"}]' ;;
+    "repos/dono/repo/issues?milestone=136&state=closed&per_page=100") echo '[{"number":2,"title":"da segunda página","state_reason":"completed"},{"number":16,"title":"PR na segunda página","state_reason":"completed"},{"number":17,"title":"absorção na segunda página","state_reason":"completed"}]' ;;
+    "repos/dono/repo/issues/16/timeline?per_page=100") echo '[{"event":"closed","commit_id":"abc"}]' ;;
+    "repos/dono/repo/issues/17/comments?per_page=100") echo '[{"body":"Absorvida pela tarefa #8"}]' ;;
+  esac
+}
 case "$1 $2" in
+  "api repos/dono/repo/issues?milestone=136&state=closed&per_page=100") echo '[]'; segunda "$2" ;;
+  "api repos/dono/repo/issues/16/timeline?per_page=100" | "api repos/dono/repo/issues/17/timeline?per_page=100") echo '[{"event":"closed","commit_id":null}]'; segunda "$2" ;;
+  "api repos/dono/repo/issues/16/comments?per_page=100" | "api repos/dono/repo/issues/17/comments?per_page=100") echo '[]'; segunda "$2" ;;
   "repo view") echo dono/repo ;;
   "api repos/dono/repo/milestones?state=all&per_page=100")
-    printf '%s\n' '[{"number":7,"title":"v2.7.0 · Tema"},{"number":8,"title":"v2.8.0 · Outro"},{"number":9,"title":"v2.9.0 · Absorvidas"}]' ;;
+    printf '%s\n' '[{"number":7,"title":"v2.7.0 · Tema"},{"number":8,"title":"v2.8.0 · Outro"},{"number":9,"title":"v2.9.0 · Absorvidas"}]'; segunda "$2" ;;
   "api repos/dono/repo/issues?milestone=7&state=closed&per_page=100")
     printf '%s\n' '[{"number":1,"title":"com PR","state_reason":"completed"},{"number":2,"title":"fechada à mão","state_reason":"completed"},{"number":3,"title":"citada por PR","state_reason":"completed"},{"number":4,"title":"PR aberto","state_reason":"completed"},{"number":5,"title":"cancelada","state_reason":"not_planned"},{"number":6,"title":"é um PR","state_reason":null,"pull_request":{}}]' ;;
   "api repos/dono/repo/issues?milestone=8&state=closed&per_page=100") echo '[]' ;;
@@ -70,6 +89,19 @@ confere "$(grep -c 'repo view' "$falso/chamadas")" 3 "só pergunta o repositóri
 
 grep -q graphql "$falso/chamadas"
 confere "$?" 1 "não usa o GraphQL"
+
+saida=$(sh "$cmd" --milestone v2.47.1 2>/dev/null)
+confere "$?:$(printf '%s\n' "$saida" | tr '\n' '|')" "1:#2 da segunda página|" "lê a segunda página das milestones, das tarefas, da linha do tempo e dos comentários"
+
+for falha in 'milestones?:não consegui listar as milestones' 'issues?milestone=:não consegui listar as tarefas' '/timeline:não consegui ler a linha do tempo' '/comments:não consegui ler os comentários'; do
+  erro=$(FALHAR=${falha%%:*} sh "$cmd" --milestone v2.7.0 2>&1)
+  confere "$?:$(printf '%s\n' "$erro" | grep -c "${falha#*:}")" "2:1" "gh que falha em ${falha%%:*} não passa em silêncio"
+done
+
+for falha in 'milestones?:não consegui listar as milestones' 'issues?milestone=:não consegui listar as tarefas'; do
+  erro=$(INVALIDA=${falha%%:*} sh "$cmd" --milestone v2.7.0 2>&1)
+  confere "$?:$(printf '%s\n' "$erro" | grep -c "${falha#*:}")" "2:1" "resposta que não é JSON em ${falha%%:*} não passa em silêncio"
+done
 
 erro=$(sh "$cmd" --milestone v9.9.9 2>&1)
 confere "$?" 2 "recusa milestone que não existe"

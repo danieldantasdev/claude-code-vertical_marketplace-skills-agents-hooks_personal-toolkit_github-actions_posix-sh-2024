@@ -41,29 +41,39 @@ if [ -z "$repo" ]; then
   repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner) || erro "não consegui descobrir o repositório"
 fi
 
-numero=$(gh api "repos/$repo/milestones?state=all&per_page=100" |
-  jq -r --arg m "$milestone" '[.[] | select(.title == $m or (.title | startswith($m + " ")))][0].number // empty') ||
+# Todas as páginas da lista da API em $1. Conforme a versão, o gh entrega um array só ou um por página: quem lê usa o
+# jq -s, que aceita os dois. O gh fica fora do "|" com o jq para a falha dele não passar em silêncio.
+listar() {
+  gh api --paginate "$1"
+}
+
+bruto=$(listar "repos/$repo/milestones?state=all&per_page=100") || erro "não consegui listar as milestones de $repo"
+numero=$(printf '%s\n' "$bruto" |
+  jq -rs --arg m "$milestone" '[.[][] | select(.title == $m or (.title | startswith($m + " ")))][0].number // empty') ||
   erro "não consegui listar as milestones de $repo"
 [ -n "$numero" ] || erro "milestone não encontrada: $milestone"
 
-tarefas=$(gh api "repos/$repo/issues?milestone=$numero&state=closed&per_page=100" |
-  jq -r '.[] | select(has("pull_request") | not) | select(.state_reason != "not_planned") | [.number, .title] | @tsv') ||
+bruto=$(listar "repos/$repo/issues?milestone=$numero&state=closed&per_page=100") || erro "não consegui listar as tarefas da milestone"
+tarefas=$(printf '%s\n' "$bruto" |
+  jq -rs '.[][] | select(has("pull_request") | not) | select(.state_reason != "not_planned") | [.number, .title] | @tsv') ||
   erro "não consegui listar as tarefas da milestone"
 
 [ -n "$central" ] || central="${repo%%/*}/claude-code-vertical_marketplace-skills-agents-hooks_personal-toolkit_github-actions_posix-sh-2024"
 
 # Conta os eventos que provam um PR na linha do tempo da tarefa $2 do repositório $1.
 com_pr() {
-  gh api "repos/$1/issues/$2/timeline?per_page=100" |
-    jq -r '[.[] | select((.event == "closed" and .commit_id != null) or
+  eventos=$(listar "repos/$1/issues/$2/timeline?per_page=100") || return 1
+  printf '%s\n' "$eventos" |
+    jq -rs '[.[][] | select((.event == "closed" and .commit_id != null) or
       (.event == "cross-referenced" and .source.issue.pull_request.merged_at != null))] | length'
 }
 
 # Tarefa que absorveu a $1, no formato "repositório numero" (vazio se nenhum comentário a cita).
 absorvedora() {
-  gh api "repos/$repo/issues/$1/comments?per_page=100" |
-    jq -r --arg repo "$repo" --arg central "$central" '
-      [.[].body | capture("absorvid[ao] pel[ao] tarefa (?<r>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)?#(?<n>[0-9]+)(?<c> d[oa] central)?"; "i")][0]
+  comentarios=$(listar "repos/$repo/issues/$1/comments?per_page=100") || return 1
+  printf '%s\n' "$comentarios" |
+    jq -rs --arg repo "$repo" --arg central "$central" '
+      [.[][].body | capture("absorvid[ao] pel[ao] tarefa (?<r>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)?#(?<n>[0-9]+)(?<c> d[oa] central)?"; "i")][0]
       | select(. != null) | "\(if .r != null then .r elif .c != null then $central else $repo end) \(.n)"'
 }
 
