@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.47.2 · Leitura completa da API e das tags lê as listas do GitHub até a última página e busca as tags mesmo com a principal movida.
+- v2.48.0 · Conferência das provas: o comando `mudancas-tentar` mostra as linhas de script sem mudança tentada e tenta as mudanças numa cópia (#434).
 
 ## Próximo
 

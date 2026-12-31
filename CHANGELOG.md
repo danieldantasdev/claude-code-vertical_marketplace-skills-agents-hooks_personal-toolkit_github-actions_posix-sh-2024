@@ -4,6 +4,14 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Adicionado
+
+- Comando `mudancas-tentar`: mostra as linhas de script que a branch mudou e que nenhuma mudança tentada toca, e tenta as mudanças de uma lista, cada uma numa cópia, para conferir que o teste cai. Ele para se um teste já cai sem a mudança e aponta a que não derruba o teste, a que quebra a sintaxe e a que não teve o texto original achado uma vez só.
+
+### Alterado
+
+- As skills `github-criar-pr` e `github-mesclar-pr`, o `revisor-de-codigo` e os dois `PADROES.md` mandam usar o `mudancas-tentar` nas mudanças tentadas, em vez de um programa escrito a cada tarefa.
+
 ## [2.47.2] · Leitura completa da API e das tags - 2026-12-31
 
 ### Adicionado
