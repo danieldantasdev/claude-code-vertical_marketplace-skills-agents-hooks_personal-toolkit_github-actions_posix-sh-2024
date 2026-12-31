@@ -51,7 +51,7 @@ raiz=$(git rev-parse --show-toplevel 2>/dev/null) || erro "rode dentro de um rep
 cd "$raiz"
 dir_bin=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 dir_loop=$(CDPATH='' cd -- "$dir_bin/../loop" && pwd)
-estado="$(git rev-parse --absolute-git-dir)/tarefas-executar"
+estado="$(CDPATH='' cd -- "$(git rev-parse --git-common-dir)" && pwd)/tarefas-executar"
 mkdir -p "$estado"
 progresso="$estado/progresso.md"
 [ -f "$progresso" ] || printf '# Progresso do loop autônomo\n\n' >"$progresso"
@@ -59,13 +59,14 @@ ref_base=refs/tarefas-executar/base
 ref_volta=refs/tarefas-executar/volta
 
 trava="$estado/trava"
-mkdir "$trava" 2>/dev/null || erro "outro tarefas-executar já roda neste repositório (ou apague $trava)"
+# Arquivo com set -C, e não mkdir: o do Ubuntu 26.04 pode responder sucesso a duas que criam a pasta no mesmo instante
+(set -C; : >"$trava") 2>/dev/null || erro "outro tarefas-executar já roda neste repositório (ou apague $trava)"
 trabalho=""
 limpar() {
-  rm -rf "$trava"
-  [ -z "$trabalho" ] || rm -rf "$trabalho"
+  [ -z "$trabalho" ] || rm -rf "$trabalho" || true
   git update-ref -d "$ref_base" 2>/dev/null || true
   git update-ref -d "$ref_volta" 2>/dev/null || true
+  rm -rf "$trava"
 }
 trap limpar EXIT
 trap 'exit 130' INT TERM

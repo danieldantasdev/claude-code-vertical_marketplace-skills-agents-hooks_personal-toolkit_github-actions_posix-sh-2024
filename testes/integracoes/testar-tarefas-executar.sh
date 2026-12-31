@@ -84,6 +84,14 @@ case "$1" in
       esac
       shift
     done
+    # FALSO_SEGUNDA: com a primeira execução no container, outra começa no mesmo repositório
+    if [ -n "${FALSO_SEGUNDA:-}" ]; then
+      segunda=$FALSO_SEGUNDA
+      unset FALSO_SEGUNDA
+      s=0; (cd "$segunda" && sh "$FALSO_CMD") >"$FALSO_DIR/segunda.txt" 2>&1 || s=$?
+      echo "$s" >"$FALSO_DIR/segunda.codigo"
+      if [ -e "$FALSO_TRAVA" ]; then echo sim; else echo não; fi >"$FALSO_DIR/segunda.trava"
+    fi
     cd "$pasta" || exit 1
     cp "$contexto/fila.json" "$FALSO_DIR/fila.json"
     jq -r ".[].number" "$contexto/fila.json" >>"$FALSO_DIR/ordem"
@@ -160,7 +168,7 @@ confere "$(grep -c '#7 na branch feature/loop-autonomo/7' "$caso/repo/.git/taref
 confere "$(grep -c -- '-e CLAUDE_CODE_OAUTH_TOKEN ' "$caso/registro/docker.log")" 1 "passa o token ao container só pelo nome"
 confere "$(grep -o -- ' -v ' "$caso/registro/docker.log" | wc -l | tr -d ' ')" 2 "monta só a cópia do repositório e o contexto"
 confere "$(grep -c 'GH_TOKEN\|GITHUB_TOKEN\|\.ssh\|\.config/gh' "$caso/registro/docker.log")" 0 "não passa credencial do GitHub ao container"
-confere "$(test -d "$caso/repo/.git/tarefas-executar/trava" && echo sim || echo não)" não "solta a trava no fim"
+confere "$(test -e "$caso/repo/.git/tarefas-executar/trava" && echo sim || echo não)" não "solta a trava no fim"
 confere "$(git -C "$caso/repo" for-each-ref refs/tarefas-executar | wc -l | tr -d ' ')" 0 "apaga as referências temporárias"
 
 # 3. Modo com humano: branch só local; a execução seguinte não repete a tarefa
@@ -283,6 +291,48 @@ volta() { PATH="$base_teste/volta/bin:$PATH" sh "$base_teste/volta/volta.sh" "$@
 confere "$(volta 60 opus medium)" "3600 claude -p --model opus --effort medium --dangerously-skip-permissions" "volta.sh abre o Claude Code com o modelo e o esforço"
 confere "$(volta 60 - -)" "3600 claude -p --dangerously-skip-permissions" "volta.sh sem sugestão não passa opção"
 confere "$(volta 60 haiku -)" "3600 claude -p --model haiku --dangerously-skip-permissions" "volta.sh com uma parte só passa só ela"
+
+# Duas execuções no mesmo repositório, com um mkdir que aceita a pasta que já existe, como o do Ubuntu 26.04
+# pode fazer quando duas a criam no mesmo instante: a trava não pode depender dele
+mkdir "$base_teste/mkdir-falso"
+printf '#!/bin/sh\nexec %s -p "$@"\n' "$(command -v mkdir)" >"$base_teste/mkdir-falso/mkdir"
+chmod +x "$base_teste/mkdir-falso/mkdir"
+preparar duas-execucoes
+# shellcheck disable=SC2030,SC2031 # o PATH só vale no subshell, de propósito
+(PATH="$base_teste/mkdir-falso:$PATH" FALSO_SEGUNDA="$caso/repo" FALSO_CMD="$cmd" FALSO_TRAVA="$caso/repo/.git/tarefas-executar/trava" && export PATH FALSO_SEGUNDA FALSO_CMD FALSO_TRAVA && rodar --uma-vez)
+confere "$?" 0 "duas execuções: a primeira segue"
+confere "$(cat "$caso/registro/segunda.codigo")" 1 "duas execuções: a segunda para com erro"
+confere "$(grep -c 'outro tarefas-executar já roda' "$caso/registro/segunda.txt")" 1 "duas execuções: a segunda diz que outra já roda"
+confere "$(voltas_rodadas)" 1 "duas execuções: a segunda não chega ao container"
+confere "$(wc -l <"$caso/registro/segunda.txt" | tr -d ' ')" 1 "duas execuções: a segunda só mostra a mensagem em português"
+confere "$(cat "$caso/registro/segunda.trava")" sim "duas execuções: a recusada não apaga a trava da primeira"
+confere "$(test -e "$caso/repo/.git/tarefas-executar/trava" && echo sim || echo não)" não "duas execuções: a primeira solta a trava no fim"
+
+# Cada worktree tem a sua pasta dentro de .git, mas a trava é uma só para o repositório inteiro
+preparar worktree
+git -C "$caso/repo" worktree add -q "$caso/outra" -b outra-pasta
+(FALSO_SEGUNDA="$caso/outra" FALSO_CMD="$cmd" FALSO_TRAVA="$caso/repo/.git/tarefas-executar/trava" && export FALSO_SEGUNDA FALSO_CMD FALSO_TRAVA && rodar --uma-vez)
+confere "$(cat "$caso/registro/segunda.codigo")" 1 "worktree: a segunda execução para com erro"
+confere "$(voltas_rodadas)" 1 "worktree: a segunda não chega ao container"
+confere "$(cat "$caso/registro/segunda.trava")" sim "worktree: a recusada não apaga a trava da primeira"
+
+# A limpeza da pasta temporária falha (o falso apaga e responde erro): a trava sai mesmo assim
+preparar limpeza-falha
+mkdir "$base_teste/rm-falso"
+# shellcheck disable=SC2016 # o texto é o script falso, que expande quando roda
+printf '#!/bin/sh\nfalha=0\n[ -d "${2:-}/contexto" ] && falha=1\n%s "$@"\nexit "$falha"\n' "$(command -v rm)" >"$base_teste/rm-falso/rm"
+chmod +x "$base_teste/rm-falso/rm"
+# shellcheck disable=SC2030,SC2031 # o PATH só vale no subshell, de propósito
+(PATH="$base_teste/rm-falso:$PATH" && export PATH && rodar --uma-vez)
+confere "$?" 0 "limpeza que falha: a execução termina sem erro"
+confere "$(test -e "$caso/repo/.git/tarefas-executar/trava" && echo sim || echo não)" não "limpeza que falha: solta a trava"
+
+# Com CDPATH exportado, o cd do .git comum não pode ir para o .git de outra pasta
+preparar cdpath
+mkdir -p "$base_teste/outra-raiz/.git"
+(CDPATH="$base_teste/outra-raiz" && export CDPATH && rodar --uma-vez)
+confere "$?" 0 "CDPATH exportado: a execução segue"
+confere "$(test -f "$caso/repo/.git/tarefas-executar/progresso.md" && echo sim || echo não)" sim "CDPATH exportado: o progresso fica no .git do repositório"
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
