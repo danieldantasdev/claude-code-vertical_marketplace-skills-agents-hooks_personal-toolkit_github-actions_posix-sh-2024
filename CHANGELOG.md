@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.46.0] · Capa com selo e desenho - 2026-12-30
+
 ### Adicionado
 
 - O `gerar-capa.sh` tira sete peças dos dados do volume: a capa e a contracapa digitais e, para o livro impresso em A5, a frente, a lombada, a contracapa e a capa aberta, sem e com as linhas de dobra e de corte. A lombada é calculada pelo número de páginas. O `modelo-da-contracapa.svg` e o `modelo-da-capa-aberta.svg` são novos.

@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- v2.46.0 · Capa com selo e desenho: a capa nova das sagas, com o desenho de cada livro e as peças do livro impresso, e a contracapa no fim do EPUB e do PDF.
+- Nenhuma versão em andamento: a v2.46.0 · Capa com selo e desenho traz a capa nova das sagas, com o desenho de cada livro e as peças do livro impresso, e a contracapa no fim do EPUB e do PDF.
 
 ## Próximo
 
