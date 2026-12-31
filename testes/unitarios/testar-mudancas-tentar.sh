@@ -361,7 +361,7 @@ confere "$codigo $(cat "$dir/saida" "$dir/erro")$(ls "$dir/temporarios")" "2 err
 rm "$dir/ps-falha"
 export PS_FALHA=depois
 roda --base main --lista "$lista" --limite 5
-confere "$codigo $(cat "$dir/saida" "$dir/erro")" "2 erro: uma das filas de testes parou: falha de mentira" "o ps que falha no meio não passa por limite de tempo"
+confere "$codigo $(cat "$dir/saida" "$dir/erro")$(ls "$dir/temporarios")" "2 erro: uma das filas de testes parou: falha de mentira" "o ps que falha no meio não passa por limite de tempo"
 unset PS_FALHA
 rm "$dir/bin/ps" "$dir/ps-falha"
 printf '#!/bin/sh\n/bin/rm "$@"\nexit 1\n' >"$dir/bin/rm"
@@ -414,6 +414,7 @@ as_duas 0 "e sem script mudado" --base HEAD --ate HEAD
 printf '#!/bin/sh\ncase " $* " in *" repack "*) exit 1 ;; esac\nexec "%s" "$@"\n' "$git_de_verdade" >"$dir/bin/git"
 chmod +x "$dir/bin/git"
 as_duas 2 "e com passo interno que falha" --base main
+(trap '' PIPE; as_duas 2 "e quando quem chama ignora a saída fechada" --base main; [ "$falhas" -eq 0 ]) || falhas=$((falhas + 1))
 rm "$dir/bin/git"
 rm "$dir/bin/kill"
 

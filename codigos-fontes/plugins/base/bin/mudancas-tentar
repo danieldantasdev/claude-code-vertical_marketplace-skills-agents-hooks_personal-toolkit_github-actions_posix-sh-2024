@@ -42,7 +42,8 @@
 # - o teste cai por qualquer motivo, também por um erro de sintaxe no awk ou no jq dentro do script, e o
 #   que cai às vezes sozinho, ou usa um lugar fixo fora da cópia, parece derrubado (--juntas 1 evita o
 #   segundo caso);
-# - o teste interrompido pelo limite pode deixar na máquina os arquivos temporários dele.
+# - o teste interrompido pelo limite pode deixar na máquina os arquivos temporários dele; e, se o ps ou o awk
+#   falhar no meio, os testes em andamento continuam depois que o comando sai com erro.
 
 set -eu
 
@@ -77,10 +78,10 @@ excluidos=$(git rev-parse --git-path info/exclude)
 idioma=${LC_ALL-}
 export LC_ALL=C
 
+processos() { ps -A -o pid= -o ppid=; }
 # Derruba o processo $1 e os descendentes dele; se $1 é este script, só os descendentes. Para todos antes,
 # duas vezes, para alcançar o filho aberto entre o ps e o kill. Os números vão do ps ao kill por arquivo, na
 # pasta $2, e nunca por $(...): com a saída fechada, o sh do macOS mistura ali o texto que não escreveu.
-processos() { ps -A -o pid= -o ppid=; }
 matar() {
   for sinal in STOP STOP KILL; do
     processos >"$2/processos.$1" || return 1
