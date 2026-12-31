@@ -1,0 +1,17 @@
+# Exceções da regra 84 de arquitetura: as buscas que olham um documento inteiro de propósito, cada uma com o motivo.
+# O formato está no cabeçalho de codigos-fontes/workflows/conferir-busca-no-documento-inteiro.sh.
+
+busca: grep -o '`[^`]*\.\(yml\|sh\)`' "$claude"
+motivo: junta todo arquivo citado no CLAUDE.md do livro, em qualquer seção, para conferir se cada um existe
+
+busca: grep -c "$2" "$base/skills/$1/SKILL.md"
+motivo: prova que o começo do trecho aparece uma vez só na skill inteira; a frase é procurada depois, dentro do trecho
+
+busca: grep -c "$2" "$1"
+motivo: prova que o começo do trecho aparece uma vez só no arquivo inteiro; a frase é procurada depois, dentro do trecho
+
+busca: grep '^## ' "$planejar"
+motivo: compara todos os títulos da livro-planejar-volume, na ordem, com a lista esperada
+
+busca: grep '^## ' "$inteiro"
+motivo: compara todos os títulos do revisor-do-livro-inteiro, na ordem, com a lista esperada

@@ -7,10 +7,12 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 ### Adicionado
 
 - Comando `mudancas-tentar`: mostra as linhas de script que a branch mudou e que nenhuma mudança tentada toca, e tenta as mudanças de uma lista, cada uma numa cópia, para conferir que o teste cai. Ele para se um teste já cai sem a mudança e aponta a que não derruba o teste, a que quebra a sintaxe e a que não teve o texto original achado uma vez só.
+- Regra 84 do teste de arquitetura: reprova o teste que procura uma frase num `.md` inteiro, em vez de só na seção que a deve ter (`conferir-busca-no-documento-inteiro.sh`, com teste próprio). A busca que precisa do documento todo fica em `testes/arquiteturas/buscas-no-documento-inteiro.txt`, com o motivo, e só avisa.
 
 ### Alterado
 
 - As skills `github-criar-pr` e `github-mesclar-pr`, o `revisor-de-codigo` e os dois `PADROES.md` mandam usar o `mudancas-tentar` nas mudanças tentadas, em vez de um programa escrito a cada tarefa.
+- O teste de arquitetura procura cada frase só na seção ou na abertura do arquivo que a deve ter; cinco buscas continuam no documento inteiro, na lista de exceções.
 
 ## [2.47.2] · Leitura completa da API e das tags - 2026-12-31
 
