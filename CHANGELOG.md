@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.46.1] · Aviso de skill depois do resumo - 2026-12-31
+
 ### Corrigido
 
 - O `avisar-skill-nao-chamada` não avisa mais, depois de um resumo automático da conversa, da skill que foi chamada na branch e que o resumo trouxe de volta. O aviso continua quando a skill não foi chamada, foi chamada antes da criação da branch ou não voltou com o resumo.
