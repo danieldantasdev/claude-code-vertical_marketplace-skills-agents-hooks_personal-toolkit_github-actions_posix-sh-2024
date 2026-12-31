@@ -32,5 +32,5 @@ Desde 31/12/2026 (#438), o modelo `livro/quarto` traz a pasta da capa completa: 
 - O central ganha uma tarefa de porte (script, teste e regra) e, depois dela, uma tarefa em cada livro para trocar a cópia.
 - Mudança no script reprova, pela regra 9, o livro que liga a `regra-capa` e guarda a cópia antiga, até ele copiar a nova.
 - Livro fora das sagas também recebe a pasta da capa e ajusta os três modelos.
-- Mudança no script ou num modelo pede a cópia no modelo `livro/quarto`, no mesmo PR.
+- Mudança no script ou num modelo da capa pede a cópia no modelo de repositório `livro/quarto`, no mesmo PR.
 - A exportação em si (o `qlmanage` e o `sips` de verdade) não passa pelo CI; só o teste com os falsos.

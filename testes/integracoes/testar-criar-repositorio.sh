@@ -302,6 +302,14 @@ gera_capa
 confere "$s:$(cd "$saida/capa-nova/volume-7" && find . -name '*.jpg' -o -name '*.pdf' | LC_ALL=C sort | tr '\n' ' ')" "0:./capa.jpg ./contracapa.jpg " "livro/quarto: com os dados preenchidos saem a capa e a contracapa digitais"
 dado PAGINAS 200; gera_capa
 confere "$s:$(cd "$saida/capa-nova/volume-7" && find . -name '*.jpg' -o -name '*.pdf' | LC_ALL=C sort | tr '\n' ' ')" "0:./capa.jpg ./contracapa.jpg ./impressa-aberta-linhas.jpg ./impressa-aberta.pdf ./impressa-contracapa.jpg ./impressa-frente.jpg ./impressa-lombada.jpg " "livro/quarto: com o número de páginas saem as sete peças"
+# livro fora das sagas: coleção e saga vazias, e os modelos sem as linhas delas, como a tarefa da capa manda
+rm "$saida"/capa-nova/volume-7/*.jpg "$saida"/capa-nova/volume-7/*.pdf
+for vazio in COLECAO_NUMERO LINHA_TOPO SAGA_NUMERO SAGA TAMANHO_SAGA; do dado "$vazio" ""; done
+for modelo_da_capa in "$saida"/capa-nova/modelo*.svg; do
+  grep -v -e colecao -e saga "$modelo_da_capa" >"$saida/modelo.novo"; mv "$saida/modelo.novo" "$modelo_da_capa"
+done
+gera_capa
+confere "$s:$(cd "$saida/capa-nova/volume-7" && find . -name '*.jpg' -o -name '*.pdf' | wc -l | tr -d ' ')" 0:7 "livro/quarto: fora das sagas, sem as linhas da coleção e da saga nos modelos, saem as sete peças"
 # quem segue à risca o "quando ligar" do PADROES.md vê a conferência passar
 cp -R "$saida/livro/quarto" "$saida/livro-crescido"
 cresce="$saida/livro-crescido"

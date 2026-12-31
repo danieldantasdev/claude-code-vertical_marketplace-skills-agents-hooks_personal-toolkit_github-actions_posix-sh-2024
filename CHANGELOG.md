@@ -16,7 +16,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ### Corrigido
 
-- A criação e a adoção de um repositório não param mais quando o modelo traz um arquivo binário com `{{` entre os bytes, como a fonte da capa.
+- A criação e a adoção de um repositório de livro não param mais no meio no macOS com idioma UTF-8: o script lia como texto a figura de exemplo, que é um arquivo binário, e agora pula esse tipo de arquivo.
 
 ## [2.46.1] · Aviso de skill depois do resumo - 2026-12-31
 
