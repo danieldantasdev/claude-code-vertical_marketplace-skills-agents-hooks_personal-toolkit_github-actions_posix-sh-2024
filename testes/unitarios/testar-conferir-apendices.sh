@@ -105,6 +105,51 @@ saida=$(rodar "$tmp/a4.qmd" "$tmp/d.qmd"); status=$?
 verificar "capítulo que não existe falha" 1 "$status"
 contem "aponta o capítulo inexistente" "$saida" "cita o capítulo sec-sumiu, que não existe"
 
+# Coluna "Fonte" sem nenhuma chave: vazia, só com texto ou só com referência cruzada.
+for caso in '' 'sem chave' '[-@sec-mundo]' '@fig-a' '@tbl-a' '@eq-a' '@lst-a' '@thm-a' '@Sec-a'; do
+  sed "s/| 1990 | Outro marco | \[-@sec-projeto\] | \[@d\] |/| 1990 | Outro marco | [-@sec-projeto] | $caso |/" "$tmp/a.qmd" >"$tmp/a11.qmd"
+  saida=$(rodar "$tmp/a11.qmd" "$tmp/d.qmd"); status=$?
+  verificar "Fonte sem chave ('$caso') falha" 1 "$status"
+  contem "aponta o marco da linha sem chave ('$caso')" "$saida" "linha do apêndice A sem chave na coluna \"Fonte\": Outro marco"
+done
+
+# Linha sem capítulo e sem chave: os dois achados saem de uma vez.
+sed 's/| 1990 | Outro marco | \[-@sec-projeto\] | \[@d\] |/| 1990 | Outro marco | 3 | |/' "$tmp/a.qmd" >"$tmp/a12.qmd"
+saida=$(rodar "$tmp/a12.qmd" "$tmp/d.qmd")
+contem "linha sem capítulo e sem chave: aponta o capítulo" "$saida" "sem referência de capítulo: Outro marco"
+contem "linha sem capítulo e sem chave: aponta a fonte" "$saida" "sem chave na coluna \"Fonte\": Outro marco"
+
+# O achado da linha sem chave não apaga os anteriores.
+sed 's/| \[@d\] |/| |/' "$tmp/a1.qmd" >"$tmp/a13.qmd"
+saida=$(rodar "$tmp/a13.qmd" "$tmp/d.qmd")
+contem "achado anterior continua na saída" "$saida" "apêndice A diz 4 linhas"
+contem "achado da linha sem chave sai junto" "$saida" "sem chave na coluna \"Fonte\": Outro marco"
+
+# Com duas chaves, cada uma é conferida.
+sed 's/| \[@a\] |/| [@a; @c] |/' "$tmp/a.qmd" >"$tmp/a14.qmd"
+saida=$(rodar "$tmp/a14.qmd" "$tmp/d.qmd"); status=$?
+verificar "só uma das duas chaves no capítulo falha" 1 "$status"
+contem "nomeia a chave que falta" "$saida" "a chave c da linha \"Surge o C\""
+
+# Chave começada por maiúscula ou por algarismo é chave.
+for chave in Zed 2020x; do
+  sed "s/| \[@a\] |/| [@$chave] |/" "$tmp/a.qmd" >"$tmp/a15.qmd"
+  saida=$(rodar "$tmp/a15.qmd" "$tmp/d.qmd")
+  contem "chave $chave é conferida" "$saida" "a chave $chave da linha \"Surge o C\""
+done
+
+# Chave que só parece referência cruzada é chave.
+for chave in livro-fig-1 figueira2020; do
+  sed "s/| \\[@a\\] |/| [@$chave] |/" "$tmp/a.qmd" >"$tmp/a16.qmd"
+  saida=$(rodar "$tmp/a16.qmd" "$tmp/d.qmd")
+  contem "chave $chave é conferida" "$saida" "a chave $chave da linha \"Surge o C\""
+done
+
+# Fonte junto de referência cruzada na mesma célula passa.
+sed 's/| \[@a\] |/| [@a] e @sec-mundo |/' "$tmp/a.qmd" >"$tmp/a17.qmd"
+saida=$(rodar "$tmp/a17.qmd" "$tmp/d.qmd"); status=$?
+verificar "fonte junto de referência cruzada passa" 0 "$status"
+
 # Prefixo comum: a chave "a" não vale por estar dentro de "ab"; pontuação depois da chave e ponto dentro da chave contam.
 mkdir "$tmp/cap2"
 printf '%s\n' '# Mundo {#sec-mundo}' 'Capítulo 2 cita [@ab] e [@c.d].' 'Fim de frase com a chave @x:' 'e outra [@y].' >"$tmp/cap2/02-mundo.qmd"
