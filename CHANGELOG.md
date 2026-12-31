@@ -17,7 +17,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 ### Corrigido
 
 - A criação e a adoção de um repositório de livro não param mais no meio no macOS com idioma UTF-8: o script lia como texto a figura de exemplo, que é um arquivo binário, e agora pula esse tipo de arquivo.
-- A contracapa do EPUB deixa de ter a moldura branca no Kindle E-reader, conferido no Kindle Previewer: a imagem anula as margens de leitura, com `-amzn-page-align: all`, e o `gerar-capa.sh` passa a gerar o `contracapa.jpg` com 1920 × 2560, na proporção da tela, com o fundo estendido dos lados. Em tela mais comprida, sobram faixas em cima e embaixo. Os livros que já existem precisam copiar o `ajustar-epub.sh` e o `gerar-capa.sh` e gerar a contracapa e o EPUB de novo.
+- A contracapa do EPUB deixa de ter a moldura branca no Kindle E-reader, conferido no Kindle Previewer: a imagem anula as margens de leitura, com `-amzn-page-align: all`, e o `gerar-capa.sh` passa a gerar o `contracapa.jpg` com 1920 × 2560, na proporção da tela, com o fundo estendido dos lados. No Tablet e no Phone, de tela mais comprida, sobra uma faixa branca embaixo. Os livros que já existem precisam copiar o `ajustar-epub.sh` e o `gerar-capa.sh` e gerar a contracapa e o EPUB de novo.
 
 ## [2.46.1] · Aviso de skill depois do resumo - 2026-12-31
 

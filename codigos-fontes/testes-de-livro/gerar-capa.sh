@@ -311,7 +311,8 @@ command -v qlmanage >/dev/null 2>&1 || { echo "qlmanage não encontrado (exige m
 command -v sips >/dev/null 2>&1 || { echo "sips não encontrado (exige macOS)" >&2; exit 1; }
 
 # O Quick Look escala o SVG pela largura: a peça vai no centro de um quadrado, que depois é cortado (as faixas
-# do quadrado não aparecem na peça; ficam na cor do fundo do volume). A janela diz que parte do SVG aparece.
+# do quadrado são da cor do fundo do volume e só entram na peça quando a janela passa do SVG, como na
+# contracapa digital). A janela diz que parte do SVG aparece.
 exportar() { # exportar <svg> <largura px> <altura px> <janela: x y largura altura> <saida, .jpg ou .pdf>
   lado=$2
   [ "$3" -le "$lado" ] || lado=$3
