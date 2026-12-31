@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.47.1] · Milestones além da centésima - 2026-12-31
+
 ### Corrigido
 
 - O `milestone-conferir` lê todas as páginas da API. Com mais de 100 milestones no repositório, ele respondia "milestone não encontrada" para uma que existe.
