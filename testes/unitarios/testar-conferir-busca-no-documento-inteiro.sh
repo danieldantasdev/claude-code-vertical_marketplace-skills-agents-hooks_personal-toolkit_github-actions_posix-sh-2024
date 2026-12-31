@@ -12,7 +12,7 @@ confere() {
   if [ "$1" = "$2" ]; then printf 'ok    %s\n' "$3"; else printf 'FALHA %s (esperado %s, obtido %s)\n' "$3" "$2" "$1"; falhas=$((falhas + 1)); fi
 }
 # linhas acusadas (erro) ou avisadas (aviso) no arquivo de teste, como "1 2 5"
-linhas() { sed -n "s/^$1: [^:]*teste\.sh:\([0-9]*\): .*/\1/p" "$tmp/saida" | paste -sd ' ' -; }
+linhas() { LC_ALL=C sed -n "s/^$1: [^:]*teste\.sh:\([0-9]*\): .*/\1/p" "$tmp/saida" | paste -sd ' ' -; }
 rodar() { sh "$cmd" "$tmp/lista.txt" "$tmp/teste.sh" >"$tmp/saida" 2>&1; }
 : >"$tmp/lista.txt"
 
@@ -131,6 +131,59 @@ F
 rodar
 confere "$(linhas erro)" "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 23 26 27 30 31 32 35 36 39 42 43" "acusa a presença escrita como a prova de ausência e o .md que é um dos valores da variável"
 
+# Só passa por prova de ausência o que é uma das formas aceitas
+cat >"$tmp/teste.sh" <<'F'
+if [ $(grep -c x README.md) -eq 0 ]; then falha "sem"; fi
+if [ $(grep -c x README.md) -ne 1 ]; then falha "sem"; fi
+if ! LC_ALL=C grep -q x README.md; then falha "sem"; fi
+! LC_ALL=C grep -q x README.md && falha "sem"
+if [ "$(LC_ALL=C grep -c x README.md)" -eq 0 ]; then falha "sem"; fi
+if ! x=$(grep a README.md); then falha "sem"; fi
+if test -z "$(grep x README.md)"; then falha "sem"; fi
+if [ ! "$(grep x README.md)" ]; then falha "sem"; fi
+if [ 0 -eq "$(grep -c x README.md)" ]; then falha "sem"; fi
+if [ "x$(grep a README.md)" = x ]; then falha "sem"; fi
+if [ "$(cat y; grep x README.md)" = "" ]; then falha "sem"; fi
+if [ "$(ls "$(pwd)"; grep x README.md)" = "" ]; then falha "sem"; fi
+! cat y | grep -q x README.md && falha "sem"
+x=$(grep a README.md)
+! [ -n "$x" ] && falha "sem"
+y=$(grep a README.md)
+! [ -z "$y" ] || falha "sem"
+z=$(grep a README.md)
+if ! [ -z "$z" ]; then ok "tem"; fi
+F
+rodar
+confere "$(linhas erro)" "1 2 3 4 5 6 7 8 9 10 11 12 13 14 16 18" "acusa a busca que não está em nenhuma das formas aceitas de prova de ausência"
+
+# A linha que começa com if e não tem then, como a de um programa awk, não esconde o que vem depois
+cat >"$tmp/teste.sh" <<'F'
+awk '
+  if (a) b
+' x
+grep -q 'frase' README.md || falha "sem"
+awk '
+  if (a) b' x
+grep -q 'frase' README.md || falha "sem"
+if [ -f x ]; then falha "y"; fi
+if grep -q 'frase' README.md
+# comentário
+then
+  falha "tem"
+fi
+if ! grep -q 'frase' README.md
+then
+  falha "sem"
+fi
+F
+rodar
+confere "$(linhas erro)" "4 7 14" "acusa a busca depois de um if sem then, e junta o then da linha de baixo"
+printf '%s\n' 'grep -q x README.md ||' >"$tmp/um-teste.sh"
+printf '%s\n' "awk '" '  if grep -q x README.md' >"$tmp/teste.sh"
+printf '%s\n' 'then falha "x"' 'if grep -q x README.md' >"$tmp/outro-teste.sh"
+sh "$cmd" "$tmp/lista.txt" "$tmp/um-teste.sh" "$tmp/teste.sh" "$tmp/outro-teste.sh" >"$tmp/saida" 2>&1
+confere "$(grep -o '[a-z-]*teste\.sh:[0-9]*' "$tmp/saida" | paste -sd ' ' -)" "um-teste.sh:1 teste.sh:2 outro-teste.sh:2" "confere o comando que ficou sem fim no arquivo, com o nome dele"
+
 # O que a regra permite: o trecho recortado, a prova de ausência e o arquivo que não é .md
 cat >"$tmp/teste.sh" <<'F'
 sed -n '/^## Testes/,/^## Termos/p' PADROES.md | grep -q 'frase' || falha "x"
@@ -172,6 +225,10 @@ if [ -f x ]; then
   ok "x"
 elif grep -q 'frase' README.md
 then falha "ainda tem"; fi
+LC_ALL=C grep -q 'frase' README.md && falha "ainda tem"
+! LC_ALL=C grep -q 'frase' README.md || falha "ainda tem"
+[ "$(ls "$(pwd)")" = y ] && grep -q 'frase' README.md && falha "ainda tem"
+[ -f x ] || grep -q 'frase' README.md && falha "ainda tem"
 troca=README.md
   troca=x.sh
 grep -q 'a' "$troca" || falha "x"

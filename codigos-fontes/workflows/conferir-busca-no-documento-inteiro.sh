@@ -67,7 +67,8 @@ awk '
   # Achar a frase leva à reprovação?
   function ausencia(antes, depois,    nega, se, resto) {
     se = sub(/^(.*[ \t;])?(if|elif)[ \t]/, "", antes) && antes !~ /[; \t]then[ \t]/
-    if (antes ~ /![ \t]*[{(]/) return 0
+    sub(/[A-Za-z_][A-Za-z0-9_]*=[^ \t$(]*[ \t]+$/, "", antes)
+    if (antes ~ /![ \t]*[{(]/ || antes ~ /(^|[^|])\|[ \t]*$/) return 0
     if (match(antes, /\[ (-[nz] )?"\$\([ \t]*$/)) {
       nega = substr(antes, RSTART) ~ /-z/
       if (substr(antes, RSTART) !~ /-[nz]/) {
@@ -76,7 +77,11 @@ awk '
       } else if (depois !~ /^\)" \]/) return 0
       if (substr(antes, 1, RSTART - 1) ~ /![ \t]*$/) nega = !nega
       sub(/^[^]]*\][ \t]*/, "", depois)
-    } else nega = antes ~ /![ \t]*$/
+    } else {
+      nega = antes ~ /![ \t]*$/
+      while (gsub(/\([^()]*\)/, "", antes)) continue
+      if (antes ~ /\$\(/) return 0
+    }
     if (se) {
       if (depois ~ /^\|[^|]/ || !match(depois, /[; \t]then[ \t]/)) return 0
       resto = " " substr(depois, RSTART + RLENGTH)
@@ -115,20 +120,24 @@ awk '
       if (!achou || !faltando && ausencia(antes, substr(resto, fim))) continue
       n++
       comando[n] = substr(resto, 1, fim - 1); sub(/[ \t]+$/, "", comando[n])
-      lugar[n] = FILENAME ":" linha
+      lugar[n] = anterior ":" linha
       if (!faltando && match(antes, /[A-Za-z0-9_]+="?\$\([ \t]*$/)) {
         nome = substr(antes, RSTART); sub(/=.*/, "", nome); guardada[nome] = n
       }
     }
   }
   # A busca guardada numa variável prova ausência se a variável com texto leva à reprovação
+  function achar(texto, parte,    p) { # onde está a parte, se não vem depois de um "!"
+    p = index(texto, parte)
+    return p && substr(texto, 1, p - 1) !~ /![ \t]*$/ ? p : 0
+  }
   function provar(texto,    nome, p, vazia, cheia) {
     for (nome in guardada) {
       vazia = "[ -z \"$" nome "\" ]"; cheia = "[ -n \"$" nome "\" ]"
-      if ((p = index(texto, vazia " || ")) && reprova(substr(texto, p + length(vazia) + 4)) ||
-        index(texto, vazia "; then ok ") ||
+      if ((p = achar(texto, vazia " || ")) && reprova(substr(texto, p + length(vazia) + 4)) ||
+        achar(texto, vazia "; then ok ") ||
         (p = index(texto, "if " cheia "; then ")) && reprova(substr(texto, p + length(cheia) + 10)) ||
-        (p = index(texto, cheia " && ")) && reprova(substr(texto, p + length(cheia) + 4))) {
+        (p = achar(texto, cheia " && ")) && reprova(substr(texto, p + length(cheia) + 4))) {
         provada[guardada[nome]] = 1
       }
     }
@@ -162,9 +171,13 @@ awk '
     printf "erro: %s: não achei o fim do texto <<%s; nada depois dele foi conferido\n", anterior, marca
     ilegivel = 1; marca = ""
   }
+  function conferir() {
+    if (junto != "") { guardar(junto); buscas(junto, inicio); provar(junto) }
+    junto = ""
+  }
   function defeito(texto) { print "erro: " texto; defeitos++ }
 
-  FNR == 1 && NR > 1 { aberto(); junto = ""; split("", valores); split("", guardada) }
+  FNR == 1 && NR > 1 { conferir(); aberto(); split("", valores); split("", guardada) }
   { anterior = FILENAME }
   FILENAME == ARGV[1] {
     if (/^(#|$)/) next
@@ -176,18 +189,17 @@ awk '
   marca != "" { t = $0; sub(/^\t+/, "", t); if (t == marca) marca = ""; next }
   /^[ \t]*#/ { next }
   {
+    if (esperando) { if (/^[ \t]*then([ \t]|$)/) junto = junto "; "; else conferir() } # o if com o then na linha de baixo
     if (junto == "") inicio = FNR
     texto = $0
-    continua = sub(/\\$/, "", texto) || texto ~ /(&&|\||[ ;]then)[ \t]*$/
+    continua = sub(/\\$/, "", texto) || texto ~ /(&&|\||(^|[ \t;])then)[ \t]*$/
     junto = junto texto " "
-    if (!continua && junto ~ /^[ \t]*(if|elif)[ \t]/ && junto !~ /[; \t]then[ \t]/) { junto = junto "; "; continua = 1 }
+    esperando = !continua && junto ~ /^[ \t]*(if|elif)[ \t]/
     if (match($0, /<<-?[ \t]*["\047]?[A-Za-z_][A-Za-z0-9_]*/)) { marca = substr($0, RSTART, RLENGTH); gsub(/[^A-Za-z0-9_]/, "", marca) }
-    if (continua) next
-    guardar(junto); buscas(junto, inicio); provar(junto)
-    junto = ""
+    if (!continua && !esperando) conferir()
   }
   END {
-    aberto()
+    conferir(); aberto()
     if (sem_motivo) defeito(ARGV[1] ": busca sem motivo: " excecao[e])
     for (i = 1; i <= n; i++) {
       if (provada[i]) continue
