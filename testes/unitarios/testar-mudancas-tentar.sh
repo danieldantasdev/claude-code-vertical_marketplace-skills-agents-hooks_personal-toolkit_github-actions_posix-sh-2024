@@ -340,8 +340,8 @@ rm "$dir/bin/cp"
 while IFS='|' read -r ferramenta opcao; do
   printf '#!/bin/sh\ncase "$*" in *"%s"*) echo "falha de mentira" >&2; exit 2 ;; esac\nexec %s "$@"\n' "$opcao" "$(command -v "$ferramenta")" >"$dir/bin/$ferramenta"
   chmod +x "$dir/bin/$ferramenta"
-  roda --base main --lista "$lista"
-  confere "$codigo $(grep -c '^erro: ' "$dir/erro") $(cat "$dir/saida")" "2 1 " "$ferramenta $opcao com falha: diz que nada foi conferido"
+  roda --base main --lista "$lista" --limite 5
+  confere "$codigo $(grep -c '^erro: ' "$dir/erro") $(grep -c '^O teste' "$dir/erro") $(cat "$dir/saida")" "2 1 0 " "$ferramenta $opcao com falha: diz que nada foi conferido"
   rm "$dir/bin/$ferramenta"
 done <<'FIM'
 cut|-f1
@@ -350,7 +350,20 @@ sort|/repetidos
 sort|/provas
 sed|/testes
 sed|/mudancas
+awk|-v raiz=
 FIM
+printf '#!/bin/sh\n[ ! -f "%s" ] || { echo "falha de mentira" >&2; exit 1; }\n[ "$PS_FALHA" = sempre ] || : >"%s"\nexec /bin/ps "$@"\n' "$dir/ps-falha" "$dir/ps-falha" >"$dir/bin/ps"
+chmod +x "$dir/bin/ps"
+: >"$dir/ps-falha"
+export PS_FALHA=sempre
+roda --base main
+confere "$codigo $(cat "$dir/saida" "$dir/erro")$(ls "$dir/temporarios")" "2 erro: não consegui ler os processos: falha de mentira" "sem ler os processos, para antes de começar"
+rm "$dir/ps-falha"
+export PS_FALHA=depois
+roda --base main --lista "$lista" --limite 5
+confere "$codigo $(cat "$dir/saida" "$dir/erro")" "2 erro: uma das filas de testes parou: falha de mentira" "o ps que falha no meio não passa por limite de tempo"
+unset PS_FALHA
+rm "$dir/bin/ps" "$dir/ps-falha"
 printf '#!/bin/sh\n/bin/rm "$@"\nexit 1\n' >"$dir/bin/rm"
 chmod +x "$dir/bin/rm"
 roda --base main --lista "$lista"
@@ -365,8 +378,9 @@ confere "$(wc -l <"$dir/vezes" | tr -d ' ')" 3 "o teste de duas mudanças é pro
 
 # --- saída fechada: a limpeza não mexe no que não é do comando. Este kill só derruba processo do grupo
 # deste teste, e anota o que recusou
-printf '#!/bin/sh\nsinal=$1; shift\nmeu=$(ps -o pgid= -p $$)\nfor p; do\n  case $p in "" | *[!0-9]* | 0 | 1) echo "$p" >>"%s"; continue ;; esac\n  grupo=$(ps -o pgid= -p "$p") || continue\n  if [ "$grupo" = "$meu" ]; then /bin/kill "$sinal" "$p"; else echo "$p" >>"%s"; fi\ndone\n' "$dir/recusados" "$dir/recusados" >"$dir/bin/kill"
+printf '#!/bin/sh\nsinal=$1; shift\necho "$sinal" >>"%s"\nmeu=$(ps -o pgid= -p $$)\nfor p; do\n  case $p in "" | *[!0-9]* | 0 | 1) echo "$p" >>"%s"; continue ;; esac\n  grupo=$(ps -o pgid= -p "$p") || continue\n  if [ "$grupo" = "$meu" ]; then /bin/kill "$sinal" "$p"; else echo "$p" >>"%s"; fi\ndone\n' "$dir/sinais" "$dir/recusados" "$dir/recusados" >"$dir/bin/kill"
 chmod +x "$dir/bin/kill"
+echo solta >"$dir/fora.lista"
 fechada() { # descrição e opções; quem lê a saída já terminou, e o comando tem 60 segundos
   descricao=$1; shift
   : >"$dir/recusados"; rm -f "$dir/codigo"
@@ -386,7 +400,21 @@ fechada() { # descrição e opções; quem lê a saída já terminou, e o comand
   confere "$(cat "$dir/codigo") $(tail -n 1 "$dir/erro") $(cat "$dir/recusados")$(ls "$dir/temporarios")" "3 aviso: a conferência terminou, mas a saída foi fechada antes do fim " "$descricao"
 }
 fechada "saída fechada, sem lista: termina, avisa e não derruba nada de fora" --base main
+rm "$dir/sinais"
 fechada "e com lista também" --base main --lista "$lista"
+confere "$(head -n 3 "$dir/sinais" | tr '\n' ' ')" "-STOP -STOP -KILL " "para os processos antes de encerrá-los"
+as_duas() { # código esperado, descrição e opções, com a saída e a de erro fechadas
+  esperado=$1; descricao=$2; shift 2
+  (cd "$repo" && { saiu=0; PATH="$dir/bin:$PATH" sh "$cmd" "$@" 2>&1 || saiu=$?; echo "$saiu" >"$dir/codigo"; } | true)
+  confere "$(cat "$dir/codigo") $(ls "$dir/temporarios")" "$esperado " "$descricao"
+}
+as_duas 3 "com as duas saídas fechadas, sai com o resultado e apaga a pasta temporária" --base main
+as_duas 2 "e com erro também" --base main --lista "$dir/fora.lista"
+as_duas 0 "e sem script mudado" --base HEAD --ate HEAD
+printf '#!/bin/sh\ncase " $* " in *" repack "*) exit 1 ;; esac\nexec "%s" "$@"\n' "$git_de_verdade" >"$dir/bin/git"
+chmod +x "$dir/bin/git"
+as_duas 2 "e com passo interno que falha" --base main
+rm "$dir/bin/git"
 rm "$dir/bin/kill"
 
 # --- limite de tempo. Os testes parados terminam sozinhos, para um defeito não prender este teste
@@ -406,15 +434,21 @@ mudanca '$1 + $2' '$1 - $2'
 roda --base main --lista "$lista" --limite 1
 confere "$codigo $(head -n 1 "$dir/erro")" "2 O teste passou do limite de tempo na cópia sem mudança: sh testes/parado.sh" "teste que não termina nem sem mudança: para com 2"
 confere "$(parados)" 0 "nenhum processo do teste parado fica rodando"
+# a limpeza espera um pouco, para chegar o segundo sinal
+printf '#!/bin/sh\ncase $3 in */repositorio) ;; *) : >"%s"; sleep 1 ;; esac\nexec /bin/chmod "$@"\n' "$dir/limpando" >"$dir/bin/chmod"
+/bin/chmod +x "$dir/bin/chmod"
 for sinal in TERM HUP; do
-  rm -f "$dir/onde"
+  rm -f "$dir/onde" "$dir/limpando"
   (cd "$repo" && PATH="$dir/bin:$PATH" exec sh "$cmd" --base main --lista "$lista" >/dev/null 2>"$dir/erro") &
   interrompido=$!
   n=0; while [ ! -s "$dir/onde" ] && [ "$n" -lt 100 ]; do n=$((n + 1)); sleep 0.1; done
   kill -"$sinal" "$interrompido"
+  n=0; while [ ! -f "$dir/limpando" ] && [ "$n" -lt 100 ]; do n=$((n + 1)); sleep 0.1; done
+  kill -"$sinal" "$interrompido"
   codigo=0; wait "$interrompido" || codigo=$?
-  confere "$codigo $(parados) $(ls "$dir/temporarios")$(grep '^erro' "$dir/erro")" "2 0 " "interrompido por $sinal, sai com 2, sem falar em falha, e não deixa processo nem arquivo"
+  confere "$codigo $(parados) $(ls "$dir/temporarios")$(grep '^erro' "$dir/erro")" "2 0 erro: interrompido antes do fim" "interrompido por $sinal, sai com 2, diz por quê e não deixa processo nem arquivo, mesmo com um segundo sinal"
 done
+rm "$dir/bin/chmod"
 printf 'sleep 2; sh testes/testar.sh || { sleep 3; exit 1; }\n' >"$repo/testes/lento.sh"
 comecar_lista lento
 teste='sh testes/lento.sh'
