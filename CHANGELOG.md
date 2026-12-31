@@ -4,6 +4,11 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Corrigido
+
+- O `milestone-conferir` lê todas as páginas da API. Com mais de 100 milestones no repositório, ele respondia "milestone não encontrada" para uma que existe.
+- O `milestone-conferir` não responde mais que está tudo certo quando o `gh` falha ao listar as tarefas: ele para com a mensagem do que não conseguiu ler.
+
 ## [2.47.0] · Capa no livro novo - 2026-12-31
 
 ### Adicionado
