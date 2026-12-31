@@ -328,7 +328,7 @@ for ligavel in citacoes status glossario apendices; do
 done
 # shellcheck disable=SC2016 # as crases são do Markdown
 quando='| `apendices` | Ligar no PR que traz a linha do tempo (`codigos-fontes/apendices/a-linha-do-tempo.qmd`, com a coluna "Cap." em referência cruzada e, em cada linha, pelo menos uma chave na coluna "Fonte" que o capítulo dela cita) e a lista de fontes (`d-fontes.qmd`) |'
-confere "$(grep -cxF "$quando" "$cresce/PADROES.md")" 1 "livro/quarto: o PADROES.md diz quando ligar apendices, com a chave de cada linha"
+confere "$(sed -n '/^## Conferências de texto$/,/^## Código do livro$/p' "$cresce/PADROES.md" | grep -cxF "$quando")" 1 "livro/quarto: o PADROES.md diz quando ligar apendices, com a chave de cada linha"
 # o Sobre o autor cita o C# e o .NET porque fala do trabalho do autor, e não de um livro
 alheio=$(grep -rnIE --exclude=sobre-o-autor.qmd -e 'C#' -e '\.NET' -e 'dotnet' "$saida/livro/quarto/PADROES.md" "$saida/livro/quarto/CLAUDE.md" "$saida/livro/quarto/README.md" "$saida/livro/quarto/documentacoes" "$saida/livro/quarto/codigos-fontes" || true)
 confere "$alheio" "" "livro/quarto: o livro gerado não cita os livros já feitos"

@@ -9,8 +9,8 @@
 #  - o "reúne N linhas" do resumo do apêndice A diferente do número de linhas das tabelas dele;
 #  - a chave [@chave] de uma linha do apêndice A que não aparece no capítulo citado na própria linha (com mais de um
 #    capítulo na coluna "Cap.", basta aparecer em um deles);
-#  - linha do apêndice A sem nenhuma chave na coluna "Fonte", vazia, só com texto ou só com referência cruzada (@sec-,
-#    @fig-, @tbl- ou @eq-), que não é fonte;
+#  - linha do apêndice A sem nenhuma chave na coluna "Fonte", vazia, só com texto ou só com referência cruzada (os
+#    prefixos de prefixos-do-quarto.sh, com a primeira letra minúscula ou maiúscula), que não é fonte;
 #  - linha de tabela do apêndice A sem as quatro colunas (por exemplo, com "|" dentro do marco), e valor que não é número
 #    na coluna "Entradas" da tabela de famílias do apêndice D.
 # Não vê a tabela "Entradas citadas por capítulo" do apêndice D (nem qualquer tabela depois da de famílias), nem número ou data
@@ -18,6 +18,8 @@
 # "N entradas" da prosa do apêndice D (fora de tabela) é comparado com o total, seja qual for a frase; "1 entrada" no singular
 # não é visto. Linha do apêndice A sem referência de capítulo
 # na coluna "Cap." é achado. A coluna traz a referência cruzada ([-@sec-...]), e o capítulo é o arquivo com {#sec-...}. Os tipos do .bib fora dos três acima entram no total, mas não na frase "X páginas...".
+
+. "$(dirname -- "$0")/../prefixos-do-quarto.sh"
 
 bib=${1:-codigos-fontes/referencias.bib}
 ap_a=${2:-codigos-fontes/apendices/a-linha-do-tempo.qmd}
@@ -93,7 +95,7 @@ while IFS= read -r linha; do
   cap=$(printf '%s\n' "$linha" | awk -F'|' '{ print $4 }')
   fonte=$(printf '%s\n' "$linha" | awk -F'|' '{ print $5 }')
   marco=$(printf '%s\n' "$linha" | awk -F'|' '{ gsub(/^ +| +$/, "", $3); print substr($3, 1, 50) }')
-  chaves=$(printf '%s\n' "$fonte" | grep -oE '@[A-Za-z0-9_][A-Za-z0-9_:.+/-]*' | sed 's/^@//; s/[.:]*$//' | grep -vE '^(sec|fig|tbl|eq)-')
+  chaves=$(printf '%s\n' "$fonte" | grep -oE '@[A-Za-z0-9_][A-Za-z0-9_:.+/-]*' | sed 's/^@//; s/[.:]*$//' | awk -v cruzada="^($prefixos_do_quarto)-" 'tolower(substr($0, 1, 1)) substr($0, 2) !~ cruzada')
   [ -n "$chaves" ] || echo "linha do apêndice A sem chave na coluna \"Fonte\": $marco" >>"$achados"
   ids=$(printf '%s\n' "$cap" | grep -oE 'sec-[A-Za-z0-9_-]+')
   if [ -z "$ids" ]; then echo "linha do apêndice A sem referência de capítulo: $marco" >>"$achados"; continue; fi
