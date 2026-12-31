@@ -29,7 +29,7 @@ Chamada pelo próprio Claude, a skill muda o esforço de raciocínio, mas a sess
 5. **A demonstração**, passo a passo, com o motivo de cada um. Abrir com uma frase que diz o caminho ("supomos o contrário e chegamos a uma contradição"). O passo que o leitor estranharia ganha uma frase a mais, e nunca "é fácil ver que" nem "obviamente".
 6. **"Em outras palavras".** Uma ou duas frases simples, sem símbolo, que respondem à pergunta do passo 1 e dizem também a ideia por trás da resposta, e não só a conclusão. Não prometem mais do que a parte formal provou ou, na demonstração que fica de fora, do que a fonte prova.
 7. **As duas notações.** Como a época escrevia e como se escreve hoje, lado a lado, dizendo qual é qual. Se a época não tinha símbolo, mostrar como ela dizia aquilo em palavras. Autor antigo lido em tradução: dizer qual e de que ano, porque a citação traz o ano da tradução, e não o da obra. Conceito que já nasceu com a notação de hoje: dizer numa frase, com a fonte, e seguir.
-8. **O exercício com resolução.** Pede para aplicar a ideia num caso diferente do exemplo, e a resolução mostra o caminho. O exercício fica na seção "Exercícios" do capítulo e a resolução no gabarito, e não no meio do trecho.
+8. **O exercício com resolução.** Pede para aplicar a ideia num caso diferente do exemplo, com resposta que o capítulo não traz pronta, e a resolução mostra o caminho. O exercício fica na seção "Exercícios" do capítulo e a resolução no gabarito, e não no meio do trecho.
 
 Os passos 4, 5 e 6 mudam com o que se escreve:
 

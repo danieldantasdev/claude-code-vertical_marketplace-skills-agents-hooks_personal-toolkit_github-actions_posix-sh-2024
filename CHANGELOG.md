@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- O livro criado pelo modelo nasce com seis regras de escrita a mais no `PADROES.md`, cada uma com o jeito de conferir: a paráfrase mantém a ressalva da fonte, e "sempre", "nunca", "nenhum" e "só" pedem fonte ou prova; o exercício não pede resposta que o capítulo já traz pronta; a obra não consultada tem uma frase própria de aviso; cada discordância entre fontes vai para o capítulo ou para as "Decisões" da especificação; a figura conta o sinal repetido por grupo e diz quando pode passar de uns 12 elementos; definição, teorema, gabarito com conta e frase geral são testados nos casos extremos. Os verificadores de fatos e de matemática, as skills `livro-escrever-matematica` e `livro-planejar-volume` e o plano das figuras do modelo dizem o mesmo. Em PR de livro, a frase que diz o que vale para todo número, toda base ou todo sistema passa a chamar o `verificador-de-matematica`. O livro que já existe copia as linhas do modelo para o seu `PADROES.md`.
+
 ### Corrigido
 
 - O `conferir-apendices.sh` reprova a linha do apêndice A sem nenhuma chave na coluna "Fonte", vazia, só com texto ou só com referência cruzada, com o marco da linha na mensagem. Antes ela passava sem achado. O `PADROES.md` do modelo de livro passa a pedir a chave em cada linha para ligar a conferência `apendices`.
