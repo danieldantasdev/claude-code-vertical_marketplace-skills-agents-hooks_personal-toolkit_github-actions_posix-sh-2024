@@ -468,7 +468,7 @@ A capa de todo volume segue o mesmo desenho, que o Daniel escolheu em 30/12/2026
 
 A sessão mostra ao Daniel a capa inteira, também em miniatura, e não só o desenho.
 
-**Gerar:** copiar para a pasta `codigos-fontes/capa/` do livro, de `codigos-fontes/testes-de-livro/`, o `gerar-capa.sh`, o `modelo-da-capa.svg`, com o nome `modelo.svg`, o `modelo-da-contracapa.svg` e o `modelo-da-capa-aberta.svg`, estes dois com o mesmo nome; e, para `codigos-fontes/capa/fontes/`, a fonte e a licença que estão na mesma pasta do livro do C#: `SourceSerif4.ttf` e `OFL-SourceSerif4.txt`. A pasta do volume é `codigos-fontes/capa/volume-N/`, em que N é o número do volume na lista, mesmo sem confirmação. Com o `desenho.svg` e o `dados.env` nela, rodar `sh codigos-fontes/capa/gerar-capa.sh volume-N`, que só funciona no macOS. O `dados.env` traz uma linha para cada dado, como `FUNDO="#17120b"`:
+**Gerar:** o livro novo já traz, em `codigos-fontes/capa/`, o `gerar-capa.sh`, os três modelos (`modelo.svg`, `modelo-da-contracapa.svg` e `modelo-da-capa-aberta.svg`), a fonte Source Serif 4 com a licença, em `fontes/`, e a pasta `volume-N/`, com um `dados.env` por preencher. Trocar o N da pasta pelo número do volume na lista, mesmo sem confirmação, preencher o `dados.env`, pôr o `desenho.svg` ao lado dele e rodar `sh codigos-fontes/capa/gerar-capa.sh volume-N`, que só funciona no macOS. No livro que nasceu antes da v2.47.0, copiar esses arquivos da mesma pasta do modelo de livro, `codigos-fontes/plugins/base/modelos/livro/quarto/`. O `dados.env` traz uma linha para cada dado, como `FUNDO="#17120b"`:
 
 | Dado | O que é |
 | --- | --- |
@@ -480,7 +480,7 @@ A sessão mostra ao Daniel a capa inteira, também em miniatura, e não só o de
 | `AUTOR` e `FUNDO` | O nome do autor em maiúsculas e a cor da coleção |
 | `CONTRA_TITULO_1` e `CONTRA_TITULO_2` | A chamada da contracapa, com até 29 letras em cada linha |
 | `CONTRA_TEXTO_1` e `CONTRA_TEXTO_2` | Os dois parágrafos da contracapa, cada um numa linha só: o script quebra as linhas e recusa mais de 10 ao todo |
-| `PAGINAS` | O número de páginas do livro impresso, ou um espaço até ele ser conhecido |
+| `PAGINAS` | O número de páginas do livro impresso, que é o do PDF menos a da capa e a da contracapa, ou um espaço até ele ser conhecido |
 | `TAMANHO_TITULO` e `TAMANHO_SAGA` | O tamanho das letras, pela tabela abaixo |
 
 O dado que sobra leva um espaço (`" "`), como a segunda linha do subtítulo curto. Todo livro tem título e subtítulo, e o script recusa a capa sem um dos dois. O texto da contracapa só afirma o que está no livro.

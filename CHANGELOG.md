@@ -4,6 +4,20 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Adicionado
+
+- O livro novo já traz em `codigos-fontes/capa/` tudo o que gera as sete peças da capa: o `gerar-capa.sh`, os três modelos, a fonte Source Serif 4 com a licença e a pasta `volume-N/`, com um `dados.env` que diz o que preencher em cada linha. Só o desenho é feito em cada livro.
+- A tarefa de leitura final do livro pede, pelo nome, as cinco peças do livro impresso, que esperam o número de páginas e são refeitas se ele mudar.
+
+### Alterado
+
+- A tarefa da capa do livro diz cada arquivo que sai dela e não pede mais o registro da imagem gerada, que a capa deixou de aceitar na v2.46.0.
+- O livro novo nasce com a regra 9 ligada: o CI reprova a cópia do `gerar-capa.sh` diferente da do repositório central.
+
+### Corrigido
+
+- A criação e a adoção de um repositório não param mais quando o modelo traz um arquivo binário com `{{` entre os bytes, como a fonte da capa.
+
 ## [2.46.1] · Aviso de skill depois do resumo - 2026-12-31
 
 ### Corrigido

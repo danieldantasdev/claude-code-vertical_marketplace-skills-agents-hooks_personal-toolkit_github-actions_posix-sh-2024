@@ -24,10 +24,13 @@ Desde 30/12/2026 (#425), o desenho é outro: a cor da coleção no alto, uma gra
 
 Ainda em 30/12/2026 (#431), a gravura deu lugar a um desenho simples, em linhas claras, sobre o fundo na cor da coleção, com o número do volume num selo. A imagem gerada variava de um livro para outro e pedia um registro à parte; o desenho é SVG, fica versionado e a sessão do livro o faz no mesmo traço em todos. O `gerar-capa.sh` deixa de aceitar imagem e passa a tirar dos mesmos dados sete peças: a capa e a contracapa digitais e as do livro impresso, em A5 e papel creme, com a lombada calculada pelo número de páginas. A contracapa entra no EPUB pelo `ajustar-epub.sh`, que já mexe nele depois do Quarto, e no PDF pelo `_quarto.yml`, como a capa. O livro que guarda só o `modelo.svg` antigo, com o código, continua gerando a mesma capa.
 
+Desde 31/12/2026 (#438), o modelo `livro/quarto` traz a pasta da capa completa: o `gerar-capa.sh`, os três modelos, a fonte Source Serif 4 com a licença e a pasta `volume-N/`, com o `dados.env` por preencher. O motivo que os deixava de fora era não haver uma capa que servisse a todo livro, e o desenho da #431 passou a ser essa capa. A fonte única do script e dos modelos continua em `testes-de-livro/`: a regra 33 de arquitetura daqui reprova a cópia diferente no modelo, e o livro novo nasce com a regra 9 ligada. Os modelos continuam fora da regra 9, porque o livro fora das sagas tira deles as linhas da coleção e da saga. A adoção não leva a pasta da capa a um livro que já existe, que pode ter a dele.
+
 ## Consequências
 
 - O script tem uma versão só, validada e testada; o livro do C# ganha a leitura segura do `dados.env` e o teste sem escrevê-los.
 - O central ganha uma tarefa de porte (script, teste e regra) e, depois dela, uma tarefa em cada livro para trocar a cópia.
 - Mudança no script reprova, pela regra 9, o livro que liga a `regra-capa` e guarda a cópia antiga, até ele copiar a nova.
-- Livro fora da saga não é afetado: o script é opcional e o modelo não o impõe.
+- Livro fora das sagas também recebe a pasta da capa e ajusta os três modelos.
+- Mudança no script ou num modelo pede a cópia no modelo `livro/quarto`, no mesmo PR.
 - A exportação em si (o `qlmanage` e o `sips` de verdade) não passa pelo CI; só o teste com os falsos.
