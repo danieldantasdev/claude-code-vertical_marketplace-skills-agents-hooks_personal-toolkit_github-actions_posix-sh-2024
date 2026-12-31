@@ -12,7 +12,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ### Alterado
 
-- A capa das sagas tem desenho novo: fundo na cor da coleção, um desenho do assunto no centro, o selo com o volume e o número da coleção e o da saga. O subtítulo é próprio de cada livro, e as 19 cores mudaram.
+- A capa das sagas tem desenho novo: fundo na cor da coleção, um desenho do assunto no centro, o selo com o volume e o número da coleção e o da saga. O subtítulo é próprio de cada livro, na forma "Do... ao...", que a `livro-planejar-volume` passa a propor, e as 19 cores mudaram.
 - Quem faz o desenho da capa é a sessão do livro, no mesmo traço em todos, e o Daniel aprova.
 
 ### Removido

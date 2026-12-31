@@ -256,6 +256,18 @@ printf 'CONTRA_TITULO_1=" "\nCONTRA_TITULO_2=" "\nCONTRA_TEXTO_1="Fim."\n' >"$tm
 roda_livro
 confere "$(do_livro text/contracapa.xhtml | grep -c 'alt="Contracapa: Fim." />')" 1 "contracapa: sem a chamada, só o texto"
 com_contracapa "capa/volume-1/contracapa.jpg"
+printf 'CONTRA_TITULO_1=" "\nCONTRA_TITULO_2="Fim."\n' >"$tmp/livro/capa/volume-1/dados.env"
+roda_livro
+confere "$(do_livro text/contracapa.xhtml | grep -c 'alt="Contracapa: Fim. *" />')" 1 "contracapa: linha em branco no começo não deixa espaço"
+com_contracapa "capa/volume-1/contracapa.jpg"
+mv "$tmp/livro/capa/volume-1/contracapa.jpg" "$tmp/guardada.jpg"
+roda_livro # ajusta o começo da leitura, sem a contracapa
+mv "$tmp/guardada.jpg" "$tmp/livro/capa/volume-1/contracapa.jpg"
+printf 'não é json' >"$tmp/livro/inspect.json"
+roda_livro
+confere "$?:$(grep -c 'a saída do quarto inspect não é o JSON esperado' "$tmp/saida.txt")" "1:1" "contracapa: resposta que não é JSON não passa em silêncio"
+rm -f "$tmp/livro/inspect.json"
+com_contracapa "capa/volume-1/contracapa.jpg"
 mv "$tmp/livro/capa/volume-1/contracapa.jpg" "$tmp/guardada.jpg"
 roda_livro # ajusta o começo da leitura, sem a contracapa
 mv "$tmp/guardada.jpg" "$tmp/livro/capa/volume-1/contracapa.jpg"

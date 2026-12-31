@@ -293,6 +293,7 @@ confere "$(lombada 300 'TITULO_2=da Computação Confiável e dos Sistemas de Te
 for paginas in 23 777; do com "PAGINAS=$paginas"; roda "$novo" volume-t; confere "$status:$(mensagem 'PAGINAS vai de 24 a 776')" "1:1" "$paginas páginas falha"; done
 for paginas in 24 776; do com "PAGINAS=$paginas"; roda "$novo" volume-t; confere "$status" 0 "$paginas páginas passa"; done
 com "TITULO_1= " "TITULO_2=da Computação Confiável e dos Sistemas de Tempo Real"; roda "$novo" volume-t; curto=$(peca 3 | grep -c "font-size:55px"); confere "$curto" 1 "título de uma linha só não perde tamanho pelo espaço da outra"
+com "TITULO_1=da Computação Confiável e dos Sistemas de Tempo Real" "TITULO_2= "; roda "$novo" volume-t; curto=$(peca 3 | grep -c "font-size:55px"); confere "$curto" 1 "nem com a segunda linha em branco"
 cp "$tmp/novo.env" "$novo/volume-t/dados.env"; rm -f "$tmp"/quadrado.svg.*; roda_com SEM_IMAGEM_DEPOIS=1 "$novo" volume-t; confere "$status:$(mensagem "o Quick Look não gerou a imagem")" "1:1" "Quick Look que falha na segunda peça não repete a imagem da primeira"
 com "PAGINAS=muitas"; roda "$novo" volume-t; confere "$status:$(mensagem 'PAGINAS é um número inteiro')" "1:1" "PAGINAS com palavra falha"
 arquivos >/dev/null
