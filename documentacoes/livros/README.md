@@ -13,7 +13,7 @@ A coleção reúne as sagas de um mesmo assunto: coleção › saga › volume. 
 
 Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `colecoes/`, com um README e um arquivo por saga.
 
-O número da coluna "Saga" vale na lista e nas fronteiras. O da coluna "Na capa" é o que o leitor vê: a posição da saga dentro da coleção, a partir do 1 em cada uma (decisão do Daniel em 30/12/2026). Saga nova entra no fim da coleção, para não mudar o número das que já têm capa.
+O número da coluna "Saga" vale na lista e nas fronteiras. O da coluna "Na capa" é o que o leitor vê: a posição da saga dentro da coleção, a partir do 1 em cada uma (decisão do Daniel em 30/12/2026). Saga nova entra no fim da coleção, para não mudar o número das que já têm capa. Trocar a ordem das sagas também muda esse número: em coleção com capa pronta, só com o sim do Daniel.
 
 <details>
 <summary><strong>Coleção 1 · A origem</strong> (1 saga, 95 volumes)</summary>
@@ -413,13 +413,13 @@ A capa de todo volume segue o mesmo desenho, que o Daniel escolheu em 30/12/2026
 | Parte | Como é |
 | --- | --- |
 | Fundo | A cor da coleção, igual em todos os livros dela e em todas as peças |
-| Coleção | No alto: "COLEÇÃO", o número, dois-pontos e o nome, como em "COLEÇÃO 1: A ORIGEM"; o nome longo vai em duas linhas |
+| Coleção | No alto: "COLEÇÃO", o número, dois-pontos e o nome, como em "COLEÇÃO 1: A ORIGEM"; o nome longo sai em duas linhas, que o próprio script separa |
 | Título e subtítulo | Iguais aos da especificação aprovada, que os dados da KDP repetem depois. O subtítulo é próprio de cada livro e diz de onde a história parte e aonde chega, na forma "Do... ao..." |
 | Desenho | No centro, próprio de cada livro e ligado ao assunto dele |
 | Selo | À direita, acima do desenho, com "VOL." e o número do volume. Fica de fora até o Daniel confirmar o número daquele livro |
 | Saga | Embaixo, acima do nome do autor: "SAGA", o número da coluna "Na capa", dois-pontos e o nome da saga |
 
-**As sete peças,** que o `gerar-capa.sh` grava na pasta do volume:
+**As sete peças,** que o `gerar-capa.sh` grava na pasta do volume, as cinco do livro impresso só depois de o número de páginas ser conhecido:
 
 | Peça | Arquivo | Para que serve |
 | --- | --- | --- |
@@ -429,7 +429,7 @@ A capa de todo volume segue o mesmo desenho, que o Daniel escolheu em 30/12/2026
 | Lombada | `impressa-lombada.jpg` | Mostrar como fica a lombada |
 | Contracapa impressa | `impressa-contracapa.jpg` | Mostrar como fica o verso, com o lugar do código de barras |
 | Capa aberta | `impressa-aberta.pdf` | O arquivo que vai à KDP para o livro impresso: verso, lombada e frente numa folha só, com a sangria |
-| Capa aberta com as linhas | `impressa-aberta-linhas.jpg` | Só para conferir: as dobras em azul, o corte em vermelho e o nome do código de barras. Nunca vai à KDP |
+| Capa aberta com as linhas | `impressa-aberta-linhas.jpg` | Só para conferir: as dobras em azul, o corte em vermelho e o lugar do código de barras, com o nome escrito nele. Nunca vai à KDP |
 
 **A cor de cada coleção,** aprovada pelo Daniel em 30/12/2026, vai no `FUNDO` do `dados.env`. Cor de coleção nova tem contraste de pelo menos 4,5 para 1 com o texto claro da capa, `#f1e3bd`, e entra também na imagem, `paleta-das-colecoes.svg`:
 
@@ -460,7 +460,7 @@ A capa de todo volume segue o mesmo desenho, que o Daniel escolheu em 30/12/2026
 **O desenho:** quem desenha é a sessão do livro, e o Daniel aprova antes de a capa valer (decisão dele em 30/12/2026). Ele vai no `desenho.svg` da pasta do volume, só com os elementos, sem a marca `<svg>`, numa área de 1000 de largura por 800 de altura, que o modelo põe no lugar em todas as peças. Para o traço ser o mesmo em todos os livros:
 
 - formas simples e poucas, que se reconhecem na miniatura da loja, sem sombra, degradê nem textura;
-- contorno de 14 de espessura, de 6 a 10 no detalhe e até 48 na peça principal, com as pontas arredondadas, que o modelo já dá;
+- contorno de 14 de espessura, de 6 a 10 no detalhe e até 48 na peça principal. A espessura vai escrita em cada elemento; as pontas arredondadas o modelo já dá;
 - a cor clara `#f1e3bd` no que é principal, `#cdb37c` no que é secundário e `#2a2013` no que fica por cima das duas; nenhuma outra;
 - objeto da época e do jeito que o livro conta. Letra só quando ela é o próprio assunto, como o nome de um produto escrito no aparelho.
 
@@ -494,9 +494,9 @@ O dado que sobra leva um espaço (`" "`), como a segunda linha do subtítulo cur
 | Saga: de 41 a 48 | `TAMANHO_SAGA="34"` |
 | Saga: de 49 a 56 | `TAMANHO_SAGA="28"` |
 
-A largura muda de letra para letra, e a tabela é o ponto de partida: abrir a imagem gerada, também em miniatura, e, se um texto chegar a menos de 100 pixels da borda, usar o tamanho seguinte da tabela; se o título deixar mais de 300 pixels livres de cada lado, tentar o anterior. Conferir também que o selo não encosta no subtítulo nem no desenho.
+A largura muda de letra para letra, e a tabela é o ponto de partida: abrir a imagem gerada, também em miniatura, e, se um texto chegar a menos de 100 pixels da borda, usar o tamanho seguinte da tabela; se o título deixar mais de 300 pixels livres de cada lado, tentar o anterior. Na saga, contar só o nome, sem "SAGA" nem o número. Título com linha de mais de 26 letras é dividido de outro jeito entre as duas linhas; se ainda não couber, mostrar ao Daniel. Conferir também que o selo não encosta no subtítulo nem no desenho.
 
-**No livro impresso:** as peças são em A5 (14,8 por 21 cm), em papel creme (decisão do Daniel em 30/12/2026), e só saem com o `PAGINAS` preenchido. A largura da lombada sai dele: mudou o número de páginas, gerar de novo. O título e o autor só entram na lombada quando cabem com a folga e o tamanho de letra que a KDP pede, o que acontece a partir de 94 páginas; o selo da lombada, a partir de 190. O retângulo branco do verso fica vazio, porque é a KDP que põe o código de barras nele. As medidas são as da ajuda da KDP em 30/12/2026: conferi-las antes de enviar.
+**No livro impresso:** as peças são em A5 (14,8 por 21 cm), em papel creme (decisão do Daniel em 30/12/2026), e só saem com o `PAGINAS` preenchido. A largura da lombada sai dele: mudou o número de páginas, gerar de novo. O título e o autor só entram na lombada quando cabem com a folga e o tamanho de letra que a KDP pede, o que acontece a partir de 94 páginas; o selo da lombada, a partir de 190, e só com o número do volume confirmado. O retângulo branco do verso fica vazio, porque é a KDP que põe o código de barras nele. As medidas são as da ajuda da KDP em 30/12/2026: conferi-las antes de enviar.
 
 **No PDF e no EPUB:** o `_quarto.yml` do modelo de livro já abre o PDF com a capa em página inteira, antes da folha de rosto, e termina o PDF e o EPUB com a contracapa. Em cada livro, trocar nele os caminhos `capa/volume-N/capa.jpg` e `capa/volume-N/contracapa.jpg`, este em dois lugares, e a cor `fundocapa`, que é a da coleção, escrita sem o `#`: a página A5 é mais larga que a capa, e essa cor cobre as sobras dos lados. Sem o arquivo, o livro sai sem a capa ou sem a contracapa, e um caminho errado não dá aviso: abrir os dois e conferir a primeira e a última página. O EPUB que vai à KDP continua sem a capa dentro, mas com a contracapa. O outro, com a capa e só para ler, sai de dentro de `codigos-fontes/` do livro, com `sh <clone-do-central>/codigos-fontes/testes-de-livro/gerar-epub-com-capa.sh capa/volume-N/capa.jpg _book`.
 
