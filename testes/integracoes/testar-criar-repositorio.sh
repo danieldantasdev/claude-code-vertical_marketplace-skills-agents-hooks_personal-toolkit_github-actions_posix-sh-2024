@@ -319,12 +319,16 @@ printf '# Sumário\n\n## Milestones\n\n| Milestone | Descrição |\n| --- | --- 
 printf '\n| Versão | Tema | Situação |\n| --- | --- | --- |\n| v0.1.0 | Estrutura inicial | em andamento |\n' >>"$cresce/README.md"
 printf '| Pêndulo | Peso que oscila | balanço |\n' >>"$cresce/documentacoes/glossario.md"
 printf '# Glossário\n\n**Pêndulo**\n\nPeso que oscila.\n\n## Resumo\n\n- São 1 termos.\n' >"$cresce/codigos-fontes/apendices/c-glossario.qmd"
-printf '# Linha do tempo\n\n| Data | Marco | Cap. | Fonte |\n| --- | --- | --- | --- |\n\n## Resumo\n\n- A linha do tempo reúne 0 linhas.\n' >"$cresce/codigos-fontes/apendices/a-linha-do-tempo.qmd"
+printf '# Linha do tempo\n\n| Data | Marco | Cap. | Fonte |\n| --- | --- | --- | --- |\n| 2000 | Marco | [-@sec-teste] | [@x] |\n\n## Resumo\n\n- A linha do tempo reúne 1 linhas.\n' >"$cresce/codigos-fontes/apendices/a-linha-do-tempo.qmd"
+printf '# Teste {#sec-teste}\n\nFato [@x].\n' >"$cresce/codigos-fontes/capitulos/02-teste.qmd"
 printf '# Fontes\n\n- São 1 entradas.\n' >"$cresce/codigos-fontes/apendices/d-fontes.qmd"
 for ligavel in citacoes status glossario apendices; do
   if sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$cresce" "$ligavel" >"$saida/$ligavel.out" 2>&1; then resultado=passa; else resultado=$(cat "$saida/$ligavel.out"); fi
   confere "$resultado" passa "livro/quarto: $ligavel passa depois do que o PADROES.md pede"
 done
+# shellcheck disable=SC2016 # as crases são do Markdown
+quando='| `apendices` | Ligar no PR que traz a linha do tempo (`codigos-fontes/apendices/a-linha-do-tempo.qmd`, com a coluna "Cap." em referência cruzada e, em cada linha, pelo menos uma chave na coluna "Fonte" que o capítulo dela cita) e a lista de fontes (`d-fontes.qmd`) |'
+confere "$(grep -cxF "$quando" "$cresce/PADROES.md")" 1 "livro/quarto: o PADROES.md diz quando ligar apendices, com a chave de cada linha"
 # o Sobre o autor cita o C# e o .NET porque fala do trabalho do autor, e não de um livro
 alheio=$(grep -rnIE --exclude=sobre-o-autor.qmd -e 'C#' -e '\.NET' -e 'dotnet' "$saida/livro/quarto/PADROES.md" "$saida/livro/quarto/CLAUDE.md" "$saida/livro/quarto/README.md" "$saida/livro/quarto/documentacoes" "$saida/livro/quarto/codigos-fontes" || true)
 confere "$alheio" "" "livro/quarto: o livro gerado não cita os livros já feitos"

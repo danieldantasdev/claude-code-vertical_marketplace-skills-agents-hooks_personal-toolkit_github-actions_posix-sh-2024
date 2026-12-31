@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Corrigido
+
+- O `conferir-apendices.sh` reprova a linha do apêndice A sem nenhuma chave na coluna "Fonte", vazia, só com texto ou só com referência cruzada, com o marco da linha na mensagem. Antes ela passava sem achado. O `PADROES.md` do modelo de livro passa a pedir a chave em cada linha para ligar a conferência `apendices`.
+
 ## [2.48.1] · Terminal em português e trava do loop - 2026-12-31
 
 ### Adicionado

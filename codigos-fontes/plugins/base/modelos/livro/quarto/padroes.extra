@@ -11,7 +11,7 @@ As seções "Código do livro" a "Termos e língua" e "Referências cruzadas do 
 | `citacoes` | Ligar no PR que traz a primeira entrada do `codigos-fontes/referencias.bib` |
 | `status` | Ligar no PR que preenche a tabela "Milestones" do `documentacoes/sumario.md` (a primeira coluna traz `vX.Y.Z · Tema`) e cria a tabela de versões do `README.md` (colunas Versão, Tema e Situação); a versão "em andamento" é a que está em "Agora" no `ROADMAP.md` |
 | `glossario` | Ligar no PR que cria o glossário para o leitor, `codigos-fontes/apendices/c-glossario.qmd`, com um verbete em negrito por termo e a linha "- São N termos" no resumo |
-| `apendices` | Ligar no PR que traz a linha do tempo (`codigos-fontes/apendices/a-linha-do-tempo.qmd`, com a coluna "Cap." em referência cruzada) e a lista de fontes (`d-fontes.qmd`) |
+| `apendices` | Ligar no PR que traz a linha do tempo (`codigos-fontes/apendices/a-linha-do-tempo.qmd`, com a coluna "Cap." em referência cruzada e, em cada linha, pelo menos uma chave na coluna "Fonte" que o capítulo dela cita) e a lista de fontes (`d-fontes.qmd`) |
 
 Para ligar, acrescentar o nome à entrada `conferencias` do `.github/workflows/livro.yml`; com as dez ligadas, trocar a lista por `todas`.
 
