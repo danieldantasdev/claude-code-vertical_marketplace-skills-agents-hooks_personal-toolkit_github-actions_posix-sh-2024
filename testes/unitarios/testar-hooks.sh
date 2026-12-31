@@ -464,13 +464,15 @@ aponta 0 tarefa 'git FAZ'
 PATH=$caminho
 
 # Aviso de skill não chamada: nunca bloqueia, e avisa só quando a skill do passo não aparece na
-# conversa depois da criação da última branch e do último resumo automático
+# conversa depois da criação da última branch, ou se o último resumo automático a tirou da conversa
 conversa="$temp/conversa.jsonl"
 skill() { jq -nc --arg s "$1" '{type:"assistant",message:{content:[{type:"tool_use",id:"s1",name:"Skill",input:{skill:$s}}]}}'; }
 rodou() { jq -nc --arg c "$1" --arg i "${2:-b1}" '{type:"assistant",message:{content:[{type:"tool_use",id:$i,name:"Bash",input:{command:$c}}]}}'; }
 # Forma copiada de um registro real do Claude Code 2.1.352
 barra() { jq -nc --arg s "$1" '{type:"user",message:{role:"user",content:("<command-message>" + $s + "</command-message>\n<command-name>/" + $s + "</command-name>")}}'; }
-resumo() { printf '%s\n' '{"type":"system","subtype":"compact_boundary"}'; }
+# Formas copiadas de registros reais do Claude Code 2.1.347 e 2.1.358: o anexo com as skills vem depois da linha do resumo
+resumo() { printf '%s\n' '{"type":"system","subtype":"compact_boundary"}' '{"type":"user","isCompactSummary":true,"message":{"role":"user","content":"Resumo da conversa"}}'; }
+devolve() { jq -nc '{type:"attachment",attachment:{type:"invoked_skills",skills:[$ARGS.positional[] | {name:.,path:("plugin:" + .),content:"Texto da skill"}]}}' --args "$@"; }
 aviso() { # esperado (skills separadas por espaço, ou nada), descrição, comando, campos a mais da entrada
   mais=${4:-}; [ -n "$mais" ] || mais='{}'
   saida=$(jq -n --arg c "$3" --arg t "$conversa" --argjson m "$mais" \
@@ -633,15 +635,56 @@ depois_de 'git-criar-commit' 'branch criada no repositório do cd' 'git switch -
 aviso 'git-criar-commit' 'skill chamada antes do resumo da conversa' 'git commit -m x'
 skill base:git-criar-commit >>"$conversa"
 aviso '' 'skill chamada de novo depois do resumo' 'git commit -m x'
+# A skill que o resumo devolve conta, se foi chamada depois da criação da branch
+{ skill base:git-criar-commit; resumo; devolve base:git-criar-commit; } >"$conversa"
+aviso '' 'skill devolvida pelo resumo' 'git commit -m x'
+aviso 'github-criar-pr' 'a skill devolvida de um passo não vale para outro' 'gh pr create --fill'
+resumo >>"$conversa"
+aviso 'git-criar-commit' 'segundo resumo sem a skill de volta' 'git commit -m x'
+devolve base:git-criar-commit >>"$conversa"
+aviso '' 'segundo resumo com a skill de volta' 'git commit -m x'
+rodou 'git switch -c feature/x/1' >>"$conversa"
+aviso 'git-criar-commit' 'branch criada depois da skill devolvida' 'git commit -m x'
+{ skill base:git-criar-commit; skill base:github-criar-pr; resumo; devolve base:git-criar-branch base:github-criar-pr base:git-criar-commit; } >"$conversa"
+aviso '' 'duas skills devolvidas entre outras' 'git commit -m x && gh pr create --fill'
+resumo >"$conversa"
+aviso 'git-criar-commit' 'só o resumo, sem a skill' 'git commit -m x'
+devolve base:git-criar-commit >>"$conversa"
+aviso 'git-criar-commit' 'skill devolvida que não foi chamada nesta conversa' 'git commit -m x'
+{ skill base:git-criar-commit; rodou 'git switch -c feature/x/1'; resumo; devolve base:git-criar-commit; } >"$conversa"
+aviso 'git-criar-commit' 'skill devolvida, mas chamada antes da branch' 'git commit -m x'
+{ rodou 'git switch -c feature/x/1'; skill base:git-criar-commit; resumo; devolve base:git-criar-commit; } >"$conversa"
+aviso '' 'skill devolvida e chamada depois da branch' 'git commit -m x'
+{ skill base:git-criar-commit; resumo; devolve base:git-criar-branch; } >"$conversa"
+aviso 'git-criar-commit' 'o resumo devolve só outra skill' 'git commit -m x'
+{ skill base:git-criar-commit; resumo; devolve outro:git-criar-commit base:git-criar-commit-antigo; } >"$conversa"
+aviso 'git-criar-commit' 'o resumo devolve skill de nome parecido' 'git commit -m x'
+{ skill outro:git-criar-commit; resumo; devolve base:git-criar-commit; } >"$conversa"
+aviso 'git-criar-commit' 'skill devolvida, mas chamada a de outro plugin' 'git commit -m x'
+{ barra git-criar-commit; resumo; devolve base:git-criar-commit; } >"$conversa"
+aviso '' 'chamada sem o prefixo do plugin e devolvida com ele' 'git commit -m x'
+{ skill base:git-criar-commit; resumo; jq -nc '{type:"user",message:{content:"{\"type\":\"invoked_skills\",\"skills\":[{\"name\":\"base:git-criar-commit\"}]}"}}'; } >"$conversa"
+aviso 'git-criar-commit' 'texto que cita o anexo não devolve a skill' 'git commit -m x'
+{ skill base:git-criar-commit; resumo; jq -nc '{type:"attachment",attachment:{type:"skill_listing",skills:[{name:"base:git-criar-commit"}],nota:"invoked_skills"}}'; } >"$conversa"
+aviso 'git-criar-commit' 'anexo de outro tipo não devolve a skill' 'git commit -m x'
+{ skill base:git-criar-commit; resumo; devolve base:git-criar-commit | jq -c '.type = "user"'; } >"$conversa"
+aviso 'git-criar-commit' 'anexo em registro de outro tipo não devolve a skill' 'git commit -m x'
+skill x | jq -c '.message.content[0].input.skill = 7' >"$conversa"
+aviso 'git-criar-commit' 'chamada de forma estranha não cala o aviso' 'git commit -m x'
+for a in '{"type":"invoked_skills"}' '{"type":"invoked_skills","skills":null}' '{"type":"invoked_skills","skills":["x",{"name":7}]}' '"invoked_skills"'; do
+  { skill base:git-criar-commit; resumo; printf '{"type":"attachment","attachment":%s}\n' "$a"; } >"$conversa"
+  aviso 'git-criar-commit' "anexo de forma estranha não cala o aviso: $a" 'git commit -m x'
+done
 for c in 'git switch -c feature/x/1' 'git switch -qc feature/x/1' 'git checkout -b feature/x/1' 'git fetch; gh issue develop 1 --name feature/x/1 --checkout' 'git -C pasta switch --create x' \
   'git -C "a b" switch -c x' 'git switch -q -c x' 'git switch --quiet --create x' 'git checkout --quiet -b x' 'git switch -C x' 'git switch --force-create x' 'git checkout -B x' \
   'git worktree add -b x ../x' 'gh issue develop --checkout 3 --name x' 'gh issue develop 3 -c' "gh issue develop 3 \\${nl}  --checkout" 'if true; then git switch -c x; fi' 'for i in 1; do git switch -c x; done' 'if false; then :; else git switch -c x; fi' \
+  'gh issue develop 3 --name x --checkout; git status' 'gh issue develop 3 --checkout&& ls' 'gh issue develop 3 --checkout|cat' '(gh issue develop 3 --checkout)' 'gh issue develop 3 -c; ls' 'gh issue develop 3 --checkout>/dev/null' 'gh issue develop 3 --checkout</dev/null' \
   'env A=1 git switch -c x' 'sudo git switch -c x' 'A=1 git switch -c x' "git -C 'a b' switch -c x" 'git worktree add -B x ../x' \
   "cat > a <<'E'${nl}texto${nl}E${nl}git switch -c x"; do
   { skill base:git-criar-commit; rodou "$c"; } >"$conversa"
   aviso 'git-criar-commit' "skill chamada antes da branch: $c" 'git commit -m x'
 done
-for c in 'git switch main' 'git checkout x' 'gh issue develop --list 1' 'gh issue develop 3 --list' 'gh issue develop 3 --name x' 'grep "git switch -c" a.md' 'echo git switch -c x' \
+for c in 'git switch main' 'git checkout x' 'gh issue develop --list 1' 'gh issue develop 3 --list' 'gh issue develop 3 --name x' 'gh issue develop 3 --name x; ls --checkout' 'gh issue develop 3 --checkouts' 'grep "git switch -c" a.md' 'echo git switch -c x' \
   "cat > a.md <<-'EOF'${nl}	git switch -c exemplo${nl}	EOF" 'git switch main; grep -c x a' 'git worktree add ../x' "cat > a.md <<'EOF'${nl}git switch -c exemplo${nl}EOF"; do
   { skill base:git-criar-commit; rodou "$c"; } >"$conversa"
   aviso '' "não cria branch: $c" 'git commit -m x'

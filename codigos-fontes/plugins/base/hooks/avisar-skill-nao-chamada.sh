@@ -1,9 +1,10 @@
 #!/bin/sh
 # Avisa, sem bloquear, quando o commit, a criação do PR ou o merge roda sem a skill do passo ter
-# sido chamada na conversa. Só conta a chamada feita depois da criação da última branch e do
-# último resumo automático, que tira da conversa o texto da skill. A criação só é ignorada quando
-# há como provar que foi em outro repositório: o nome está escrito no comando e não é branch nem
-# aparece no reflog do repositório do passo. Na dúvida, conta.
+# sido chamada na conversa. Só conta a chamada feita depois da criação da última branch. O resumo
+# automático tira as skills da conversa e devolve as chamadas num anexo, logo depois: a que o anexo
+# não lista deixa de contar. O hook vê o nome no anexo, e não se o texto voltou inteiro. A criação
+# só é ignorada quando há como provar que foi em outro repositório: o nome está escrito no comando
+# e não é branch nem aparece no reflog do repositório do passo. Na dúvida, conta.
 # O aviso chega ao agente junto do resultado do comando. Dentro de um agente (agent_id), sem o
 # arquivo da conversa ou com ele ilegível, não diz nada.
 # shellcheck source=comum.sh
@@ -41,8 +42,9 @@ conversa=$(printf '%s' "$ENTRADA" | jq -r '.transcript_path // empty' 2>/dev/nul
 [ -f "$conversa" ] && [ -r "$conversa" ] || exit 0
 atual=$(printf '%s' "$ENTRADA" | jq -r '.tool_use_id // empty' 2>/dev/null)
 
-# Uma linha por evento: a skill chamada, "inicio" (resumo) e "cria <nomes>" (criação de branch)
-chamadas=$(grep -E '"name": ?"(Skill|Bash)"|"compact_boundary"|<command-name>' "$conversa" |
+# Uma linha por evento: "chama <skill>", "resumo", "devolve <skill>" (o anexo do resumo) e
+# "cria <nomes>" (criação de branch)
+eventos=$(grep -E '"name": ?"(Skill|Bash)"|"compact_boundary"|"invoked_skills"|<command-name>' "$conversa" |
   jq -Rr --arg atual "$atual" '
     def sem_texto: gsub("\\\\\n"; " ") | gsub("<<-?[ \t]*[\"\u0027]?(?<m>[A-Za-z_][A-Za-z0-9_.-]*)[^\n]*\n(?:[^\n]*\n)*?[ \t]*\\k<m>(?=\n|$)"; "");
     # nomes das branches criadas, ou "?" quando alguma criação não tem o nome escrito no comando
@@ -56,17 +58,19 @@ chamadas=$(grep -E '"name": ?"(Skill|Bash)"|"compact_boundary"|<command-name>' "
     def cria_branch: sem_texto | test("(^|[;&|(\n])[ \t]*((then|do|else|env|sudo|[A-Za-z_][A-Za-z0-9_]*=[^ \t\n]*)[ \t]+)*(" +
       "git([ \t]+-C[ \t]+([^ \t\"\u0027]|\"[^\"]*\"|\u0027[^\u0027]*\u0027)+)?[ \t]+" +
         "(switch[^\n;&|]*[ \t](-[a-zA-Z]*[cC]|--create|--force-create)|checkout[^\n;&|]*[ \t]-[a-zA-Z]*[bB]|worktree[ \t]+add[^\n;&|]*[ \t]-[bB])" +
-      "|gh[ \t]+issue[ \t]+develop[ \t][^\n;&|]*(--checkout|[ \t]-c))([ \t=\n]|$)");
+      "|gh[ \t]+issue[ \t]+develop[ \t][^\n;&|]*(--checkout|[ \t]-c))([ \t=\n;&|)<>]|$)");
     fromjson? | objects |
-    if .subtype? == "compact_boundary" then "inicio"
+    if .subtype? == "compact_boundary" then "resumo"
+    elif .type == "attachment" then
+      .attachment | objects | select(.type == "invoked_skills") | .skills[]? | objects | .name | strings | "devolve " + .
     elif .type == "assistant" then
       .message.content[]? | objects | select(.type == "tool_use" and .id != $atual) |
-      if .name == "Skill" then .input.skill // empty
+      if .name == "Skill" then "chama " + (.input.skill | strings)
       elif .name == "Bash" and ((.input.command // "") | cria_branch) then "cria " + (.input.command | nomes)
       else empty end
     elif .type == "user" then
       .message.content | if type == "array" then .[] | .text? // empty else . end | strings |
-      select(startswith("<command-")) | capture("<command-name>/?(?<v>[^<]+)</command-name>") | .v
+      select(startswith("<command-")) | capture("<command-name>/?(?<v>[^<]+)</command-name>") | "chama " + .v
     else empty end' 2>/dev/null) || exit 0
 # Repositórios do passo: o da conversa e os citados no comando por cd ou git -C, com os worktrees de
 # cada um, que têm o próprio reflog. Outra forma de apontar o repositório, ou um caminho que não leva
@@ -101,20 +105,26 @@ criada_aqui() { # nomes das branches de um comando, ou "?"
   done
   return 1
 }
-chamadas=$(printf '%s\n' "$chamadas" | while IFS= read -r linha; do
+# Sobra, sem o prefixo do plugin, a skill chamada depois da última branch e que nenhum resumo tirou
+chamadas=$(printf '%s\n' "$eventos" | while IFS= read -r linha; do
   case $linha in
-    ("cria "*) criada_aqui "${linha#cria }" && echo inicio ;;
+    ("cria "*) criada_aqui "${linha#cria }" && echo cria ;;
     (*) printf '%s\n' "$linha" ;;
   esac
-done)
-chamadas=$(printf '%s\n' "$chamadas" | awk '$0 == "inicio" { n = 0; next } { linha[n++] = $0 } END { for (i = 0; i < n; i++) print linha[i] }')
+done | awk '
+  { nome = $0; sub(/^[a-z]+ (base:)?/, "", nome) }
+  $1 == "cria" { split("", chamada) }
+  $1 == "cria" || $1 == "resumo" { split("", presente) }
+  $1 == "chama" { chamada[nome] = 1; presente[nome] = 1 }
+  $1 == "devolve" && nome in chamada { presente[nome] = 1 }
+  END { for (nome in presente) print nome }')
 
 faltam=""
 for skill in $passos; do
-  printf '%s\n' "$chamadas" | grep -Eqx -- "(base:)?$skill" || faltam="$faltam${faltam:+, }$skill"
+  printf '%s\n' "$chamadas" | grep -qx -- "$skill" || faltam="$faltam${faltam:+, }$skill"
 done
 [ -n "$faltam" ] || exit 0
 
 jq -n --arg s "$faltam" '{hookSpecificOutput: {hookEventName: "PreToolUse", additionalContext:
-  ("Aviso do plugin base (o comando não foi bloqueado): ele faz um passo que tem skill, e ela não foi chamada desde a criação da branch ou o último resumo da conversa: " + $s + ". Chame a skill agora, compare o que ela pede com o que foi feito e corrija o que faltou antes de seguir.")}}'
+  ("Aviso do plugin base (o comando não foi bloqueado): ele faz um passo que tem skill, e ela não foi chamada desde a criação da branch, ou não está entre as que o último resumo da conversa devolveu: " + $s + ". Chame a skill agora, compare o que ela pede com o que foi feito e corrija o que faltou antes de seguir.")}}'
 exit 0
