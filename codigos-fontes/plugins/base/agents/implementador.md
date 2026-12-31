@@ -12,7 +12,7 @@ Não baixe nem instale ferramenta ou programa que falte, nem numa pasta temporá
 1. Ler a tarefa (`gh issue view <número>`) e, se ela tiver issue-mãe, a issue-mãe (`gh api repos/{owner}/{repo}/issues/<número>/parent`) e a spec: o arquivo de `documentacoes/especificacoes/` que ela aponta ou, nas antigas, o corpo dela.
 2. Ler o `PADROES.md`, o `documentacoes/glossario.md`, os ADRs que a tarefa cita e o código que ela toca.
 3. Conferir que está na branch da tarefa (o número é o último trecho do nome). Se não estiver, parar e avisar.
-4. Se a tarefa estiver bloqueada por outra ainda aberta (`gh api repos/{owner}/{repo}/issues/<número>/dependencies/blocked_by`), parar e avisar.
+4. Se a tarefa estiver bloqueada por outra ainda aberta (`gh api --paginate "repos/{owner}/{repo}/issues/<número>/dependencies/blocked_by?per_page=100"`), parar e avisar.
 
 ## Como implementar
 

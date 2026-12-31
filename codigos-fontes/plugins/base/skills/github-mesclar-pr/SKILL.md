@@ -76,7 +76,8 @@ Commit novo na branch em qualquer passo abaixo, fora o que fecha a versão, volt
    ```sh
    numero=$(gh api "repos/$dono_repo/pulls/$pr" --jq .milestone.number)
    fecha=$(gh pr view "$pr" --json closingIssuesReferences --jq '[.closingIssuesReferences[].number] | join(",")') || fecha=""
-   abertas=$(gh api "repos/$dono_repo/issues?milestone=$numero&state=open&per_page=100" --jq '[.[] | select(has("pull_request") | not) | .number] | join(",")') || abertas=""
+   abertas=$(gh api --paginate "repos/$dono_repo/issues?milestone=$numero&state=open&per_page=100" --jq '.[] | select(has("pull_request") | not) | .number') || abertas=""
+   abertas=$(printf '%s\n' "$abertas" | paste -sd , -)
    restam=$(jq -nr "[$abertas] - [$fecha] | join(\",\")") || restam="consulta falhou"
    if [ -n "$fecha" ] && [ -n "$abertas" ] && [ -z "$restam" ]; then
      echo "é o último PR da milestone"

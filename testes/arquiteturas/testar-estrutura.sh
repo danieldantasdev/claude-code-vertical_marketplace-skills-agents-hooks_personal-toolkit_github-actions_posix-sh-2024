@@ -1772,5 +1772,28 @@ faltou=""
 }
 if [ -z "$faltou" ]; then ok "o revisor prova numa cópia, e a regra visual é provada nos extremos"; else falha "prova em cópia e regra visual:$faltou"; fi
 
+# 82. Consulta a uma lista da API lê todas as páginas, e conferência que não lê os dados termina com erro: as duas regras do PADROES.md (Scripts) e as quatro instruções que listam a API estão inteiras, e nenhum arquivo de codigos-fontes/ e .github/ lê só a primeira página (conferir-paginacao-da-api.sh, com teste próprio). Da segunda regra, só o texto é conferido
+faltou=""
+scripts=$(sed -n '/^## Scripts$/,/^## Nomes e textos$/p' PADROES.md)
+while IFS= read -r regra; do
+  printf '%s\n' "$scripts" | grep -qxF -- "$regra" || faltou="$faltou (PADROES.md: $(printf '%.40s' "$regra")...)"
+done <<'X'
+- Consulta com `gh api` a uma lista (milestones, tarefas, rótulos, comentários) lê todas as páginas, com `--paginate`, ou pede `per_page=1` quando só o primeiro item interessa: a API entrega 30 itens por vez, no máximo 100, e o resto some sem aviso (PR 444). O `--jq` roda em cada página, e por isso o filtro devolve os itens, e não a contagem nem a lista montada. Como conferir: a regra 82 de arquitetura (`conferir-paginacao-da-api.sh`) reprova a lista sem paginar em `codigos-fontes/` e `.github/`; o que ela não vê está no cabeçalho do script.
+- Comando que confere algo e não consegue ler os dados termina com erro e diz o que não leu, sem responder que está tudo certo nem que não há nada: o `gh` fica fora do `|`, que esconde a falha dele (PR 444). O hook é a exceção, pela regra acima. Como conferir: o teste do comando tem um caso em que cada leitura falha, e o `revisor-de-codigo` o procura.
+X
+while IFS='|' read -r arquivo instrucao; do
+  grep -qF -- "$instrucao" "codigos-fontes/plugins/base/$arquivo" || faltou="$faltou ($arquivo: $(printf '%.40s' "$instrucao")...)"
+done <<'X'
+skills/github-criar-tarefa/SKILL.md|A milestone aberta a que a tarefa pertence (`gh api --paginate "repos/{dono}/{repo}/milestones?per_page=100" --jq '.[].title'`)
+skills/github-criar-pr/SKILL.md|Escolher a milestone aberta a que a tarefa pertence (`gh api --paginate "repos/{dono}/{repo}/milestones?per_page=100" --jq '.[].title'`)
+skills/github-criar-pr/SKILL.md|Se esta for a última sub-issue aberta dela (`gh api --paginate "repos/{owner}/{repo}/issues/<mãe>/sub_issues?per_page=100" --jq '.[] | select(.state == "open") | .number'` mostra só o número desta), acrescentar `Closes #<mãe>`,
+agents/implementador.md|Se a tarefa estiver bloqueada por outra ainda aberta (`gh api --paginate "repos/{owner}/{repo}/issues/<número>/dependencies/blocked_by?per_page=100"`), parar e avisar.
+X
+[ -f testes/unitarios/testar-conferir-paginacao-da-api.sh ] || faltou="$faltou (teste do conferidor)"
+if [ -z "$faltou" ]; then ok "o PADROES.md, as skills e o implementador mandam ler todas as páginas, e parar quando a leitura falha"; else falha "leitura da API:$faltou"; fi
+codigo=0
+git ls-files -z codigos-fontes .github | xargs -0 sh codigos-fontes/workflows/conferir-paginacao-da-api.sh || codigo=$?
+if [ "$codigo" -eq 0 ]; then ok "nenhuma consulta à API lê só a primeira página"; else falha "há lista da API lida só na primeira página, ou o conferidor falhou (veja acima)"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

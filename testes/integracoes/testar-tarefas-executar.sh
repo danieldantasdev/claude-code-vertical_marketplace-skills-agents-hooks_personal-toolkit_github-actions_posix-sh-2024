@@ -17,12 +17,17 @@ falsos="$base_teste/falsos"
 mkdir "$falsos"
 
 # gh simulado. FALSO_FILA escolhe as tarefas: normal (#7 pronta, #8 com decisão pendente, #9
-# bloqueada), vazia (só #8 e #9), bugfix (#7 com título bugfix(escopo)) ou duas (#7 de Prioridade
+# bloqueada, com o bloqueio aberto só na segunda página), vazia (só #8 e #9), bugfix (#7 com título bugfix(escopo)) ou duas (#7 de Prioridade
 # Alta e #6 da que FALSO_SEIS disser). FALSO_DETALHE=N faz a consulta da #7 falhar a partir da N-ésima. FALSO_SUGESTAO=nenhuma tira o modelo sugerido da #7. FALSO_API=falha faz a
 # consulta de bloqueios falhar. Cada chamada fica registrada em $FALSO_DIR.
 cat >"$falsos/gh" <<'GH'
 #!/bin/sh
 echo "$*" >>"$FALSO_DIR/gh.log"
+paginou=0
+if [ "$1 $2" = "api --paginate" ]; then paginou=1; shift 2; set -- api "$@"; fi
+for ultimo in "$@"; do :; done
+# Aplica o --jq às páginas de bloqueios: a primeira só tem um já fechado, e a segunda, com --paginate, é a de $1
+bloqueios() { { echo '[{"number":4,"state":"closed"}]'; [ "$paginou" -eq 0 ] || printf '%s\n' "$1"; } | jq -r "$ultimo"; }
 oito='{"number":8,"title":"feature: outra","body":"","labels":[{"name":"execução: autônoma"},{"name":"situação: precisa de decisão"}]}'
 nove='{"number":9,"title":"feature: bloqueada","body":"","labels":[{"name":"execução: autônoma"}]}'
 case "$1 $2" in
@@ -33,7 +38,7 @@ case "$1 $2" in
       bugfix) echo "[{\"number\":7,\"title\":\"bugfix(loop): corrige o exemplo\",\"body\":\"corpo\",\"labels\":[{\"name\":\"execução: autônoma\"}]},$oito,$nove]" ;;
       *) echo "[{\"number\":7,\"title\":\"feature: adiciona o exemplo\",\"body\":\"corpo\",\"labels\":[{\"name\":\"execução: autônoma\"},{\"name\":\"área: skills\"}]},$oito,$nove]" ;;
     esac ;;
-  "api repos/{owner}/{repo}/issues/6/dependencies/blocked_by") echo 0 ;;
+  "api repos/{owner}/{repo}/issues/6/dependencies/blocked_by"*) bloqueios "" ;;
   "api repos/{owner}/{repo}/issues/6")
     if [ -z "${FALSO_SEIS:-}" ]; then echo '{"body":""}'; else
       echo "{\"issue_field_values\":[{\"issue_field_name\":\"Prioridade\",\"single_select_option\":{\"name\":\"$FALSO_SEIS\"}}]}"
@@ -43,8 +48,9 @@ case "$1 $2" in
     if [ "${FALSO_SUGESTAO:-}" = nenhuma ]; then echo '{"body":"corpo"}'; else
       echo '{"body":"corpo","issue_field_values":[{"issue_field_name":"Prioridade","single_select_option":{"name":"Alta"}},{"issue_field_name":"Modelo sugerido","single_select_option":{"name":"Opus"}},{"issue_field_name":"Esforço de raciocínio","single_select_option":{"name":"Médio"}}]}'
     fi ;;
-  "api repos/{owner}/{repo}/issues/9/dependencies/blocked_by") echo 1 ;;
-  "api repos/{owner}/{repo}/issues/7/dependencies/blocked_by") [ "${FALSO_API:-}" = falha ] && exit 1; echo 0 ;;
+  "api repos/{owner}/{repo}/issues/9") echo '{"body":""}' ;;
+  "api repos/{owner}/{repo}/issues/9/dependencies/blocked_by"*) bloqueios '[{"number":5,"state":"open"}]' ;;
+  "api repos/{owner}/{repo}/issues/7/dependencies/blocked_by"*) [ "${FALSO_API:-}" = falha ] && exit 1; bloqueios "" ;;
   "api repos/{owner}/{repo}/issues/7/parent") echo "#3 Spec do exemplo" ;;
   "api "*) exit 1 ;;
   "issue view")

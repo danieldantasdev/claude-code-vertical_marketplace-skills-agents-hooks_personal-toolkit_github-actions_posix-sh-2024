@@ -4,8 +4,14 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Adicionado
+
+- Regra 82 do teste de arquitetura: reprova a consulta com `gh api` a uma lista que lê só a primeira página (`conferir-paginacao-da-api.sh`, com teste próprio). O `PADROES.md` ganha essa regra e a de que um comando que não consegue ler os dados termina com erro.
+
 ### Corrigido
 
+- As consultas a listas do GitHub leem todas as páginas: as milestones abertas nas skills `github-criar-tarefa` e `github-criar-pr` e no `versao-publicar`, as sub-issues na `github-criar-pr`, as tarefas da milestone na `github-mesclar-pr`, os bloqueios no loop autônomo e no agente `implementador`, e a proteção da `main` no `aplicar-protecao.sh` e na adoção de repositório.
+- O `versao-publicar` avisa quando não consegue listar as milestones, em vez de dizer que não há milestone aberta. A versão é publicada do mesmo jeito.
 - O `versao-publicar`, rodado à mão num clone com a tag principal (`v2`) desatualizada, não para mais sem mensagem ao buscar as tags.
 - A skill `github-fazer-retrospectiva` e o aviso do `usos-contar` mandam buscar as tags com `git fetch --tags --force`: sem o `--force`, a busca falha quando a tag principal foi movida.
 

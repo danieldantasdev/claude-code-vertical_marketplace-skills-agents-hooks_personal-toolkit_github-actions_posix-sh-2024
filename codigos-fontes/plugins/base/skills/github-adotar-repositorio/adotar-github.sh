@@ -49,7 +49,7 @@ fi
 if [ "$(printf '%s' "$dados" | jq -r .private)" = true ]; then
   printf 'protecao\tnão se aplica (privado)\n'
 else
-  regras=$(gh api "repos/$alvo/rulesets") || erro "não consegui ler os rulesets"
+  regras=$(gh api --paginate "repos/$alvo/rulesets?per_page=100") || erro "não consegui ler os rulesets"
   id=$(printf '%s' "$regras" | jq -r 'first(.[] | select(.name == "Proteção da main") | .id) // empty') || erro "não entendi a lista de rulesets"
   if [ -z "$id" ]; then printf 'protecao\tfalta\n'
   else

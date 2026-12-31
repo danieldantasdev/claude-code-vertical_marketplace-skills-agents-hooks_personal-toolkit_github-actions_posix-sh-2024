@@ -100,9 +100,9 @@ montar_fila() {
   for numero in $(printf '%s' "$bruto" | jq -r '.[] | select([.labels[].name] | index("situação: bloqueada") or index("situação: precisa de decisão") | not) | .number'); do
     case "$tentadas" in *" $numero "*) continue ;; esac
     if printf '%s\n' "$ramos" | grep -q "/$numero\$"; then continue; fi
-    abertos=$(gh api "repos/{owner}/{repo}/issues/$numero/dependencies/blocked_by" --jq '[.[] | select(.state == "open")] | length') ||
+    abertos=$(gh api --paginate "repos/{owner}/{repo}/issues/$numero/dependencies/blocked_by?per_page=100" --jq '.[] | select(.state == "open") | .number') ||
       { aviso "não consegui ler os bloqueios da tarefa #$numero; ela fica de fora"; continue; }
-    [ "$abertos" = 0 ] || continue
+    [ -z "$abertos" ] || continue
     detalhe=$(gh api "repos/{owner}/{repo}/issues/$numero") ||
       { aviso "não consegui ler os campos da tarefa #$numero; ela fica de fora"; continue; }
     prioridade=$(printf '%s' "$detalhe" | jq '[.issue_field_values[]? | select(.issue_field_name == "Prioridade") | .single_select_option.name][0] as $p | {"Urgente": 1, "Alta": 2, "Média": 3, "Baixa": 4}[$p // ""] // 5')

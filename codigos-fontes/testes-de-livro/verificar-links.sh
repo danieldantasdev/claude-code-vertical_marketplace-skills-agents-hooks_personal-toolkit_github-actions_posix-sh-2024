@@ -100,7 +100,7 @@ if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then cat "$resumo" >>"$GITHUB_STEP_SUMMARY
 # Uma tarefa por link quebrado, sem repetir a que já está aberta
 if [ "$tarefas" -eq 1 ] && [ "$n_quebrados" -gt 0 ]; then
   abertas=$(gh issue list --state open --limit 200 --json title --jq '.[].title' 2>/dev/null || true)
-  milestone=$(gh api "repos/{owner}/{repo}/milestones?state=open&sort=due_on&direction=asc" --jq '.[0].title // empty' 2>/dev/null || true)
+  milestone=$(gh api "repos/{owner}/{repo}/milestones?state=open&sort=due_on&direction=asc&per_page=1" --jq '.[0].title // empty' 2>/dev/null || true)
   while IFS='	' read -r chave url codigo; do
     titulo="docs: corrige o link quebrado de $chave"
     if printf '%s\n' "$abertas" | grep -qxF "$titulo"; then

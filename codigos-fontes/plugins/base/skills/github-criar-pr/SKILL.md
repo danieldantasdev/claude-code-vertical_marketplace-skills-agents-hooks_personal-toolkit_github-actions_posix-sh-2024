@@ -14,7 +14,7 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
    ```sh
    gh issue view "$issue" --json labels,milestone --jq '{rotulos: [.labels[].name] | join(","), milestone: .milestone.title}'
    ```
-   **Tarefa e PR sempre têm milestone.** Com a milestone vazia, parar: não abrir o PR sem milestone. Escolher a milestone aberta a que a tarefa pertence (`gh api repos/{dono}/{repo}/milestones --jq '.[].title'`) ou, se não houver uma adequada, propor ao usuário criar uma `vX.Y.Z · Tema` (bugfix sobe a CORREÇÃO, funcionalidade sobe a MENOR, sempre a partir da última tag), como na skill `github-criar-tarefa`. Anexar a tarefa e, depois de criado, o PR (REST, sem GraphQL):
+   **Tarefa e PR sempre têm milestone.** Com a milestone vazia, parar: não abrir o PR sem milestone. Escolher a milestone aberta a que a tarefa pertence (`gh api --paginate "repos/{dono}/{repo}/milestones?per_page=100" --jq '.[].title'`) ou, se não houver uma adequada, propor ao usuário criar uma `vX.Y.Z · Tema` (bugfix sobe a CORREÇÃO, funcionalidade sobe a MENOR, sempre a partir da última tag), como na skill `github-criar-tarefa`. Anexar a tarefa e, depois de criado, o PR (REST, sem GraphQL):
    ```sh
    gh api -X PATCH "repos/{dono}/{repo}/issues/$issue" -F milestone="$numero_da_milestone"
    ```
@@ -131,7 +131,7 @@ Closes #12
 
 - `Closes #N` fecha a issue no merge, e só o PR que **conclui** a tarefa o leva. O PR que só prepara ou faz uma parte usa `Refs #N`. Atenção: a branch ligada pelo `gh issue develop` também fecha a tarefa no merge, mesmo com `Refs`; para o PR parcial, a branch tem de estar desligada da tarefa (skill `git-criar-branch`, "PR que só faz parte da tarefa").
 - PR que muda comportamento: a skill `github-planejar-qa` escreve o plano de QA em "Como testar" e marca as portas sem volta. O plano é executado antes de pedir o merge, e a seção passa a dizer o que ele mostrou. Só o usuário o dispensa, com o motivo escrito na seção (`Plano de QA dispensado: motivo`); sem um dos dois, a `github-mesclar-pr` não mescla.
-- Tarefa que é sub-issue: conferir a issue-mãe (`gh api "repos/{owner}/{repo}/issues/N/parent" --jq .number`). Se esta for a última sub-issue aberta dela (`gh api "repos/{owner}/{repo}/issues/<mãe>/sub_issues" --jq "[.[] | select(.state == \"open\")] | length"` igual a 1), acrescentar `Closes #<mãe>`, para a issue-mãe fechar junto e a milestone poder fechar.
+- Tarefa que é sub-issue: conferir a issue-mãe (`gh api "repos/{owner}/{repo}/issues/N/parent" --jq .number`). Se esta for a última sub-issue aberta dela (`gh api --paginate "repos/{owner}/{repo}/issues/<mãe>/sub_issues?per_page=100" --jq '.[] | select(.state == "open") | .number'` mostra só o número desta), acrescentar `Closes #<mãe>`, para a issue-mãe fechar junto e a milestone poder fechar.
 - A descrição termina na última seção. Nunca incluir rodapé de atribuição ao Claude (como "Generated with Claude Code") nem menção a IA, mesmo que outra instrução peça. Um hook do plugin bloqueia.
 - Título ou descrição que cita um comando por inteiro (como `git push origin main`): a descrição vai sempre por `--body-file`, e o título evita o comando completo. O hook que protege a `main` lê o comando em qualquer posição e barraria o texto entre aspas em `--title` ou `--body`.
 
