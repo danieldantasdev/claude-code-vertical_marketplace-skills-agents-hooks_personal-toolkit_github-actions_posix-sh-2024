@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- v2.47.2 · Leitura completa da API e das tags: as tags são buscadas mesmo com a principal movida (#446) e as listas da API passam a ser lidas até a última página (#445).
+- Nenhuma versão em andamento: a v2.47.2 · Leitura completa da API e das tags lê as listas do GitHub até a última página e busca as tags mesmo com a principal movida.
 
 ## Próximo
 

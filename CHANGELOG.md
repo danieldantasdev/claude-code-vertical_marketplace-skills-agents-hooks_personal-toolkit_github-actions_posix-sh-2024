@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.47.2] · Leitura completa da API e das tags - 2026-12-31
+
 ### Adicionado
 
 - Regra 82 do teste de arquitetura: reprova a consulta com `gh api` a uma lista que lê só a primeira página (`conferir-paginacao-da-api.sh`, com teste próprio). O `PADROES.md` ganha essa regra e a de que um comando que não consegue ler os dados termina com erro.
