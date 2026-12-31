@@ -68,5 +68,17 @@ sh "$cmd" >/dev/null
 confere "$(tag_remota v2.1.1)" "$(git rev-parse --short=7 HEAD)" "sem --mover-principal: publica a 2.1.1"
 confere "$(tag_remota v2)" "$commit" "sem --mover-principal: v2 não muda"
 
+# 5. Clone com a tag principal desatualizada: a remota foi movida depois da última busca
+git tag -f v2 "$(git rev-list --max-parents=0 HEAD)" >/dev/null
+saida=$(sh "$cmd" --mover-principal 2>&1); codigo=$?
+confere "$codigo" 0 "principal desatualizada, nada a publicar: sai com 0"
+confere "$(printf '%s\n' "$saida" | grep -c '^publicou=não$')" 1 "principal desatualizada, nada a publicar: não publica"
+git tag -f v2 "$(git rev-list --max-parents=0 HEAD)" >/dev/null
+printf '# Histórico\n\n## [Não lançado]\n\n## [2.1.2] · Correção - 2026-12-15\n\n- ajuste\n' >CHANGELOG.md
+git commit -qam "fecha a 2.1.2" && git push -q origin main
+saida=$(sh "$cmd" --mover-principal 2>&1); codigo=$?
+confere "$codigo" 0 "principal desatualizada, versão nova: sai com 0"
+confere "$(tag_remota v2)" "$(git rev-parse --short=7 HEAD)" "principal desatualizada, versão nova: publica e move a v2"
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

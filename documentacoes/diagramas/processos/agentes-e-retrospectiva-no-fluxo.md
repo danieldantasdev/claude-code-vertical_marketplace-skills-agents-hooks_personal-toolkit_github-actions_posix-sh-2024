@@ -4,7 +4,7 @@
 - **Tipo:** processo
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `codigos-fontes/plugins/base/agents/`, `codigos-fontes/plugins/base/bin/tarefas-executar`, `codigos-fontes/plugins/base/loop/`, `codigos-fontes/plugins/base/skills/github-criar-pr/SKILL.md`, `codigos-fontes/plugins/base/skills/github-mesclar-pr/SKILL.md`, `codigos-fontes/plugins/base/skills/github-fazer-retrospectiva/`
-- **Última conferência:** 2026-12-30
+- **Última conferência:** 2026-12-31
 
 ```mermaid
 flowchart TD

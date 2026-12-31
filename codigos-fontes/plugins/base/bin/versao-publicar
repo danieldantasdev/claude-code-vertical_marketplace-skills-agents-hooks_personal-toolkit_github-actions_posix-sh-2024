@@ -46,7 +46,7 @@ if [ -n "$tema" ]; then titulo="$tag · $tema"; else titulo=$tag; fi
 saida versao "$versao"
 saida tag "$tag"
 
-git fetch --quiet --tags "$remoto"
+git fetch --quiet --tags --force "$remoto"
 if git rev-parse --quiet --verify "refs/tags/$tag" >/dev/null; then
   printf 'A tag %s já existe; nada a publicar.\n' "$tag"
   saida publicou não

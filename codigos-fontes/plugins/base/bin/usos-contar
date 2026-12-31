@@ -39,7 +39,7 @@ data_da_versao() { TZ=UTC git log -1 --date=format-local:"$1" --format=%cd "$2" 
 versao_antes_de() { git describe --tags --abbrev=0 --match 'v*.*.*' "$1" 2>/dev/null || true; }
 formato='%Y-%m-%dT%H:%M:%SZ'
 if [ -n "$versao" ]; then
-  git rev-parse -q --verify "refs/tags/$versao" >/dev/null || erro "a versão $versao não existe neste clone; atualize com git fetch --tags ou, se ela ainda não saiu, rode sem --versao"
+  git rev-parse -q --verify "refs/tags/$versao" >/dev/null || erro "a versão $versao não existe neste clone; atualize com git fetch --tags --force ou, se ela ainda não saiu, rode sem --versao"
   ate=$(data_da_versao "$formato" "$versao")
   anterior=$(versao_antes_de "$versao^")
 else
