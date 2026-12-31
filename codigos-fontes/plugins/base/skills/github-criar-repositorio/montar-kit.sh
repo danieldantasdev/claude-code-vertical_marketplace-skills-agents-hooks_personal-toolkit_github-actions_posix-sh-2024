@@ -76,10 +76,10 @@ if [ -n "$pasta_ci" ] && [ "$pasta_ci" != codigos-fontes ] && [ -f "$ci" ]; then
   mv "$ci.tmp" "$ci"
 fi
 
-# 2. Preenche os marcadores {{...}} nos arquivos de texto
+# 2. Preenche os marcadores {{...}} nos arquivos de texto (o -I do grep pula os binários, como a fonte da capa)
 escapar() { printf '%s' "$1" | sed 's/[&|\\]/\\&/g'; }
 find "$destino" -type f ! -path '*/.git/*' | while IFS= read -r arquivo; do
-  if grep -q '{{' "$arquivo" 2>/dev/null; then
+  if grep -Iq '{{' "$arquivo" 2>/dev/null; then
     sed -e "s|{{NOME}}|$(escapar "$nome")|g" \
         -e "s|{{DESCRICAO}}|$(escapar "$descricao")|g" \
         -e "s|{{PROJETO}}|$(escapar "$projeto")|g" \

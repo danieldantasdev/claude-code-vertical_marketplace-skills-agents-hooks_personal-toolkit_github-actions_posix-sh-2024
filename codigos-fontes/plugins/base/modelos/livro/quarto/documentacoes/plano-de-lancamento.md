@@ -7,7 +7,7 @@ O que falta fazer antes, no dia e depois da publicação. Na preparação do env
 | Passo | Quem | Depende de |
 | --- | --- | --- |
 | Número do volume confirmado pelo autor (livro de saga): com o sim, gravar a data na especificação e pôr o número na página da coleção, na capa e no [publicacao-kdp.md](publicacao-kdp.md) | autor | número na lista das sagas |
-| Capa feita, em volume de saga, como na seção "Capa" da lista das sagas (`documentacoes/livros/README.md` do repositório central), com a arte escolhida pelo autor: sai na estrutura inicial e aqui só se confere, sendo refeita se o título, o subtítulo, a coleção ou a saga mudaram ou se o número do volume foi confirmado e ainda não está nela | autor | título e subtítulo finais |
+| Capa feita, em volume de saga, como na seção "Capa" da lista das sagas (`documentacoes/livros/README.md` do repositório central), com a arte escolhida pelo autor: sai na estrutura inicial e aqui só se confere, sendo refeita se o título, o subtítulo, a coleção ou a saga mudaram ou se o número do volume foi confirmado e ainda não está nela. As cinco peças do livro impresso saem na leitura final e são refeitas se o número de páginas mudou | autor | título, subtítulo e número de páginas finais |
 | Prefácio, coleção (em volume de saga), agradecimentos e "Sobre o autor", em `codigos-fontes/`, sem nenhum `(preencher` | autor | capítulos escritos |
 | Leitura final do livro, também no Kindle Previewer | autor | (preencher: `#N` da tarefa de leitura final) |
 | Fechar a versão da milestone no último PR dela (skill `github-mesclar-pr`), o que gera a tag e o release com o EPUB e o PDF | autor | leitura final feita |

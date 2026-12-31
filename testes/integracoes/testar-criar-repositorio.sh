@@ -185,7 +185,7 @@ confere "$(sed -n '/^    include-in-header:$/,$p' "$saida/livro/quarto/codigos-f
 confere "$(grep -cxF 'contracapa: capa/volume-N/contracapa.jpg' "$saida/livro/quarto/codigos-fontes/_quarto.yml")" 1 "livro/quarto: a chave da contracapa do EPUB"
 confere "$(grep -cF 'epub-cover-image' "$saida/livro/quarto/codigos-fontes/_quarto.yml")" 0 "livro/quarto: o EPUB da KDP sai sem a capa dentro"
 # shellcheck disable=SC2016
-confere "$(grep -cxF 'Fazer a capa em `codigos-fontes/capa/`, em volume de saga como na seção "Capa" do `documentacoes/livros/README.md` do repositório central, e descomentar a entrada `capa-do-epub` no `livro.yml` e no `publicar.yml`, trocando nela o caminho; no `_quarto.yml`, trocar os caminhos da capa e da contracapa e a cor da capa do PDF' "$raiz/codigos-fontes/plugins/base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt")" 1 "livro/quarto: a lista do que mudar pede a capa do PDF"
+confere "$(grep -cxF 'Fazer a capa em `codigos-fontes/capa/`, que já traz o `gerar-capa.sh`, os modelos, a fonte e a pasta `volume-N/` com o `dados.env` por preencher, em volume de saga como na seção "Capa" do `documentacoes/livros/README.md` do repositório central, e descomentar a entrada `capa-do-epub` no `livro.yml` e no `publicar.yml`, trocando nela o caminho; no `_quarto.yml`, trocar os caminhos da capa e da contracapa e a cor da capa do PDF' "$raiz/codigos-fontes/plugins/base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt")" 1 "livro/quarto: a lista do que mudar pede a capa do PDF"
 # shellcheck disable=SC2016
 confere "$(grep -cxF -- '- **Capa no PDF e contracapa:** o PDF abre com a capa, e o PDF e o EPUB terminam na contracapa. No `codigos-fontes/_quarto.yml`, trocar o caminho da capa, os dois da contracapa (`contracapa`, do EPUB, e `\arquivocontracapa`, do PDF) e a cor `fundocapa`, a da capa, sem o `#`. Caminho errado não dá aviso: abrir os dois e conferir a primeira e a última página.' "$saida/livro/quarto/CLAUDE.md")" 1 "livro/quarto: o CLAUDE.md fala da capa no PDF"
 planos="sumario plano-das-figuras plano-de-lancamento"
@@ -258,7 +258,7 @@ done
 # o livro novo gera o PNG da figura de exemplo com o script do central (qlmanage e sips falsos)
 mkdir -p "$saida/falsos" "$saida/livro-figura"
 cp -R "$saida/livro/quarto/codigos-fontes" "$saida/livro-figura/"
-mkdir -p "$saida/livro-figura/codigos-fontes/capa/fontes"; printf 'fonte' >"$saida/livro-figura/codigos-fontes/capa/fontes/Inter.ttf"
+printf 'fonte' >"$saida/livro-figura/codigos-fontes/capa/fontes/Inter.ttf"
 rm "$saida/livro-figura/codigos-fontes/figuras/busca-binaria.png"
 # shellcheck disable=SC2016 # o $ é do script falso, e não deste
 {
@@ -268,6 +268,48 @@ printf '#!/bin/sh\nwhile [ $# -gt 0 ]; do case $1 in --out) cp "$e" "$2"; shift 
 chmod +x "$saida/falsos/qlmanage" "$saida/falsos/sips"
 s=0; PATH="$saida/falsos:$PATH" sh "$raiz/codigos-fontes/testes-de-livro/gerar-figura.sh" "$saida/livro-figura/codigos-fontes/figuras" busca-binaria >/dev/null 2>&1 || s=$?
 confere "$s" 0 "livro/quarto: a figura de exemplo é aceita pelo gerar-figura.sh do central"
+# a capa: o livro novo gera as sete peças só com o que veio nele (qlmanage e sips falsos)
+do_livro="$saida/livro/quarto/codigos-fontes/capa"
+confere "$(cd "$do_livro" && find . -type f | LC_ALL=C sort | tr '\n' ' ')" "./fontes/OFL-SourceSerif4.txt ./fontes/SourceSerif4.ttf ./gerar-capa.sh ./modelo-da-capa-aberta.svg ./modelo-da-contracapa.svg ./modelo.svg ./volume-N/dados.env " "livro/quarto: a pasta da capa traz o script, os modelos, a fonte com a licença e os dados por preencher"
+[ -x "$do_livro/gerar-capa.sh" ] && modo=executavel || modo=sem-permissao
+confere "$modo" executavel "livro/quarto: o gerar-capa.sh sai com permissão de execução"
+# a fonte tem {{ no meio dos bytes, e a troca dos marcadores não pode tocar nela, em nenhum idioma do terminal
+for idioma in C en_US.UTF-8 C.UTF-8; do
+  LC_ALL=$idioma sh "$raiz/codigos-fontes/plugins/base/skills/github-criar-repositorio/montar-kit.sh" --destino "$saida/kit-$idioma" --tipo livro/quarto --licenca reservados --nome teste --descricao teste >/dev/null 2>&1 || true
+  confere "$(cmp -s "$saida/kit-$idioma/codigos-fontes/capa/fontes/SourceSerif4.ttf" "$raiz/codigos-fontes/plugins/base/modelos/livro/quarto/codigos-fontes/capa/fontes/SourceSerif4.ttf" && echo igual || echo diferente):$(find "$saida/kit-$idioma" -name '*.tmp' | wc -l | tr -d ' '):$(grep -rlE '\{\{[A-Z_]+\}\}' "$saida/kit-$idioma" | wc -l | tr -d ' ')" igual:0:0 "livro/quarto: a fonte da capa chega intacta e os marcadores saem preenchidos ($idioma)"
+done
+confere "$(REGRA_CAPA=1 sh "$raiz/codigos-fontes/testes-de-livro/regra-09-capa.sh" "$saida/livro/quarto" >/dev/null 2>&1 && echo passa || echo falha)" passa "livro/quarto: a regra 9 da capa passa no livro novo"
+confere "$(grep -c '^      regra-capa: true$' "$saida/livro/quarto/.github/workflows/livro.yml")" 1 "livro/quarto: a regra 9 da capa nasce ligada"
+mkdir -p "$saida/falsos-da-capa"
+cp -R "$do_livro" "$saida/capa-nova"
+mv "$saida/capa-nova/volume-N" "$saida/capa-nova/volume-7"
+# shellcheck disable=SC2016 # o $ é do script falso, e não deste
+{
+printf '#!/bin/sh\nwhile [ $# -gt 1 ]; do case $1 in -o) s=$2; shift ;; esac; shift; done\ncp "$1" "$s/$(basename "$1").png"\n' >"$saida/falsos-da-capa/qlmanage"
+printf '#!/bin/sh\ns=\nwhile [ $# -gt 0 ]; do case $1 in --out) s=$2; shift ;; esac; shift; done\n[ -z "$s" ] || echo peca >"$s"\n' >"$saida/falsos-da-capa/sips"
+}
+chmod +x "$saida/falsos-da-capa/qlmanage" "$saida/falsos-da-capa/sips"
+gera_capa() { s=0; PATH="$saida/falsos-da-capa:$PATH" sh "$saida/capa-nova/gerar-capa.sh" volume-7 >"$saida/capa.out" 2>&1 || s=$?; }
+dado() { sed "s/^$1=.*/$1=\"$2\"/" "$saida/capa-nova/volume-7/dados.env" >"$saida/dados.novo"; mv "$saida/dados.novo" "$saida/capa-nova/volume-7/dados.env"; }
+printf '<circle cx="500" cy="400" r="200"/>\n' >"$saida/capa-nova/volume-7/desenho.svg"
+# cada dado por preencher para o script, com o nome dele, até o último
+for par in LINHA_TOPO=TEMA SAGA=ASSUNTO 'TITULO_1= ' TITULO_2=Livro TAMANHO_TITULO=240 TAMANHO_SAGA=42 'APOIO=Do começo' 'APOIO_2=ao fim' 'FUNDO=#17120b' COLECAO_NUMERO=1 SAGA_NUMERO=2 'CONTRA_TITULO_1=Por que' 'CONTRA_TITULO_2=ler?' 'CONTRA_TEXTO_1=Um parágrafo.' 'CONTRA_TEXTO_2=Outro.'; do
+  gera_capa
+  confere "$s:$(grep -c "dados.env não define ${par%%=*}\$" "$saida/capa.out")" 1:1 "livro/quarto: sem o ${par%%=*} preenchido, a capa não sai"
+  dado "${par%%=*}" "${par#*=}"
+done
+gera_capa
+confere "$s:$(cd "$saida/capa-nova/volume-7" && find . -name '*.jpg' -o -name '*.pdf' | LC_ALL=C sort | tr '\n' ' ')" "0:./capa.jpg ./contracapa.jpg " "livro/quarto: com os dados preenchidos saem a capa e a contracapa digitais"
+dado PAGINAS 200; gera_capa
+confere "$s:$(cd "$saida/capa-nova/volume-7" && find . -name '*.jpg' -o -name '*.pdf' | LC_ALL=C sort | tr '\n' ' ')" "0:./capa.jpg ./contracapa.jpg ./impressa-aberta-linhas.jpg ./impressa-aberta.pdf ./impressa-contracapa.jpg ./impressa-frente.jpg ./impressa-lombada.jpg " "livro/quarto: com o número de páginas saem as sete peças"
+# livro fora das sagas: coleção e saga vazias, e os modelos sem as linhas delas, como a tarefa da capa manda
+rm "$saida"/capa-nova/volume-7/*.jpg "$saida"/capa-nova/volume-7/*.pdf
+for vazio in COLECAO_NUMERO LINHA_TOPO SAGA_NUMERO SAGA TAMANHO_SAGA; do dado "$vazio" ""; done
+for modelo_da_capa in "$saida"/capa-nova/modelo*.svg; do
+  grep -v -e colecao -e saga "$modelo_da_capa" >"$saida/modelo.novo"; mv "$saida/modelo.novo" "$modelo_da_capa"
+done
+gera_capa
+confere "$s:$(cd "$saida/capa-nova/volume-7" && find . -name '*.jpg' -o -name '*.pdf' | wc -l | tr -d ' ')" 0:7 "livro/quarto: fora das sagas, sem as linhas da coleção e da saga nos modelos, saem as sete peças"
 # quem segue à risca o "quando ligar" do PADROES.md vê a conferência passar
 cp -R "$saida/livro/quarto" "$saida/livro-crescido"
 cresce="$saida/livro-crescido"

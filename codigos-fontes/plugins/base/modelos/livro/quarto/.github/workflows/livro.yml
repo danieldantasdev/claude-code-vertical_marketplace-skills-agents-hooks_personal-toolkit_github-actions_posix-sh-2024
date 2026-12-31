@@ -34,3 +34,5 @@ jobs:
     with:
       pasta: codigos-fontes
       conferencias: termos aspas siglas versoes fontes referencias
+      # A cópia do gerar-capa.sh em codigos-fontes/capa/ tem de ser igual à do repositório central.
+      regra-capa: true

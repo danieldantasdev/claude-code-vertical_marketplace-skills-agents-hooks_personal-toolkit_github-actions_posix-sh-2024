@@ -4,7 +4,7 @@
 - **Tipo:** contêineres
 - **Assunto:** produção de livros
 - **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/plugins/base/modelos/livro/quarto/`, `codigos-fontes/testes-de-livro/`, `documentacoes/livros/`
-- **Última conferência:** 2026-12-30
+- **Última conferência:** 2026-12-31
 
 A ordem dos passos está em [do tema às tarefas do livro](../processos/do-tema-as-tarefas-do-livro.md) e [do capítulo ao livro publicado](../processos/do-capitulo-ao-livro.md); a decisão, no [ADR014](../../registros-de-decisao-de-arquitetura/ADR014-producao-de-livros-por-saga.md).
 
@@ -16,7 +16,7 @@ flowchart TB
         direction LR
         skills["Skills<br/>sessao-organizar-saga<br/>livro-planejar-volume<br/>livro-escrever-matematica<br/>github-criar-spec<br/>e as demais"]
         agentes["Agentes<br/>pesquisador-de-fontes<br/>verificador-de-fatos<br/>verificador-de-matematica<br/>revisor-de-texto<br/>revisor-do-livro-inteiro"]
-        modelo["Modelo de repositório livro/quarto<br/>com as regras gerais de texto, de figuras<br/>e de matemática, o formato da fórmula<br/>o modelo de especificação<br/>e os planos de figuras e de lançamento"]
+        modelo["Modelo de repositório livro/quarto<br/>com as regras gerais de texto, de figuras<br/>e de matemática, o formato da fórmula<br/>o modelo de especificação<br/>os planos de figuras e de lançamento<br/>e o que gera a capa, menos o desenho"]
         lista["Lista das sagas<br/>coleções, volumes, fronteiras, termos<br/>e assuntos sem volume próprio<br/>documentacoes/livros/"]
         testes["Testes de livro<br/>estrutura, termos e citações<br/>e fórmulas do EPUB"]
     end

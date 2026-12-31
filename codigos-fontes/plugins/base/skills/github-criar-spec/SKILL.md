@@ -97,8 +97,11 @@ A spec de um volume é o arquivo `documentacoes/especificacoes/especificacao-do-
 
    Se a tarefa de configuração inicial já entregou essas páginas, esta não é criada. A lista mostrada ao usuário diz qual dos dois casos é.
 3. **A tarefa da capa,** `feature: cria a capa do livro`, na primeira milestone do sumário, com `execução: com humano`, ligada à issue-mãe. O "O que fazer" traz:
-   - escolher com o autor a arte e gerar a capa com o título e o subtítulo da especificação, em volume de saga como na seção "Capa" do `documentacoes/livros/README.md` do repositório central, que traz a cor da coleção, como é o desenho e as peças que saem, e, em livro fora das sagas, com o desenho e as cores que o autor aprovar;
-   - guardar junto da capa o pedido que gerou a imagem, se ela veio de um gerador de imagens;
+   - trocar o N da pasta `codigos-fontes/capa/volume-N/` pelo número do volume na lista das sagas, mesmo sem confirmação, ou por 1 em livro fora delas;
+   - fazer o desenho da capa (`desenho.svg`, nessa pasta), em volume de saga como na seção "Capa" do `documentacoes/livros/README.md` do repositório central e, em livro fora das sagas, com o desenho e as cores que o autor aprovar, tirando dos três modelos da pasta da capa toda linha com `colecao` ou `saga`, inclusive no estilo. O fio do alto fica, e os dados da coleção e da saga ficam vazios no `dados.env`;
+   - preencher o `dados.env` dessa pasta com o título e o subtítulo da especificação, a cor e o texto da contracapa, que só afirma o que a especificação garante. O `VOLUME` fica com um espaço até o autor confirmar o número, e o `PAGINAS`, até a leitura final;
+   - gerar a capa digital (`capa.jpg`) e a contracapa digital (`contracapa.jpg`) com `sh codigos-fontes/capa/gerar-capa.sh volume-N`, no macOS, e mostrar as duas ao autor, também em miniatura: a capa só vale com a aprovação dele;
+   - não gerar aqui as cinco peças do livro impresso: elas esperam o número de páginas e saem na tarefa de leitura final;
    - trocar no `codigos-fontes/_quarto.yml` os caminhos da capa e da contracapa e a cor da capa do PDF e descomentar a entrada `capa-do-epub` no `livro.yml` e no `publicar.yml`, com o caminho dela;
    - abrir com o autor a capa em miniatura, o PDF, o EPUB que vai à KDP e o EPUB com a capa dentro, conferindo em cada um a primeira e a última página.
 
@@ -119,6 +122,7 @@ A spec de um volume é o arquivo `documentacoes/especificacoes/especificacao-do-
    - com esses PRs mesclados, rodar o agente de novo, com o commit que ele leu, a pasta das fichas, a lista dos achados e o que o autor decidiu não corrigir, só sobre o que mudou. Se ainda sobrar achado desses dois tipos, o autor decide; não rodar uma terceira vez sem ele pedir;
    - conferir o índice do EPUB e do PDF contra os capítulos;
    - conferir se a capa traz o título, o subtítulo, a coleção e a saga finais e, se algum mudou ou se o número do volume foi confirmado e ainda não está nela, gerá-la de novo com a mesma arte, no PR desta tarefa, e mostrá-la ao autor; em livro que chegou aqui sem capa, criar a tarefa dela como em "A tarefa da capa", na mesma milestone, como sub-issue que bloqueia esta e entra no "O que fazer" da issue-mãe;
+   - com o texto fechado e a capa conferida, pôr no `PAGINAS` do `dados.env` o número de páginas do PDF, menos a da capa e a da contracapa, rodar o `gerar-capa.sh` e mostrar ao autor as cinco peças do livro impresso: a frente (`impressa-frente.jpg`), a lombada (`impressa-lombada.jpg`), a contracapa impressa (`impressa-contracapa.jpg`), a capa aberta (`impressa-aberta.pdf`) e a capa aberta com as linhas (`impressa-aberta-linhas.jpg`). Se o número de páginas mudar depois, inclusive pela leitura do autor, gerar as cinco de novo e mostrá-las outra vez;
    - propor ao autor a tarefa da publicação, em milestone própria, com o `documentacoes/publicacao-kdp.md` e o `documentacoes/plano-de-lancamento.md`;
    - a leitura do autor, do livro completo, e o fechamento da versão no PR desta tarefa.
 
