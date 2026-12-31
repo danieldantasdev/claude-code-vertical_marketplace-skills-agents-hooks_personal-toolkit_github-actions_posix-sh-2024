@@ -1861,5 +1861,14 @@ else
   falha "há teste que procura frase no documento inteiro, ou a conferência falhou (veja acima)"
 fi
 
+# 85. O PADROES.md manda rodar o teste do script mudado também em UTF-8, no sh do macOS, e validar em LC_ALL=C o nome com faixa de letras num case. A regra confere o texto, e não se o teste rodou
+faltou=""
+while IFS= read -r regra; do
+  sed -n '/^## Testes$/,/^## Termos$/p' PADROES.md | grep -Fxq -- "$regra" || faltou=1
+done <<'X'
+- O teste de cada script mudado roda também em UTF-8, no `sh` do macOS, antes do PR: `LC_ALL=pt_BR.UTF-8 sh testes/unitarios/testar-x.sh`. Nesse idioma, a faixa `a-z` de um `case` aceita letra maiúscula e letra com acento, e o `awk` para ao aplicar uma expressão regular a um pedaço de letra com acento. O CI, que roda no Linux com o dash, não vê nenhum dos dois (PR 451 e tarefa 452). Script que valida nome com faixa de letras num `case` faz a validação em `LC_ALL=C` e leva um caso com maiúscula e um com acento, em `C` e em `pt_BR.UTF-8`. Como conferir: "Como testar", no PR, diz o que rodou em UTF-8; a regra 85 de arquitetura confere só se este texto está aqui, e não se o teste rodou nem se o caso existe, o que fica com o `revisor-de-codigo`.
+X
+if [ -z "$faltou" ]; then ok "o PADROES.md manda rodar o teste do script mudado também em UTF-8"; else falha "o PADROES.md não traz, em Testes, a regra do teste em UTF-8"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

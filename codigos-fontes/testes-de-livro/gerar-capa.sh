@@ -28,6 +28,7 @@
 # Os modelos só podem ter as marcas @@NOME@@ que o script troca; marca nova ou com erro de
 # digitação para o script, em vez de sair na capa.
 set -eu
+export LC_ALL=C # em UTF-8, a faixa a-z de um case do sh do macOS aceita maiúscula e letra com acento
 
 [ $# -ge 1 ] && [ $# -le 2 ] || { echo "uso: sh gerar-capa.sh [pasta-da-capa] volume-2 | sh gerar-capa.sh [pasta-da-capa] alternativas/NOME" >&2; exit 1; }
 if [ $# -eq 2 ]; then

@@ -15,6 +15,7 @@
 # Uso: conferir-paginacao-da-api.sh ARQUIVO...
 
 set -u
+export LC_ALL=C # o awk do macOS para em texto com acento quando o terminal está em UTF-8
 
 if [ $# -eq 0 ]; then
   echo "uso: conferir-paginacao-da-api.sh ARQUIVO..." >&2

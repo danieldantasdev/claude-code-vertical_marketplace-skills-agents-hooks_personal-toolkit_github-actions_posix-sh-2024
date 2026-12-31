@@ -8,6 +8,7 @@
 # entra no lugar de @@FONTE_SANS@@ só durante a exportação, e o arquivo da pasta não muda. A fonte é a da variável
 # FONTE_SANS ou, sem ela, <pasta-das-figuras>/../capa/fontes/Inter.ttf: as fontes da saga ficam em cada livro.
 set -eu
+export LC_ALL=C # em UTF-8, a faixa a-z de um case do sh do macOS aceita maiúscula e letra com acento
 
 [ $# -ge 1 ] && [ $# -le 2 ] || { echo "uso: sh gerar-figura.sh [pasta-das-figuras] nome-da-figura" >&2; exit 1; }
 if [ $# -eq 2 ]; then

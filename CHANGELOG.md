@@ -4,6 +4,15 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Adicionado
+
+- O `PADROES.md` pede que o teste de cada script mudado rode também em UTF-8 no macOS antes do PR, e que a validação de nome com faixa de letras num `case` seja feita em `LC_ALL=C`. A regra 85 do teste de arquitetura confere o texto.
+
+### Corrigido
+
+- Com o terminal em português (UTF-8) no macOS, o `gerar-capa.sh`, o `gerar-figura.sh`, o `criar-repositorio.sh` e o `executar-conferencias.sh` recusam o nome com letra maiúscula fora do lugar ou com acento, como já faziam em `LC_ALL=C`. O `criar-repositorio.sh` aceitava, por exemplo, `--tipo Backend/dotnet`. No `dados.env` da capa, a chave que não começa por maiúscula sem acento também é recusada pelo formato. O livro que liga a `regra-capa` precisa copiar o `gerar-capa.sh` novo.
+- O `conferir-paginacao-da-api.sh` lê até o fim o texto com acento nesse mesmo terminal, em vez de parar com erro do `awk`.
+
 ## [2.48.0] · Conferência das provas - 2026-12-31
 
 ### Adicionado

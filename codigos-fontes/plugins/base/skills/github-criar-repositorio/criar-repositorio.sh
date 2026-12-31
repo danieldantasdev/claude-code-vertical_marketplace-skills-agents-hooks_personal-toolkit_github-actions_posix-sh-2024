@@ -81,9 +81,14 @@ case "$entrega" in
 esac
 
 [ "${#nome}" -le 100 ] || erro "o nome tem ${#nome} caracteres; o GitHub aceita até 100"
-case "$nome" in
-  *[!A-Za-z0-9._-]*) erro "o nome só pode ter letras, números, ponto, sublinhado e hífen" ;;
-esac
+# LC_ALL=C só na conferência dos nomes: em UTF-8, a faixa a-z do sh do macOS aceita maiúscula e acento, e com o C no
+# script inteiro o unzip listaria com "?" a pasta com acento do --conteudo, e o README.md dentro dela não seria achado
+if (LC_ALL=C; case "$nome" in *[!A-Za-z0-9._-]*) exit 0 ;; esac; exit 1); then
+  erro "o nome só pode ter letras, números, ponto, sublinhado e hífen"
+fi
+if (LC_ALL=C; case "$tipo" in *[!a-z0-9/-]*) exit 0 ;; esac; exit 1); then
+  erro "tipo inválido: $tipo (use categoria/tecnologia, como backend/dotnet)"
+fi
 
 base_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 [ -f "$base_dir/licencas/$licenca.txt" ] || erro "licença desconhecida: $licenca (use reservados, agpl-3.0 ou mit)"
@@ -91,7 +96,7 @@ modelos=$(CDPATH='' cd -- "$base_dir/../../modelos" && pwd)
 case "$tipo" in
   comum|comum/*) erro "comum não é tipo: é a base de todo repositório; para só ela, omita --tipo" ;;
   "") ;;
-  *[!a-z0-9/-]*|*/*/*|/*|*/) erro "tipo inválido: $tipo (use categoria/tecnologia, como backend/dotnet)" ;;
+  */*/*|/*|*/) erro "tipo inválido: $tipo (use categoria/tecnologia, como backend/dotnet)" ;;
   */*) [ -d "$modelos/$tipo" ] || erro "tipo desconhecido: $tipo (veja $modelos)" ;;
   *) erro "tipo inválido: $tipo (use categoria/tecnologia, como backend/dotnet)" ;;
 esac

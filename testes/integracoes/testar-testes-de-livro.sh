@@ -106,6 +106,15 @@ confere "$(sh "$copia/codigos-fontes/testes-de-livro/executar-conferencias.sh" "
 confere "$(sh "$copia/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$tmp/livro" '../x' >"$tmp/saida" 2>&1; echo $?)" 2 "nome com barra: erro 2"
 confere "$(menciona 'Nome de conferência inválido')" 1 "o erro do nome diz que o nome é inválido"
 confere "$(sh "$copia/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$tmp/livro" '*' >"$tmp/saida" 2>&1; echo $?)" 2 "asterisco: erro 2, sem expandir"
+# No sh do macOS, a faixa a-z de um case aceita maiúscula e letra com acento quando o terminal não está em C
+# shellcheck disable=SC2016 # quem expande é a conferência de mentira
+printf 'echo "idioma $LC_ALL"\n' >"$copia/codigos-fontes/testes-de-livro/conferir/conferir-e.sh"
+for idioma in C pt_BR.UTF-8; do
+  for nome in B aB é ""; do
+    confere "$(LC_ALL=$idioma sh "$copia/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$tmp/livro" "$nome" >"$tmp/saida" 2>&1; echo $?):$(menciona 'Nome de conferência inválido'):$(menciona '')" "2:1:1" "$idioma: \"$nome\" é nome inválido, e só isso sai"
+  done
+  confere "$(LC_ALL=$idioma sh "$copia/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$tmp/livro" e >"$tmp/saida" 2>&1; echo $?):$(menciona "^idioma $idioma\$")" "0:1" "$idioma: a conferência roda no idioma de quem chamou"
+done
 rm -rf "$copia"
 # central num caminho com espaço: o laço não divide o nome (a conferência real, aspas, roda e passa num livro limpo)
 copia="$tmp/central com espaço"; mkdir -p "$copia/codigos-fontes/testes-de-livro/conferir"
