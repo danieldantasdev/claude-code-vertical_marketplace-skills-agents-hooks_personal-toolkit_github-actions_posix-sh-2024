@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.48.0] · Conferência das provas - 2026-12-31
+
 ### Adicionado
 
 - Comando `mudancas-tentar`: mostra as linhas de script que a branch mudou e que nenhuma mudança tentada toca, e tenta as mudanças de uma lista, cada uma numa cópia, para conferir que o teste cai. Ele para se um teste já cai sem a mudança e aponta a que não derruba o teste, a que quebra a sintaxe e a que não teve o texto original achado uma vez só.

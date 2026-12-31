@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- v2.48.0 · Conferência das provas: o comando `mudancas-tentar` mostra as linhas de script sem mudança tentada e tenta as mudanças numa cópia (#434), e o teste de arquitetura reprova a busca de frase no documento inteiro (#435).
+- Nenhuma versão em andamento: a v2.48.0 · Conferência das provas traz o comando `mudancas-tentar`, que tenta as mudanças numa cópia, e o teste de arquitetura passa a reprovar a busca de frase no documento inteiro.
 
 ## Próximo
 
