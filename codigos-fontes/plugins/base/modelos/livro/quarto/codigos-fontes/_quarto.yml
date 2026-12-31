@@ -34,6 +34,8 @@ format:
     include-in-header:
       - text: |
           \usepackage{tikz}
+          \AddtoDoHook{heading/branch/star/chapter}{\ancoradocapitulo}
+          \newcommand{\ancoradocapitulo}[1]{\phantomsection}
           \newcommand{\arquivocapa}{capa/volume-N/capa.jpg}
           \newcommand{\arquivocontracapa}{capa/volume-N/contracapa.jpg}
           \definecolor{fundocapa}{HTML}{FFFFFF}
