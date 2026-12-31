@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.46.1 · Aviso de skill depois do resumo tira o aviso falso de skill não chamada que aparecia depois do resumo automático da conversa.
+- Nenhuma versão em andamento: a v2.47.0 · Capa no livro novo traz a capa completa no livro novo e tira a moldura branca da contracapa no Kindle E-reader.
 
 ## Próximo
 

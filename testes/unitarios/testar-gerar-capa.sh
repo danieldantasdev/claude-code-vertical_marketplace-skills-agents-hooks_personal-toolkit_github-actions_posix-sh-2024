@@ -271,10 +271,11 @@ roda "$novo" volume-t
 confere "$status:$(arquivos)" "0:capa.jpg contracapa.jpg impressa-aberta-linhas.jpg impressa-contracapa.jpg impressa-frente.jpg impressa-lombada.jpg impressa-aberta.pdf " "com os três modelos saem as sete peças"
 confere "$(cat "$tmp"/quadrado.svg.[1-7] | grep -c '@@')" 0 "nenhuma peça sai com marca sobrando"
 confere "$(grep -c . "$tmp/quadrado.svg.n"):$(cat "$tmp/quadrado.svg.n")" "1:7" "cada peça é desenhada uma vez"
-confere "$(grep '^-c' "$tmp/quadrado.svg.sips" | cut -d ' ' -f 2,3 | tr '\n' ';')" "2560 1600;2560 1600;2556 3724;2556 3724;2482 1750;2482 150;2482 1750;" "os tamanhos das peças, em pixels, com 200 páginas"
+confere "$(grep '^-c' "$tmp/quadrado.svg.sips" | cut -d ' ' -f 2,3 | tr '\n' ';')" "2560 1600;2560 1920;2556 3724;2556 3724;2482 1750;2482 150;2482 1750;" "os tamanhos das peças, em pixels, com 200 páginas"
 confere "$(grep -c '^-s dpiWidth 300 -s dpiHeight 300 -s format pdf .*impressa-aberta.pdf $' "$tmp/quadrado.svg.sips")" 1 "a capa aberta sai em PDF, a 300 pontos por polegada"
 confere "$(peca 2 | grep -c '<tspan x="800" dy="0">Um parágrafo da contracapa que passa</tspan><tspan x="800" dy="1.48em">de quarenta letras e por isso quebra.</tspan><tspan x="800" dy="2.4em">Segundo &amp; último.</tspan>')$(peca 2 | grep -c '>Chamada &amp; dois</text>')" 11 "a contracapa traz a chamada e os parágrafos quebrados e equilibrados"
 confere "$(peca 2 | grep -c 'desenho\|<circle r="7"/>')" 0 "a contracapa não repete o desenho"
+confere "$(peca 1 | grep -c 'width="1600" height="2560" viewBox="0 0 1600 2560"')$(peca 2 | grep -c 'width="1920" height="2560" viewBox="-160 0 1920 2560"')" 11 "a contracapa digital sai mais larga que a capa, com 160 px de fundo de cada lado"
 confere "$(peca 3 | grep -c '^<g display="none" fill="none"')$(peca 4 | grep -c '^<g display="inline" fill="none"')$(peca 5 | grep -c '^<g display="none" fill="none"')$(peca 6 | grep -c '^<g display="none" fill="none"')$(peca 7 | grep -c '^<g display="none" fill="none"')" 11111 "as linhas de dobra e de corte só aparecem na peça de conferir"
 confere "$(peca 3 | grep -c 'viewBox="-34.31 -34.31 3405.83 2338.25"')$(peca 5 | grep -c 'viewBox="1737.22 0 1600 2269.64"')$(peca 6 | grep -c 'viewBox="1600 0 137.22 2269.64"')$(peca 7 | grep -c 'viewBox="0 0 1600 2269.64"')" 1111 "cada peça impressa é a parte certa da capa aberta, com a sangria só na aberta"
 lombada() { # título, selo, tamanho do título, do autor e do selo na lombada, com PAGINAS=$1 e os dados seguintes trocados

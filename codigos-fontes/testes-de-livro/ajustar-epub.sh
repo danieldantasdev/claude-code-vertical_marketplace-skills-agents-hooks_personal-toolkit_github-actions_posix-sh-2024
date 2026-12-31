@@ -11,6 +11,8 @@
 # Põe a contracapa na última página: a chave contracapa do _quarto.yml diz onde está a imagem, a partir da pasta do
 # projeto. A página fica fora do índice, e o texto alternativo é o texto da contracapa, lido do dados.env ao lado da
 # imagem. Sem a chave, ou enquanto a imagem não existe, o livro termina como o Quarto o gerou.
+# No Kindle Previewer 4.0.6, só o -amzn-page-align: all na imagem tirou a margem em volta dela; a propriedade não foi
+# achada no guia da Amazon.
 # Só mexe em EPUB; sem EPUB, não faz nada.
 # Pode rodar mais de uma vez sobre o mesmo arquivo. Falha, com mensagem, se a estrutura do EPUB mudar.
 # O começo da leitura é o primeiro capítulo de capitulos/ na ordem do "quarto inspect", com qualquer identificador: o
@@ -137,7 +139,7 @@ poe_contracapa() {
 <head>
   <meta charset="utf-8" />
   <title>Contracapa</title>
-  <style>html, body, div { height: 100%; margin: 0; padding: 0; text-align: center; } img { max-width: 100%; max-height: 100%; }</style>
+  <style>html, body, div { height: 100%; margin: 0; padding: 0; text-align: center; } img { max-width: 100%; max-height: 100%; -amzn-page-align: all; }</style>
 </head>
 <body>
   <div><img src="../$imagem" alt="Contracapa${texto:+: $texto}" /></div>
