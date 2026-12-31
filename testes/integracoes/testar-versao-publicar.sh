@@ -69,16 +69,26 @@ confere "$(tag_remota v2.1.1)" "$(git rev-parse --short=7 HEAD)" "sem --mover-pr
 confere "$(tag_remota v2)" "$commit" "sem --mover-principal: v2 não muda"
 
 # 5. Clone com a tag principal desatualizada: a remota foi movida depois da última busca
-git tag -f v2 "$(git rev-list --max-parents=0 HEAD)" >/dev/null
+git update-ref refs/tags/v2 "$(git rev-list --max-parents=0 HEAD)"
 saida=$(sh "$cmd" --mover-principal 2>&1); codigo=$?
 confere "$codigo" 0 "principal desatualizada, nada a publicar: sai com 0"
 confere "$(printf '%s\n' "$saida" | grep -c '^publicou=não$')" 1 "principal desatualizada, nada a publicar: não publica"
-git tag -f v2 "$(git rev-list --max-parents=0 HEAD)" >/dev/null
+git update-ref refs/tags/v2 "$(git rev-list --max-parents=0 HEAD)"
 printf '# Histórico\n\n## [Não lançado]\n\n## [2.1.2] · Correção - 2026-12-15\n\n- ajuste\n' >CHANGELOG.md
 git commit -qam "fecha a 2.1.2" && git push -q origin main
 saida=$(sh "$cmd" --mover-principal 2>&1); codigo=$?
 confere "$codigo" 0 "principal desatualizada, versão nova: sai com 0"
 confere "$(tag_remota v2)" "$(git rev-parse --short=7 HEAD)" "principal desatualizada, versão nova: publica e move a v2"
+
+# 6. A tag da versão só existe no remoto: a busca a traz e nada é publicado de novo
+git update-ref -d refs/tags/v2.1.2
+saida=$(sh "$cmd" 2>&1); codigo=$?
+confere "$codigo" 0 "tag só no remoto: sai com 0"
+confere "$(printf '%s\n' "$saida" | grep -c '^publicou=não$')" 1 "tag só no remoto: não publica de novo"
+
+# 7. Busca das tags que falha para o comando
+sh "$cmd" --remoto nao-existe >/dev/null 2>&1; codigo=$?
+confere "$([ "$codigo" -ne 0 ] && echo falhou || echo passou)" falhou "busca das tags que falha: sai com erro"
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

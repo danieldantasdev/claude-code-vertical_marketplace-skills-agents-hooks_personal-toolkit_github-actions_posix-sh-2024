@@ -179,7 +179,7 @@ skill=codigos-fontes/plugins/base/skills/github-fazer-retrospectiva/SKILL.md
 if grep -qi 'confirmar a causa' "$skill"; then ok "github-fazer-retrospectiva manda confirmar a causa nos dados"; else falha "github-fazer-retrospectiva não manda confirmar a causa nos dados"; fi
 if grep -qi 'hipótese' "$skill"; then ok "github-fazer-retrospectiva trata causa não confirmada como hipótese"; else falha "github-fazer-retrospectiva não trata causa não confirmada como hipótese"; fi
 if grep -q 'closingIssuesReferences' "$skill"; then ok "github-fazer-retrospectiva traz o exemplo da branch ligada"; else falha "github-fazer-retrospectiva sem o exemplo da branch ligada (closingIssuesReferences)"; fi
-if grep -qx 'git fetch --tags --force' "$skill"; then ok "github-fazer-retrospectiva busca as tags mesmo com a principal movida"; else falha "github-fazer-retrospectiva busca as tags sem --force"; fi
+if sed -n '/^## [0-9]*\. Contar os usos$/,/^## [0-9]*\. Achar a causa/p' "$skill" | grep -qx 'git fetch --tags --force'; then ok "github-fazer-retrospectiva busca as tags mesmo com a principal movida"; else falha "github-fazer-retrospectiva busca as tags sem --force"; fi
 
 # 18. O EPUB com capa não muda quem não o usa: capa-do-epub tem padrão vazio, o EPUBCheck valida todos os EPUBs e a release sobe todos
 modelo=.github/workflows/modelo-livro-quarto.yml
