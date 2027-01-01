@@ -88,7 +88,7 @@ confere "$(existe "$saida/livro/quarto" codigos-fontes/_quarto.yml)" sim "livro/
 confere "$(grep -c 'pasta: codigos-fontes' "$saida/livro/quarto/.github/workflows/livro.yml")" 2 "livro/quarto: os dois jobs do workflow apontam para codigos-fontes/"
 confere "$(grep -c 'modelo-testes-livro.yml@v2' "$saida/livro/quarto/.github/workflows/livro.yml")" 1 "livro/quarto: livro.yml chama o modelo de testes"
 ligadas=$(sed -n 's/^      conferencias: //p' "$saida/livro/quarto/.github/workflows/livro.yml")
-confere "$ligadas" "termos aspas siglas versoes fontes referencias" "livro/quarto: livro.yml liga as seis conferências que passam num livro vazio"
+confere "$ligadas" "termos aspas siglas versoes fontes referencias avisos" "livro/quarto: livro.yml liga as sete conferências que passam num livro vazio"
 confere "$(existe "$saida/livro/quarto" documentacoes/publicacao-kdp.md)" sim "livro/quarto: traz o publicacao-kdp.md"
 espec=documentacoes/especificacoes/especificacao-do-livro.md
 confere "$(existe "$saida/livro/quarto" "$espec")" sim "livro/quarto: traz o modelo de especificação"
@@ -237,7 +237,7 @@ confere "$(grep -c 'o ASIN do livro' "$saida/livro/quarto/documentacoes/publicac
 confere "$(grep -c '(preencher)' "$saida/livro/quarto/documentacoes/publicacao-kdp.md" | tr -d ' ' | awk '$1 > 0 { print "tem" }')" tem "livro/quarto: o publicacao-kdp.md traz células por preencher, que a conferência final acusa"
 [ -x "$saida/livro/quarto/codigos-fontes/templates/ajustar-epub.sh" ] && modo=executavel || modo=sem-permissao
 confere "$modo" executavel "livro/quarto: o ajustar-epub.sh sai com permissão de execução"
-for lista in capitulos-com-aviso termos-ignorados siglas-dispensadas glossario-so-do-projeto; do
+for lista in capitulos-com-aviso termos-ignorados siglas-dispensadas nomes-dispensados glossario-so-do-projeto; do
   confere "$(existe "$saida/livro/quarto" "codigos-fontes/scripts/$lista.txt")" sim "livro/quarto: traz a lista $lista.txt"
   [ "$lista" != glossario-so-do-projeto ] || continue
   confere "$(wc -c <"$saida/livro/quarto/codigos-fontes/scripts/$lista.txt" | tr -d ' ')" 0 "livro/quarto: a lista $lista.txt nasce vazia"
@@ -253,7 +253,7 @@ s=0
 # shellcheck disable=SC2086 # os nomes vêm separados por espaço, como no workflow
 sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$saida/livro/quarto" $ligadas >"$saida/livro-novo.out" 2>&1 || s=$?
 confere "$s" 0 "livro/quarto: as conferências ligadas passam no livro novo"
-confere "$(grep -c '^== conferir-' "$saida/livro-novo.out")" 6 "livro/quarto: as seis conferências ligadas rodaram de fato"
+confere "$(grep -c '^== conferir-' "$saida/livro-novo.out")" 7 "livro/quarto: as sete conferências ligadas rodaram de fato"
 for desligada in citacoes status glossario apendices; do
   confere "$(sh "$raiz/codigos-fontes/testes-de-livro/executar-conferencias.sh" "$saida/livro/quarto" "$desligada" >/dev/null 2>&1 && echo passa || echo reprova)" reprova "livro/quarto: $desligada ainda não passa no livro novo, e por isso nasce desligada"
 done

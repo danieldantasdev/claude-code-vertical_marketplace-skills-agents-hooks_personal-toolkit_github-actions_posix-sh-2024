@@ -4,7 +4,7 @@
 - **Tipo:** contêineres
 - **Assunto:** testes
 - **Descreve:** `.github/workflows/modelo-testes-livro.yml`, `codigos-fontes/testes-de-livro/`
-- **Última conferência:** 2026-12-31
+- **Última conferência:** 2027-01-01
 
 ```mermaid
 ---
@@ -22,7 +22,7 @@ C4Container
         Container(livro, "Livro", "livro.yml", "O CI do livro chama o modelo")
         Container(executores, "Executores", "sh", "executar-unitarios, executar-integracoes, executar-arquitetura, executar-todos e executar-conferencias")
         Container(regras, "Regras de arquitetura", "sh", "regra-01 a regra-10: raiz, chaves, capítulos, exemplos, independência, figuras, marcas de processo, diagramas, cópia do gerar-capa e página do autor")
-        Container(conferencias, "Conferências de texto", "sh", "conferir/conferir-*.sh e executar-conferencias.sh: termos, aspas, versões, glossário, fontes, citações, siglas, apêndices, referências cruzadas e status; só com a entrada conferencias preenchida")
+        Container(conferencias, "Conferências de texto", "sh", "conferir/conferir-*.sh e executar-conferencias.sh: termos, aspas, versões, glossário, fontes, citações, siglas, apêndices, referências cruzadas, status e avisos ao leitor (só avisa); só com a entrada conferencias preenchida")
         Container(testeslivro, "Testes do livro", "xUnit e sh", "Os testar*.sh de testes/unitarios e os projetos de testes/integracoes do próprio livro")
     }
 
