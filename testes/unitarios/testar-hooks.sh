@@ -3,6 +3,8 @@
 # Requer jq. Sai com 1 se algum caso falhar.
 
 set -u
+# Como no GitHub Actions, o pipe fechado antes do fim dá erro em vez de encerrar o comando em silêncio
+trap '' PIPE
 raiz=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
 hooks="$raiz/codigos-fontes/plugins/base/hooks"
 falhas=0

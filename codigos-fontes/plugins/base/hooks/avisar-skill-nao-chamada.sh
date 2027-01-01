@@ -250,12 +250,15 @@ pastas=$(repositorios) || pastas=""
 
 daqui=$(arvores_de "$DIRETORIO") || daqui=""
 
+enderecos_do_passo() { # lista inteira antes de quem a lê, que pode parar no primeiro
+  printf '%s\n' "$pastas" | while IFS= read -r pasta; do enderecos_de "$pasta"; done | sort -u | grep .
+}
 mesmo_endereco() { # a pasta é de um repositório com um endereço de um dos repositórios do passo
   publicos=$(enderecos_de "$1") || return 1
-  printf '%s\n' "$pastas" | while IFS= read -r pasta; do enderecos_de "$pasta"; done | grep -qixF -- "$publicos"
+  enderecos_do_passo | grep -qixF -- "$publicos"
 }
 clona_daqui() { # o comando clona de um endereço de um dos repositórios do passo
-  publicos=$(printf '%s\n' "$pastas" | while IFS= read -r pasta; do enderecos_de "$pasta"; done | sort -u | grep .) || return 1
+  publicos=$(enderecos_do_passo) || return 1
   printf '%s\n' "$COMANDO_SEM_HEREDOC" | grep -E '[[:space:]]clone[[:space:]]' | grep -qiF -- "$publicos"
 }
 de_fora() { # a pasta em que um comando criou a branch é de um repositório que não pode ser o do passo
