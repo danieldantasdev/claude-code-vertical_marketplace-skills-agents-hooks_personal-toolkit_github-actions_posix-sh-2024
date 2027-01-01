@@ -17,11 +17,12 @@ O glossário é o vocabulário do repositório: uma palavra para cada ideia. Com
 
 ## Conferir o termo já escrito
 
-Vale para cada linha que a branch criou ou mudou no `documentacoes/glossario.md` sem esta skill e, na dúvida, como em outra sessão, também para a linha que talvez já tenha passado por ela. Antes do PR, para cada uma (`git diff "origin/$base...HEAD" -- documentacoes/glossario.md`):
+Vale para cada linha que a branch criou ou mudou no `documentacoes/glossario.md` sem esta skill e, na dúvida, como em outra sessão, também para a linha que talvez já tenha passado por ela. Antes do PR, para cada uma (`git diff "origin/<base>...HEAD" -- documentacoes/glossario.md`):
 
 1. Fazer "Procurar antes", "Testar em frases reais" e "Testar a definição", da seção acima, sem contar a própria linha entre o que se acha.
 2. Acertar na branch a definição ou o "Evitar" que não passou. Se o errado é o uso, e não a definição, ele é corrigido na branch quando está no texto que ela já muda; fora dele, vira tarefa (skill `github-criar-tarefa`).
 3. Não parar para confirmar a linha: o termo, a definição e o "Evitar" vão no pedido de aprovação do PR, com o que mudou nesta conferência. Só o nome que não passou, e que por isso seria trocado, é mostrado ao usuário antes.
+4. Linha retirada: procurar o termo no repositório. Se alguém ainda o usa, a linha volta; senão, a retirada vai no pedido de aprovação do PR, com o motivo.
 
 ## Conferir
 

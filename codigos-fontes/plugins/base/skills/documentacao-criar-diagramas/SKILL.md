@@ -1,6 +1,6 @@
 ---
 name: documentacao-criar-diagramas
-description: Cria, atualiza e confere os diagramas de arquitetura do repositório (Mermaid, em documentacoes/diagramas/, por tipo), com o índice e a data da última conferência. Use quando o usuário pedir um diagrama do projeto (contexto, contêineres, processo, sequência, estados, dados ou linha do tempo), quando uma mudança alterar a arquitetura ou o processo que um diagrama mostra, ou antes de abrir um PR para conferir quais diagramas o diff toca.
+description: Cria, atualiza e confere os diagramas de arquitetura do repositório (Mermaid, em documentacoes/diagramas/, por tipo), com o índice e a data da última conferência. Use quando o usuário pedir um diagrama do projeto (contexto, contêineres, processo, sequência, estados, dados ou linha do tempo), quando uma mudança alterar a arquitetura ou o processo que um diagrama mostra, ou antes de abrir um PR para conferir quais diagramas o diff toca, salvo no PR só de conteúdo de livro, em que a skill github-criar-pr os confere sem esta.
 ---
 
 # Criar diagramas de arquitetura
@@ -40,7 +40,7 @@ Tipo fora da tabela (ArchiMate, BPMN, níveis 3 e 4 do C4): não criar; avisar o
 
 ## Atualizar e conferir
 
-- **Antes de abrir um PR:** rodar `diagramas-listar --base "origin/<base>"`, comando do plugin que lista os diagramas que o diff muda e os que citam, na linha "Descreve:", um arquivo mudado ou uma pasta que o contém. Para cada um da lista, dizer se o desenho continua certo. Os que seguem certos ganham só a data nova, no arquivo e no índice; os que mudaram são redesenhados. O resultado vai para o item "Diagramas conferidos" do PR, com o nome de cada um.
+- **Antes de abrir um PR:** rodar `diagramas-listar --base "origin/<base>"`, comando do plugin que lista os diagramas que o diff muda e os que citam, na linha "Descreve:", um arquivo mudado ou uma pasta que o contém. Para cada um da lista, dizer se o desenho continua certo. Os que seguem certos ganham só a data nova, no arquivo e no índice; os que mudaram são redesenhados. O resultado vai para o item "Diagramas conferidos" do PR, com o nome de cada um. No PR só de conteúdo de livro, a skill `github-criar-pr` confere os da lista sem esta, que só entra para o desenho que muda ou deixa dúvida.
 - **Conferir tudo:** reler cada diagrama contra o código e listar os que divergem. Não alterar sem pedido.
 - Diagrama que deixou de fazer sentido: remover o arquivo e a linha do índice, no mesmo PR.
 
