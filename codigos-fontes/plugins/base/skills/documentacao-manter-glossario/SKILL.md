@@ -1,6 +1,6 @@
 ---
 name: documentacao-manter-glossario
-description: Registra, troca ou confere termos do glossário do repositório (documentacoes/glossario.md), testando o nome em frases reais e evitando que uma ideia tenha dois nomes ou um nome tenha duas ideias. Use quando um termo for decidido numa entrevista ou revisão, quando o usuário pedir para registrar ou conferir um termo, ou antes de dar nome a algo novo.
+description: Registra, troca ou confere termos do glossário do repositório (documentacoes/glossario.md), testando o nome em frases reais e evitando que uma ideia tenha dois nomes ou um nome tenha duas ideias. Use quando um termo for decidido numa entrevista ou revisão, quando o usuário pedir para registrar ou conferir um termo, antes de dar nome a algo novo, ou antes do PR quando a branch muda o glossário.
 ---
 
 # Manter o glossário
@@ -11,8 +11,17 @@ O glossário é o vocabulário do repositório: uma palavra para cada ideia. Com
 
 1. **Procurar antes:** o termo, ou outro com o mesmo sentido, já está no glossário, no glossário do repositório central ou no código? Se estiver, usar o que existe.
 2. **Testar em frases reais:** pôr duas ou três opções em frases sobre a mudança ("a tarefa vertical entrega...", "o leitor vê..."). Fica a que lê melhor e não colide com outro termo.
-3. **Mostrar ao usuário** o termo, a definição de uma linha e o que evitar, e esperar a confirmação.
-4. Incluir a linha na tabela, em ordem alfabética. Termo trocado: a palavra antiga vai para Evitar na linha do novo, e o código, os textos e as tarefas abertas que usam a antiga viram uma tarefa (skill `github-criar-tarefa`).
+3. **Testar a definição** e a coluna "Evitar": procurar o termo e cada palavra de "Evitar" no repositório (`grep -ri`; num livro, em todos os capítulos, e não só no que está sendo escrito) e ler cada uso. A definição não contraria nenhum uso certo do termo, nem alcança mais ou menos do que ele; a palavra que tem outro sentido certo em algum texto só entra em "Evitar" com o que separa os dois, como em "modelo (sozinho)".
+4. **Mostrar ao usuário** o termo, a definição de uma linha e o que evitar, e esperar a confirmação.
+5. Incluir a linha na tabela, em ordem alfabética. Termo trocado: a palavra antiga vai para Evitar na linha do novo, e o código, os textos e as tarefas abertas que usam a antiga viram uma tarefa (skill `github-criar-tarefa`).
+
+## Conferir o termo já escrito
+
+Vale para cada linha que a branch criou ou mudou no `documentacoes/glossario.md` sem esta skill e, na dúvida, como em outra sessão, também para a linha que talvez já tenha passado por ela. Antes do PR, para cada uma (`git diff "origin/$base...HEAD" -- documentacoes/glossario.md`):
+
+1. Fazer "Procurar antes", "Testar em frases reais" e "Testar a definição", da seção acima, sem contar a própria linha entre o que se acha.
+2. Acertar na branch a definição ou o "Evitar" que não passou. Se o errado é o uso, e não a definição, ele é corrigido na branch quando está no texto que ela já muda; fora dele, vira tarefa (skill `github-criar-tarefa`).
+3. Não parar para confirmar a linha: o termo, a definição e o "Evitar" vão no pedido de aprovação do PR, com o que mudou nesta conferência. Só o nome que não passou, e que por isso seria trocado, é mostrado ao usuário antes.
 
 ## Conferir
 

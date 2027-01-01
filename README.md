@@ -71,7 +71,7 @@ Skills:
 | `github-criar-repositorio` | Repositório novo a partir do modelo `comum`, com um tipo opcional (`backend/dotnet`, `frontend/node`, `livro/quarto`), com commit único e Project próprio |
 | `github-adotar-repositorio` | Leva um repositório existente ao padrão: mostra o plano, cria o que falta, pergunta por arquivo que difere e não sobrescreve sozinha |
 | `alinhamento-entrevistar-mudanca` | Entrevista o Daniel antes de qualquer plano, uma pergunta por vez e com a resposta recomendada, até fechar as decisões |
-| `documentacao-manter-glossario` | Registra e confere os termos do `documentacoes/glossario.md`, testando o nome em frases reais |
+| `documentacao-manter-glossario` | Registra e confere os termos do `documentacoes/glossario.md`, testando o nome em frases reais e a definição contra os textos que usam o termo; roda antes de todo PR que muda o glossário |
 | `documentacao-criar-diagramas` | Cria, atualiza e confere os diagramas de arquitetura em Mermaid de `documentacoes/diagramas/`, com o índice e a data da última conferência |
 | `github-criar-spec` | Grava a spec em `documentacoes/especificacoes/`, cria a issue-mãe que aponta para ela e a corta em tarefas verticais, com `execução: autônoma` ou `execução: com humano`, sub-issues e bloqueios; em livro, parte da especificação aprovada e cria a tarefa das páginas iniciais, a da capa, uma por capítulo, a dos apêndices e a de leitura final |
 | `alinhamento-criar-prototipo` | Responde uma dúvida de forma com duas ou três variantes descartáveis numa branch `prototipo/...`, registra a escolha e apaga o resto |

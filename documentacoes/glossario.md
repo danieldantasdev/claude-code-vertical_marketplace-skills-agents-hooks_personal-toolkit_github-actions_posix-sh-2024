@@ -92,5 +92,6 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Linha do tempo | Diagrama de arquitetura que mostra o que vem quando: milestones, versões e roadmap | cronograma |
 | Última conferência | Linha de cada arquivo de diagrama, com a data (AAAA-MM-DD) em que alguém releu o desenho contra o código, mesmo sem mudá-lo | data de atualização |
 | Diagrama tocado | Diagrama de arquitetura que a mudança de uma branch altera, ou cuja linha "Descreve:" cita um arquivo mudado ou uma pasta que o contém; quem os lista é o comando `diagramas-listar` | diagrama afetado |
+| PR só de conteúdo de livro | PR, num repositório de livro, que só acrescenta ou altera capítulo, apêndice, figura ou fonte, com a linha deles no `_quarto.yml` e os documentos que os acompanham; confere os diagramas tocados sem a skill deles (skill `github-criar-pr`) | PR de conteúdo |
 | Link quebrado | URL do `referencias.bib` que responde 404 ou 410, ou cujo domínio não resolve (DNS); o verificador de links abre uma tarefa para cada um | link morto, link inválido |
 | Link inconclusivo | URL do `referencias.bib` que o verificador não consegue julgar (401, 403, 429, 5xx ou tempo esgotado); fica só no resumo da execução, para conferir à mão | link suspeito |
