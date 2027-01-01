@@ -2236,13 +2236,13 @@ linha_em() { # arquivo, começo e fim do trecho (expressões do sed); a linha ve
   sed -n "/$2/,/$3/p" "$1" | grep -Fxq -- "$esperada" || faltou="$faltou ($1: trecho $2)"
 }
 linha_em "$base/skills/github-criar-pr/SKILL.md" '^[0-9]*\. \*\*Itens da tarefa\*\*' '^[0-9]*\. \*\*Documentação em dia\*\*' <<'X'
-   **Conferência que fica para outra tarefa** (a tela do Kindle Previewer deixada para a leitura final, por exemplo), venha ela de item da tarefa, do plano de QA, dos testes ou da revisão: antes de abrir o PR, ler o "O que fazer" da tarefa de destino e, se ele não pede essa conferência, acrescentar um `- [ ]` com o que olhar, onde e o número desta tarefa, mudando só essa seção do corpo que está no GitHub. O item de lá que a pede só em parte ganha o que falta. Comentário na tarefa de destino ou aviso no PR não basta: quem faz a tarefa segue a lista dela. Sem tarefa de destino, ou com ela fechada, perguntar ao usuário qual a recebe ou se nasce uma (skill `github-criar-tarefa`). Conferência que é item desta tarefa ou cenário do plano de QA só é adiada pelo usuário, como em "Não feito, ou feito em parte". A linha vai também para a seção "Tarefa" do PR, com o número da tarefa de destino. Sem o item lá, não abrir o PR.
+   **Conferência que fica para outra tarefa** (a tela do Kindle Previewer deixada para a leitura final, por exemplo), venha ela de item da tarefa, do plano de QA, dos testes ou da revisão: antes de abrir o PR, ler o "O que fazer" da tarefa de destino e, se ele não pede essa conferência, acrescentar um `- [ ]` com o que olhar, onde e o número desta tarefa, mudando só essa seção do corpo que está no GitHub, sem pedir confirmação à parte: o item aparece em "Confirmar". O item de lá que a pede só em parte ganha o que falta. Comentário na tarefa de destino ou aviso no PR não basta: quem faz a tarefa segue a lista dela. Sem tarefa de destino, ou com ela fechada, perguntar ao usuário qual a recebe ou se nasce uma (skill `github-criar-tarefa`). Conferência que é item desta tarefa ou cenário do plano de QA só é adiada pelo usuário, e o item sai do "O que fazer" desta tarefa, para ninguém o marcar como feito. A linha vai também para a seção "Tarefa" do PR, com o número da tarefa de destino. Sem o item lá, não abrir o PR.
 X
 linha_em "$base/skills/github-mesclar-pr/SKILL.md" '^[0-9]*\. \*\*Checklists marcados' '^[0-9]*\. \*\*Documentação em dia\*\*' <<'X'
-   **Conferência que o PR deixa para outra tarefa,** em qualquer seção dele: abrir a tarefa de destino e ver se o "O que fazer" dela a pede. Faltando, não mesclar antes de pôr o item lá, como na `github-criar-pr` ("Itens da tarefa").
+   **Conferência que o PR deixa para outra tarefa,** em qualquer seção dele: abrir a tarefa de destino e ver se ela está aberta e se o "O que fazer" dela a pede por inteiro. Faltando o item ou parte dele, ou com ela fechada sem a conferência feita, não mesclar antes de resolver como na `github-criar-pr` ("Itens da tarefa"). O item de lá continua sem marcar.
 X
 linha_em "$base/skills/github-planejar-qa/SKILL.md" '^## 3\. Depois do teste$' '^## Regras$' <<'X'
-O cenário que fica para outra tarefa só é adiado com o sim do usuário, e entra no "O que fazer" dela antes de o PR dizer que ficou para lá (skill `github-criar-pr`, "Itens da tarefa").
+O cenário que fica para outra tarefa só é adiado com o sim do usuário, e entra no "O que fazer" dela antes de o PR dizer que ficou para lá (skill `github-criar-pr`, "Itens da tarefa"). "Como testar" traz o sim e o número dela.
 X
 linha_em "$base/skills/github-criar-pr/SKILL.md" '^## Tarefa$' '^## Como testar$' <<'X'
 - conferência que fica para outra tarefa; o que falta olhar e o número dela, que já a pede no "O que fazer" (omitir se não houver)
@@ -2255,8 +2255,14 @@ done
 # o trecho vai do item da capa ao das páginas: fora dele, o autor olharia um EPUB que ainda muda ou as peças sairiam com o número errado
 # shellcheck disable=SC2016 # crases do Markdown
 linha_em "$base/skills/github-criar-spec/SKILL.md" '^   - conferir se a capa traz o título' '^   - com o texto fechado e a capa conferida, pôr no `PAGINAS`' <<'X'
-   - o autor olhar na tela do Kindle Previewer o EPUB que vai à KDP, gerado depois das correções: os apêndices, os capítulos com sinais ou tabelas, o índice, a contracapa e o modo escuro. A conversão pela linha de comando não vale no lugar dele. O problema que ele achar é corrigido no PR desta tarefa, e ele olha outra vez só o que mudou, até dizer que está certo;
+   - o autor olhar na tela do Kindle Previewer o EPUB que vai à KDP, gerado depois das correções: os apêndices, os capítulos com sinais ou tabelas, o índice, a contracapa e o modo escuro. A conversão pela linha de comando não vale no lugar dele. O problema que ele achar é corrigido no PR desta tarefa, e ele olha outra vez só o que mudou, até dizer que está certo. Se a leitura dele, que vem depois, mudar um desses pontos, ele olha de novo só esse;
 X
+# shellcheck disable=SC2016 # crases do Markdown
+{
+  confere "$base/skills/github-criar-pr/SKILL.md" '^   - \*\*Não feito, ou feito em parte' '^   - \*\*Só se confere' 'só o usuário tira um item da tarefa, que então vira outra tarefa (skill `github-criar-tarefa`) ou, sendo conferência, vai para a tarefa que a recebe, ou aceita um PR parcial (`Refs #N`).'
+  confere "$base/skills/github-mesclar-pr/SKILL.md" '^   - item não feito' '^   \*\*Conferência que o PR deixa' 'A conferência que ele já adiou para outra tarefa só sai desta, depois de visto o item de lá (abaixo): não criar outra nem marcar como feita.'
+  confere "$base/skills/github-mesclar-pr/SKILL.md" '^   PR que muda comportamento' '^   \*\*Mudanças tentadas, antes de mesclar' 'O cenário que ele aceitou adiar não impede o merge quando a seção traz o sim dele e o número da tarefa que o recebeu. Só ele dispensa o plano'
+}
 if [ -z "$faltou" ]; then ok "a conferência adiada entra na lista da tarefa de destino"; else falha "conferência adiada:$faltou"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi

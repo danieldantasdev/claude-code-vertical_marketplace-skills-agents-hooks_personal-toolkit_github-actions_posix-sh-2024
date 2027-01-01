@@ -39,7 +39,7 @@ Num livro, os cenários são abrir o EPUB no Kindle Previewer (telas pequena e g
 
 Cada problema encontrado vira uma tarefa (skill `github-criar-tarefa`), ligada à tarefa do PR, ou um ajuste no próprio PR, se for pequeno e da mesma tarefa. Rodar o plano de novo até passar.
 
-O cenário que fica para outra tarefa só é adiado com o sim do usuário, e entra no "O que fazer" dela antes de o PR dizer que ficou para lá (skill `github-criar-pr`, "Itens da tarefa").
+O cenário que fica para outra tarefa só é adiado com o sim do usuário, e entra no "O que fazer" dela antes de o PR dizer que ficou para lá (skill `github-criar-pr`, "Itens da tarefa"). "Como testar" traz o sim e o número dela.
 
 ## Regras
 
