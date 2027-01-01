@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.49.0] · Regras da escrita dos livros - 2027-01-01
+
 ### Adicionado
 
 - Conferência `avisos` nos livros (`conferir-avisos.sh`): aponta, em cada capítulo, o aviso "Este livro não consultou X." cuja frase anterior não traz chave, a fonte sem ano citada pela primeira vez sem a data da consulta e o nome de pessoa que não é autor no `referencias.bib` nem está num aviso ou na frase anterior a ele. Ela só avisa, nunca reprova, e escreve os achados também no resumo da execução do CI. O nome que está certo vai para `codigos-fontes/scripts/nomes-dispensados.txt`. O livro criado pelo modelo nasce com ela ligada; o que usa `conferencias: todas` passa a recebê-la sozinho, e nos outros basta acrescentar `avisos` à entrada `conferencias`.
