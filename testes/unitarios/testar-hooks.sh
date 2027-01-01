@@ -697,6 +697,140 @@ depois_de 'git-criar-commit' 'sem a pasta da conversa' 'git switch -c docs/ensai
 depois_de 'git-criar-commit' 'branch criada no repositório do git -C' 'git switch -c docs/ensaio/1' 'git -C ../fora commit -m x'
 depois_de 'git-criar-commit' 'branch criada no repositório do cd' 'git switch -c docs/ensaio/1' "cd '$fora' && git commit -m x"
 }
+# A pasta do próprio comando prova que a branch nasceu em outro repositório, com o nome em variável ou com o
+# passo feito pelo gh api. Sem a prova, a criação conta
+some="/tmp/ensaio-apagado-$$"
+# shellcheck disable=SC2016 # a variável vai literal no comando
+merge_api='gh api -X PUT "repos/$r/pulls/3/merge" -f merge_method=merge'
+git init -q -b main "$temp/publicado"; git -C "$temp/publicado" remote add origin git@github.com:a/b.git
+git init -q -b main "$temp/clone"; git -C "$temp/clone" remote add origin "$aqui"
+git -C "$aqui" worktree add -q "$temp/arvore apagada" -b feature/arvore-apagada/5; rm -rf "$temp/arvore apagada"
+criou() { # esperado (nada, ou "pede"), descrição, comando que criou a branch [passos]
+  for p in ${4:-commit pr merge api}; do
+    case $p in
+      commit) q=git-criar-commit c='git commit -m x' ;;
+      pr) q=github-criar-pr c='gh pr create --fill' ;;
+      merge) q=barra c='gh pr merge 3' ;;
+      api) q=barra c=$merge_api ;;
+    esac
+    [ "$1" = pede ] || q=""
+    { skill base:git-criar-commit; skill base:github-criar-pr; skill base:github-mesclar-pr; rodou "$3"; } >"$conversa"
+    aviso "$q" "$2 ($p)" "$c" "$(jq -nc --arg d "$aqui" '{cwd:$d}')"
+  done
+}
+real=$(cd "$temp" && pwd -P)
+git init -q -b main "$temp/aqui2"
+git -C "$fora" worktree add -q "$temp/de-fora-apagada" -b docs/arvore/7; rm -rf "$temp/de-fora-apagada"
+# shellcheck disable=SC2016 # os comandos trazem as variáveis literais
+{
+criou '' 'ensaio apagado, nome em variável' "cd $some && git switch -q -c t\$p main"
+criou '' 'ensaio apagado, nome escrito' "cd $some && git switch -q -c t1 main"
+criou '' 'ensaio que ainda existe' "cd $fora && git switch -q -c t\$p main"
+for d in /tmp /var/tmp /var/folders /private/tmp /private/var/tmp /private/var/folders; do
+  criou '' "ensaio apagado em $d" "cd $d/ensaio-apagado-$$/a && git switch -c \$b" commit
+done
+criou '' 'repositório com o caminho daqui no começo do dele' "cd $temp/aqui2 && git switch -c \$b" commit
+criou '' 'clone local do repositório' "cd $temp/clone && git switch -c \$b"
+for c in "git -C $fora switch -c \$b" "git -C '$fora' checkout -qb \$b" "pushd $fora; git switch --create \$b" "(cd \"$fora\"; git switch -C \$b)" \
+  "sh -c 'cd $fora && git switch -c \$b'" "x=\`cd $fora; git switch -c \$b\`" "if true; then cd $fora; git checkout -B \$b; fi" "cd $fora && git worktree add ../w -b \$b" \
+  "E=$fora; cd \$E; git switch -c \$b" "E=$fora; cd \"\$E\" && git switch -c \$b" "export E='$fora'; git -C \${E} switch -c \$b" "S=$temp; E=\$S/fora${nl}cd \$E${nl}git switch -c \$b" \
+  'd=$(mktemp -d); cd $d; git init; git switch -c $b' 'd="$(mktemp -d)"; git -C "$d/r" switch -c $b' "S=$some; d=\$(mktemp -d \"\$S/e.XXXX\"); cd \$d && git switch -c \$b" 'cd "$(mktemp -d)" && git switch -c $b' \
+  "for p in a b; do git -C $fora switch -c t\$p; done" "cd $fora; git switch -c a; cd $some; git switch -c \$b" "A=1 E=$fora; cd \$E; git switch -c \$b" \
+  "readonly E=$fora; cd \$E; git switch -c \$b" "mkdir -p $fora && cd $fora && git switch -c \$b" "cd $fora && git switch -c \$b 2>&1 | tail -1" "cd $fora && git switch -c \$b || exit 1" \
+  "E=$fora; for p in 1 2; do (cd \$E; git switch -c \$p); done" "for p in 1 2; do cd $fora; git switch -c \$p; done" "if [ -d x ]; then cd $fora; git switch -c \$b; fi" \
+  "cat >a.sh <<'E' && cd $fora${nl}cd $aqui${nl}E${nl}git switch -c \$b" "cd $fora; if true; then ls; fi; git switch -c \$b" "{ cd $fora; git switch -c \$b; } >a" "cd $fora; find . -exec ls {} \\;; git switch -c \$b" "cd $fora && cat x | head; git switch -c \$b" "cd $fora || exit 1; git switch -c \$b" \
+  "E=$fora A=1; cd \$E; git switch -c \$b" "{ ls; }; E=$fora; cd \$E; git switch -c \$b" "cd $fora; cat <<<x; git switch -c \$b" "case x in x) cd $fora; git switch -c \$b ;; esac" "E=$fora; ls -E; cd \$E; git switch -c \$b" "cd $fora; git switch -c \$b; cd $aqui; git switch main; grep -c x a" \
+  "cd $fora; git switch -c \$b; cd $aqui; echo 'veja o git switch -c x'"; do
+  criou '' "criada fora: $c" "$c" 'commit api'
+done
+for c in "cd $aqui && git switch -c \$b" "git -C $aqui/sub switch -c \$b" "cd $temp/arvore && git switch -c \$b" "cd '$temp/arvore apagada' && git switch -c \$b" "cd '$temp/arvore apagada/sub' && git switch -c \$b" "cd $aqui/apagada && git switch -c \$b" "E=$fora; E+=x; cd \$E; git switch -c \$b" 'S=$S/x; cd $S; git switch -c $b' \
+  "cd '$real/arvore apagada' && git switch -c \$b" "d=\$(mktemp -d $aqui/e.XXXX); cd \$d && git switch -c \$b" 'E+=/tmp/x; cd $E; git switch -c $b' 'cd $E/tmp/x && git switch -c $b' "cd $fora; cd \$E; git switch -c \$b" \
+  "E=$fora ./x; cd \$E; git switch -c \$b" "E=$fora;E=$aqui; cd \$E; git switch -c \$b" \
+  "cat > x/a.sh <<'E'${nl}cd $fora${nl}E${nl}git switch -c \$b" "sh <<E${nl}cd $fora${nl}E${nl}git switch -c \$b" 'd=$(mktemp -d e.XXXX); cd $d && git switch -c $b' \
+  "E=$fora; read -r E <p; cd \$E; git switch -c \$b" "E=$fora; while read -r E; do cd \$E; git switch -c \$b; done" "E=$fora; declare E=$aqui; cd \$E; git switch -c \$b" "E=$fora; export A=1 E=$aqui; cd \$E; git switch -c \$b" \
+  "E=$fora; printf -v E %s $aqui; cd \$E; git switch -c \$b" "E=$fora; unset E; cd \$E; git switch -c \$b" "(E=$fora; ls); cd \$E; git switch -c \$b" "E=$fora A=1 ./x; cd \$E; git switch -c \$b" \
+  "f() { cd $fora; ls; }; git switch -c \$b" "function f { cd $fora; }; git switch -c \$b" "cd $fora | cat; git switch -c \$b" "ls | cd $fora; git switch -c \$b" "cd $fora & git switch -c \$b" "cd $fora && ls & git switch -c \$b" \
+  "[ ! -d x ] || cd $fora; git switch -c \$b" "[ -d x ] && cd $fora; git switch -c \$b" "test -d x && cd $fora; git switch -c \$b" "grep -q x a && cd $fora; git switch -c \$b" "! ls && cd $fora; git switch -c \$b" \
+  "if [ -d x ]; then cd $fora; fi; git switch -c \$b" "if [ -d x ]; then cd $fora; else git switch -c \$b; fi" "if [ -d x ]; then cd $fora; elif ls; then git switch -c \$b; fi" "for p in 1; do cd $fora; done; git switch -c \$b" "while ls; do cd $fora; done; git switch -c \$b" \
+  "until ls; do cd $fora; done; git switch -c \$b" "[ -d x ] && { cd $fora; ls; }; git switch -c \$b" "ls x || { cd $fora; ls; }; git switch -c \$b" "{ cd $fora && ls; } | head; git switch -c \$b" "{ cd $fora; ls; } >a & git switch -c \$b" \
+  "{ cd $fora${nl}}${nl}git switch -c \$b" "cd $fora 2>&1 | tail -1; git switch -c \$b" "cd $fora 2>/dev/null | cat; git switch -c \$b" "[ -d x ] && E=$fora; cd \$E; git switch -c \$b" "ls || E=$fora; cd \$E; git switch -c \$b" \
+  "if ls; then E=$fora; fi; cd \$E; git switch -c \$b" "cat <<\\E${nl}cd $fora${nl}E${nl}git switch -c \$b" "cat <<'FIM DO TEXTO'${nl}cd $fora${nl}FIM DO TEXTO${nl}git switch -c \$b" "cat <<A <<B${nl}A${nl}cd $fora${nl}B${nl}git switch -c \$b" \
+  "cd $some; cd ../..$aqui; git switch -c \$b" "case x in a) cd $aqui ;; *) cd $fora ;; esac; git switch -c \$b" "case x in a) cd $fora ;; *)${nl}git switch -c \$b ;; esac" "cd $fora; export GIT_DIR=$aqui/.git; git switch -c \$b" "cd $fora; git switch -c \$b; gh issue develop 5 --checkout" \
+  "cd $fora; git switch -c \$b; cd $aqui; git switch --force-create \$c" "cd $fora; git switch -c \$b; cd $aqui; git switch -qc \$c" "cd $fora; git switch -c \$b; cd $aqui; git switch --create=\$c" \
+  'git switch -c $b' 'cd sub && git switch -c $b' 'cd ../fora && git switch -c $b' 'cd $E && git switch -c $b' 'cd - && git switch -c $b' 'E=$(ls -d /tmp/*); cd $E; git switch -c $b' \
+  'cd $PWD/x && git switch -c $b' "cd $fora; popd; git switch -c \$b" "(cd $fora; ls); git switch -c \$b" "cd $fora; git switch -c a; cd $aqui; git switch -c \$b" "git -C $fora switch -c \$b; git switch -c \$b" \
+  "E=$fora; E=$aqui; cd \$E; git switch -c \$b" "E=$fora; [ -d x ] || E=$some; cd \$E; git switch -c \$b" "E=$fora; for E in a b; do cd \$E; git switch -c \$b; done" "E=$fora git -C \$E switch -c \$b" "echo E=$fora; cd \$E; git switch -c \$b" \
+  "cd $fora; GIT_DIR=$aqui/.git git switch -c \$b" "cd $fora; git switch -c \$b; git --git-dir=$aqui/.git switch -c \$c" "cd $fora; git switch -c \$b; git --work-tree $aqui switch -c \$c" "cd $fora && gh issue develop 5 --checkout" \
+  "cd ~/pasta-que-nao-existe-$$ && git switch -c \$b" "cd /pasta-que-nao-existe-$$ && git switch -c \$b" "cd $aqui; git worktree add ../w -b \$b" "cat <<E${nl}cd $fora${nl}E${nl}git switch -c \$b" "echo 'cd $fora'; git switch -c \$b"; do
+  criou pede "na dúvida ou daqui: $c" "$c" 'commit api'
+done
+criou pede 'nome daqui, criado depois de um cd para fora' "cd $some; git switch -c feature/daqui/1"
+criou pede 'repositório com endereço no GitHub, e o passo pela API' "cd $temp/publicado && git switch -c \$b" api
+criou '' 'repositório com endereço no GitHub, e o passo aqui' "cd $temp/publicado && git switch -c \$b" 'commit pr merge'
+depois_de 'git-criar-commit' 'branch criada no worktree apagado do repositório do commit' "cd $temp/de-fora-apagada && git switch -c \$b" "cd $fora && git commit -m x"
+for p in 'gh pr merge 3 -R a/b' 'gh pr merge 3 --repo=a/b' 'GH_REPO=a/b gh pr merge 3' 'gh pr merge https://github.com/a/b/pull/3'; do
+  { skill base:github-mesclar-pr; rodou "cd $some && git switch -c \$b"; } >"$conversa"
+  aviso '' "ensaio apagado, e o passo $p" "$p" "$(jq -nc --arg d "$aqui" '{cwd:$d}')"
+  { skill base:github-mesclar-pr; rodou "cd $temp/publicado && git switch -c \$b"; } >"$conversa"
+  aviso barra "repositório com endereço no GitHub, e o passo $p" "$p" "$(jq -nc --arg d "$aqui" '{cwd:$d}')"
+done
+criou pede 'clone numa pasta do mktemp' 'd=$(mktemp -d); git clone -q git@github.com:a/b.git $d; cd $d; git switch -c $b' 'pr merge api'
+criou '' 'clone numa pasta do mktemp, no commit' 'd=$(mktemp -d); git clone -q git@github.com:a/b.git $d; cd $d; git switch -c $b' commit
+for u in ./x ../x \~/x file:///x; do
+  git -C "$temp/clone" remote set-url origin "$u"
+  criou '' "clone de $u" "cd $temp/clone && git switch -c \$b" api
+done
+git -C "$temp/clone" remote set-url --push origin https://github.com/a/c
+criou pede 'clone que envia para o GitHub' "cd $temp/clone && git switch -c \$b" api
+git -C "$aqui" remote add origin https://github.com/a/b/
+criou pede 'clone com o endereço daqui' "cd $temp/publicado && git switch -c \$b" 'pr merge api'
+criou pede 'clone com o endereço daqui, e o nome escrito' "cd $temp/publicado && git switch -c feature/nova/9" 'pr merge'
+for c in 'git clone -q git@github.com:a/b.git' 'gh repo clone A/B'; do
+  criou pede "clone daqui numa pasta do mktemp, e o nome escrito: $c" "d=\$(mktemp -d); $c \$d; cd \$d; git switch -c feature/nova/9" 'pr merge'
+done
+criou '' 'clone local numa pasta do mktemp, e o nome escrito' 'd=$(mktemp -d); git clone -q . $d; cd $d; git switch -c feature/nova/9' 'commit pr merge'
+criou '' 'endereço daqui citado sem clonar, e o nome escrito' 'd=$(mktemp -d); echo a/b; cd $d; git switch -c feature/nova/9' 'pr merge'
+criou '' 'clone com o endereço daqui, e o nome escrito, no commit' "cd $temp/publicado && git switch -c feature/nova/9" commit
+git -C "$aqui" remote set-url origin https://github.com/A/B
+criou pede 'clone com o endereço daqui, com outras maiúsculas' "cd $temp/publicado && git switch -c \$b" 'pr merge'
+criou '' 'clone com o endereço daqui, no commit' "cd $temp/publicado && git switch -c \$b" commit
+git -C "$aqui" remote set-url origin https://github.com/a/outro.git
+criou '' 'outro repositório do mesmo dono' "cd $temp/publicado && git switch -c \$b" 'pr merge'
+git -C "$aqui" remote remove origin
+depois_de 'git-criar-commit' 'commit no repositório em que a branch nasceu' "cd $fora && git switch -c \$b" "cd $fora && git commit -m x"
+depois_de 'git-criar-commit' 'commit numa pasta em variável, com a branch de fora' "cd $fora && git switch -c \$b" 'cd "$R" && git commit -m x'
+depois_de '' 'gh api no mesmo comando do commit' 'git switch -c docs/ensaio/1' 'git commit -m x; gh api repos/a/b/pulls/3 --jq .state'
+depois_de 'git-criar-commit' 'gh api no mesmo comando do commit, e branch daqui' 'git switch -c feature/daqui/1' 'git commit -m x; gh api repos/a/b/pulls/3 --jq .state'
+# O merge pela API que diz o repositório daqui vale como o passo feito aqui
+git -C "$aqui" remote add origin git@github.com:a/daqui.git
+ver='$(gh repo view --json nameWithOwner --jq .nameWithOwner)'; put='gh api -X PUT'
+for c in "r=$ver${nl}$put \"repos/\$r/pulls/3/merge\" -f sha=x" "r=$ver; gh api repos/\$r/pulls/3; $put repos/\${r}/pulls/3/merge" "r=\$(gh repo view --json nameWithOwner -q .nameWithOwner 2>/dev/null) && $put repos/\$r/pulls/3/merge" \
+  "$put repos/{owner}/{repo}/pulls/3/merge" "$put repos/:owner/:repo/pulls/3/merge" "$put repos/a/daqui/pulls/3/merge" "R=a/daqui; $put \"repos/\$R/pulls/3/merge\"" "$put repos/A/Daqui/pulls/3/merge" "x=1; R=a/daqui; $put repos/\$R/pulls/3/merge" "R='a/daqui'; $put /repos/\$R/pulls/3/merge"; do
+  passo '' "merge aqui pela API: $c" "$c"
+  { skill base:github-mesclar-pr; rodou "cd $temp/publicado && git switch -c \$b"; } >"$conversa"
+  aviso '' "branch de um ensaio publicado, e merge aqui: $c" "$c" "$(jq -nc --arg d "$aqui" '{cwd:$d}')"
+  { skill base:github-mesclar-pr; rodou 'git switch -c $b'; } >"$conversa"
+  aviso barra "branch daqui, e merge aqui: $c" "$c" "$(jq -nc --arg d "$aqui" '{cwd:$d}')"
+done
+for c in "$put repos/a/fora/pulls/3/merge" "$put \"repos/\$r/pulls/3/merge\"" "r=a/daqui; r=a/fora; $put repos/\$r/pulls/3/merge" "r=\$(gh repo view a/fora --json nameWithOwner --jq .nameWithOwner); $put repos/\$r/pulls/3/merge" \
+  "gh api repos/a/daqui/pulls/3; $put repos/a/fora/pulls/3/merge" "gh api repos/a/daqui/pulls/3; $put \"repos/\$(cat r)/pulls/3/merge\"" "cd ../fora; r=$ver; $put repos/\$r/pulls/3/merge" "GH_REPO=a/fora; r=$ver; $put repos/\$r/pulls/3/merge" \
+  "gh api repos/a/daqui/pulls/3; gh api graphql -f query='mutation{mergePullRequest(input:{}){clientMutationId}}'" "gh api repos/a/daqui/pulls/3; gh api graphql -f query='mutation{enablePullRequestAutoMerge(input:{}){clientMutationId}}'" "gh api repos/a/daqui/pulls/3; gh api graphql -f query='mutation{enqueuePullRequest(input:{}){clientMutationId}}'" \
+  "$put repos/a/d.qui/pulls/3/merge" "r=a/daqui; echo \$r; for r in a/outro; do $put repos/\$r/pulls/3/merge; done" "r=a/daqui; read r; $put repos/\$r/pulls/3/merge" "xr=a/daqui; r=a/fora; $put repos/\$r/pulls/3/merge" "$put repos/a/daq/pulls/3/merge" "xr=a/daqui; $put repos/\$r/pulls/3/merge" "r=\$x; $put repos/\$r/pulls/3/merge" "$put repos/\$dono/daqui/pulls/3/merge"; do
+  passo barra "merge que não se sabe se é aqui: $c" "$c"
+done
+passo 'github-criar-pr' 'PR pela mutação do GraphQL, com uma leitura daqui' "gh api repos/a/daqui/pulls/3; gh api graphql -f query='mutation{createPullRequest(input:{}){clientMutationId}}'"
+git -C "$aqui" remote remove origin
+{ skill base:git-criar-commit; rodou 'git switch -c "$a"'; skill base:git-criar-commit; rodou 'git switch -c "$b"'; } >"$conversa"
+aviso 'git-criar-commit' 'skill chamada entre duas branches daqui' 'git commit -m x' "$(jq -nc --arg d "$aqui" '{cwd:$d}')"
+# A conversa fora de um repositório trabalha em clones, e o apagado pode ter sido o da tarefa
+for c in "cd $some && git switch -c \$b" "cd $some && git switch -c feature/x/1"; do
+  { skill base:github-mesclar-pr; rodou "$c"; } >"$conversa"
+  aviso barra "conversa fora de um repositório: $c" "$merge_api" "$(jq -nc --arg d "$temp/solta" '{cwd:$d}')"
+done
+passo '' 'gh api de leitura junto do merge' 'gh api repos/a/b/pulls/3; gh pr merge 3'
+passo 'github-criar-pr' 'PR criado pela API em outro repositório' 'gh api repos/a/fora/pulls -f title=t'
+passo 'barra' 'merge pela mutação do GraphQL' "gh api graphql -f query='mutation{mergePullRequest(input:{}){clientMutationId}}'"
+}
 # O que veio antes do resumo ou da branch não conta
 { skill base:git-criar-commit; resumo; } >"$conversa"
 aviso 'git-criar-commit' 'skill chamada antes do resumo da conversa' 'git commit -m x'
