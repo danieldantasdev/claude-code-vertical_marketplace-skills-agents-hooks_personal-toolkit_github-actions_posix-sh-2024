@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.51.0 · Cores das figuras dá a cada coleção cinco tons da cor da capa e os leva às figuras, aos títulos, aos links e às tabelas do livro novo.
+- Nenhuma versão em andamento: a v2.52.0 · Publicação dos livros planeja o livro novo até a loja, leva para a tarefa de destino a conferência que um PR adia e faz a busca do fato corrigido achar o valor antigo com outra caixa.
 
 ## Próximo
 

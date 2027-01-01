@@ -2025,14 +2025,29 @@ done
 sed -n '/^Comece pelo commit revisado/,/^$/p' $base/agents/revisor-de-codigo.md | grep -qF 'Em livro, a redação sugerida' || faltou="$faltou (revisor-de-codigo, alcance)"
 if [ -z "$faltou" ]; then ok "a ressalva da fonte fica no relatório, e a correção de um fato pede a releitura da fonte"; else falha "ressalva da fonte:$faltou"; fi
 
-# 89. O modelo de livro manda levar o fato corrigido a todos os lugares, também o nome dado a uma fonte e a afirmação repetida, e conferir qual frase está certa antes de igualar. A regra confere o texto, e não se o livro o segue
+# 89. O modelo de livro manda levar o fato corrigido a todos os lugares, também o nome dado a uma fonte e a afirmação repetida, e conferir qual frase está certa antes de igualar. A regra confere o texto e roda as duas buscas escritas nele num caso pequeno; não confere se o livro o segue, nem a letra acentuada fora de UTF-8
 faltou=""
 while IFS= read -r regra; do
   sed -n '/^## Fontes e afirmações$/,/^## Figuras$/p' "$base/modelos/livro/quarto/padroes.extra" | grep -Fxq -- "$regra" || faltou=1
 done <<'X'
-| Fato corrigido (data, número ou nome, inclusive o nome dado a uma fonte, como "artigo" ou "trabalho de congresso") muda junto em capítulos, resumos, objetivos, tabelas, figuras, exercícios, gabaritos e apêndices, e a afirmação repetida neles muda também quando está dita com outras palavras. Antes de igualar duas frases que divergem, conferir qual das duas está certa, procurando o assunto na fonte inteira, ou no que dela abre; se nenhuma estiver, corrigir as duas; se as fontes discordam ou nenhuma documenta o fato, não se escolhe uma das frases, e vale a regra desse caso | `grep -rn "<valor antigo>" codigos-fontes` só acha o que não trata do fato; a afirmação dita com outras palavras só a leitura acha, procurando o assunto dela em todos esses lugares; antes de igualar, achar na fonte o trecho que sustenta a frase que fica e procurar no resto dela o que o desminta |
+| Fato corrigido (data, número ou nome, inclusive o nome dado a uma fonte, como "artigo" ou "trabalho de congresso") muda junto em capítulos, resumos, objetivos, tabelas, figuras, exercícios, gabaritos, apêndices, prefácio e notas das referências, e a afirmação repetida neles muda também quando está dita com outras palavras. Antes de igualar duas frases que divergem, conferir qual das duas está certa, procurando o assunto na fonte inteira, ou no que dela abre; se nenhuma estiver, corrigir as duas; se as fontes discordam ou nenhuma documenta o fato, não se escolhe uma das frases, e vale a regra desse caso. Cada lugar que cita a mesma fonte é aberto, e o assunto é procurado também nas outras fontes dele, atrás do que desminta a frase. Na frase que diz que algo não se sabe, conferir até onde isso vale | `grep -rni "<valor antigo>" codigos-fontes` só acha o que não trata do fato; `grep -rnF "<chave>" codigos-fontes` lista a entrada no `referencias.bib` e os lugares que citam a fonte, e cada um é aberto; a afirmação dita com outras palavras só a leitura acha, procurando o assunto dela em todos esses lugares; antes de igualar, achar na fonte o trecho que sustenta a frase que fica e procurar no resto dela, e nas outras fontes do assunto, o que o desminta; na frase que diz que não se sabe, ler nas fontes se isso vale para toda a pergunta ou só para um período, um lugar ou um autor |
 X
 if [ -z "$faltou" ]; then ok "o modelo de livro manda corrigir o fato em todos os lugares e conferir antes de igualar"; else falha "a regra do fato corrigido não está inteira em Fontes e afirmações do modelo de livro"; fi
+regra_do_fato=$(sed -n '/^## Fontes e afirmações$/,/^## Figuras$/p' "$base/modelos/livro/quarto/padroes.extra" | grep '^| Fato corrigido')
+# shellcheck disable=SC2016 # a crase do padrão é literal
+busca=$(printf '%s\n' "$regra_do_fato" | grep -o '`grep -[a-zA-Z]* "<valor antigo>" codigos-fontes`' | tr -d '`')
+# shellcheck disable=SC2016
+citacoes=$(printf '%s\n' "$regra_do_fato" | grep -o '`grep -[a-zA-Z]* "<chave>" codigos-fontes`' | tr -d '`')
+caso=$(mktemp -d)
+mkdir "$caso/codigos-fontes"
+printf '@inproceedings{chave2020,\n  note = {Artigo de congresso, revisado por pares}\n  series = {Artigo de revista}\n' >"$caso/codigos-fontes/referencias.bib"
+printf 'Um fato [@chave2020].\nOutro fato [@outra2019].\n' >"$caso/codigos-fontes/capitulo.qmd"
+achado=$(cd "$caso" && eval "$(printf '%s' "$busca" | sed 's/<valor antigo>/artigo de congresso/')" || true)
+citado=$(cd "$caso" && eval "$(printf '%s' "$citacoes" | sed 's/<chave>/chave2020/')" | LC_ALL=C sort || true)
+rm -rf "$caso"
+if [ -n "$busca" ] && [ "$achado" = 'codigos-fontes/referencias.bib:2:  note = {Artigo de congresso, revisado por pares}' ]; then ok "a busca da regra do fato corrigido acha o valor antigo com outra caixa"; else falha "a busca da regra do fato corrigido não acha só o valor antigo com maiúscula"; fi
+if [ -n "$citacoes" ] && [ "$citado" = 'codigos-fontes/capitulo.qmd:1:Um fato [@chave2020].
+codigos-fontes/referencias.bib:1:@inproceedings{chave2020,' ]; then ok "a busca pela chave lista a entrada da fonte e quem a cita"; else falha "a busca pela chave não lista a entrada da fonte e quem a cita"; fi
 
 # 90. A segunda leitura do texto do livro só para no que bloqueia e no que a fonte ou a conta não resolve, o PR que muda o glossário passa pela skill dele e o PR só de conteúdo de livro confere os diagramas sem a skill, e os textos que dizem o mesmo concordam. As linhas das skills, do glossário, da spec, do README e dos desenhos são comparadas inteiras; as do ADR014, da legenda e da tabela de quem chama, por frase. O CHANGELOG e os modelos de PR ficam de fora. A regra confere o texto, e não se a sessão o segue
 faltou=""
