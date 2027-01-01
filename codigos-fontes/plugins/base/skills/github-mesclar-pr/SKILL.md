@@ -61,6 +61,8 @@ Commit novo na branch em qualquer passo abaixo, fora o que fecha a versão, volt
    - item feito de outro jeito: reescrever o texto para dizer o que foi feito e marcar;
    - item não feito: não marcar; avisar o usuário e, se ele concordar, tirar da tarefa e criar uma nova (skill `github-criar-tarefa`).
 
+   **Conferência que o PR deixa para outra tarefa,** em qualquer seção dele: abrir a tarefa de destino e ver se o "O que fazer" dela a pede. Faltando, não mesclar antes de pôr o item lá, como na `github-criar-pr` ("Itens da tarefa").
+
    Com todos os itens conferidos e feitos, marcar de uma vez (vale para a tarefa e para o PR):
    ```sh
    corpo=$(mktemp)

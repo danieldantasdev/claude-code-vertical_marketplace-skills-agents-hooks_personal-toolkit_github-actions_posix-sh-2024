@@ -26,6 +26,8 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
 
    **Decisão do usuário** (skill `git-criar-branch`, "Decisões do usuário"): o item só é "Feito" com a resposta dele a uma pergunta só sobre ela ou com a decisão já tomada, que a "Não perguntar de novo" de lá manda respeitar. "Escolhe você" conta como resposta. A linha, que vai também para a seção "Tarefa" do PR, traz a pergunta, se houve, a resposta, o que foi escolhido e a data. Ter aprovado a gravação, o commit ou o PR não vale como resposta, nem não ter comentado a recomendação. O mesmo vale para a decisão dele que o diff toma sem haver item na tarefa. O detalhe técnico que coube ao agente é "Feito" pelo diff, com o motivo na linha. Sem a resposta, perguntar agora, numa mensagem só dela, antes de seguir; se a escolha contrariar o que está gravado, corrigir na branch.
 
+   **Conferência que fica para outra tarefa** (a tela do Kindle Previewer deixada para a leitura final, por exemplo), venha ela de item da tarefa, do plano de QA, dos testes ou da revisão: antes de abrir o PR, ler o "O que fazer" da tarefa de destino e, se ele não pede essa conferência, acrescentar um `- [ ]` com o que olhar, onde e o número desta tarefa, mudando só essa seção do corpo que está no GitHub. O item de lá que a pede só em parte ganha o que falta. Comentário na tarefa de destino ou aviso no PR não basta: quem faz a tarefa segue a lista dela. Sem tarefa de destino, ou com ela fechada, perguntar ao usuário qual a recebe ou se nasce uma (skill `github-criar-tarefa`). Conferência que é item desta tarefa ou cenário do plano de QA só é adiada pelo usuário, como em "Não feito, ou feito em parte". A linha vai também para a seção "Tarefa" do PR, com o número da tarefa de destino. Sem o item lá, não abrir o PR.
+
    Documentação, testes e revisão têm passo próprio, abaixo: a linha do item que depende deles é fechada lá. Nenhum item chega a "Confirmar" sem destino. Os checklists da tarefa não são marcados aqui: quem marca é a skill `github-mesclar-pr`.
 6. **Documentação em dia**, antes de abrir o PR (e a cada novo commit nele): ver o que a branch mudou (`git diff --stat origin/$base...HEAD`) e conferir:
    - `CHANGELOG.md`: cada mudança visível para quem usa tem um item em `## [Não lançado]`, na seção certa (Adicionado, Alterado, Corrigido, Removido, Obsoleto, Segurança), escrito para quem usa e não para quem programa. Mudança só interna (refatoração sem efeito, CI) pode ficar fora, com o rótulo `sem changelog` no PR;
@@ -82,7 +84,7 @@ description: Abre um Pull Request completo no GitHub no padrão do Daniel, ligad
    - **Mudança mínima dispensa a revisão:** o diff inteiro só acerta a escrita (erro de digitação, acento, formatação), sem mudar o que o texto afirma nem o que alguém executa. Nome, número, data, conta, fórmula, comando, código, configuração e instrução que um agente segue nunca são mudança mínima. Na dúvida, não é.
    - **Agente que falhou ou não está instalado:** avisar o usuário. Nesse caso, só ele dispensa a revisão, e o motivo é dele.
    - **Registrar na seção "Revisão" do PR** o último commit que o agente leu (não o das correções) e o destino dos achados, ou a dispensa com o motivo. Sem um dos dois, não abrir o PR.
-10. **Confirmar**, com a seção "Como testar" já escrita pela skill `github-planejar-qa` se o PR muda comportamento: título, descrição, rótulos, milestone, a lista de "Itens da tarefa", cada linha do glossário nova ou mudada (o termo, a definição e o "Evitar"), o que foi corrigido depois da segunda leitura do texto de um livro e o ensaio que ainda falta, se houver, com o usuário antes de `git push` e `gh pr create`.
+10. **Confirmar**, com a seção "Como testar" já escrita pela skill `github-planejar-qa` se o PR muda comportamento: título, descrição, rótulos, milestone, a lista de "Itens da tarefa", cada conferência que qualquer seção do PR deixa para outra tarefa, com o número dela e o item já posto lá, cada linha do glossário nova ou mudada (o termo, a definição e o "Evitar"), o que foi corrigido depois da segunda leitura do texto de um livro e o ensaio que ainda falta, se houver, com o usuário antes de `git push` e `gh pr create`.
 
 ## Lista de mudanças tentadas em texto
 
@@ -114,6 +116,7 @@ Closes #12
 - "item da tarefa": sem mudança de arquivo; o que foi conferido, como e o resultado (omitir se não houver)
 - "item da tarefa": decisão do usuário; a pergunta, se houve, a resposta, o que foi escolhido e a data (omitir se não houver)
 - "item da tarefa": só se confere depois de abrir o PR; o que falta, quando e por quem (omitir se não houver)
+- conferência que fica para outra tarefa; o que falta olhar e o número dela, que já a pede no "O que fazer" (omitir se não houver)
 
 ## Como testar
 - passo 1
