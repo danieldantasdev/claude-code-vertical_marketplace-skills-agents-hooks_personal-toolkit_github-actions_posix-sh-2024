@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.52.0 · Publicação dos livros planeja o livro novo até a loja, leva para a tarefa de destino a conferência que um PR adia e faz a busca do fato corrigido achar o valor antigo com outra caixa.
+- Nenhuma versão em andamento: a v2.53.0 · Conferência do merge barra o merge de um PR que sai sem a skill dele e acusa a checagem cancelada que faz o GitHub recusar o merge.
 
 ## Próximo
 

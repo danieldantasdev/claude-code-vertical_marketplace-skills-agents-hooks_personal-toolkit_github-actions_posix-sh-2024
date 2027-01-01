@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.53.0] · Conferência do merge - 2027-01-01
+
 ### Alterado
 
 - Hook `avisar-skill-nao-chamada`: o merge de um PR sem a skill `github-mesclar-pr` ter sido chamada passa a ser barrado antes de rodar, e não só avisado depois. Vale para o `gh pr merge`, a API de merge e as mutações do GraphQL que mesclam, ligam o merge automático ou põem o PR na fila. Barrado, o agente chama a skill, faz o que ela pede e roda o comando de novo. A skill chamada na mesma mensagem do merge não conta, porque o agente ainda não a tinha lido. No commit e na criação do PR, o hook continua só avisando.
