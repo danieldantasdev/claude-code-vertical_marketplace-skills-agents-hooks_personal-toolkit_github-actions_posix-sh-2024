@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.48.1 · Terminal em português e trava do loop faz os scripts recusarem letra maiúscula e acento também com o terminal em UTF-8 e impede dois `tarefas-executar` ao mesmo tempo no mesmo repositório.
+- Nenhuma versão em andamento: a v2.49.0 · Regras da escrita dos livros reduz as paradas e as conferências repetidas no PR de capítulo, mantém a ressalva da fonte no que os agentes copiam e leva ao livro novo mais regras de escrita.
 
 ## Próximo
 

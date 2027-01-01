@@ -1028,7 +1028,7 @@ passo=$(sed -n '/^[0-9]*\. \*\*Verificação do texto do livro\*\*/,/^[0-9]*\. \
 ordem=$(printf '%s\n' "$passo" | sed -n 's/^   [1-3]\. `\([a-z-]*\)`.*/\1/p' | tr '\n' ' ')
 [ "$ordem" = "verificador-de-fatos verificador-de-matematica revisor-de-texto " ] || faltou="$faltou (ordem dos agentes: $ordem)"
 # shellcheck disable=SC2016 # crases do Markdown
-for frase in '(arquivo `.qmd`, `referencias.bib` ou figura de `codigos-fontes/figuras/`)' 'antes da revisão de código' 'o "não confere" e a "falta fonte"' 'marca como "bloqueia o PR" ou "deveria corrigir"' 'A correção vem depois de os três lerem' 'uma segunda leitura, e só uma' 'do verificador cujo assunto a correção tocou' '"bloqueia o PR" ou "deveria corrigir", parar' 'parar e levar ao usuário' 'inclusive a pedida pela revisão de código' 'trocar um sinal já pede o `verificador-de-matematica`' '**Mudança mínima dispensa os três,**' 'Sem isso, não abrir o PR'; do
+for frase in '(arquivo `.qmd`, `referencias.bib` ou figura de `codigos-fontes/figuras/`)' 'antes da revisão de código' 'o "não confere" e a "falta fonte"' 'marca como "bloqueia o PR" ou "deveria corrigir"' 'A correção vem depois de os três lerem' 'uma segunda leitura, e só uma' 'do verificador cujo assunto a correção tocou' 'inclusive a pedida pela revisão de código' 'trocar um sinal já pede o `verificador-de-matematica`' '**Mudança mínima dispensa os três,**' 'Sem isso, não abrir o PR'; do
   printf '%s\n' "$passo" | grep -qF -- "$frase" || faltou="$faltou (github-criar-pr: $frase)"
 done
 livro=$(sed -n '/^## Num livro$/,/^## Regras$/p' $base/skills/github-criar-spec/SKILL.md)
@@ -1418,8 +1418,8 @@ if [ -z "$faltou" ]; then ok "cada alternativa, opção de filtro e repetição 
 faltou=""
 # shellcheck disable=SC2016 # crases do Markdown
 {
-  sed -n '/^[0-9]*\. \*\*Documentação em dia\*\*/,/^[0-9]*\. \*\*Testes em dia\*\*/p' "$base/skills/github-criar-pr/SKILL.md" | grep -Fxq -- '   - diagramas: se o repositório tem `documentacoes/diagramas/`, rodar `diagramas-listar --base "origin/$base"`, sem procurar à mão: ele lista os diagramas que o diff muda e os que citam, na linha "Descreve:", um arquivo mudado ou uma pasta que o contém. Com algum na lista, chamar a skill `documentacao-criar-diagramas`, sem conferir de memória, e seguir "Atualizar e conferir" em cada um; o que mudou é redesenhado, o que continua certo ganha só a "Última conferência" nova. A regra 8 de arquitetura confere o índice e a data, mas não se o desenho está certo. A cada novo commit, rodar de novo: a lista pode ter crescido. Se o comando der erro, a lista não é vazia: resolver a causa antes de seguir. Enquanto o comando não está no PATH: `sh codigos-fontes/plugins/base/bin/diagramas-listar`, com as mesmas opções, num clone do repositório central.' || faltou="$faltou (github-criar-pr: diagramas)"
-  sed -n '/^## Atualizar e conferir/,/^## Num livro/p' "$base/skills/documentacao-criar-diagramas/SKILL.md" | grep -Fxq -- '- **Antes de abrir um PR:** rodar `diagramas-listar --base "origin/<base>"`, comando do plugin que lista os diagramas que o diff muda e os que citam, na linha "Descreve:", um arquivo mudado ou uma pasta que o contém. Para cada um da lista, dizer se o desenho continua certo. Os que seguem certos ganham só a data nova, no arquivo e no índice; os que mudaram são redesenhados. O resultado vai para o item "Diagramas conferidos" do PR, com o nome de cada um.' || faltou="$faltou (documentacao-criar-diagramas: antes do PR)"
+  sed -n '/^[0-9]*\. \*\*Documentação em dia\*\*/,/^[0-9]*\. \*\*Testes em dia\*\*/p' "$base/skills/github-criar-pr/SKILL.md" | grep -Fxq -- '   - diagramas: se o repositório tem `documentacoes/diagramas/`, rodar `diagramas-listar --base "origin/$base"`, sem procurar à mão: ele lista os diagramas que o diff muda e os que citam, na linha "Descreve:", um arquivo mudado ou uma pasta que o contém. Com algum na lista, salvo no PR só de conteúdo de livro, abaixo, chamar a skill `documentacao-criar-diagramas`, sem conferir de memória, e seguir "Atualizar e conferir" em cada um; o que mudou é redesenhado, o que continua certo ganha só a "Última conferência" nova. A regra 8 de arquitetura confere o índice e a data, mas não se o desenho está certo. A cada novo commit, rodar de novo: a lista pode ter crescido. Se o comando der erro, a lista não é vazia: resolver a causa antes de seguir. Enquanto o comando não está no PATH: `sh codigos-fontes/plugins/base/bin/diagramas-listar`, com as mesmas opções, num clone do repositório central.' || faltou="$faltou (github-criar-pr: diagramas)"
+  sed -n '/^## Atualizar e conferir/,/^## Num livro/p' "$base/skills/documentacao-criar-diagramas/SKILL.md" | grep -Fxq -- '- **Antes de abrir um PR:** rodar `diagramas-listar --base "origin/<base>"`, comando do plugin que lista os diagramas que o diff muda e os que citam, na linha "Descreve:", um arquivo mudado ou uma pasta que o contém. Para cada um da lista, dizer se o desenho continua certo. Os que seguem certos ganham só a data nova, no arquivo e no índice; os que mudaram são redesenhados. O resultado vai para o item "Diagramas conferidos" do PR, com o nome de cada um. No PR só de conteúdo de livro, a skill `github-criar-pr` confere os da lista sem esta, que só entra para o desenho que muda ou deixa dúvida.' || faltou="$faltou (documentacao-criar-diagramas: antes do PR)"
   sed -n '/^[0-9]*\. \*\*Documentação em dia\*\*/,/^[0-9]*\. \*\*Fechar a versão/p' "$base/skills/github-mesclar-pr/SKILL.md" | grep -qF -- 'do PR estão marcados. Havendo `documentacoes/diagramas/`, rodar `diagramas-listar --base "origin/$base" --ate "pr/$pr"` (as referências de "Revisão de código"; em PR com a revisão dispensada, buscá-las antes com o `git fetch` de lá): cada diagrama da lista mudou na branch, com a data nova, ou, se a data já era a do dia, está citado no item "Diagramas conferidos" do PR. O que não estiver é conferido agora, e, se o comando der erro, resolver a causa antes de mesclar. O commit que fecha a versão, no passo seguinte, não pede outra conferência. O PR que fecha a issue-mãe' || faltou="$faltou (github-mesclar-pr: diagramas)"
   for arquivo in .github/pull_request_template.md "$base/modelos/comum/.github/pull_request_template.md" "$base/skills/github-criar-pr/SKILL.md"; do
     sed -n '/^## Documentação$/,/^## Observações$/p; /^## Checklist$/,/^## Observações$/p' "$arquivo" | grep -Fxq -- '- [ ] Diagramas conferidos (os de `documentacoes/diagramas/` que o diff toca, com a "Última conferência" atualizada e o nome de cada um; sem a pasta, não se aplica)' || faltou="$faltou ($arquivo: item dos diagramas)"
@@ -1463,7 +1463,7 @@ testes='^[0-9]*\. \*\*Testes em dia\*\*'
     '- **Quantas vezes:** um agente por PR. Nos commits seguintes, inclusive os de correção da revisão, a própria sessão completa a lista a partir da instrução mudada, sem chamar outro; a mudança que ela não souber resolver vai ao usuário.'; do
     tem "$criar" '^## Lista de mudanças tentadas em texto' '^## Título' "$frase"
   done
-  tem "$criar" '^[0-9]*\. \*\*Confirmar\*\*' '^## ' '**Confirmar**, com a seção "Como testar" já escrita pela skill `github-planejar-qa` se o PR muda comportamento: título, descrição, rótulos, milestone, a lista de "Itens da tarefa" e o ensaio que ainda falta, se houver, com o usuário antes de `git push` e `gh pr create`.'
+  tem "$criar" '^[0-9]*\. \*\*Confirmar\*\*' '^## ' '**Confirmar**, com a seção "Como testar" já escrita pela skill `github-planejar-qa` se o PR muda comportamento: título, descrição, rótulos, milestone, a lista de "Itens da tarefa", cada linha do glossário nova ou mudada (o termo, a definição e o "Evitar"), o que foi corrigido depois da segunda leitura do texto de um livro e o ensaio que ainda falta, se houver, com o usuário antes de `git push` e `gh pr create`.'
   tem "$base/skills/git-criar-commit/SKILL.md" '^[0-9]*\. \*\*Confirmar\*\*' '^## ' '**Confirmar** a mensagem com o usuário antes de rodar `git commit`. Se o mesmo pedido for além do commit (PR, merge ou publicação), dizer nele o ensaio que o `PADROES.md` pede e ainda não foi feito, com o que ele cria e apaga (skill `github-criar-pr`, "Ensaio que o repositório pede").'
   tem "$base/skills/github-mesclar-pr/SKILL.md" '^## Antes de mesclar' '^## Mesclar e limpar' 'O ensaio que o `PADROES.md` pede para o que o diff muda também está feito, ou dispensado como ele permite, antes do merge. Faltando os dois, **não seguir**: fazer o ensaio e completar a seção, ou levar ao usuário o que impede. Repositório de ensaio no GitHub é criado e apagado com a confirmação do usuário; a aprovação dada sabendo o que o ensaio cria e apaga vale como essa confirmação.'
   tem "$base/skills/github-mesclar-pr/SKILL.md" '^   \*\*Mudanças tentadas, antes de mesclar:\*\*' '^[0-9]*\. ' 'Em texto, a lista vem de um agente em contexto novo, e o PR só diz por que não quando o agente falhou ou não está disponível (skill `github-criar-pr`, "Lista de mudanças tentadas em texto").'
@@ -1790,11 +1790,11 @@ faltou=""
 {
   for arquivo in .github/pull_request_template.md "$base/modelos/comum/.github/pull_request_template.md" "$base/skills/github-criar-pr/SKILL.md"; do
     lista=$(sed -n '/^## Documentação$/,/^## Observações$/p; /^## Checklist$/,/^## Observações$/p' "$arquivo")
-    printf '%s\n' "$lista" | grep -Fxq -- '- [ ] Termos novos conferidos (o nome de cada um que o diff cria ou troca e onde está no `documentacoes/glossario.md`; sem nenhum, "nenhum")' || faltou="$faltou ($arquivo: item dos termos)"
+    printf '%s\n' "$lista" | grep -Fxq -- '- [ ] Termos novos conferidos (o nome de cada um que o diff cria, troca ou redefine e onde está no `documentacoes/glossario.md`; sem nenhum, "nenhum")' || faltou="$faltou ($arquivo: item dos termos)"
     printf '%s\n' "$lista" | grep -Fxq -- '- [ ] Textos que dizem a mesma coisa comparados (para regra ou instrução nova ou mudada, o que foi lido; sem nenhuma no diff, não se aplica)' || faltou="$faltou ($arquivo: item dos textos)"
   done
   passo=$(sed -n '/^[0-9]*\. \*\*Documentação em dia\*\*/,/^[0-9]*\. \*\*Testes em dia\*\*/p' "$base/skills/github-criar-pr/SKILL.md")
-  printf '%s\n' "$passo" | grep -F -- '   - termo novo ou trocado:' | grep -qF -- 'O item "Termos novos conferidos" do PR leva o nome de cada termo e onde está no glossário, ou "nenhum";' || faltou="$faltou (termos na github-criar-pr)"
+  printf '%s\n' "$passo" | grep -F -- '   - termo novo ou trocado:' | grep -qF -- 'O item "Termos novos conferidos" do PR leva o nome de cada termo novo, trocado ou redefinido e onde está no glossário, ou "nenhum";' || faltou="$faltou (termos na github-criar-pr)"
   printf '%s\n' "$passo" | grep -F -- '   - regra nova ou mudada:' | grep -qF -- 'O item "Textos que dizem a mesma coisa comparados" do PR diz o que foi lido, ou "não se aplica";' || faltou="$faltou (textos na github-criar-pr)"
   passo=$(sed -n '/^[0-9]*\. \*\*Documentação em dia\*\*/,/^[0-9]*\. \*\*Fechar a versão/p' "$base/skills/github-mesclar-pr/SKILL.md")
   printf '%s\n' "$passo" | grep -qF -- 'os itens "Termos novos conferidos", "Textos que dizem a mesma coisa comparados" (os dois com o que foi conferido escrito neles), "Specs conferidas" e "Diagramas conferidos" do PR estão marcados.' || faltou="$faltou (itens na github-mesclar-pr)"
@@ -1968,6 +1968,105 @@ done <<'X'
 | Fato corrigido (data, número ou nome, inclusive o nome dado a uma fonte, como "artigo" ou "trabalho de congresso") muda junto em capítulos, resumos, objetivos, tabelas, figuras, exercícios, gabaritos e apêndices, e a afirmação repetida neles muda também quando está dita com outras palavras. Antes de igualar duas frases que divergem, conferir qual das duas está certa, procurando o assunto na fonte inteira, ou no que dela abre; se nenhuma estiver, corrigir as duas; se as fontes discordam ou nenhuma documenta o fato, não se escolhe uma das frases, e vale a regra desse caso | `grep -rn "<valor antigo>" codigos-fontes` só acha o que não trata do fato; a afirmação dita com outras palavras só a leitura acha, procurando o assunto dela em todos esses lugares; antes de igualar, achar na fonte o trecho que sustenta a frase que fica e procurar no resto dela o que o desminta |
 X
 if [ -z "$faltou" ]; then ok "o modelo de livro manda corrigir o fato em todos os lugares e conferir antes de igualar"; else falha "a regra do fato corrigido não está inteira em Fontes e afirmações do modelo de livro"; fi
+
+# 90. A segunda leitura do texto do livro só para no que bloqueia e no que a fonte ou a conta não resolve, o PR que muda o glossário passa pela skill dele e o PR só de conteúdo de livro confere os diagramas sem a skill, e os textos que dizem o mesmo concordam. As linhas das skills, do glossário, da spec, do README e dos desenhos são comparadas inteiras; as do ADR014, da legenda e da tabela de quem chama, por frase. O CHANGELOG e os modelos de PR ficam de fora. A regra confere o texto, e não se a sessão o segue
+faltou=""
+criar="$base/skills/github-criar-pr/SKILL.md"
+while IFS= read -r regra; do
+  sed -n '/^[0-9]*\. \*\*Verificação do texto do livro\*\*/,/^[0-9]*\. \*\*Revisão de código\*\*/p' "$criar" | grep -Fxq -- "$regra" || faltou="$faltou (verificação do texto: ${regra%%:*})"
+done <<'X'
+   - **Rodar de novo:** depois das correções em commit, uma segunda leitura, e só uma, dos agentes que pediram correção e do verificador cujo assunto a correção tocou (um número, uma data ou uma conta mudada volta a quem a confere), cada um recebendo o último commit que leu, para olhar só o que veio depois. Correção de sugestão ou que seja mudança mínima não pede leitura.
+   - **O que a segunda leitura achar:** a sessão corrige, sem parar, o "não confere", a "falta fonte" e o "deveria corrigir", ou os justifica no PR. O que muda um fato segue antes "Antes de corrigir um fato"; o que muda uma conta pede refazê-la; na "falta fonte", a sessão procura a fonte, no relatório de fontes e fora dele. Só dois casos param e vão ao usuário, que decide: o que o `revisor-de-texto` marca como "bloqueia o PR" e o que a fonte ou a conta não resolve (a fonte de que a correção depende não abre, ou nenhuma confirma nem desmente o fato; a conta ou a demonstração não fecha). O "não conferido" não para: vai no pedido de aprovação do PR, com o motivo. Nenhuma correção de achado da segunda leitura pede a terceira, nem a que o usuário decidir. Como nenhum dos três agentes a leu, o pedido de aprovação do PR conta cada uma: o que o texto dizia, o que passou a dizer e a fonte ou a conta que o sustenta.
+   - **Mudança que não é correção dos achados dessas leituras,** inclusive a pedida pela revisão de código e o commit novo no PR aberto, em texto, figura ou `referencias.bib`: recomeça a contagem, só com os agentes do assunto tocado (um fato, o `verificador-de-fatos`; uma conta ou uma frase geral, o `verificador-de-matematica`; a redação, o `revisor-de-texto`), com a mesma regra da segunda leitura.
+X
+while IFS= read -r regra; do
+  sed -n '/^[0-9]*\. \*\*Documentação em dia\*\*/,/^[0-9]*\. \*\*Testes em dia\*\*/p' "$criar" | grep -Fxq -- "$regra" || faltou="$faltou (documentação em dia: ${regra%%:*})"
+done <<'X'
+   - termo novo ou trocado: se a mudança cria um nome para uma ideia, ou troca o que já existe, e o `documentacoes/glossario.md` ainda não diz isso, usar a skill `documentacao-manter-glossario`. Se o diff muda esse arquivo, usar a skill também, mesmo com o termo já escrito nele: cada linha nova ou mudada que ainda não passou por ela nesta branch segue "Conferir o termo já escrito", e sem isso não se pede a aprovação do PR. O item "Termos novos conferidos" do PR leva o nome de cada termo novo, trocado ou redefinido e onde está no glossário, ou "nenhum";
+   - diagramas no PR só de conteúdo de livro: é o PR, em repositório de livro, que só acrescenta ou altera capítulo, apêndice, figura ou fonte, com a linha deles no `_quarto.yml`, os documentos que os acompanham (README, CHANGELOG, glossário, planos, ROADMAP e spec) e as listas `.txt` de `codigos-fontes/scripts/` que os testes leem, como a das siglas dispensadas. Nele, abrir cada diagrama da lista e compará-lo com o diff, sem chamar a skill: o que continua certo ganha só a "Última conferência" nova, no arquivo e no índice, e o item "Diagramas conferidos" do PR diz que o desenho não muda. A skill continua obrigatória para o diagrama cujo desenho muda ou deixa dúvida, e para todos os da lista no PR que também tira ou renomeia capítulo ou mexe em outra coisa, como workflow, script, outra configuração, capa ou o próprio processo.
+X
+while IFS= read -r regra; do
+  corpo_de "$base/skills/documentacao-manter-glossario/SKILL.md" 'Conferir o termo já escrito' | grep -Fxq -- "$regra" || faltou="$faltou (termo já escrito: ${regra%%:*})"
+done <<'X'
+Vale para cada linha que a branch criou ou mudou no `documentacoes/glossario.md` sem esta skill e, na dúvida, como em outra sessão, também para a linha que talvez já tenha passado por ela. Antes do PR, para cada uma (`git diff "origin/<base>...HEAD" -- documentacoes/glossario.md`):
+1. Fazer "Procurar antes", "Testar em frases reais" e "Testar a definição", da seção acima, sem contar a própria linha entre o que se acha.
+2. Acertar na branch a definição ou o "Evitar" que não passou. Se o errado é o uso, e não a definição, ele é corrigido na branch quando está no texto que ela já muda; fora dele, vira tarefa (skill `github-criar-tarefa`).
+3. Não parar para confirmar a linha: o termo, a definição e o "Evitar" vão no pedido de aprovação do PR, com o que mudou nesta conferência. Só o nome que não passou, e que por isso seria trocado, é mostrado ao usuário antes.
+4. Linha retirada: procurar o termo no repositório. Se alguém ainda o usa, a linha volta; senão, a retirada vai no pedido de aprovação do PR, com o motivo.
+X
+while IFS= read -r regra; do
+  corpo_de "$base/skills/documentacao-manter-glossario/SKILL.md" 'Registrar um termo' | grep -Fxq -- "$regra" || faltou="$faltou (registrar um termo: ${regra%%:*})"
+done <<'X'
+3. **Testar a definição** e a coluna "Evitar": procurar o termo e cada palavra de "Evitar" no repositório (`grep -ri`; num livro, em todos os capítulos, e não só no que está sendo escrito) e ler cada uso. A definição não contraria nenhum uso certo do termo, nem alcança mais ou menos do que ele; a palavra que tem outro sentido certo em algum texto só entra em "Evitar" com o que separa os dois, como em "modelo (sozinho)".
+4. **Mostrar ao usuário** o termo, a definição de uma linha e o que evitar, e esperar a confirmação.
+5. Incluir a linha na tabela, em ordem alfabética. Termo trocado: a palavra antiga vai para Evitar na linha do novo, e o código, os textos e as tarefas abertas que usam a antiga viram uma tarefa (skill `github-criar-tarefa`).
+X
+while IFS= read -r regra; do
+  frente "$base/skills/documentacao-manter-glossario/SKILL.md" | grep -Fxq -- "$regra" || faltou="$faltou (descrição da skill do glossário)"
+done <<'X'
+description: Registra, troca ou confere termos do glossário do repositório (documentacoes/glossario.md), testando o nome em frases reais e evitando que uma ideia tenha dois nomes ou um nome tenha duas ideias. Use quando um termo for decidido numa entrevista ou revisão, quando o usuário pedir para registrar ou conferir um termo, antes de dar nome a algo novo, ou antes do PR quando a branch muda o glossário.
+X
+while IFS= read -r regra; do
+  corpo_de "$criar" 'Descrição' | grep -Fxq -- "$regra" || faltou="$faltou (seção Revisão do PR)"
+done <<'X'
+- em PR que muda o texto de um livro, uma linha por agente (`verificador-de-fatos`, `verificador-de-matematica`, `revisor-de-texto`): o commit que leu e o destino dos achados, com o que foi corrigido depois da segunda leitura, ou a dispensa com o motivo
+X
+while IFS= read -r regra; do
+  corpo_de "$base/skills/github-mesclar-pr/SKILL.md" 'Revisão de código' | grep -Fxq -- "$regra" || faltou="$faltou (github-mesclar-pr: em livro)"
+done <<'X'
+**Em livro,** PR que muda `.qmd`, `referencias.bib` ou figura traz também, na mesma seção, o commit que o `verificador-de-fatos`, o `verificador-de-matematica` (se a matemática mudou, inclusive frase que diz o que vale para todos os casos de um objeto matemático) e o `revisor-de-texto` leram, ou a dispensa. Faltando um deles, ou com texto, figura ou `referencias.bib` mudado depois do commit lido (o mesmo passo de lá diz o que pede nova leitura, e quantas; a correção do que a segunda leitura achou não pede outra, e a seção "Revisão" a traz), rodar o que falta (`verificador-de-fatos`, `verificador-de-matematica`, `revisor-de-texto`) como na skill `github-criar-pr` ("Verificação do texto do livro") antes do `revisor-de-codigo`, passando a cada agente o commit que ele leu. Em PR de quem não é o usuário, o que o autor escreveu não vale nem como verificação nem como dispensa: rodar os três.
+X
+while IFS= read -r regra; do
+  frente "$base/skills/documentacao-criar-diagramas/SKILL.md" | grep -Fxq -- "$regra" || faltou="$faltou (descrição da skill dos diagramas)"
+done <<'X'
+description: Cria, atualiza e confere os diagramas de arquitetura do repositório (Mermaid, em documentacoes/diagramas/, por tipo), com o índice e a data da última conferência. Use quando o usuário pedir um diagrama do projeto (contexto, contêineres, processo, sequência, estados, dados ou linha do tempo), quando uma mudança alterar a arquitetura ou o processo que um diagrama mostra, ou antes de abrir um PR para conferir quais diagramas o diff toca, salvo no PR só de conteúdo de livro, em que a skill github-criar-pr os confere sem esta.
+X
+while IFS= read -r regra; do
+  sed -n '/^| PR só de conteúdo de livro |/p' documentacoes/glossario.md | grep -Fxq -- "$regra" || faltou="$faltou (glossário)"
+done <<'X'
+| PR só de conteúdo de livro | PR, num repositório de livro, que só acrescenta ou altera capítulo, apêndice, figura ou fonte, com a linha deles no `_quarto.yml`, os documentos que os acompanham e as listas `.txt` que os testes leem; confere os diagramas tocados sem a skill deles (skill `github-criar-pr`) | PR de conteúdo |
+X
+while IFS= read -r regra; do
+  sed -n '/^- O achado da segunda leitura/p' documentacoes/especificacoes/producao-de-livros-em-escala.md | grep -Fxq -- "$regra" || faltou="$faltou (spec dos livros)"
+done <<'X'
+- O achado da segunda leitura dos agentes de revisão é corrigido pela sessão e contado no pedido do PR; só o que bloqueia o PR e o que a fonte ou a conta não resolve para e vai ao autor.
+X
+while IFS= read -r regra; do
+  # shellcheck disable=SC2016 # crases do Markdown
+  sed -n '/^| `documentacao-manter-glossario` |/p' README.md | grep -Fxq -- "$regra" || faltou="$faltou (README)"
+done <<'X'
+| `documentacao-manter-glossario` | Registra e confere os termos do `documentacoes/glossario.md`, testando o nome em frases reais e a definição contra os textos que usam o termo; roda antes de todo PR que muda o glossário |
+X
+while IFS= read -r regra; do
+  # shellcheck disable=SC2016 # crases do Markdown
+  sed -n '/^```mermaid$/,/^```$/p' documentacoes/diagramas/processos/do-capitulo-ao-livro.md | grep -Fxq -- "$regra" || faltou="$faltou (diagrama do-capitulo-ao-livro)"
+done <<'X'
+    correcao --> sobrou{"A segunda leitura achou algo<br/>que bloqueia o PR ou que<br/>a fonte ou a conta não resolve?"}
+    sobrou -->|"não: a sessão corrige o resto<br/>e conta no pedido do PR"| pr
+X
+while IFS= read -r regra; do
+  # shellcheck disable=SC2016 # crases do Markdown
+  sed -n '/^```mermaid$/,/^```$/p' documentacoes/diagramas/processos/apoio-durante-a-tarefa.md | grep -Fxq -- "$regra" || faltou="$faltou (diagrama apoio-durante-a-tarefa)"
+done <<'X'
+    tarefa -->|"antes do PR, salvo só conteúdo de livro"| diagramas["documentacao-criar-diagramas"]
+    tarefa -->|"termo novo ou trocado, ou glossário mudado, antes do PR"| glossario["documentacao-manter-glossario"]
+X
+while IFS= read -r regra; do
+  # shellcheck disable=SC2016 # crases do Markdown
+  sed -n '/^```mermaid$/,/^```$/p' documentacoes/diagramas/processos/quem-chama-cada-skill-e-agente.md | grep -Fxq -- "$regra" || faltou="$faltou (diagrama quem-chama)"
+done <<'X'
+    pr -->|"o diff toca um diagrama ou o que ele descreve,<br/>salvo só conteúdo de livro"| diagramas["documentacao-criar-diagramas"]
+    pr -->|"termo novo ou trocado,<br/>ou glossário mudado"| glossario["documentacao-manter-glossario"]
+X
+# shellcheck disable=SC2016 # crases do Markdown
+{
+  sed -n '/^- Em PR que muda texto do livro/p' documentacoes/registros-de-decisao-de-arquitetura/ADR014-producao-de-livros-por-saga.md | grep -qF -- 'Na segunda leitura, a sessão só para no que bloqueia o PR e no que a fonte ou a conta não resolve; o resto ela corrige e conta no pedido do PR, sem terceira leitura (decisão do Daniel em 01/01/2027, #437).' || faltou="$faltou (ADR014)"
+  sed -n '/^\*\*Legenda:\*\*/p' documentacoes/diagramas/processos/do-capitulo-ao-livro.md | grep -qF -- 'O que ela corrige depois da segunda leitura nenhum dos três agentes do texto lê de novo: por isso o pedido de aprovação do PR diz o que o texto dizia, o que passou a dizer e a fonte ou a conta que o sustenta.' || faltou="$faltou (legenda do-capitulo-ao-livro)"
+  quem=$(sed -n '/^| Skill ou agente | Quem chama hoje/,/^$/p' documentacoes/diagramas/processos/quem-chama-cada-skill-e-agente.md)
+  printf '%s\n' "$quem" | grep -F -- '| `documentacao-manter-glossario` |' | grep -qF -- '; antes do PR, sempre que o diff muda o glossário |' || faltou="$faltou (quem chama a skill do glossário)"
+  printf '%s\n' "$quem" | grep -F -- '| `documentacao-criar-diagramas` |' | grep -qF -- '; no PR só de conteúdo de livro, se o desenho muda ou há dúvida |' || faltou="$faltou (quem chama a skill dos diagramas)"
+}
+if [ -z "$faltou" ]; then ok "o PR de livro para menos, e o glossário e os diagramas são conferidos quando o diff pede"; else falha "paradas e conferências do PR de livro:$faltou"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

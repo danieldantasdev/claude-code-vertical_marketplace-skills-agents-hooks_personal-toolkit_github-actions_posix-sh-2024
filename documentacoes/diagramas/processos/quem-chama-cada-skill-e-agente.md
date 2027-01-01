@@ -4,7 +4,7 @@
 - **Tipo:** processo
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/claude-md/CLAUDE.md`
-- **Última conferência:** 2026-12-31
+- **Última conferência:** 2027-01-01
 
 O caminho da mudança está no [fluxo de ponta a ponta](fluxo-de-ponta-a-ponta.md); este documento mostra só as chamadas. O primeiro desenho vai do pedido até começar a mudança:
 
@@ -36,8 +36,8 @@ O segundo vai da mudança pronta até a retrospectiva:
 flowchart TD
     mudanca{{"Mudança pronta"}} -.->|Daniel pede| commit["git-criar-commit"]
     commit -.->|Daniel pede| pr["github-criar-pr"]
-    pr -->|"o diff toca um diagrama ou o que ele descreve"| diagramas["documentacao-criar-diagramas"]
-    pr -->|"termo novo ou trocado"| glossario["documentacao-manter-glossario"]
+    pr -->|"o diff toca um diagrama ou o que ele descreve,<br/>salvo só conteúdo de livro"| diagramas["documentacao-criar-diagramas"]
+    pr -->|"termo novo ou trocado,<br/>ou glossário mudado"| glossario["documentacao-manter-glossario"]
     pr -->|"1º, texto, figura ou referência mudou"| fatos["Agente verificador-de-fatos"]
     pr -->|"2º, matemática mudou"| contas["Agente verificador-de-matematica"]
     pr -->|"3º, texto, figura ou referência mudou"| texto["Agente revisor-de-texto"]
@@ -66,7 +66,7 @@ A lista completa, com o que falta ligar. A regra 45 de arquitetura (`conferir-ch
 | Agente `diagnosticador-de-repositorio` | `github-adotar-repositorio` | oferece no fim | |
 | `alinhamento-entrevistar-mudanca` | `github-criar-tarefa`, `github-criar-spec`, `livro-planejar-volume` | em pedido vago ou grande; se faltar decisão; as regras da entrevista | |
 | `alinhamento-criar-prototipo` | `alinhamento-entrevistar-mudanca` | oferece, se só vendo se decide | |
-| `documentacao-manter-glossario` | `alinhamento-entrevistar-mudanca`, `alinhamento-criar-prototipo`, `github-criar-spec`, `github-criar-pr`, `github-fazer-retrospectiva`, `livro-planejar-volume` | se houver termo novo, trocado ou confuso | |
+| `documentacao-manter-glossario` | `alinhamento-entrevistar-mudanca`, `alinhamento-criar-prototipo`, `github-criar-spec`, `github-criar-pr`, `github-fazer-retrospectiva`, `livro-planejar-volume` | se houver termo novo, trocado ou confuso; antes do PR, sempre que o diff muda o glossário | |
 | `github-criar-spec` | `alinhamento-entrevistar-mudanca`, `github-criar-tarefa`, `git-criar-branch`, `livro-planejar-volume` | se não couber numa tarefa ou num PR; com a spec do livro aprovada | |
 | `codigo-diagnosticar-erro` | `github-criar-tarefa`, `git-criar-branch` | em `bugfix` e `hotfix`: a reprodução antes da tarefa, o resto na branch | |
 | `github-criar-tarefa` | `CLAUDE.md` global, `alinhamento-entrevistar-mudanca`, `codigo-diagnosticar-erro`, `documentacao-manter-glossario`, `git-criar-branch`, `github-adotar-repositorio`, `github-criar-pr`, `github-criar-spec`, `github-fazer-retrospectiva`, `github-mesclar-pr`, `github-planejar-qa` | regra; nas skills, quando geram trabalho | |
@@ -74,7 +74,7 @@ A lista completa, com o que falta ligar. A regra 45 de arquitetura (`conferir-ch
 | Agente `implementador` | `git-criar-branch` | oferece em tarefa `execução: autônoma` | |
 | `sessao-criar-passagem` | `CLAUDE.md` global, `sessao-organizar-saga` | oferece ao terminar a tarefa em conversa já resumida, ou na troca de sessão | |
 | `git-criar-commit` | `CLAUDE.md` global, `github-adotar-repositorio` e `github-criar-spec` | regra | |
-| `documentacao-criar-diagramas` | `github-criar-pr` | se houver `documentacoes/diagramas/` e o diff toca um diagrama ou o que ele descreve | |
+| `documentacao-criar-diagramas` | `github-criar-pr` | se houver `documentacoes/diagramas/` e o diff toca um diagrama ou o que ele descreve; no PR só de conteúdo de livro, se o desenho muda ou há dúvida | |
 | Agente `revisor-de-texto` | `github-criar-pr`, `github-mesclar-pr` | em PR que muda texto, figura ou referência do livro, salvo mudança mínima; no merge, se faltar | |
 | Agente `revisor-de-codigo` | `github-criar-pr`, `github-mesclar-pr` | obrigatório, salvo mudança mínima; no merge, se faltar | |
 | `github-criar-pr` | `CLAUDE.md` global, `github-adotar-repositorio` e `github-criar-spec` | regra | |

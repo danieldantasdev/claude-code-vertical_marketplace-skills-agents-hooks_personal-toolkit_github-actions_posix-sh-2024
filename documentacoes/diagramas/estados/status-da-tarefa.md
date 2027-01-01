@@ -4,7 +4,7 @@
 - **Tipo:** estados
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `codigos-fontes/plugins/base/skills/github-criar-tarefa/`, `codigos-fontes/plugins/base/skills/git-criar-branch/`, `codigos-fontes/plugins/base/skills/github-criar-pr/`, `codigos-fontes/plugins/base/skills/github-mesclar-pr/`
-- **Última conferência:** 2026-12-31
+- **Última conferência:** 2027-01-01
 
 ```mermaid
 stateDiagram-v2
