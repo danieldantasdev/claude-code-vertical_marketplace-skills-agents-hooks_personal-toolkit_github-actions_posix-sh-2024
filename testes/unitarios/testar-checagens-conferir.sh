@@ -132,7 +132,8 @@ cat >"$falso/suite-nova-cancelada.json" <<'J'
  {"id":164322316615,"name":"changelog / conferir","status":"completed","conclusion":"success","started_at":"2027-01-01T01:00:51Z","check_suite":{"id":143537718935},"details_url":"https://github.com/dono/repo/actions/runs/53066086390/job/164322316615"},
  {"id":164322316915,"name":"changelog / milestone","status":"completed","conclusion":"success","started_at":"2027-01-01T01:00:53Z","check_suite":{"id":143537718935},"details_url":"https://github.com/dono/repo/actions/runs/53066086390/job/164322316915"}]}
 J
-# o mesmo PR com a execução cancelada mais nova refeita; a outra cancelada, mais antiga, não conta
+# estado montado a partir do mesmo PR (nele, as duas canceladas foram refeitas): só a cancelada mais nova
+# refeita; a outra, mais antiga, não conta
 cat >"$falso/suite-nova-refeita.json" <<'J'
 {"check_runs":[
  {"id":164322295811,"name":"changelog / conferir","status":"completed","conclusion":"cancelled","started_at":"2027-01-01T01:00:46Z","check_suite":{"id":143537701535},"details_url":"https://github.com/dono/repo/actions/runs/53066079815/job/164322295811"},
@@ -188,6 +189,24 @@ cat >"$falso/suite-nova-pulada.json" <<'J'
  {"id":2,"name":"a","status":"completed","conclusion":"skipped","started_at":"2027-01-01T01:00:00Z","check_suite":{"id":20},"details_url":"https://github.com/dono/repo/actions/runs/200/job/2"},
  {"id":3,"name":"b","status":"completed","conclusion":"failure","started_at":"2027-01-01T02:00:00Z","check_suite":{"id":10},"details_url":"https://github.com/dono/repo/actions/runs/100/job/3"},
  {"id":4,"name":"b","status":"completed","conclusion":"neutral","started_at":"2027-01-01T01:00:00Z","check_suite":{"id":20},"details_url":"https://github.com/dono/repo/actions/runs/200/job/4"}]}
+J
+# a da suíte mais nova passou, e a de uma suíte antiga, refeita depois, foi cancelada
+cat >"$falso/suite-antiga-cancelada-depois.json" <<'J'
+{"check_runs":[
+ {"id":3,"name":"validar","status":"completed","conclusion":"cancelled","started_at":"2027-01-01T02:00:00Z","check_suite":{"id":10},"details_url":"https://github.com/dono/repo/actions/runs/100/job/3"},
+ {"id":2,"name":"validar","status":"completed","conclusion":"success","started_at":"2027-01-01T01:00:00Z","check_suite":{"id":20},"details_url":"https://github.com/dono/repo/actions/runs/200/job/2"}]}
+J
+# cancelada de outra integração, com um endereço parecido com o do Actions
+cat >"$falso/cancelada-de-outra-integracao.json" <<'J'
+{"check_runs":[
+ {"id":1,"name":"externa","status":"completed","conclusion":"cancelled","details_url":"https://exemplo.com/dono/repo/runs/123"}]}
+J
+# duas tentativas na mesma suíte: a que começou por último falhou, com o id menor
+cat >"$falso/mesma-suite-id-menor.json" <<'J'
+{"check_runs":[
+ {"id":2,"name":"validar","status":"completed","conclusion":"success","started_at":"2027-01-01T01:00:00Z","check_suite":{"id":20}},
+ {"id":1,"name":"validar","status":"completed","conclusion":"failure","started_at":"2027-01-01T02:00:00Z","check_suite":{"id":20}},
+ {"id":3,"name":"validar","status":"completed","conclusion":"timed_out","started_at":"2027-01-01T03:00:00Z","check_suite":{"id":10}}]}
 J
 # checagem que não é um objeto, e endereço da execução que não é texto
 printf '%s\n' '{"check_runs":[1]}' >"$falso/item-estranho.json"
@@ -299,6 +318,30 @@ roda item-estranho
 confere "$codigo" 2 "checagem em formato inesperado: sai com 2, nunca 0"
 roda endereco-estranho
 confere "$codigo" 2 "endereço da execução em formato inesperado: sai com 2"
+
+roda suite-antiga-cancelada-depois
+confere "$codigo" 1 "cancelada de suíte antiga que começou por último barra"
+confere "$(avisos 'gh run rerun 100 --repo dono/repo$')" 1 "e diz que é ela a rodar de novo"
+
+roda cancelada-de-outra-integracao
+confere "$codigo" 1 "cancelada de outra integração barra"
+confere "$(avisos 'gh run rerun')" 0 "endereço que não é do Actions não vira gh run rerun"
+
+roda mesma-suite-id-menor
+confere "$saida" "validar completed failure" "na mesma suíte, vale a que começou por último, e não a de id maior"
+
+# jq que falha só ao montar as linhas da saída
+jq_real=$(command -v jq)
+falso_jq=$(mktemp -d)
+cat >"$falso_jq/jq" <<JQ
+#!/bin/sh
+case "\$*" in *'(.status) '*) exit 5 ;; esac
+exec "$jq_real" "\$@"
+JQ
+chmod +x "$falso_jq/jq"
+PATH="$falso_jq:$PATH" CASO=cancelado-e-depois-verde sh "$cmd" --sha abc --repo dono/repo >/dev/null 2>&1
+confere "$?" 2 "jq que falha ao montar as linhas: sai com 2"
+rm -rf "$falso_jq"
 
 GH_FALHA=1; export GH_FALHA
 roda cancelado-e-depois-verde

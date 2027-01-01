@@ -12,7 +12,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 ### Corrigido
 
 - Hook `avisar-skill-nao-chamada`: o texto entre aspas, num comentário ou num heredoc que só cita o merge, como `grep "gh pr merge"`, não é mais tomado por um merge (o heredoc ainda é, se a linha dele traz também um shell, como `bash` ou `eval`, sem o arquivo que ele roda), e o merge com outro `gh` dentro do caminho, como `repos/$(gh repo view ...)/pulls/3/merge`, passa a ser reconhecido.
-- `checagens-conferir`: deixa de dar verde quando o GitHub vai recusar o merge por uma checagem cancelada. Com dois rótulos postos no mesmo segundo, a execução cancelada pode ficar na suíte de checagens mais nova, a que o GitHub olha, mesmo com outra que passou depois. O comando agora sai com 1 nesse caso e diz qual execução rodar de novo, e a `github-mesclar-pr` a roda e volta a esperar o CI. A cancelada de uma suíte mais antiga continua sem barrar.
+- `checagens-conferir`: deixa de dar verde quando o GitHub vai recusar o merge por uma checagem cancelada. Com dois rótulos postos no mesmo segundo, a execução cancelada pode ficar na suíte de checagens mais nova, a única que o GitHub avalia em cada workflow segundo a [documentação dele](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks), mesmo com outra que passou depois. O comando agora sai com 1 nesse caso e diz qual execução rodar de novo, e a `github-mesclar-pr` a roda e volta a esperar o CI. A cancelada de uma suíte mais antiga continua sem barrar.
 
 ## [2.52.0] · Publicação dos livros - 2027-01-01
 
