@@ -39,6 +39,8 @@ Num livro, os cenários são abrir o EPUB no Kindle Previewer (telas pequena e g
 
 Cada problema encontrado vira uma tarefa (skill `github-criar-tarefa`), ligada à tarefa do PR, ou um ajuste no próprio PR, se for pequeno e da mesma tarefa. Rodar o plano de novo até passar.
 
+O cenário que fica para outra tarefa só é adiado com o sim do usuário, e entra no "O que fazer" dela antes de o PR dizer que ficou para lá (skill `github-criar-pr`, "Itens da tarefa"). "Como testar" traz o sim e o número dela.
+
 ## Regras
 
 - PR com o rótulo `revisão: porta sem volta` só é mesclado com o Daniel tendo lido a seção da porta sem volta. A da publicação da versão que o fechamento dispara só aparece depois deste plano, no fechamento: quem a marca é a `github-mesclar-pr`, e o pedido de merge dado sabendo que publica vale como a leitura.

@@ -8,6 +8,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 - O livro novo nasce planejado até a loja: o `documentacoes/sumario.md` traz as milestones "Rascunho na KDP" e "Publicação em produção" depois da leitura final, e a `github-criar-spec` cria a tarefa de cada uma junto com as outras, no lugar de só propor a publicação no fim. A issue-mãe continua a fechar na leitura final, e as duas tarefas ficam fora dela: o livro passa a "Escrito", e a vaga para o próximo volume abre, sem esperar a publicação. Enviar os arquivos e publicar continuam atos do autor. O livro já planejado não muda; o que ainda está em planejamento recebe as duas linhas no sumário.
 - A sessão de um volume só é arquivada depois de fechadas as tarefas do rascunho na KDP e da publicação, se o repositório as tem, e a da saga dele também espera por elas.
+- A conferência que um PR deixa para outra tarefa passa a entrar na lista dela: a `github-criar-pr` não abre o PR sem o item no "O que fazer" da tarefa de destino, a `github-mesclar-pr` confere isso antes do merge, e a `github-planejar-qa` segue a mesma regra. Os modelos de PR ganham a linha que diz o que falta e em que tarefa. O item adiado sai da tarefa de origem sem ser marcado como feito, e o cenário de QA que o usuário aceitou adiar deixa de impedir o merge. Antes, um comentário ou um aviso no PR se perdia.
+- A tarefa de leitura final de um livro já nasce com o item de o autor olhar o EPUB na tela do Kindle Previewer: apêndices, capítulos com sinais ou tabelas, índice, contracapa e modo escuro. Livro já planejado não muda.
 
 ## [2.51.0] · Cores das figuras - 2027-01-01
 

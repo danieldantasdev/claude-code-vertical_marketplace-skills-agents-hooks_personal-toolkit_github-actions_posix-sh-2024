@@ -699,7 +699,7 @@ exige() { # skill, começo e fim do trecho e a frase que ele precisa ter
   exige github-criar-pr '^[0-9]*\. \*\*Confirmar' '^## ' 'já escrita pela skill `github-planejar-qa` se o PR muda comportamento'
   exige github-mesclar-pr '^[0-9]*\. Conversas' '^[0-9]*\. ' 'Faltando, **não seguir**'
   exige github-mesclar-pr '^[0-9]*\. Conversas' '^[0-9]*\. ' 'Só ele dispensa o plano, e a dispensa vai para a seção antes do merge, com o motivo'
-  exige github-mesclar-pr '^## Regras' '^não há$' 'sem o plano de QA executado ou a dispensa escrita em PR que muda comportamento'
+  exige github-mesclar-pr '^## Regras' '^não há$' 'sem o plano de QA executado (salvo o cenário que o usuário aceitou adiar, como em "Antes de mesclar") ou a dispensa escrita em PR que muda comportamento'
   exige github-fazer-retrospectiva '^## [0-9]*\. Contar os usos' '^## [0-9]*\. ' 'usos-contar --versao "${milestone%% *}"'
   exige github-fazer-retrospectiva '^## [0-9]*\. Contar os usos' '^## [0-9]*\. ' 'não concluir nada dos zeros'
   sed -n '/^## Fluxo de trabalho/,/^## O que nunca/p' codigos-fontes/claude-md/CLAUDE.md | grep -qF 'oferecer a skill `sessao-criar-passagem`' || faltou="$faltou (passagem no CLAUDE.md global)"
@@ -1528,7 +1528,7 @@ testes='^[0-9]*\. \*\*Testes em dia\*\*'
     '- **Quantas vezes:** um agente por PR. Nos commits seguintes, inclusive os de correção da revisão, a própria sessão completa a lista a partir da instrução mudada, sem chamar outro; a mudança que ela não souber resolver vai ao usuário.'; do
     tem "$criar" '^## Lista de mudanças tentadas em texto' '^## Título' "$frase"
   done
-  tem "$criar" '^[0-9]*\. \*\*Confirmar\*\*' '^## ' '**Confirmar**, com a seção "Como testar" já escrita pela skill `github-planejar-qa` se o PR muda comportamento: título, descrição, rótulos, milestone, a lista de "Itens da tarefa", cada linha do glossário nova ou mudada (o termo, a definição e o "Evitar"), o que foi corrigido depois da segunda leitura do texto de um livro e o ensaio que ainda falta, se houver, com o usuário antes de `git push` e `gh pr create`.'
+  tem "$criar" '^[0-9]*\. \*\*Confirmar\*\*' '^## ' '**Confirmar**, com a seção "Como testar" já escrita pela skill `github-planejar-qa` se o PR muda comportamento: título, descrição, rótulos, milestone, a lista de "Itens da tarefa", cada conferência que qualquer seção do PR deixa para outra tarefa, com o número dela e o item já posto lá, cada linha do glossário nova ou mudada (o termo, a definição e o "Evitar"), o que foi corrigido depois da segunda leitura do texto de um livro e o ensaio que ainda falta, se houver, com o usuário antes de `git push` e `gh pr create`.'
   tem "$base/skills/git-criar-commit/SKILL.md" '^[0-9]*\. \*\*Confirmar\*\*' '^## ' '**Confirmar** a mensagem com o usuário antes de rodar `git commit`. Se o mesmo pedido for além do commit (PR, merge ou publicação), dizer nele o ensaio que o `PADROES.md` pede e ainda não foi feito, com o que ele cria e apaga (skill `github-criar-pr`, "Ensaio que o repositório pede").'
   tem "$base/skills/github-mesclar-pr/SKILL.md" '^## Antes de mesclar' '^## Mesclar e limpar' 'O ensaio que o `PADROES.md` pede para o que o diff muda também está feito, ou dispensado como ele permite, antes do merge. Faltando os dois, **não seguir**: fazer o ensaio e completar a seção, ou levar ao usuário o que impede. Repositório de ensaio no GitHub é criado e apagado com a confirmação do usuário; a aprovação dada sabendo o que o ensaio cria e apaga vale como essa confirmação.'
   tem "$base/skills/github-mesclar-pr/SKILL.md" '^   \*\*Mudanças tentadas, antes de mesclar:\*\*' '^[0-9]*\. ' 'Em texto, a lista vem de um agente em contexto novo, e o PR só diz por que não quando o agente falhou ou não está disponível (skill `github-criar-pr`, "Lista de mudanças tentadas em texto").'
@@ -2228,6 +2228,44 @@ As figuras, os títulos, os links e as tabelas de um livro usam os cinco tons da
 - **Mudar um tom** depois de um livro da coleção ser publicado obriga a refazer as figuras dele: só com o sim do Daniel.
 X
 if [ -z "$faltou" ]; then ok "as 19 coleções têm os tons com o contraste conferido, e o livro novo nasce com os da coleção 4"; else falha "tons da coleção:$faltou"; fi
+
+# 92. A conferência que um PR deixa para outra tarefa entra na lista dela antes de o PR abrir, e de novo é vista antes do merge; a tarefa de leitura final de um livro nasce com a tela do Kindle Previewer, depois da capa e antes de contar as páginas. As linhas são comparadas inteiras, cada uma na sua seção. A regra confere o texto, e não se o item foi posto: isso a leitura do PR diz
+faltou=""
+linha_em() { # arquivo, começo e fim do trecho (expressões do sed); a linha vem pela entrada
+  esperada=$(cat)
+  sed -n "/$2/,/$3/p" "$1" | grep -Fxq -- "$esperada" || faltou="$faltou ($1: trecho $2)"
+}
+linha_em "$base/skills/github-criar-pr/SKILL.md" '^[0-9]*\. \*\*Itens da tarefa\*\*' '^[0-9]*\. \*\*Documentação em dia\*\*' <<'X'
+   **Conferência que fica para outra tarefa** (a tela do Kindle Previewer deixada para a leitura final, por exemplo), venha ela de item da tarefa, do plano de QA, dos testes ou da revisão: antes de abrir o PR, ler o "O que fazer" da tarefa de destino e, se ele não pede essa conferência, acrescentar um `- [ ]` com o que olhar, onde e o número desta tarefa, mudando só essa seção do corpo que está no GitHub, sem pedir confirmação à parte: o item aparece em "Confirmar" e, se o usuário o recusar ali, sai de lá. O item de lá que a pede só em parte ganha o que falta. Comentário na tarefa de destino ou aviso no PR não basta: quem faz a tarefa segue a lista dela. Sem tarefa de destino, ou com ela fechada, perguntar ao usuário qual a recebe ou se nasce uma (skill `github-criar-tarefa`). Conferência que é item desta tarefa ou cenário do plano de QA só é adiada pelo usuário, e sai do "O que fazer" e do "Critério de pronto" desta tarefa, para ninguém a marcar como feita. Do item que junta outra coisa sai só essa parte. A linha vai também para a seção "Tarefa" do PR, com o número da tarefa de destino. Sem o item lá, não abrir o PR.
+X
+linha_em "$base/skills/github-mesclar-pr/SKILL.md" '^[0-9]*\. \*\*Checklists marcados' '^[0-9]*\. \*\*Documentação em dia\*\*' <<'X'
+   **Conferência que o PR deixa para outra tarefa,** em qualquer seção dele: abrir a tarefa de destino e ver se ela está aberta e se o "O que fazer" dela a pede por inteiro. Faltando o item ou parte dele, ou com ela fechada sem a conferência feita, não mesclar antes de resolver como na `github-criar-pr` ("Itens da tarefa"). Dizer ao usuário o item que foi posto agora. O item de lá continua sem marcar.
+X
+linha_em "$base/skills/github-planejar-qa/SKILL.md" '^## 3\. Depois do teste$' '^## Regras$' <<'X'
+O cenário que fica para outra tarefa só é adiado com o sim do usuário, e entra no "O que fazer" dela antes de o PR dizer que ficou para lá (skill `github-criar-pr`, "Itens da tarefa"). "Como testar" traz o sim e o número dela.
+X
+linha_em "$base/skills/github-criar-pr/SKILL.md" '^## Tarefa$' '^## Como testar$' <<'X'
+- conferência que fica para outra tarefa; o que falta olhar e o número dela, que já a pede no "O que fazer" (omitir se não houver)
+X
+for arquivo in .github/pull_request_template.md "$base/modelos/comum/.github/pull_request_template.md"; do
+  linha_em "$arquivo" '^## Tarefa$' '^## Como testar$' <<'X'
+- (conferência que fica para outra tarefa: o que falta olhar e o número dela, que já a pede no "O que fazer"; apagar se não houver)
+X
+done
+# o trecho vai do item da capa ao das páginas: fora dele, o autor olharia um EPUB que ainda muda ou as peças sairiam com o número errado
+# shellcheck disable=SC2016 # crases do Markdown
+linha_em "$base/skills/github-criar-spec/SKILL.md" '^   - conferir se a capa traz o título' '^   - com o texto fechado e a capa conferida, pôr no `PAGINAS`' <<'X'
+   - o autor olhar na tela do Kindle Previewer o EPUB que vai à KDP, gerado depois das correções: os apêndices, os capítulos com sinais ou tabelas, o índice, a contracapa e o modo escuro. A conversão pela linha de comando não vale no lugar dele. O problema que ele achar é corrigido no PR desta tarefa, e ele olha outra vez só o que mudou, até dizer que está certo. Se a leitura dele, que vem depois, mudar um desses pontos, ele olha de novo só esse;
+X
+# shellcheck disable=SC2016 # crases do Markdown
+{
+  confere "$base/skills/github-criar-pr/SKILL.md" '^[0-9]*\. \*\*Itens da tarefa\*\*' '^[0-9]*\. \*\*Documentação em dia\*\*' 'só o usuário tira um item da tarefa, que então vira outra tarefa (skill `github-criar-tarefa`) ou, sendo conferência, vai para a tarefa que a recebe, ou aceita um PR parcial (`Refs #N`).'
+  confere "$base/skills/github-mesclar-pr/SKILL.md" '^[0-9]*\. \*\*Checklists marcados' '^[0-9]*\. \*\*Documentação em dia\*\*' 'A conferência que ele já adiou para outra tarefa só sai desta, e só essa parte do item, depois de visto o item de lá (abaixo): não criar outra nem marcar como feita.'
+  confere "$base/skills/github-mesclar-pr/SKILL.md" '^[0-9]*\. Conversas de revisão resolvidas' '^[0-9]*\. \*\*O que o PR fecha' 'O cenário que ele aceitou adiar não impede o merge quando a seção traz o sim dele e o número da tarefa que o recebeu. Só ele dispensa o plano'
+  confere "$base/skills/github-criar-pr/SKILL.md" '^- `Closes #N` fecha' '^## Criar$' 'sem um dos dois, a `github-mesclar-pr` não mescla. O cenário adiado com o sim do usuário, escrito na seção com o número da tarefa que o recebeu, não conta como falta.'
+  confere "$base/skills/github-mesclar-pr/SKILL.md" '^## Regras$' '^## Fim$' 'sem o plano de QA executado (salvo o cenário que o usuário aceitou adiar, como em "Antes de mesclar") ou a dispensa escrita em PR que muda comportamento,'
+}
+if [ -z "$faltou" ]; then ok "a conferência adiada entra na lista da tarefa de destino"; else falha "conferência adiada:$faltou"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
