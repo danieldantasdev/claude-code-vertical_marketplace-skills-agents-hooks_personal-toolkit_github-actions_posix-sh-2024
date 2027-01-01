@@ -1931,19 +1931,25 @@ if [ -z "$faltou" ]; then ok "o modelo de livro traz as seis regras da retrospec
 faltou=""
 pesquisador=$base/agents/pesquisador-de-fontes.md
 # shellcheck disable=SC2016 # crases do Markdown
-for frase in 'A ressalva do autor ("parece", "provavelmente", "pelo menos" ou o que valha o mesmo na língua da fonte) não se corta' 'o trecho começa nela, mesmo que ela esteja frases antes do fato, e vai até o fim dele, ainda que fique mais longo' 'o fato em português a repete' 'Quando o autor segue outro, o fato diz quem'; do
+for frase in 'A ressalva do autor ("parece", "provavelmente", "pelo menos" ou o que valha o mesmo na língua da fonte) não se corta' 'o trecho vai da ressalva ao fato, ou do fato à ressalva, com tudo o que há entre os dois, ainda que fique mais longo' 'o fato em português a repete' 'Quando o autor segue outro, o fato diz quem'; do
   corpo_de "$pesquisador" 'Abrir e registrar' | grep -qF -- "$frase" || faltou="$faltou (pesquisador-de-fontes: $frase)"
 done
-corpo_de "$pesquisador" 'Relatório' | grep -qF 'Antes de devolver, releia cada item de "Sustenta" contra o trecho dele e procure a ressalva no texto em volta do trecho, antes e depois dele: havendo, o trecho e o fato passam a trazê-la' || faltou="$faltou (pesquisador-de-fontes: releitura do fim)"
+corpo_de "$pesquisador" 'Relatório' | grep -qF 'Antes de devolver, releia cada item de "Sustenta" contra o trecho dele e procure a ressalva do autor no texto em volta do trecho, antes e depois dele: havendo, o trecho e o fato passam a trazê-la' || faltou="$faltou (pesquisador-de-fontes: releitura do fim)"
+for frase in 'fato, em português, com a ressalva do autor e, quando ele segue outro, quem' 'Ressalva: (da fonte, e não do fato:'; do
+  corpo_de "$pesquisador" 'Relatório' | grep -qF -- "$frase" || faltou="$faltou (pesquisador-de-fontes, modelo: $frase)"
+done
 passo=$(sed -n '/^[0-9]*\. \*\*Verificação do texto do livro\*\*/,/^[0-9]*\. \*\*Revisão de código\*\*/p' $base/skills/github-criar-pr/SKILL.md)
-for frase in '**Antes de corrigir um fato:** achado ou sugestão, de qualquer agente, que muda fato, autoria ou alcance' 'só entra no texto depois de procurar o nome e o assunto na fonte inteira, e não só no trecho citado, e no relatório de fontes, se houver: outra página da mesma fonte pode dizer o contrário' 'A redação sugerida não entra como veio sem isso' 'Na fonte que não abre inteira, procurar no que abre e dizer no PR o que ficou sem olhar'; do
+for frase in '**Antes de corrigir um fato:** achado ou sugestão, de qualquer agente, que muda fato, autoria ou alcance (quem fez, quem disse, para quantos casos vale)' 'O que uma conta, uma definição ou uma demonstração decide não pede essa busca' 'só entra no texto depois de procurar o nome e o assunto na fonte inteira, e não só no trecho citado, e no relatório de fontes, se houver: outra página da mesma fonte pode dizer o contrário' 'A redação sugerida não entra como veio sem isso' 'Na fonte que não abre inteira, procurar no que abre e dizer no PR o que ficou sem olhar'; do
   printf '%s\n' "$passo" | grep -qF -- "$frase" || faltou="$faltou (github-criar-pr, verificação do texto: $frase)"
 done
 sed -n '/^[0-9]*\. \*\*Revisão de código\*\*/,/^[0-9]*\. \*\*Confirmar\*\*/p' $base/skills/github-criar-pr/SKILL.md | grep -qF 'Em livro, o que muda fato, autoria ou alcance segue antes "Antes de corrigir um fato", da verificação do texto' || faltou="$faltou (github-criar-pr, revisão de código)"
-corpo_de $base/agents/verificador-de-fatos.md 'Relatório' | grep -qF 'o valor certo ou a redação sugerida que afirma um fato diz que partes da fonte foram olhadas (a página, a seção ou o texto inteiro)' || faltou="$faltou (verificador-de-fatos)"
+corpo_de $base/agents/verificador-de-fatos.md 'Relatório' | grep -qF 'o valor certo, quando o trecho o dá, com as partes da fonte que foram olhadas para ele (a página, a seção ou o texto inteiro)' || faltou="$faltou (verificador-de-fatos)"
+corpo_de $base/agents/verificador-de-fatos.md 'Relatório' | grep -qF 'com o trecho curto na língua original, sem cortar a ressalva do autor' || faltou="$faltou (verificador-de-fatos, trecho)"
+sed -n '/^## Levantar as fontes$/,/^## Conferir e pedir a aprovação/p' $base/skills/livro-planejar-volume/SKILL.md | grep -qF 'e o que ela sustenta, com a ressalva do autor, se há' || faltou="$faltou (livro-planejar-volume)"
 for agente in revisor-de-texto revisor-de-codigo; do
-  sed -nE '/^(Responda em português|Comece pelo commit revisado)/,/^$/p' "$base/agents/$agente.md" | grep -qF 'A redação sugerida que afirma um fato diz que partes da fonte foram olhadas para ela, ou que nenhuma foi' || faltou="$faltou ($agente)"
+  sed -nE '/^(Responda em português|Comece pelo commit revisado)/,/^$/p' "$base/agents/$agente.md" | grep -qF 'redação sugerida que afirma um fato diz que partes da fonte foram olhadas para ela, ou que nenhuma foi' || faltou="$faltou ($agente)"
 done
+sed -n '/^Comece pelo commit revisado/,/^$/p' $base/agents/revisor-de-codigo.md | grep -qF 'Em livro, a redação sugerida' || faltou="$faltou (revisor-de-codigo, alcance)"
 if [ -z "$faltou" ]; then ok "a ressalva da fonte fica no relatório, e a correção de um fato pede a releitura da fonte"; else falha "ressalva da fonte:$faltou"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
