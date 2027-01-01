@@ -6,22 +6,27 @@
 #  - aviso "Este livro não consultou ..." ou "... consultou só ..." cuja frase anterior, no mesmo parágrafo, não traz chave
 #    [@...]; um aviso logo depois de outro vale pela frase que vem antes dos dois;
 #  - entrada do referencias.bib sem ano (campo year ou date) cuja primeira citação no capítulo está num parágrafo sem a data
-#    da consulta ("consultada em dezembro de 2026"); tabela, lista e legenda contam, e a tabela inteira é um parágrafo;
-#  - nome de pessoa que não é de autor, editor nem organização de nenhuma entrada do .bib e não aparece num aviso do capítulo.
+#    da consulta, com as duas coisas na mesma frase ("consultada em dezembro de 2026"); tabela, lista e legenda contam, e a
+#    tabela inteira é um parágrafo;
+#  - nome de pessoa que não é de autor, editor nem organização de nenhuma entrada do .bib e não aparece, no capítulo, na frase
+#    de um aviso nem na que vem antes dele (o aviso pode dizer só "esse artigo"); basta uma palavra do nome, sem as iniciais.
 # Nome de pessoa = duas ou mais palavras seguidas com inicial maiúscula, ou iniciais e sobrenome (G. F. Hill). Vale o
 # sobrenome, que é a última palavra, e cada um sai uma vez por capítulo, na primeira linha em que aparece.
 # Nomes dispensados, um por linha, ficam em nomes-dispensados.txt: o nome inteiro ou só o sobrenome (lugar, instituição,
 # personagem histórico, obra consultada sem autor no .bib). A linha começada por # é comentário.
-# Ficam de fora da busca de nomes: título, tabela, legenda, bloco e trecho de código, itálico (nome de obra) e endereço.
-# Limites: não vê o nome de uma palavra só (Vasishta), nem o aviso que existe mas vem uma frase depois do lugar; a busca de
-# nomes também lista lugares e instituições. Não lê os apêndices, em que a linha do tempo e a lista de fontes citam tudo.
+# Ficam de fora das três buscas: o cabeçalho YAML, bloco de código e comentário HTML. Da busca de nomes, também: título, tabela,
+# legenda, trecho de código, itálico (nome de obra), fórmula e endereço.
+# Limites: não vê o nome de uma palavra só (Vasishta), com partícula minúscula (Leonardo da Vinci), com as iniciais coladas
+# (G.F. Hill) nem com apóstrofo (O'Connor); não diz se a pessoa do aviso é a da frase; a busca de nomes também lista lugares,
+# instituições e produtos. Não lê os apêndices, em que a linha do tempo e a lista de fontes citam tudo.
 # Os achados vão também para o resumo da execução do CI, quando há um ($GITHUB_STEP_SUMMARY).
 # Saída: 0, com ou sem achado; 2 se não conseguiu ler o livro.
 
 pasta=$1
 dispensados=${2:-codigos-fontes/scripts/nomes-dispensados.txt}
 bib=${3:-codigos-fontes/referencias.bib}
-[ -f "$dispensados" ] || dispensados=/dev/null
+[ -e "$dispensados" ] || dispensados=/dev/null
+[ -r "$dispensados" ] || { echo "não consegui ler $dispensados" >&2; exit 2; }
 [ -r "$bib" ] || { echo "bibliografia não encontrada: $bib" >&2; exit 2; }
 
 if [ -n "$pasta" ]; then
@@ -60,29 +65,35 @@ for arquivo in "$@"; do
   novos=$(LC_ALL=C awk -v nome="$(basename "$arquivo")" '
     FILENAME == ARGV[1] { if ($1 == "autor") autor[$2] = 1; else sem_ano[$2] = 1; next }
     FILENAME == ARGV[2] { sub(/[ \t\r]+$/, ""); dispensa[$0] = 1; next }
-    # A última frase de um texto; o ponto de inicial (G. F. Hill) não fecha frase.
-    function ultima(t,   resto, frase) {
-      gsub(/[ \t]+$/, "", t); resto = t; frase = t
-      while (match(resto, /[^ .(][^ .]+[.!?]["*)]*[ ]+["*([]*([A-Z]|\303[\200-\236])/)) {
-        resto = substr(resto, RSTART + RLENGTH - 1); frase = resto
+    # Parte o parágrafo em frases[1..n]. O ponto de inicial (G. F. Hill) e o de "séc." não fecham frase; o de "a.C." fecha
+    # quando vem maiúscula depois.
+    function partir(t,   n, corte) {
+      gsub(/séc[.]/, "séc", t)
+      n = 0
+      while (match(t, /([^ .(][^ .]+|[0-9]|[ad][.]C)[.!?][")*]*[ ]+["(*[]*([A-Z]|\303[\200-\236])/)) {
+        corte = RSTART + RLENGTH - 1
+        # a maiúscula acentuada ocupa dois bytes, e os sinais que abrem a frase ficam com ela
+        while (substr(t, corte, 1) != " ") corte--
+        frases[++n] = substr(t, 1, corte - 1); t = substr(t, corte + 1)
       }
-      return frase
+      frases[++n] = t
+      return n
     }
-    function fechar(   resto, antes, frase, lugar, tamanho, chave, com_data) {
+    function fechar(   resto, chave, com_data, n, i, a) {
       if (texto == "") return
-      # aviso cuja frase anterior não traz chave
-      resto = texto; antes = ""
-      while (match(resto, aviso)) {
-        lugar = RSTART; tamanho = RLENGTH; antes = antes substr(resto, 1, lugar - 1)
-        # antes termina no começo da própria frase do aviso ("Este "), que sai para sobrar a anterior
-        sub(/[ \t]+$/, "", antes); frase = ultima(antes); frase = ultima(substr(antes, 1, length(antes) - length(frase)))
-        if (frase !~ /\[[^]]*@/ && !(tinha_aviso && frase ~ aviso)) print nome ":" inicio ": aviso sem chave na frase anterior: " trecho(substr(resto, lugar))
-        else tinha_aviso = 1
-        antes = antes " " substr(resto, lugar, tamanho); resto = substr(resto, lugar + tamanho)
+      n = partir(texto)
+      for (i = 1; i <= n; i++) {
+        if (frases[i] ~ /[Cc]onsult/ && frases[i] !~ /não ((o|a|os|as) )?consult/ && frases[i] ~ meses) com_data = 1
+        if (!match(frases[i], aviso)) continue
+        # a frase do fato é a que vem antes do aviso, ou antes do primeiro de uma fila de avisos
+        for (a = i - 1; a > 0 && frases[a] ~ aviso; a--) continue
+        perto = perto " " frases[i] " " (a > 0 ? frases[a] : "")
+        if (a == 0 || frases[a] !~ /\[[^]]*@/) {
+          resto = substr(frases[i], RSTART); sub(/[.!?]$/, "", resto)
+          print nome ":" inicio ": aviso sem chave na frase anterior: " resto
+        }
       }
-      tinha_aviso = 0
       # primeira citação de fonte sem ano, sem a data da consulta no parágrafo
-      com_data = (texto ~ /[Cc]onsult/ && texto ~ /(janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro) de 20[0-9][0-9]/)
       resto = texto
       while (match(resto, /@[A-Za-z0-9_][A-Za-z0-9_:.-]*/)) {
         chave = substr(resto, RSTART + 1, RLENGTH - 1); resto = substr(resto, RSTART + RLENGTH); sub(/[.:]+$/, "", chave)
@@ -92,10 +103,9 @@ for arquivo in "$@"; do
       }
       texto = ""
     }
-    function trecho(t) { sub(/[.!?]( .*)?$/, "", t); return t }
     function nomes(linha,   resto, achado, n, p, sobrenome, final_do_nome) {
       gsub(/`[^`]*`/, " . ", linha); gsub(/\[[^]]*@[^]]*\]/, " ", linha); gsub(/https?:\/\/[^ )>]*/, " ", linha)
-      gsub(/[.][A-Z]+/, " . ", linha); gsub(/\*[^*]*\*/, " . ", linha); gsub(/\$[^$]*\$/, " . ", linha)
+      gsub(/[.][A-Z]+/, " . ", linha); gsub(/(US|R)[$]/, "", linha); gsub(/\*[^*]*\*/, " . ", linha); gsub(/\$[^$]*\$/, " . ", linha)
       resto = linha
       while (match(resto, maiuscula "(" letra "+|[.])([ ]+" maiuscula "(" letra "+|[.]))+")) {
         achado = substr(resto, RSTART, RLENGTH); resto = substr(resto, RSTART + RLENGTH)
@@ -107,26 +117,37 @@ for arquivo in "$@"; do
         final_do_nome = achado
         while (!(final_do_nome in dispensa) && sub(/^[^ ]+[ ]+/, "", final_do_nome)) continue
         if (final_do_nome in dispensa) continue
-        visto[sobrenome] = ++quantos; rotulo[quantos] = achado; final[quantos] = sobrenome; onde[quantos] = FNR
+        visto[sobrenome] = ++quantos; rotulo[quantos] = achado; onde[quantos] = FNR
       }
     }
     BEGIN {
       aviso = "livro (não|só) ((o|a|os|as) )?consultou|consultou só"
+      meses = "(janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro) de 20[0-9][0-9]"
       maiuscula = "([A-Z]|\303[\200-\236])"; letra = "[A-Za-z\200-\377-]"
-      comeco = "^(O|A|Os|As|Um|Uma|Para|De|Do|Da|Dos|Das|Em|No|Na|Nos|Nas|Ao|Por|Com|Sem|Segundo|Como|Quando|Se|E|Mas|Já|Foi|Quem|Este|Esta|Esse|Essa|Também|Depois|Antes|Entre|Até|Só|Que|Cada) "
+      comeco = "^(Os|As|Um|Uma|Para|De|Do|Da|Dos|Das|Em|No|Na|Nos|Nas|Ao|Por|Com|Sem|Segundo|Como|Quando|Se|Mas|Já|Foi|Quem|Este|Esta|Esse|Essa|Também|Depois|Antes|Entre|Até|Só|Que|Cada) "
     }
-    /^```/ { fechar(); bloco = !bloco; next }
+    { gsub(/“|”/, "\""); gsub(/<!--[^>]*-->/, "") }
+    FNR == 1 && /^---$/ { cabecalho = 1; next }
+    cabecalho { if ($0 ~ /^---$/) cabecalho = 0; next }
+    /<!--/ { comentario = 1 }
+    comentario { if ($0 ~ /-->/) comentario = 0; next }
+    /^[ \t]*```/ { fechar(); bloco = !bloco; next }
     bloco { next }
     /^#/ || /^:::/ || /^[ \t]*$/ { fechar(); next }
     {
       if (texto == "") inicio = FNR
       texto = (texto == "" ? "" : texto " ") $0
-      if ($0 ~ aviso) avisos = avisos " " $0
       if ($0 !~ /^\|/ && $0 !~ /^: / && $0 !~ /^!\[/) nomes($0)
     }
     END {
       fechar()
-      for (i = 1; i <= quantos; i++) if (index(avisos, final[i]) == 0) print nome ":" onde[i] ": nome que não é de autor do referencias.bib nem está num aviso: " rotulo[i]
+      # basta uma palavra do nome, inteira: "Lam" dispensa "Lam Lay Yong", e "Lamas" não
+      gsub(/[^A-Za-z\200-\377-]+/, " ", perto); perto = " " perto " "
+      for (i = 1; i <= quantos; i++) {
+        n = split(rotulo[i], p, /[ ]+/); dito = 0
+        for (k = 1; k <= n; k++) if (index(perto, " " p[k] " ")) dito = 1
+        if (!dito) print nome ":" onde[i] ": nome que não é de autor do referencias.bib nem está num aviso: " rotulo[i]
+      }
     }
   ' "$fontes" "$dispensados" "$arquivo") || { echo "não consegui ler $arquivo" >&2; exit 2; }
   [ -z "$novos" ] || achados=$(printf '%s\n%s' "$achados" "$novos" | sed '/^$/d')

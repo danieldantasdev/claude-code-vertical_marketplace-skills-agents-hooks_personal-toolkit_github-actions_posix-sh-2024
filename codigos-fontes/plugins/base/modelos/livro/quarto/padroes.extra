@@ -15,7 +15,7 @@ As seções "Código do livro" a "Termos e língua" e "Referências cruzadas do 
 
 Para ligar, acrescentar o nome à entrada `conferencias` do `.github/workflows/livro.yml`; com as onze ligadas, trocar a lista por `todas`.
 
-A `avisos` só avisa: nunca reprova. Ela aponta, por capítulo, o aviso de obra não consultada cuja frase anterior não traz chave, a fonte sem ano citada pela primeira vez sem a data da consulta no parágrafo e o nome de pessoa que não é autor no `referencias.bib` nem está num aviso. Ler cada achado antes do PR; o nome que está certo (lugar, instituição, personagem histórico) vai para `codigos-fontes/scripts/nomes-dispensados.txt`, um por linha.
+A `avisos` só avisa: nunca reprova. Ela aponta, por capítulo, o aviso de obra não consultada cuja frase anterior não traz chave, a fonte sem ano citada pela primeira vez sem a data da consulta no parágrafo e o nome de pessoa que não é autor no `referencias.bib` nem está num aviso. Ler cada achado antes do PR; o nome que está certo (lugar, instituição, personagem histórico) vai para `codigos-fontes/scripts/nomes-dispensados.txt`, um por linha. O que ela não vê está nos "Limites" do cabeçalho do script.
 
 ## Código do livro
 

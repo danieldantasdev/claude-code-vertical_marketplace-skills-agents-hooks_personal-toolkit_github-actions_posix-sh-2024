@@ -18,6 +18,9 @@ mkdir "$tmp/cap"
 cat >"$tmp/refs.bib" <<'BIB'
 % author = {Linha, Bia},
 @comment{nada, author = {Comentada, Ana}}
+@string{cadeia, author = {Cadeia, Ana}}
+@preamble{pre, author = {Preambular, Bia}}
+@misc{norte, organization = {Editora Norte.}, year = {2000}}
 @book{smith-karpinski,
   author = {Smith, David Eugene and Karpinski, Louis Charles},
   year   = {1911}
@@ -82,8 +85,24 @@ capitulo 'Há texto [@smith-karpinski]. Este livro não consultou Kaye.' '' 'Há
 rodar; verificar "o aviso certo de um parágrafo não vale para o seguinte" 2 "$(printf '%s\n' "$saida" | grep -c '01.qmd:3: aviso sem chave')"
 capitulo 'Há texto. Este livro não consultou Kaye. Ele é de 1907.'
 rodar; verificar "a mensagem para no fim da frase do aviso" '01.qmd:1: aviso sem chave na frase anterior: livro não consultou Kaye [aviso]' "$saida"
-capitulo 'Há texto. Este livro não o consultou.'
-aponta "não o consultou também é aviso" "livro não o consultou"
+for pronome in o a os as; do
+  capitulo "Há texto. Este livro não $pronome consultou."
+  aponta "não $pronome consultou também é aviso" "livro não $pronome consultou"
+done
+for fim in '!' '?' '.)' '."' '.*'; do
+  capitulo "Há texto [@smith-karpinski]. É isso$fim Este livro não consultou Kaye."
+  aponta "frase que termina em $fim" "aviso sem chave"
+done
+for comeco in '"Este' '“Este' '(Este' '*Este' '[Este' 'É que este'; do
+  capitulo "Há texto [@smith-karpinski]. É isso. $comeco livro não consultou Kaye."
+  aponta "frase que começa em $comeco" "aviso sem chave"
+done
+capitulo 'Segundo as placas [@smith-karpinski], é de 50 a.C. Este livro não consultou Kaye.'
+cala "a.C. fecha a frase quando vem maiúscula"
+capitulo 'As placas [@smith-karpinski] são do séc. XII. Este livro não consultou Kaye.'
+cala "séc. não fecha a frase"
+capitulo 'Há texto [@smith-karpinski]. O maior era 5. Este livro não consultou Kaye.'
+aponta "número de um algarismo fecha a frase" "aviso sem chave"
 capitulo 'Há texto. Este livro só consultou o resumo.'
 aponta "só consultou também é aviso" "livro só consultou o resumo"
 
@@ -96,6 +115,21 @@ capitulo 'As placas trazem o ano [@mankani]. A cópia foi consultada.'
 aponta "consultada sem dizer quando" "fonte sem ano"
 capitulo 'As placas trazem o ano, diz a página de março de 2026 [@mankani].'
 aponta "mês e ano sem dizer que é da consulta" "fonte sem ano"
+meses='janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro'
+: >"$tmp/cap/01.qmd"
+n=0
+for mes in $meses; do # um parágrafo e uma fonte sem ano para cada mês
+  n=$((n + 1))
+  printf '@online{mes%s, author = {Raji, Wissam}}\n' "$n" >>"$tmp/refs.bib"
+  printf 'Há o ano [@mes%s]. A cópia foi consultada em %s de 2026.\n\n' "$n" "$mes" >>"$tmp/cap/01.qmd"
+done
+cala "data da consulta em qualquer mês"
+capitulo 'O relatório de março de 2020 cita a placa [@mankani]. A cópia foi consultada.'
+aponta "a data de uma frase não é a da consulta de outra" "fonte sem ano"
+capitulo 'As placas [@mankani; @smith-karpinski]. Este livro não consultou o relatório de março de 2020.'
+aponta "a data num aviso de não consultou não vale" "consulta: mankani"
+capitulo 'As placas [@mankani; @smith-karpinski]. Este livro não a consultou em março de 2020.'
+aponta "o mesmo, com pronome" "consulta: mankani"
 capitulo 'Consultada em março de 2026, a cópia traz o ano [@mankani].' '' 'De novo, a placa [@mankani].'
 cala "só a primeira citação pede a data"
 capitulo 'De início, a placa [@mankani].' '' 'Consultada em março de 2026, a cópia [@mankani].'
@@ -122,6 +156,18 @@ capitulo 'Para G. F. Hill, do museu, a de Gwalior era a primeira [@smith-karpins
 aponta "nome que não é autor" "01.qmd:1: nome que não é de autor do referencias.bib nem está num aviso: G. F. Hill"
 capitulo 'Para G. F. Hill, era a primeira [@smith-karpinski]. Este livro não consultou Hill.'
 cala "nome que está num aviso"
+capitulo 'O artigo é de G. F. Hill [@smith-karpinski]. Este livro não consultou esse artigo.'
+cala "nome na frase antes do aviso"
+capitulo 'O artigo é de G. F. Hill [@smith-karpinski]. Este livro não consultou Kaye. Este livro não consultou esse artigo.'
+cala "nome na frase antes de uma fila de avisos"
+capitulo 'Para G. F. Hill, era a primeira [@smith-karpinski]. Para Kaye, não [@smith-karpinski]. Este livro não consultou Kaye.'
+aponta "o aviso de um não dispensa o outro nome do parágrafo" "G. F. Hill"
+capitulo 'Diz Carlos Reis.' '' 'Há texto [@smith-karpinski]. Este livro não consultou Reisner.'
+aponta "o nome no aviso vale por inteiro" "Carlos Reis"
+capitulo 'Diz Chen Liang Zuo.' '' 'Há texto [@smith-karpinski]. Este livro não consultou Chen.'
+cala "basta uma palavra do nome no aviso"
+capitulo 'Diz G. F. Hill.' '' 'Há texto de G. Kaye [@smith-karpinski]. Este livro não consultou Kaye.'
+aponta "a inicial em comum não basta" "G. F. Hill"
 capitulo 'Para G. F. Hill, era a primeira [@smith-karpinski]. Hill disse isso.' '' 'De novo, George Hill.'
 aponta "cada sobrenome sai uma vez" "01.qmd:1: nome"
 capitulo 'Louis Karpinski e João Silva dizem. Wissam Raji também.' 'É da The Indian Analyst.'
@@ -152,6 +198,35 @@ capitulo 'Diz Ana Solta.'
 printf '# Solta\n#Solta\n' >"$tmp/nomes.txt"; rodar "$tmp/nomes.txt"
 verificar "comentário da lista não dispensa" 1 "$(printf '%s\n' "$saida" | grep -c 'Ana Solta')"
 
+: >"$tmp/cap/01.qmd"
+n=0
+for palavra in O A Os As Um Uma Para De 'Do' Da Dos Das Em No Na Nos Nas Ao Por Com Sem Segundo Como Quando Se E Mas Já Foi Quem Este Esta Esse Essa Também Depois Antes Entre Até Só Que Cada; do # um sobrenome para cada palavra, porque cada um só sai uma vez
+  n=$((n + 1))
+  printf '%s Hill%s disse.\n\n' "$palavra" "$(printf '%s' "$n" | tr '0-9' 'a-j')" >>"$tmp/cap/01.qmd"
+done
+cala "palavra comum no começo da frase não é nome"
+capitulo '“Louis Karpinski” e “Editora Norte” dizem, por US$ 5 o volume.'
+cala "aspas curvas não entram no nome, e o ponto do .bib também não"
+capitulo 'Custou US$ 5 a Bruno Kaye e US$ 6 a outro.'
+aponta "o cifrão de preço não abre fórmula" "Bruno Kaye"
+capitulo 'Custou R$ 5 a Bruno Kaye e R$ 6 a outro.'
+aponta "o cifrão do real também não" "Bruno Kaye"
+capitulo 'Para Leonardo da Vinci, G.F. Hill e J. O'"'"'Connor, vale.'
+cala "limites declarados: partícula, iniciais coladas e apóstrofo"
+capitulo '---' 'author: Bruno Kaye' '---' '' 'Fim. <!-- Bruno Kaye -->' '' '<!--' 'Diz Bruno Kaye [@mankani].' '-->' '' '  ```' '  Bruno Kaye' '  ```' '' 'Nada.'
+cala "cabeçalho YAML, comentário HTML e bloco recuado ficam de fora"
+capitulo '---' 'title: a' '---' '<!-- a' 'b -->' '' 'Diz Bruno Kaye.'
+aponta "o texto depois do cabeçalho e do comentário é lido" "01.qmd:7: nome"
+capitulo 'Diz <!-- nota --> Bruno Kaye.'
+aponta "o texto ao lado do comentário é lido" "Bruno Kaye"
+capitulo 'Há texto.' '---' 'Diz Bruno Kaye.'
+aponta "a linha --- fora do começo não abre cabeçalho" "Bruno Kaye"
+capitulo 'Diz Ana Cadeia e diz Bia Preambular.'
+rodar; verificar "autor dentro de @string e de @preamble não conta" 2 "$(printf '%s\n' "$saida" | grep -c 'nome que')"
+capitulo 'Diz Ana Solta.'
+printf 'Ana Solta\r\n' >"$tmp/nomes.txt"; rodar "$tmp/nomes.txt"
+verificar "lista com fim de linha do Windows" "0:" "$status:$saida"
+
 # Resumo da execução
 resumo=$tmp/resumo.md
 printf 'antes\n' >"$resumo"
@@ -164,18 +239,25 @@ capitulo 'Nada a dizer.'; : >"$resumo"
 (GITHUB_STEP_SUMMARY=$resumo; export GITHUB_STEP_SUMMARY; sh "$script" "$tmp/cap" "$tmp/vazio.txt" "$tmp/refs.bib" >/dev/null)
 verificar "resumo: nada sem achado" 0 "$(grep -c . "$resumo")"
 capitulo 'Diz Ana Solta.'
-(GITHUB_STEP_SUMMARY=$tmp/nao/existe; export GITHUB_STEP_SUMMARY; sh "$script" "$tmp/cap" "$tmp/vazio.txt" "$tmp/refs.bib" >/dev/null 2>&1); verificar "resumo que não abre não reprova" 0 "$?"
+(GITHUB_STEP_SUMMARY=$tmp/nao/existe; export GITHUB_STEP_SUMMARY; sh "$script" "$tmp/cap" "$tmp/vazio.txt" "$tmp/refs.bib" >/dev/null 2>"$tmp/erro"); verificar "resumo que não abre não reprova" 0 "$?"
+verificar "resumo que não abre: diz" 1 "$(grep -cx 'não consegui escrever no resumo da execução' "$tmp/erro")"
 
 # Falha de leitura
-verificar "sem bibliografia: diz qual falta" 1 "$(sh "$script" "$tmp/cap" "$tmp/vazio.txt" "$tmp/nao-existe.bib" 2>&1 | grep -c "^bibliografia não encontrada: $tmp/nao-existe.bib$")"
+erro() { # descrição, mensagem, argumentos do script
+  descricao=$1; mensagem=$2; shift 2
+  saida=$(sh "$script" "$@" 2>&1); status=$?
+  verificar "$descricao: 2" 2 "$status"
+  verificar "$descricao: diz o que não leu" 1 "$(printf '%s\n' "$saida" | grep -cxF "$mensagem")"
+}
+erro "sem bibliografia" "bibliografia não encontrada: $tmp/nao-existe.bib" "$tmp/cap" "$tmp/vazio.txt" "$tmp/nao-existe.bib"
+mkdir "$tmp/sem-qmd"
+erro "pasta sem .qmd" "nenhum arquivo .qmd encontrado" "$tmp/sem-qmd" "$tmp/vazio.txt" "$tmp/refs.bib"
 if [ "$(id -u)" -ne 0 ]; then
-  chmod 000 "$tmp/cap/01.qmd"
-  sh "$script" "$tmp/cap" "$tmp/vazio.txt" "$tmp/refs.bib" >/dev/null 2>&1; verificar "capítulo que não abre: 2" 2 "$?"
+  cp "$tmp/vazio.txt" "$tmp/fechado.txt"; chmod 000 "$tmp/cap/01.qmd" "$tmp/fechado.txt"
+  erro "capítulo que não abre" "não consegui ler $tmp/cap/01.qmd" "$tmp/cap" "$tmp/vazio.txt" "$tmp/refs.bib"
+  erro "lista que não abre" "não consegui ler $tmp/fechado.txt" "$tmp/sem-qmd" "$tmp/fechado.txt" "$tmp/refs.bib"
   chmod 644 "$tmp/cap/01.qmd"
 fi
-sh "$script" "$tmp/cap" "$tmp/vazio.txt" "$tmp/nao-existe.bib" >/dev/null 2>&1; verificar "sem bibliografia: 2" 2 "$?"
-mkdir "$tmp/sem-qmd"
-sh "$script" "$tmp/sem-qmd" "$tmp/vazio.txt" "$tmp/refs.bib" >/dev/null 2>&1; verificar "pasta sem .qmd: 2" 2 "$?"
 
 # O arquivo temporário é apagado
 mkdir "$tmp/tmpdir"; capitulo 'Diz Ana Solta.'
@@ -194,7 +276,8 @@ verificar "lê os capítulos e o prefácio, e não os apêndices" "Solta Preta" 
 echo 'Ana Solta' >"$raiz/codigos-fontes/scripts/nomes-dispensados.txt"
 verificar "usa a lista do livro" 1 "$(cd "$raiz" && sh "$script" | grep -c .)"
 rm "$raiz/codigos-fontes/index.qmd"
-(cd "$raiz" && sh "$script" >/dev/null 2>&1); verificar "sem o prefácio: 2" 2 "$?"
+(cd "$raiz" && sh "$script" >"$tmp/erro" 2>&1); verificar "sem o prefácio: 2" 2 "$?"
+verificar "sem o prefácio: diz" 1 "$(grep -cx 'prefácio não encontrado em codigos-fontes/' "$tmp/erro")"
 
 [ "$falhas" -eq 0 ] || { printf '%s verificação(ões) falharam\n' "$falhas"; exit 1; }
 echo "conferir-avisos: todas as verificações passaram"
