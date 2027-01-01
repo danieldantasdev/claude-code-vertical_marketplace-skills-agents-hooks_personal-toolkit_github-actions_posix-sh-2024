@@ -59,9 +59,9 @@ Commit novo na branch em qualquer passo abaixo, fora o que fecha a versão, volt
 5. **Checklists marcados, sempre**: na descrição da tarefa (`O que fazer`) e na do PR, todo item feito fica `- [x]`. Ler os itens e conferir cada um contra o que entrou no PR e contra a seção "Tarefa" dele, que diz o que foi resolvido sem mudança de arquivo e o que só se confere depois de abrir o PR (conferir agora; o que só existe depois do merge, como a versão publicada, conferir depois dele):
    - item feito: marcar;
    - item feito de outro jeito: reescrever o texto para dizer o que foi feito e marcar;
-   - item não feito: não marcar; avisar o usuário e, se ele concordar, tirar da tarefa e criar uma nova (skill `github-criar-tarefa`). A conferência que ele já adiou para outra tarefa só sai desta, depois de visto o item de lá (abaixo): não criar outra nem marcar como feita.
+   - item não feito: não marcar; avisar o usuário e, se ele concordar, tirar da tarefa e criar uma nova (skill `github-criar-tarefa`). A conferência que ele já adiou para outra tarefa só sai desta, e só essa parte do item, depois de visto o item de lá (abaixo): não criar outra nem marcar como feita.
 
-   **Conferência que o PR deixa para outra tarefa,** em qualquer seção dele: abrir a tarefa de destino e ver se ela está aberta e se o "O que fazer" dela a pede por inteiro. Faltando o item ou parte dele, ou com ela fechada sem a conferência feita, não mesclar antes de resolver como na `github-criar-pr` ("Itens da tarefa"). O item de lá continua sem marcar.
+   **Conferência que o PR deixa para outra tarefa,** em qualquer seção dele: abrir a tarefa de destino e ver se ela está aberta e se o "O que fazer" dela a pede por inteiro. Faltando o item ou parte dele, ou com ela fechada sem a conferência feita, não mesclar antes de resolver como na `github-criar-pr` ("Itens da tarefa"). Dizer ao usuário o item que foi posto agora. O item de lá continua sem marcar.
 
    Com todos os itens conferidos e feitos, marcar de uma vez (vale para a tarefa e para o PR):
    ```sh
@@ -178,7 +178,7 @@ Depois de fechar a milestone, sugerir ao usuário a skill `github-fazer-retrospe
 
 ## Regras
 
-- Nunca mesclar sem pedido explícito, com CI vermelho, em rascunho ou com checklist da tarefa ou do PR sem conferir, sem a revisão de código ou a dispensa escrita no PR, sem o plano de QA executado ou a dispensa escrita em PR que muda comportamento, sem o ensaio que o `PADROES.md` pede ou a dispensa que ele permite, nem com o CHANGELOG sem a mudança (salvo rótulo `sem changelog`).
+- Nunca mesclar sem pedido explícito, com CI vermelho, em rascunho ou com checklist da tarefa ou do PR sem conferir, sem a revisão de código ou a dispensa escrita no PR, sem o plano de QA executado (salvo o cenário que o usuário aceitou adiar, como em "Antes de mesclar") ou a dispensa escrita em PR que muda comportamento, sem o ensaio que o `PADROES.md` pede ou a dispensa que ele permite, nem com o CHANGELOG sem a mudança (salvo rótulo `sem changelog`).
 - Nunca enviar direto para a main nem usar `--admin` para pular regras.
 - Versões seguem SemVer: `vMAIOR.MENOR.CORREÇÃO`. Mudança que quebra quem usa os workflows ou o plugin sobe a MAIOR.
 - Devolver ao usuário: link do PR mesclado, confirmação de que a branch foi apagada (remota e local) e, se houve, a tag e o link do release criados pelo workflow `publicar` e, no repositório central, o resultado do `plugin-atualizar`.
