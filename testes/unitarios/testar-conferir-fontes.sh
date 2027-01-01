@@ -39,6 +39,40 @@ BIB
 sh "$script" "$tmp/boa.bib" >/dev/null; status=$?
 verificar "URLs diferentes, ainda que com fragmento, passam" 0 "$status"
 
+# Fonte que não é @online: sem ano, a data de acesso é obrigatória, porque só ela diz ao leitor de quando é a consulta.
+sem_data() { printf '@book{x,\n  author = {Raji, Wissam},\n  title = {Um livro}%s\n}\n' "$1" >"$tmp/livro.bib"; saida=$(sh "$script" "$tmp/livro.bib"); status=$?; }
+mensagem="entrada sem ano e sem data de acesso (year, date ou urldate): x"
+sem_data ''
+verificar "livro sem ano e sem data de acesso falha" "1:$mensagem" "$status:$saida"
+sem_data ',
+  year = {},
+  urldate = {}'
+verificar "ano e data de acesso vazios contam como ausentes" "1:$mensagem" "$status:$saida"
+sem_data ',
+  year = {s. d.}'
+verificar "ano sem número é fonte sem ano" "1:$mensagem" "$status:$saida"
+sem_data ',
+  eventdate = {2020}'
+verificar "campo com nome parecido não é o ano" "1:$mensagem" "$status:$saida"
+sem_data ',
+%  year = {1911},
+  note = {edição de 1911}'
+verificar "ano em linha comentada ou em outro campo não vale" "1:$mensagem" "$status:$saida"
+sem_data ',
+  urldate = {2026-12-31}'
+verificar "livro sem ano com data de acesso passa" "0:" "$status:$saida"
+for ano in 'year = {1911}' 'year = 1911' 'year = "1911"' 'date = {2020-01-02}' 'date = {-0300}' 'year = {c. 1650}'; do
+  sem_data ", $ano"
+  verificar "livro com $ano, sem data de acesso, passa" "0:" "$status:$saida"
+done
+printf '@book{x,\n  author = {X},\n  year = {1911}\n}\n@book{y,\n  author = {Y}\n}\n' >"$tmp/livro.bib"
+saida=$(sh "$script" "$tmp/livro.bib"); status=$?
+verificar "o ano de uma entrada não vale para a seguinte" "1:entrada sem ano e sem data de acesso (year, date ou urldate): y" "$status:$saida"
+printf '@online{x,\n  author = {X},\n  year = {2020}\n}\n@online{y,\n  author = {Y}\n}\n' >"$tmp/livro.bib"
+saida=$(sh "$script" "$tmp/livro.bib"); status=$?
+verificar "página da internet pede a data de acesso com ou sem ano, com uma mensagem só" "1:entrada online sem data de acesso (urldate): x
+entrada online sem data de acesso (urldate): y" "$status:$saida"
+
 cat >"$tmp/repetida.bib" <<'BIB'
 @online{a,
   author = {X},

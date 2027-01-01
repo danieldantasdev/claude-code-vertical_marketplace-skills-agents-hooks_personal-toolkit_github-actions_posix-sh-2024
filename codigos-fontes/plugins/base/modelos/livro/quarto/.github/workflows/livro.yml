@@ -27,12 +27,12 @@ jobs:
 
   # Sem testes no livro, o job avisa e passa; os testes ficam em testes/unitarios/, testes/integracoes/
   # e testes/arquiteturas/ (a arquitetura vem do repositório central).
-  # As seis conferências abaixo passam num livro novo e rodam em todo PR. As outras quatro (citacoes, status, glossario e
+  # As sete conferências abaixo passam num livro novo e rodam em todo PR. As outras quatro (citacoes, status, glossario e
   # apendices) pedem arquivo que ele ainda não tem: a seção "Conferências de texto" do PADROES.md diz quando ligar cada uma.
   testes:
     uses: {{MARKETPLACE_REPO}}/.github/workflows/modelo-testes-livro.yml@v2
     with:
       pasta: codigos-fontes
-      conferencias: termos aspas siglas versoes fontes referencias
+      conferencias: termos aspas siglas versoes fontes referencias avisos
       # A cópia do gerar-capa.sh em codigos-fontes/capa/ tem de ser igual à do repositório central.
       regra-capa: true
