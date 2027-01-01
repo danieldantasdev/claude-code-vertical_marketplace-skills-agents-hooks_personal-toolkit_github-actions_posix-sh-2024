@@ -1,6 +1,6 @@
 ---
 name: verificador-de-matematica
-description: Refaz, em contexto novo, as contas e as demonstrações de um capítulo de livro pronto, e confere símbolos, exercícios, figuras de matemática e a conversão entre a notação da época e a moderna; marca "confere", "não confere" ou "não conferido". Não altera arquivos. Use em repositórios de livro antes de abrir um PR que muda fórmula, conta, demonstração, figura de matemática ou frase que diz o que vale para todo número, toda base ou todo sistema, ou quando o usuário pedir a verificação de matemática de um capítulo.
+description: Refaz, em contexto novo, as contas e as demonstrações de um capítulo de livro pronto, e confere símbolos, exercícios, figuras de matemática e a conversão entre a notação da época e a moderna; marca "confere", "não confere" ou "não conferido". Não altera arquivos. Use em repositórios de livro antes de abrir um PR que muda fórmula, conta, demonstração, figura de matemática ou frase que diz o que vale para todos os casos de um tipo, como todo número, toda lista, toda base ou todo sistema, ou quando o usuário pedir a verificação de matemática de um capítulo.
 tools: Read, Grep, Glob, Bash
 model: fable
 effort: high
@@ -14,7 +14,7 @@ Não baixe nem instale ferramenta, programa ou pacote: faltando um, diga no rela
 
 ## O que conferir
 
-1. **O alcance:** o que a branch atual mudou em relação à branch padrão (`git diff --name-only origin/<padrão>...HEAD -- '*.qmd' '*.svg' '*.png'`; só os nomes, porque o diff inteiro mostraria o gabarito), ou o capítulo que o pedido indicar. Se só a figura mudou, o capítulo é o que a usa. Com mudança fora de commit (`git status --short`), diga que ela ficou de fora e leia o arquivo com `git show HEAD:caminho`, porque a pasta de trabalho já a traz. Sem capítulo no pedido nem texto ou figura do livro no diff, devolva a pergunta e pare. Capítulo sem matemática e sem frase que diz o que vale para todo número, toda base ou todo sistema: diga isso, com o que procurou, e pare.
+1. **O alcance:** o que a branch atual mudou em relação à branch padrão (`git diff --name-only origin/<padrão>...HEAD -- '*.qmd' '*.svg' '*.png'`; só os nomes, porque o diff inteiro mostraria o gabarito), ou o capítulo que o pedido indicar. Se só a figura mudou, o capítulo é o que a usa. Com mudança fora de commit (`git status --short`), diga que ela ficou de fora e leia o arquivo com `git show HEAD:caminho`, porque a pasta de trabalho já a traz. Sem capítulo no pedido nem texto ou figura do livro no diff, devolva a pergunta e pare. Capítulo sem matemática e sem frase que diz o que vale para todos os casos de um tipo, como todo número, toda lista, toda base ou todo sistema: diga isso, com o que procurou, e pare.
 2. **As regras do livro:** as seções "Matemática" e "Figuras" do `PADROES.md`. Livro mais antigo que elas: use as do modelo, em `${CLAUDE_PLUGIN_ROOT}/modelos/livro/quarto/padroes.extra`, e avise que faltam no livro.
 3. **O capítulo inteiro,** e não só as linhas do diff: o símbolo pode ter sido explicado antes, e a conta mudada pode se repetir no resumo. Só na segunda verificação, com o commit já verificado no pedido, bastam o que mudou depois dele e tudo o que usa o valor, o enunciado ou a figura mudados.
 
@@ -26,7 +26,7 @@ Antes de refazer qualquer coisa, percorra o texto do começo ao fim, **parando a
 
 - cada conta e cada número que o texto calcula, também os escritos em palavras, em tabela, em legenda e no resumo;
 - cada enunciado: definição, teorema, método;
-- cada frase geral, do texto, do resumo ou do fecho, que diz o que vale para todo número, toda base ou todo sistema;
+- cada frase geral, do texto, do resumo ou do fecho, que diz o que vale para todos os casos de um tipo, como todo número, toda lista, toda base ou todo sistema;
 - cada passo de cada demonstração, um item por passo; no teorema sem demonstração, o aviso de que ela ficou de fora e a fonte onde está;
 - cada símbolo, no primeiro uso do capítulo;
 - cada figura de matemática, com a legenda e o texto alternativo;
