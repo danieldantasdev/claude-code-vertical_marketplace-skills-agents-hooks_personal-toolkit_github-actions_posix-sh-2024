@@ -153,7 +153,7 @@ cala "bloco de código fica de fora das três buscas"
 
 # Nome de pessoa
 capitulo 'Para G. F. Hill, do museu, a de Gwalior era a primeira [@smith-karpinski].'
-aponta "nome que não é autor" "01.qmd:1: nome que não é de autor do referencias.bib nem está num aviso: G. F. Hill"
+aponta "nome que não é autor" "01.qmd:1: nome que não é de autor do referencias.bib nem está num aviso ou na frase anterior a ele: G. F. Hill"
 capitulo 'Para G. F. Hill, era a primeira [@smith-karpinski]. Este livro não consultou Hill.'
 cala "nome que está num aviso"
 capitulo 'O artigo é de G. F. Hill [@smith-karpinski]. Este livro não consultou esse artigo.'
@@ -226,6 +226,84 @@ rodar; verificar "autor dentro de @string e de @preamble não conta" 2 "$(printf
 capitulo 'Diz Ana Solta.'
 printf 'Ana Solta\r\n' >"$tmp/nomes.txt"; rodar "$tmp/nomes.txt"
 verificar "lista com fim de linha do Windows" "0:" "$status:$saida"
+
+# Comentário HTML e cabeçalho: só o que é deles fica de fora
+capitulo 'O comentário começa com `<!--` no HTML.' '' 'Diz Bruno Kaye.'
+aponta "a marca de comentário entre crases não abre comentário" "01.qmd:3: nome"
+capitulo '```html' '<!--' '```' 'Diz Bruno Kaye.'
+aponta "a marca de comentário num bloco de código também não" "01.qmd:4: nome"
+capitulo 'Nada. <!-- nota' '```' '-->' 'Diz Bruno Kaye.'
+aponta "a cerca de código dentro do comentário não abre bloco" "01.qmd:4: nome"
+capitulo 'Diz Bruno Kaye. <!-- nota' 'Ana Solta --> Nada.'
+aponta "o texto antes do comentário é lido" "Bruno Kaye"
+capitulo 'Nada. <!-- Ana Solta' '--> Diz Bruno Kaye.'
+aponta "o texto depois do comentário é lido" "Bruno Kaye"
+capitulo '<!-- a -> Ana Solta --> Diz Bruno Kaye.'
+aponta "a seta não fecha o comentário" "Bruno Kaye"
+capitulo 'Nada. <!-- Ana Solta --> Nada. <!-- Bia Solta --> Nada.'
+cala "dois comentários na mesma linha"
+for fecho in '---' '--- ' '...' '... '; do
+  capitulo '---' 'author: Ana Solta' "$fecho" 'Diz Bruno Kaye.'
+  aponta "cabeçalho fechado com '$fecho'" "01.qmd:4: nome"
+done
+printf -- '---\r\nauthor: Ana Solta\r\n---\r\nDiz Bruno Kaye.\n' >"$tmp/cap/01.qmd"
+aponta "cabeçalho com fim de linha do Windows" "01.qmd:4: nome"
+capitulo '---	' 'author: Ana Solta' '---	' 'Diz Bruno Kaye.'
+aponta "cabeçalho com tabulação no fim" "01.qmd:4: nome"
+capitulo '	```' '	Ana Solta' '	```' 'Nada.'
+cala "bloco de código recuado com tabulação"
+
+capitulo '<!-- nota -->Bruno Kaye escreve.'
+aponta "o texto colado ao fim do comentário é lido" "Bruno Kaye"
+
+# Frase, item de lista e espaços
+capitulo 'Segundo as placas [@smith-karpinski], é de 50 d.C. Este livro não consultou Kaye.'
+cala "d.C. fecha a frase quando vem maiúscula"
+capitulo 'As placas [@smith-karpinski] são do séc. XI e do séc. XII. Este livro não consultou Kaye.'
+cala "dois séc. na mesma frase"
+for marca in '-' '*' '+' '1.' '12)' '  -'; do
+  capitulo "$marca Há texto [@smith-karpinski]." "$marca Este livro não consultou Kaye."
+  aponta "cada item de lista é um parágrafo ($marca)" "01.qmd:2: aviso sem chave"
+done
+capitulo 'Há texto [@smith-karpinski], e' '*Nome* de obra. Este livro não consultou Kaye.'
+cala "itálico no começo da linha não é item de lista"
+capitulo 'Há texto. Este livro' '  não consultou Kaye.'
+aponta "aviso quebrado numa linha recuada" "aviso sem chave"
+for sinal in '.' '!' '?'; do
+  capitulo "Este livro não consultou Kaye$sinal"
+  rodar; verificar "o sinal $sinal do fim sai do achado" "01.qmd:1: aviso sem chave na frase anterior: livro não consultou Kaye [aviso]" "$saida"
+done
+
+# Data na mesma frase de um aviso
+for negado in 'não consultou' 'não o consultou' 'não a consultou' 'não os consultou' 'não as consultou'; do
+  capitulo "As placas [@mankani]. O autor $negado, e a cópia foi consultada em dezembro de 2026."
+  cala "a data vale na frase que também diz $negado"
+  capitulo "As placas [@mankani]. O autor $negado em dezembro de 2026."
+  aponta "$negado, sozinho, não traz a data" "fonte sem ano"
+done
+capitulo 'As placas [@mankani]. Foi lido em dezembro de 2026.'
+aponta "limite declarado: a data sem a palavra da consulta" "fonte sem ano"
+
+# Fórmula e preço
+capitulo 'Com o raio $R$, Bruno Kaye mediu $x$.'
+aponta "a fórmula terminada em R não é preço" "Bruno Kaye"
+capitulo 'Com $PQR$ 5 vezes, Bruno Kaye mediu $x$.'
+aponta "nem a terminada em outras letras e R, com número depois" "Bruno Kaye"
+capitulo 'Custou (US$5) a Bruno Kaye e (R$5) a outro.'
+aponta "preço entre parênteses e sem espaço" "Bruno Kaye"
+capitulo 'US$ 5 foi a Bruno Kaye, com $x$.'
+aponta "preço no começo da linha" "Bruno Kaye"
+
+capitulo 'Com $P R$, Bruno Kaye mediu $x$.'
+aponta "fórmula com espaço antes do R, sem número depois" "Bruno Kaye"
+
+# A palavra que abre a frase não é do nome
+capitulo 'Escreve George Hill.' '' 'Escreve Kaye o oposto [@smith-karpinski]. Este livro não consultou Kaye.'
+aponta "a palavra que abre a frase não dispensa o nome" "George Hill"
+capitulo 'Escreve George Hill.' '' '"Escreve Kaye o oposto" [@smith-karpinski]. Este livro não consultou Kaye.'
+aponta "o mesmo, com aspas antes" "George Hill"
+capitulo 'Diz Chen Liang.' '' 'Liang escreve o oposto [@smith-karpinski]. Este livro não consultou esse artigo.'
+cala "o sobrenome que abre a frase dispensa"
 
 # Resumo da execução
 resumo=$tmp/resumo.md
