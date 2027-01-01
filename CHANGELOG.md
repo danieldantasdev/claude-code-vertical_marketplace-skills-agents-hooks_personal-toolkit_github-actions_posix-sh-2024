@@ -11,6 +11,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 - A conferência que um PR deixa para outra tarefa passa a entrar na lista dela: a `github-criar-pr` não abre o PR sem o item no "O que fazer" da tarefa de destino, a `github-mesclar-pr` confere isso antes do merge, e a `github-planejar-qa` segue a mesma regra. Os modelos de PR ganham a linha que diz o que falta e em que tarefa. O item adiado sai da tarefa de origem sem ser marcado como feito, e o cenário de QA que o usuário aceitou adiar deixa de impedir o merge. Antes, um comentário ou um aviso no PR se perdia.
 - A tarefa de leitura final de um livro já nasce com o item de o autor olhar o EPUB na tela do Kindle Previewer: apêndices, capítulos com sinais ou tabelas, índice, contracapa e modo escuro. Livro já planejado não muda.
 
+### Corrigido
+
+- No `PADROES.md` do livro criado pelo modelo de repositório, a busca da regra do fato corrigido passa a ignorar maiúsculas e minúsculas: antes, "artigo de congresso" não achava a nota "Artigo de congresso" do `referencias.bib`. A regra passa também a incluir o prefácio e as notas das referências, a mandar abrir cada lugar que cita a mesma fonte, a procurar nas outras fontes do assunto o que desminta a frase e, na frase que diz que não se sabe algo, a conferir até onde isso vale. O livro que já existe não muda; recebe a regra copiando a linha "Fato corrigido".
+
 ## [2.51.0] · Cores das figuras - 2027-01-01
 
 ### Adicionado
