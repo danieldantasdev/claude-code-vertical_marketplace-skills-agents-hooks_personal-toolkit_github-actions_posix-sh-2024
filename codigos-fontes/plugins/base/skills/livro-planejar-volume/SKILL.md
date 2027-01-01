@@ -62,7 +62,7 @@ Só com a lista de capítulos fixada e gravada, porque o agente a lê no arquivo
 | Afirmação contrariada por uma fonte | Corrigir o objetivo com o que dá para afirmar |
 | Afirmação sem fonte | Tirar do capítulo, ou deixar em "Perguntas abertas" com onde já se procurou |
 | Demonstração que fica de fora, só com o enunciado achado | Citar o resultado como afirmação da fonte e deixar em "Perguntas abertas" onde está a demonstração |
-| Fontes que discordam | O capítulo conta a divergência, ou o autor escolhe e o motivo vai para "Decisões" |
+| Fontes que discordam | O capítulo conta a divergência, sem escolher um lado sem fonte que decida, ou ela fica fora do texto, com o motivo em "Decisões" |
 | Fonte "não li" que decide o capítulo | O autor diz se vai consegui-la; até lá, ela continua "não li" |
 | Capítulo sem nenhuma fonte lida | Juntar com outro, trocar o recorte ou cortar |
 

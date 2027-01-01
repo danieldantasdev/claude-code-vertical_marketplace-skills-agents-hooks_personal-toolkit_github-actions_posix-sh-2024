@@ -42,7 +42,7 @@ Vale o texto todo: objetivos, tabelas, legendas e textos alternativos, resumo, e
    export LC_ALL=C; tr '\n' ' ' <"$pasta/pagina" | sed 's/<[^>]*>//g' | tr -s ' \t' ' ' | grep -aoF "palavras do trecho"
    ```
    O `curl` que falha diz que a página não abriu, e não que o trecho falta. Sem resultado no `grep`, tente um pedaço mais curto, sem aspas, acento nem pontuação, porque o HTML pode trazê-los em código. PDF, pelo que o `file` disser: renomeie para `pagina.pdf`, porque a `Read` decide pela extensão, e abra as páginas que interessam ou, se ela não aceitar só algumas, o arquivo inteiro. Trecho lido em página digitalizada vale, com o número da página e o aviso de que a leitura foi da imagem.
-2. **Compare palavra por palavra** o que o texto afirma com o que o trecho diz: o dia, o mês, o ano, a grafia do nome, o papel da pessoa, o número e a unidade. O erro comum é o quase certo: a data de outro fato da mesma página, "participou" que virou "criou", "provavelmente" que sumiu, a causa que a fonte não afirma.
+2. **Compare palavra por palavra** o que o texto afirma com o que o trecho diz: o dia, o mês, o ano, a grafia do nome, o papel da pessoa, o número e a unidade. O erro comum é o quase certo: a data de outro fato da mesma página, "participou" que virou "criou", "provavelmente" que sumiu, o "sempre", o "nenhum" ou o "só" que a fonte não diz, a causa que a fonte não afirma.
 3. **Compare o texto com ele mesmo:** o mesmo fato no corpo, no resumo, na tabela, na legenda, no exercício e no gabarito. Na contradição, "não confere" é o lado que a fonte desmente; se nenhuma fonte decide, os dois.
 4. **Marque:**
 
@@ -53,11 +53,12 @@ Vale o texto todo: objetivos, tabelas, legendas e textos alternativos, resumo, e
 | falta fonte | a afirmação não tem citação que a cubra |
 | não conferido | a fonte não abriu (livro impresso, artigo pago, página fora do ar), você só a leu em parte sem achar o trecho, ou o trecho não apareceu no texto da página; diga o motivo |
 
-Três casos que a tabela sozinha não resolve:
+Quatro casos que a tabela sozinha não resolve:
 
 - **Valor deduzido** (intervalo, idade, ordem, conversão de unidade): confere quando os dados de que ele sai conferem e a conta fecha. O item traz os trechos e a conta.
 - **Fato repetido** no objetivo, no resumo, na tabela ou no gabarito: a citação do corpo do capítulo o cobre, desde que ele diga a mesma coisa.
 - **Frase que avisa que não há fonte** ("Nenhuma fonte do capítulo documenta X."): é o que o `PADROES.md` pede, e não é "falta fonte". Confere quando as fontes citadas no trecho não trazem X.
+- **Aviso de obra não consultada** ("Este livro não consultou X.", ou que consultou só uma parte): é frase própria, sem chave, e não é "falta fonte". Confere quando a obra não tem entrada própria no `referencias.bib` ou, na consulta em parte, quando a `note` ou a fonte mostra que só aquela parte estava aberta. O fato da frase anterior continua pedindo a sua chave.
 
 Na dúvida entre "confere" e outra marca, é a outra. O que você sabe de memória é pista, e nunca motivo para "confere" nem para "não confere".
 
