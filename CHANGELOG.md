@@ -7,7 +7,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 ### Alterado
 
 - O livro criado pelo modelo nasce com seis regras de escrita a mais no `PADROES.md`, cada uma com o jeito de conferir: a paráfrase mantém a ressalva da fonte, e "sempre", "nunca", "nenhum" e "só" pedem fonte ou prova; o exercício não pede resposta que o capítulo já traz pronta; a obra não consultada tem uma frase própria de aviso; cada discordância entre fontes vai para o capítulo ou para as "Decisões" da especificação; a figura conta o sinal repetido por grupo e diz quando pode passar de uns 12 elementos; definição, teorema, gabarito com conta e frase geral são testados nos casos extremos. Os verificadores de fatos e de matemática, as skills `livro-escrever-matematica` e `livro-planejar-volume` e o plano das figuras do modelo dizem o mesmo. O livro que já existe copia as linhas do modelo para o seu `PADROES.md`; sem especificação, o motivo de uma divergência ficar fora do texto vai no PR.
-- Em PR de livro, a frase que diz o que vale para todos os casos de um tipo, como todo número, toda lista, toda base ou todo sistema passa a chamar o `verificador-de-matematica`, mesmo em capítulo sem fórmula.
+- Em PR de livro, a frase que diz o que vale para todos os casos de um objeto matemático, como todo número, toda lista, toda base ou todo sistema, passa a chamar o `verificador-de-matematica`, mesmo em capítulo sem fórmula.
 
 ### Corrigido
 
