@@ -2,8 +2,9 @@
 # Regra 3: todo capítulo e apêndice listado no _quarto.yml existe, todo .qmd do projeto está
 # listado (nenhum fica órfão) e o título de cada parte é "Parte I · Nome", com o número romano na
 # ordem: o PDF mostra só o que está no título, e sem isso a parte sai sem número, sem aviso.
-# Limites: só vê a parte com "part:" numa linha e o título na mesma linha, ou o arquivo .qmd dela;
-# não vê a escrita entre chaves ({part: ...}) nem diz se o nome tem outro "·", que quebra a linha.
+# O título vem na linha do "part:" ou, na parte que é um arquivo .qmd, do "title:" ou do primeiro "# "
+# dele. Limites: o título em outra linha do YAML (part: >-) reprova mesmo certo; não vê a parte escrita
+# entre chaves ({part: ...}) nem diz se o nome tem outro "·", que quebra a linha na abertura.
 # Uso: sh regra-03-capitulos.sh <raiz-do-livro> [pasta-do-quarto]
 set -eu
 . "$(dirname -- "$0")/comum.sh"
@@ -30,20 +31,29 @@ partes=$(LC_ALL=C awk -v pasta="$pasta" '
     for (i = 1; i <= 5; i++) while (n >= valor[i]) { r = r letra[i]; n -= valor[i] }
     return r
   }
-  # O título da parte escrita num .qmd é o primeiro "# " dele
-  function do_arquivo(arquivo,   linha, titulo) {
-    while ((getline linha <arquivo) > 0) if (sub(/^# +/, "", linha)) { sub(/ *[{][^}]*[}] *$/, "", linha); titulo = linha; break }
-    close(arquivo)
-    return titulo
+  # O valor de um campo do YAML, sem as aspas nem o comentário do fim
+  function valor_de(texto,   aspa) {
+    aspa = substr(texto, 1, 1)
+    if (aspa == "\"" || aspa == "\047") { texto = substr(texto, 2); sub(aspa ".*$", "", texto) } else sub(/([ \t]+#.*|[ \t]+)$/, "", texto)
+    return texto
+  }
+  # O título da parte escrita num .qmd é o "title:" do cabeçalho YAML ou o primeiro "# " depois dele
+  function do_arquivo(arquivo,   linha, lidas, cabecalho) {
+    while ((getline linha <arquivo) > 0) {
+      sub(/\r$/, "", linha)
+      if (linha ~ /^---[ \t]*$/ && (cabecalho || !lidas)) cabecalho = !cabecalho
+      else if (cabecalho && sub(/^title:[ \t]*/, "", linha)) return valor_de(linha)
+      else if (!cabecalho && sub(/^# +/, "", linha)) { sub(/[{][^}]*[}][ \t]*$/, "", linha); return linha }
+      lidas++
+    }
   }
   { sub(/\r$/, "") }
   /^[^ \t#]/ { livro = /^book:/ }
   livro && sub(/^[ \t]*(-[ \t]+)?part:[ \t]*/, "") {
-    aspa = substr($0, 1, 1)
-    if (aspa == "\"" || aspa == "\047") { $0 = substr($0, 2); sub(aspa ".*$", "") } else sub(/([ \t]+#.*|[ \t]+)$/, "")
-    if ($0 ~ /[.]qmd$/) $0 = do_arquivo(pasta "/" $0)
+    titulo = valor_de($0)
+    if (titulo ~ /[.]qmd$/) titulo = do_arquivo(pasta "/" titulo)
     comeco = "Parte " romano(++n) " · "
-    if (index($0, comeco) != 1 || substr($0, length(comeco) + 1) !~ /[^ \t]/) printf "%s\"%s\" (esperado \"%sNome\")", (achou++ ? "; " : ""), $0, comeco
+    if (index(titulo, comeco) != 1 || substr(titulo, length(comeco) + 1) !~ /[^ \t]/) printf "%s\"%s\" (esperado \"%sNome\")", (achou++ ? "; " : ""), titulo, comeco
   }
 ' "$pasta/_quarto.yml")
 if [ -z "$partes" ]; then ok "toda parte se chama \"Parte N · Nome\", na ordem"; else falha "parte sem o número no título ou fora da ordem: $partes"; fi

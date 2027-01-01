@@ -80,6 +80,7 @@ Capítulo que mudou de assunto passa de novo pelo agente; mudança só na redaç
    - os nomes da coleção e da saga são iguais na especificação, na página `codigos-fontes/colecao.qmd` e na lista das sagas, e a saga é a mesma em `codigos-fontes/sobre-o-autor.qmd`;
    - na página, o número da coleção é o da lista, o da saga é o da coluna "Na capa", e o do volume só está lá se o usuário já o confirmou;
    - o tema do volume é igual na especificação e na lista; na página, no lugar dele, estão o título e o subtítulo de "Decisões";
+   - havendo partes, o título de cada uma na especificação é "### Parte I · Nome", com o número romano na ordem;
    - os termos seguem as tabelas guardadas em "Saga" e o glossário;
    - o `documentacoes/sumario.md` está preenchido, e todo capítulo cabe em uma milestone.
 2. Rodar, na raiz do livro:

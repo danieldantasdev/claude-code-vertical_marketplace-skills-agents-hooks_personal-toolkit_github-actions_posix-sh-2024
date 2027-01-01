@@ -6,7 +6,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ### Adicionado
 
-- A regra 3 dos livros reprova a parte do `_quarto.yml` que não se chama "Parte I · Nome" ou que tem o número fora da ordem. Livro sem partes não muda.
+- A regra 3 dos livros reprova a parte do `_quarto.yml` que não se chama "Parte I · Nome" ou que tem o número fora da ordem; os limites estão no cabeçalho do script. Livro sem partes não muda.
 
 ### Alterado
 

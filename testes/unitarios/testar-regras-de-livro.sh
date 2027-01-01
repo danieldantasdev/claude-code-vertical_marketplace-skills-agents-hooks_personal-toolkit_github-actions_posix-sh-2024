@@ -120,6 +120,12 @@ for titulo in '"Parte 1 · Um"' '"Parte I: Um"' '"Parte I - Um"' '"Parte I · "'
   com_partes "$titulo"
   confere "$(roda regra-03-capitulos.sh)" 1 "regra 3: a parte $titulo reprova"
 done
+com_partes '  "Parte I · Um"' '"Parte II · Dois"'
+sed 's/- part: "Parte II/-   part: "Parte II/; s/^      chapters:/        chapters:/' "$tmp/caso/codigos-fontes/_quarto.yml" >"$tmp/espacos"
+cp "$tmp/espacos" "$tmp/caso/codigos-fontes/_quarto.yml"
+confere "$(roda regra-03-capitulos.sh)" 0 "regra 3: espaços a mais antes do part: e do título não mudam nada"
+sed 's/Parte II · Dois/Dois/' "$tmp/espacos" >"$tmp/caso/codigos-fontes/_quarto.yml"
+confere "$(roda regra-03-capitulos.sh)" 1 "regra 3: com espaços a mais antes do part:, a parte sem o número reprova"
 com_partes '"Parte I · O arquivo .qmd por dentro"'
 confere "$(roda regra-03-capitulos.sh)" 0 "regra 3: o nome da parte que só cita .qmd passa"
 com_partes 'C# moderno' '"Outra"'
@@ -131,10 +137,10 @@ com_partes '"Parte I · Um"'
 printf '# nota\n    - chapters:\n        - capitulos/01-a.qmd\n      part: "Sem número"\n' >>"$tmp/caso/codigos-fontes/_quarto.yml"
 confere "$(roda regra-03-capitulos.sh)$(menciona '"Sem número" (esperado "Parte II')" 11 "regra 3: a parte depois de um comentário e com o part: abaixo dos capítulos é vista"
 com_partes 'capitulos/parte.qmd  '
-printf '#  Parte I · Um {.unnumbered}\n\n# Outro título\n' >"$tmp/caso/codigos-fontes/capitulos/parte.qmd"
+printf 'Texto com # Outro no meio.\n\n#  Parte I · Um {.unnumbered}  \n\n# Outro título\n' >"$tmp/caso/codigos-fontes/capitulos/parte.qmd"
 confere "$(roda regra-03-capitulos.sh)" 0 "regra 3: parte em arquivo, com espaço sobrando na linha, passa"
 com_partes capitulos/parte.qmd
-printf '# Parte I · {.unnumbered}\n' >"$tmp/caso/codigos-fontes/capitulos/parte.qmd"
+printf '# Parte I · {.unnumbered}  \n' >"$tmp/caso/codigos-fontes/capitulos/parte.qmd"
 confere "$(roda regra-03-capitulos.sh)" 1 "regra 3: parte em arquivo com o número e sem o nome reprova"
 printf '# Parte I · Um {.unnumbered}\n' >"$tmp/caso/codigos-fontes/capitulos/parte.qmd"
 awk '{ printf "%s\r\n", $0 }' "$tmp/caso/codigos-fontes/_quarto.yml" >"$tmp/crlf"
@@ -145,6 +151,21 @@ printf '# Parte I · Um {.unnumbered}\n' >"$tmp/caso/codigos-fontes/capitulos/pa
 confere "$(roda regra-03-capitulos.sh)" 0 "regra 3: parte em arquivo, com o número no título dele, passa"
 printf '# Um\n' >"$tmp/caso/codigos-fontes/capitulos/parte.qmd"
 confere "$(roda regra-03-capitulos.sh)" 1 "regra 3: parte em arquivo sem o número no título reprova"
+
+com_partes capitulos/parte.qmd
+parte="$tmp/caso/codigos-fontes/capitulos/parte.qmd"
+printf -- '---\nautor: Alguém\n# nota\ntitle: "Parte I · Do cabeçalho" # nota\n---\n\n# Outro\n' >"$parte"
+confere "$(roda regra-03-capitulos.sh)" 0 "regra 3: parte em arquivo com o título no cabeçalho YAML passa"
+printf -- '---\ntitle: Sem número\n---\n\n# Parte I · Um\n' >"$parte"
+confere "$(roda regra-03-capitulos.sh)$(menciona '"Sem número" (esperado "Parte I')" 11 "regra 3: o título do cabeçalho YAML sem o número reprova"
+printf -- '---\nautor: Alguém\n---\n\ntitle: isto é texto\n\n---\n\n# Parte I · Um\n' >"$parte"
+confere "$(roda regra-03-capitulos.sh)" 0 "regra 3: sem title no cabeçalho YAML, vale o primeiro título do texto"
+printf -- '---\r\ntitle: Parte I · Um\r\n---\r\n' >"$parte"
+confere "$(roda regra-03-capitulos.sh)" 0 "regra 3: parte em arquivo com fim de linha do Windows passa"
+com_partes capitulos/parte.qmd
+mv "$tmp/caso/codigos-fontes" "$tmp/caso/texto"
+printf '# Parte I · Um\n' >"$tmp/caso/texto/capitulos/parte.qmd"
+confere "$(sh "$regras/regra-03-capitulos.sh" "$tmp/caso" texto >/dev/null 2>&1; echo $?)" 0 "regra 3: a parte em arquivo é lida na pasta do Quarto informada"
 
 # 4. exemplos e testes
 caso; rm "$tmp/caso/testes/integracoes/ExemplosDoLivro.Testes/Capitulo01Testes.cs"
