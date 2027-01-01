@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.52.0] · Publicação dos livros - 2027-01-01
+
 ### Alterado
 
 - O livro novo nasce planejado até a loja: o `documentacoes/sumario.md` traz as milestones "Rascunho na KDP" e "Publicação em produção" depois da leitura final, e a `github-criar-spec` cria a tarefa de cada uma junto com as outras, no lugar de só propor a publicação no fim. A issue-mãe continua a fechar na leitura final, e as duas tarefas ficam fora dela: o livro passa a "Escrito", e a vaga para o próximo volume abre, sem esperar a publicação. Enviar os arquivos e publicar continuam atos do autor. O livro já planejado não muda; o que ainda está em planejamento recebe as duas linhas no sumário.
