@@ -50,7 +50,7 @@ A `avisos` só avisa: nunca reprova. Ela aponta, por capítulo, o aviso de obra 
 | Data de acervo, de catálogo ou de arquivo não vale como data de lançamento, e um intervalo de versões não é a data de um recurso: o texto diz o que a data é e data o recurso pela versão em que ele entrou | Ler cada data tirada de catálogo e cada intervalo de versões |
 | Título de seção só afirma o que a fonte sustenta; a causa entre dois fatos vai no corpo, como interpretação | Ler cada título contra a fonte do primeiro parágrafo |
 | Prefácio, descrição de venda e divulgação só afirmam o que está nos capítulos | Procurar cada afirmação nos capítulos |
-| Fato corrigido (data, número, nome) muda junto em capítulos, resumos, objetivos, tabelas, figuras, exercícios, gabaritos e apêndices | `grep -rn "<valor antigo>" codigos-fontes` só acha o que não trata do fato |
+| Fato corrigido (data, número, nome, também o nome dado a uma fonte, como "artigo" ou "trabalho de congresso") muda junto em capítulos, resumos, objetivos, tabelas, figuras, exercícios, gabaritos e apêndices, e a afirmação repetida neles muda também quando está dita com outras palavras. Antes de igualar duas frases que divergem, conferir na fonte qual das duas está certa; se nenhuma estiver, corrigir as duas | `grep -rn "<valor antigo>" codigos-fontes` só acha o que não trata do fato; a afirmação dita com outras palavras só a leitura acha, procurando o assunto dela nos resumos, objetivos, gabaritos e apêndices; antes de igualar, abrir a fonte citada e achar o trecho que sustenta a frase que fica |
 
 ## Figuras
 

@@ -1960,5 +1960,14 @@ done
 sed -n '/^Comece pelo commit revisado/,/^$/p' $base/agents/revisor-de-codigo.md | grep -qF 'Em livro, a redação sugerida' || faltou="$faltou (revisor-de-codigo, alcance)"
 if [ -z "$faltou" ]; then ok "a ressalva da fonte fica no relatório, e a correção de um fato pede a releitura da fonte"; else falha "ressalva da fonte:$faltou"; fi
 
+# 89. O modelo de livro manda levar o fato corrigido a todos os lugares, também o nome dado a uma fonte e a afirmação repetida, e conferir qual frase está certa antes de igualar. A regra confere o texto, e não se o livro o segue
+faltou=""
+while IFS= read -r regra; do
+  sed -n '/^## Fontes e afirmações$/,/^## Figuras$/p' "$base/modelos/livro/quarto/padroes.extra" | grep -Fxq -- "$regra" || faltou=1
+done <<'X'
+| Fato corrigido (data, número, nome, também o nome dado a uma fonte, como "artigo" ou "trabalho de congresso") muda junto em capítulos, resumos, objetivos, tabelas, figuras, exercícios, gabaritos e apêndices, e a afirmação repetida neles muda também quando está dita com outras palavras. Antes de igualar duas frases que divergem, conferir na fonte qual das duas está certa; se nenhuma estiver, corrigir as duas | `grep -rn "<valor antigo>" codigos-fontes` só acha o que não trata do fato; a afirmação dita com outras palavras só a leitura acha, procurando o assunto dela nos resumos, objetivos, gabaritos e apêndices; antes de igualar, abrir a fonte citada e achar o trecho que sustenta a frase que fica |
+X
+if [ -z "$faltou" ]; then ok "o modelo de livro manda corrigir o fato em todos os lugares e conferir antes de igualar"; else falha "a regra do fato corrigido não está inteira em Fontes e afirmações do modelo de livro"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
