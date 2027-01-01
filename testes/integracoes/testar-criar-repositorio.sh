@@ -177,6 +177,11 @@ confere "$(sed -n '/^    include-in-header:$/,$p' "$saida/livro/quarto/codigos-f
           \newcommand{\arquivocapa}{capa/volume-N/capa.jpg}
           \newcommand{\arquivocontracapa}{capa/volume-N/contracapa.jpg}
           \definecolor{fundocapa}{HTML}{FFFFFF}
+          \definecolor{tomrotulo}{HTML}{5B3BB0}
+          \definecolor{tomdesenho}{HTML}{5B3BB0}
+          \addtokomafont{disposition}{\color{tomrotulo}}
+          \usepackage{colortbl}
+          \arrayrulecolor{tomdesenho}
           \AtBeginDocument{\IfFileExists{\arquivocapa}{%
             \thispagestyle{empty}%
             \pagecolor{fundocapa}%
@@ -194,6 +199,7 @@ confere "$(sed -n '/^    include-in-header:$/,$p' "$saida/livro/quarto/codigos-f
             \node[inner sep=0pt] at (current page.center) {\includegraphics[height=\paperheight]{\arquivocontracapa}};
             \end{tikzpicture}%
             \clearpage}{}}' "livro/quarto: o PDF abre com a capa e termina na contracapa quando os arquivos existem"
+confere "$(sed -n '/^  pdf:$/,/^    documentclass:/p' "$saida/livro/quarto/codigos-fontes/_quarto.yml" | grep -cx -e '    colorlinks: true' -e '    linkcolor: tomrotulo' -e '    urlcolor: tomrotulo' -e '    citecolor: tomrotulo')" 4 "livro/quarto: os links do PDF saem no tom do rótulo"
 confere "$(grep -cxF 'contracapa: capa/volume-N/contracapa.jpg' "$saida/livro/quarto/codigos-fontes/_quarto.yml")" 1 "livro/quarto: a chave da contracapa do EPUB"
 confere "$(grep -cF 'epub-cover-image' "$saida/livro/quarto/codigos-fontes/_quarto.yml")" 0 "livro/quarto: o EPUB da KDP sai sem a capa dentro"
 # shellcheck disable=SC2016

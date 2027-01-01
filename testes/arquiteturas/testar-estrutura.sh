@@ -836,8 +836,8 @@ for secao in 'Código do livro' 'Fontes e afirmações' 'Figuras' 'Estilo das fi
   linhas=$(awk -v s="## $secao" '$0 == s { dentro = 1; next } /^## / { dentro = 0 } dentro && /^\| / && !/^\| (Regra|O que) \|/ && !/^\| ---/ { n++ } END { print n + 0 }' "$extra")
   [ "$linhas" -ge 3 ] || faltou="$faltou (\"$secao\" com $linhas regra(s))"
 done
-tortas=$(awk '/^\|/ && !/^\| [^|]*[^| ] \| [^|]*[^| ] \|$/ { printf " %d", FNR }' "$extra")
-[ -z "$tortas" ] || faltou="$faltou (linha sem as duas colunas preenchidas:$tortas)"
+tortas=$(awk '/^\| Tom \|/ { tons = 1 } !/^\|/ { tons = 0 } /^\|/ && !tons && !/^\| [^|]*[^| ] \| [^|]*[^| ] \|$/ { printf " %d", FNR } tons && !/^\| [^|]*[^| ] \| [^|]*[^| ] \| [^|]*[^| ] \| [^|]*[^| ] \|$/ { printf " %d", FNR }' "$extra")
+[ -z "$tortas" ] || faltou="$faltou (linha sem as colunas preenchidas, que são quatro nos tons do livro e duas no resto:$tortas)"
 tabela=$(sed -n '/^## Conferências de texto$/,/^## Código do livro$/p' "$extra")
 ligadas=$(sed -n 's/^      conferencias: //p' "$livro/.github/workflows/livro.yml")
 for conferencia in codigos-fontes/testes-de-livro/conferir/conferir-*.sh; do
@@ -853,7 +853,7 @@ alheio=$(grep -rniIE --exclude=sobre-o-autor.qmd -e 'C#' -e 'csharp' -e '\.net([
 [ -z "$alheio" ] || faltou="$faltou (cita um livro só: $alheio)"
 grep -q '^figure.quarto-float-fig { text-align: center; margin-left: 0; margin-right: 0; }$' "$livro/codigos-fontes/templates/epub.css" && grep -q '^figure img { width: 100% !important;' "$livro/codigos-fontes/templates/epub.css" || faltou="$faltou (epub.css sem a figura centralizada e na largura da tela)"
 grep -q '^figure.quarto-float-tbl { margin-left: 0; margin-right: 0; }$' "$livro/codigos-fontes/templates/epub.css" || faltou="$faltou (epub.css com a margem do aplicativo de leitura na tabela com legenda)"
-grep -q '^a { overflow-wrap: break-word; word-wrap: break-word; }$' "$livro/codigos-fontes/templates/epub.css" || faltou="$faltou (epub.css sem quebrar o endereço longo)"
+grep -q '^a {.* overflow-wrap: break-word; word-wrap: break-word; }$' "$livro/codigos-fontes/templates/epub.css" || faltou="$faltou (epub.css sem quebrar o endereço longo)"
 grep -q '^## Gabarito dos exercícios' "$livro/codigos-fontes/capitulos/01-introducao.qmd" || faltou="$faltou (gabarito no capítulo de exemplo)"
 # shellcheck disable=SC2016 # crases do Markdown
 grep -q '^Ligar no `livro.yml` as conferências' codigos-fontes/plugins/base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt || faltou="$faltou (lista do que mudar)"
@@ -1074,10 +1074,10 @@ done <<'X'
    - conferir se a capa traz o título, o subtítulo, a coleção e a saga finais e, se algum mudou ou se o número do volume foi confirmado e ainda não está nela, gerá-la de novo com a mesma arte, no PR desta tarefa, e mostrá-la ao autor; em livro que chegou aqui sem capa, criar a tarefa dela como em "A tarefa da capa", na mesma milestone, como sub-issue que bloqueia esta e entra no "O que fazer" da issue-mãe;
    - com o texto fechado e a capa conferida, pôr no `PAGINAS` do `dados.env` o número de páginas do PDF, menos a da capa e a da contracapa, rodar o `gerar-capa.sh` e mostrar ao autor as cinco peças do livro impresso: a frente (`impressa-frente.jpg`), a lombada (`impressa-lombada.jpg`), a contracapa impressa (`impressa-contracapa.jpg`), a capa aberta (`impressa-aberta.pdf`) e a capa aberta com as linhas (`impressa-aberta-linhas.jpg`). Se o número de páginas mudar depois, inclusive pela leitura do autor, gerar as cinco de novo e mostrá-las outra vez;
    - propor ao autor a tarefa da publicação, em milestone própria, com o `documentacoes/publicacao-kdp.md` e o `documentacoes/plano-de-lancamento.md`;
-**A tarefa de configuração inicial,** se ainda estiver aberta, deixa de pedir o que outra tarefa entrega: a página da coleção, os agradecimentos, o "Sobre o autor" e o prefácio, para a das páginas iniciais; o primeiro capítulo, com a troca do exemplo que vem no modelo de repositório e as fontes dele no `referencias.bib`, para a dele; o plano das figuras, para a de cada capítulo; a conferência `citacoes`, para a que traz a primeira fonte; as conferências `glossario` e `apendices`, para a dos apêndices; a capa, para a dela; o `documentacoes/publicacao-kdp.md` e o `documentacoes/plano-de-lancamento.md`, para a da publicação, que a leitura final propõe. Cada parte entra no "O que fazer" da tarefa que a recebe, se ainda não estiver lá. Do item que junta outra coisa sai só essa parte: a troca do título do livro continua lá. Sai também, sem passar a outra tarefa, o pedido de dar à milestone inicial o tema do projeto, porque ela fica com o título do sumário; a conferência da data de entrega continua. A seção "Fora do escopo" dela, criada se faltar, diz o número da tarefa que ficou com cada parte, ou só o nome da que ainda não existe, e o item que procura `(preencher` e `(definir` passa a valer só para o que ela ainda cobre. A lista mostrada ao usuário traz também essa mudança.
+**A tarefa de configuração inicial,** se ainda estiver aberta, deixa de pedir o que outra tarefa entrega: a página da coleção, os agradecimentos, o "Sobre o autor" e o prefácio, para a das páginas iniciais; o primeiro capítulo, com a troca do exemplo que vem no modelo de repositório e as fontes dele no `referencias.bib`, para a dele; o plano das figuras, para a de cada capítulo; a conferência `citacoes`, para a que traz a primeira fonte; as conferências `glossario` e `apendices`, para a dos apêndices; a capa, para a dela, e com ela os tons, em livro fora das sagas; o `documentacoes/publicacao-kdp.md` e o `documentacoes/plano-de-lancamento.md`, para a da publicação, que a leitura final propõe. Cada parte entra no "O que fazer" da tarefa que a recebe, se ainda não estiver lá. Do item que junta outra coisa sai só essa parte: a troca do título do livro continua lá. Saem também, sem passar a outra tarefa, o pedido de dar à milestone inicial o tema do projeto, porque ela fica com o título do sumário, e o de trocar os tons, em livro de saga, porque o PR da especificação já os trouxe; a conferência da data de entrega continua. A seção "Fora do escopo" dela, criada se faltar, diz o número da tarefa que ficou com cada parte, ou só o nome da que ainda não existe, e o item que procura `(preencher` e `(definir` passa a valer só para o que ela ainda cobre. A lista mostrada ao usuário traz também essa mudança.
 X
 # shellcheck disable=SC2016 # crases do Markdown
-for frase in 'Com o sumário ainda por preencher (sobrou `(preencher`), parar e preenchê-lo com o autor; as milestones dele que faltam no GitHub, todas, são criadas como na skill `github-criar-tarefa`, e a que já existe fica com a descrição e a data do sumário.' '**A tarefa de leitura final,** `docs: faz a leitura final do livro`, a última da última milestone, ligada à issue-mãe e bloqueada por todas as outras sub-issues, com `execução: com humano`' 'o sumário, o que o planejamento mudou no livro (o título e a página da coleção, preenchida ou apagada) e o que a linha `status`' 'o "Agora" do `ROADMAP.md` na primeira milestone do sumário que ainda está aberta, que é a "em andamento" da tabela)' 'na branch padrão atualizada, com todos os capítulos e os apêndices mesclados e antes de criar a branch desta tarefa'; do
+for frase in 'Com o sumário ainda por preencher (sobrou `(preencher`), parar e preenchê-lo com o autor; as milestones dele que faltam no GitHub, todas, são criadas como na skill `github-criar-tarefa`, e a que já existe fica com a descrição e a data do sumário.' '**A tarefa de leitura final,** `docs: faz a leitura final do livro`, a última da última milestone, ligada à issue-mãe e bloqueada por todas as outras sub-issues, com `execução: com humano`' 'o sumário, o que o planejamento mudou no livro (o título, os tons da coleção e a página da coleção, preenchida ou apagada) e o que a linha `status`' 'o "Agora" do `ROADMAP.md` na primeira milestone do sumário que ainda está aberta, que é a "em andamento" da tabela)' 'na branch padrão atualizada, com todos os capítulos e os apêndices mesclados e antes de criar a branch desta tarefa'; do
   printf '%s\n' "$livro" | grep -qF -- "$frase" || faltou="$faltou (github-criar-spec: $frase)"
 done
 antigas=$(git grep -nE 'previst.*#243|#243.*previst' -- "$base" documentacoes/diagramas README.md || true)
@@ -1639,7 +1639,7 @@ if [ -n "$do_plugin" ] && [ "$do_plugin" = "$da_loja" ]; then ok "a descrição 
 
 # 76. A lista das sagas diz como é a capa de todo volume, as sete peças, a cor da coleção, igual na tabela e na paleta, o desenho e o número só com o sim do Daniel. As linhas são comparadas inteiras
 faltou=""
-capa=$(sed -n '/^## Capa$/,/^## Termos$/p' documentacoes/livros/README.md)
+capa=$(sed -n '/^## Capa$/,/^## Tons da coleção$/p' documentacoes/livros/README.md)
 while IFS= read -r linha; do
   printf '%s\n' "$capa" | grep -qxF -- "$linha" || faltou="$faltou ($linha)"
 done <<'X'
@@ -1819,7 +1819,7 @@ faltou=""
   printf '%s\n' "$passo" | grep -qF -- 'os itens "Termos novos conferidos", "Textos que dizem a mesma coisa comparados" (os dois com o que foi conferido escrito neles), "Specs conferidas" e "Diagramas conferidos" do PR estão marcados.' || faltou="$faltou (itens na github-mesclar-pr)"
   printf '%s\n' "$passo" | grep -qF -- 'Desses quatro, o que faltar no corpo do PR, ou que ainda traga o texto do modelo de PR, é conferido agora e escrito na descrição do PR, já marcado. ' || faltou="$faltou (item que falta na github-mesclar-pr)"
   grep -qF -- 'Dar à milestone inicial o tema do projeto (em livro, ela fica com o título do sumário) e conferir a data de entrega' "$base/skills/github-criar-repositorio/lista-do-que-mudar/comum.txt" || faltou="$faltou (milestone inicial na lista do que mudar)"
-  corpo_de "$base/skills/github-criar-spec/SKILL.md" 'Num livro' | grep -F -- '**A tarefa de configuração inicial,**' | grep -qF -- 'Sai também, sem passar a outra tarefa, o pedido de dar à milestone inicial o tema do projeto, porque ela fica com o título do sumário; a conferência da data de entrega continua.' || faltou="$faltou (milestone inicial na github-criar-spec)"
+  corpo_de "$base/skills/github-criar-spec/SKILL.md" 'Num livro' | grep -F -- '**A tarefa de configuração inicial,**' | grep -qF -- 'Saem também, sem passar a outra tarefa, o pedido de dar à milestone inicial o tema do projeto, porque ela fica com o título do sumário, e o de trocar os tons, em livro de saga, porque o PR da especificação já os trouxe; a conferência da data de entrega continua.' || faltou="$faltou (milestone inicial na github-criar-spec)"
 }
 if [ -z "$faltou" ]; then ok "o PR cobra os termos novos e os textos parecidos, e a configuração inicial do livro mantém o título da milestone"; else falha "regra da retrospectiva da v2.43.0 ausente:$faltou"; fi
 
@@ -2086,6 +2086,102 @@ X
   printf '%s\n' "$quem" | grep -F -- '| `documentacao-criar-diagramas` |' | grep -qF -- '; no PR só de conteúdo de livro, se o desenho muda ou há dúvida |' || faltou="$faltou (quem chama a skill dos diagramas)"
 }
 if [ -z "$faltou" ]; then ok "o PR de livro para menos, e o glossário e os diagramas são conferidos quando o diff pede"; else falha "paradas e conferências do PR de livro:$faltou"; fi
+
+# 91. Cada coleção tem os cinco tons na lista dos livros, com o contraste que a seção "Tons da coleção" promete; o modelo de livro nasce com os da coleção 4, nos mesmos papéis, no PADROES.md e no EPUB (os do PDF, quem confere é o testar-criar-repositorio.sh); e as skills de livro mandam trocá-los. A regra não vê se o tom é da família da cor da capa nem se um livro trocou os dele
+faltou=""
+lista=documentacoes/livros/README.md
+tons=$(corpo_de "$lista" 'Tons da coleção')
+da_capa=$(corpo_de "$lista" Capa | awk -F'|' '/^\| [0-9]+ \|/ { print $2 "|" $3 }')
+dos_tons=$(printf '%s\n' "$tons" | awk -F'|' '/^\| [0-9]+ \|/ { print $2 "|" $3 }')
+{ [ -n "$da_capa" ] && [ "$da_capa" = "$dos_tons" ]; } || faltou="$faltou (as coleções da tabela dos tons não são as da tabela da capa)"
+# contraste da WCAG: (claro + 0,05) / (escuro + 0,05), com a luminância de cada cor
+baixos=$(printf '%s\n' "$tons" | LC_ALL=C awk -F'|' '
+  function hexa(s,   i, n) { n = 0; for (i = 1; i <= length(s); i++) n = n * 16 + index("0123456789abcdef", substr(s, i, 1)) - 1; return n }
+  function canal(v) { v /= 255; return v <= 0.04045 ? v / 12.92 : exp(2.4 * log((v + 0.055) / 1.055)) }
+  function luz(c) { return 0.2126 * canal(hexa(substr(c, 2, 2))) + 0.7152 * canal(hexa(substr(c, 4, 2))) + 0.0722 * canal(hexa(substr(c, 6, 2))) }
+  function contraste(a, b,   x, y) { x = luz(a); y = luz(b); return x > y ? (x + 0.05) / (y + 0.05) : (y + 0.05) / (x + 0.05) }
+  function exige(nome, cor, fundo, minimo) { if (contraste(cor, fundo) < minimo) printf " %s da coleção %d sobre %s", nome, $2, fundo }
+  /^\| [0-9]+ \|/ {
+    certo = NF == 9
+    for (i = 4; i <= 8; i++) { gsub(/[ `]/, "", $i); if (length($i) != 7 || $i !~ /^#[0-9a-f]+$/) certo = 0 }
+    if (!certo) { printf " cor fora do formato na coleção %d", $2; next }
+    exige("texto", $4, "#ffffff", 4.5); exige("texto", $4, $8, 4.5)
+    exige("rótulo", $5, "#ffffff", 4.5); exige("rótulo", $5, $8, 4.5)
+    exige("desenho", $6, "#ffffff", 4.5); exige("desenho", $6, $8, 3)
+    if ($2 + 0 != 4) exige("desenho", $6, "#000000", 3)
+    if (!(luz($4) < luz($5) && (luz($5) < luz($6) || ($2 + 0 == 4 && $5 == $6)) && luz($6) < luz($7) && luz($7) < luz($8))) printf " tons fora da ordem, do escuro ao claro, na coleção %d", $2
+  }')
+[ -z "$baixos" ] || faltou="$faltou (contraste:$baixos)"
+# os tons do modelo são os da coleção 4, na ordem da tabela
+da_quatro=$(printf '%s\n' "$tons" | grep '^| 4 |' | grep -o '#[0-9a-f]*' | tr 'a-f' 'A-F' | tr '\n' ' ')
+do_livro=$(sed -n '/^| Tom | Cor |/,/^$/p' "$livro/padroes.extra" | grep -o '#[0-9A-F]*' | tr '\n' ' ')
+{ [ -n "$da_quatro" ] && [ "$da_quatro" = "$do_livro" ]; } || faltou="$faltou (os tons do modelo não são os da coleção 4)"
+while IFS= read -r regra; do
+  # shellcheck disable=SC2016 # crases do Markdown
+  sed -n '/^## Estilo das figuras$/,/^## Estrutura do capítulo$/p' "$livro/padroes.extra" | grep -Fxq -- "$regra" || faltou="$faltou (Estilo das figuras: $regra)"
+done <<'X'
+| Cores | Fundo branco e só os cinco tons da tabela "Tons do livro", abaixo, cada um no seu papel; dentro de uma forma cheia da cor do desenho, o número ou a palavra é branco |
+**Tons do livro:** são os da coleção dele, da família da cor da capa, e valem nas figuras e no texto. Livro fora das sagas não tem coleção: fica com os da coleção 4 até a tarefa da capa, que escolhe os dele. Estão na seção "Tons da coleção" do `documentacoes/livros/README.md` do repositório central.
+| Tom | Cor | Nas figuras | No texto do livro |
+| Texto | `#1F1535` | Letras e números comuns | Não entra: o texto corrido fica preto |
+| Rótulo | `#5B3BB0` | Rótulos e números de destaque, inclusive as datas | No PDF, títulos de parte, capítulo e seção, índice e links |
+| Desenho | `#5B3BB0` | Traços, formas cheias e contornos que fazem parte do desenho | No PDF, linhas das tabelas; no EPUB, títulos, links e a linha do cabeçalho das tabelas |
+| Apoio | `#B794F6` | Linhas, preenchimentos e contornos secundários, nunca em letra | No EPUB, as outras linhas das tabelas |
+| Fundo | `#F5F1FD` | Dentro dos quadros de apoio | Não entra |
+No texto, a cor do PDF fica no `codigos-fontes/_quarto.yml` (`tomrotulo` e `tomdesenho`), e a do EPUB, no `codigos-fontes/templates/epub.css`. Trocar um tom muda a tabela, as figuras já feitas e, nesses dois arquivos, cada lugar que o usa. No EPUB, o título e o link usam o desenho, e não o rótulo, porque o leitor escolhe a cor da página: o rótulo some na escura, e uma cor só para o modo escuro some na branca.
+X
+while IFS= read -r regra; do
+  grep -Fxq -- "$regra" "$livro/codigos-fontes/templates/epub.css" || faltou="$faltou (epub.css: $regra)"
+done <<'X'
+a { color: #5B3BB0; overflow-wrap: break-word; word-wrap: break-word; }
+th, td { border: 1px solid #B794F6; padding: 0.2em 0.4em; }
+th { border-bottom: 2px solid #5B3BB0; }
+h1, h2, h3, h4, h5, h6 { color: #5B3BB0; }
+X
+! grep -q "prefers-color-scheme" "$livro/codigos-fontes/templates/epub.css" || faltou="$faltou (o epub.css troca a cor no modo escuro)"
+while IFS= read -r regra; do
+  # shellcheck disable=SC2016 # crases do Markdown
+  sed -n '/^## Onde cada coisa roda$/,$p' "$livro/CLAUDE.md" | grep -Fxq -- "$regra" || faltou="$faltou (CLAUDE.md do modelo: $regra)"
+done <<'X'
+- **Tons da coleção:** as figuras, os títulos, os links e as tabelas usam os tons da tabela "Tons do livro" do [PADROES.md](PADROES.md). O livro nasce com os da coleção 4; no texto, a cor fica em `codigos-fontes/_quarto.yml` (`tomrotulo` e `tomdesenho`, sem o `#`) e em `codigos-fontes/templates/epub.css`.
+X
+while IFS= read -r regra; do
+  grep -Fxq -- "$regra" "$base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt" || faltou="$faltou (lista do que mudar: $regra)"
+done <<'X'
+Trocar os tons da coleção 4, com que o livro nasce, pelos da coleção dele, na tabela "Tons do livro" do `PADROES.md`, no `codigos-fontes/_quarto.yml` e no `codigos-fontes/templates/epub.css` (seção "Tons da coleção" do `documentacoes/livros/README.md` do repositório central); livro fora das sagas os escolhe com a capa
+Reescrever o primeiro capítulo (`codigos-fontes/capitulos/01-introducao.qmd`; o que ele traz é um exemplo de matemática no formato certo, com a figura `busca-binaria`, a apagar em `codigos-fontes/figuras/` se não for usada ou, se ficar, a passar para os tons do livro) e as fontes em `codigos-fontes/referencias.bib`
+X
+while IFS= read -r regra; do
+  # shellcheck disable=SC2016 # crases do Markdown
+  trecho livro-planejar-volume "^## Antes de perguntar" "^## Entrevistar" | grep -Fxq -- "$regra" || faltou="$faltou (livro-planejar-volume: $regra)"
+done <<'X'
+5. **Tons.** Livro que nasceu antes da v2.51.0 recebe primeiro, do modelo de repositório, seja de que coleção for: a linha "Cores" e o trecho "Tons do livro", no `PADROES.md`; `colorlinks` e as três cores de link, e as cinco linhas de `\definecolor{tomrotulo}` a `\arrayrulecolor{tomdesenho}`, no `codigos-fontes/_quarto.yml`; e as regras de `a`, das tabelas e dos títulos, no `codigos-fontes/templates/epub.css`. Depois disso, livro da coleção 4 não muda nada, e livro fora das sagas fica como nasceu até a tarefa da capa, que escolhe os tons com as cores dela: nesses dois, pular este passo. Nos outros, trocar os tons da coleção 4, com que o livro nasce, pelos da coleção dele, sem perguntar, porque já estão aprovados: seção "Tons da coleção" do `README.md` geral da lista. Mudam três arquivos, cada tom no papel que a tabela "Tons do livro" do `PADROES.md` diz: essa tabela; o `codigos-fontes/_quarto.yml`, em `tomrotulo` e `tomdesenho`, sem o `#`; e o `codigos-fontes/templates/epub.css`. O rótulo e o desenho têm a mesma cor na coleção 4 e cores diferentes nas outras: trocar linha por linha, e não todos de uma vez; no `epub.css`, essa cor é sempre a do desenho. A figura de exemplo fica como está: ela sai, ou é refeita, com o primeiro capítulo. Conferir na raiz do livro com o comando a seguir, que não pode achar nada: `grep -niE '1F1535|5B3BB0|B794F6|F5F1FD' PADROES.md codigos-fontes/_quarto.yml codigos-fontes/templates/epub.css`. Ele só prova que os tons antigos saíram: se cada novo está no seu papel, conferir pelo `git diff`.
+X
+while IFS= read -r regra; do
+  # shellcheck disable=SC2016 # crases do Markdown
+  trecho livro-planejar-volume "^## Conferir e pedir" "^## Criar as tarefas" | grep -Fxq -- "$regra" || faltou="$faltou (livro-planejar-volume, Conferir: $regra)"
+done <<'X'
+   - os tons da tabela "Tons do livro" do `PADROES.md` são os da coleção do livro (em livro fora das sagas, ainda os da coleção 4), e são os mesmos no `codigos-fontes/_quarto.yml` e no `codigos-fontes/templates/epub.css`;
+X
+while IFS= read -r regra; do
+  # shellcheck disable=SC2016 # crases do Markdown
+  sed -n "/^## Num livro/,/^## Regras/p" "$base/skills/github-criar-spec/SKILL.md" | grep -Fxq -- "$regra" || faltou="$faltou (github-criar-spec: $regra)"
+done <<'X'
+   - em livro fora das sagas, trocar também os cinco tons do livro por tons da cor da capa, aprovados pelo autor junto com ela e com o contraste da seção "Tons da coleção" daquele `README.md`, na tabela "Tons do livro" do `PADROES.md`, no `codigos-fontes/_quarto.yml`, no `codigos-fontes/templates/epub.css` e nas figuras já feitas. O livro de saga já os recebeu no planejamento;
+   - O PR não leva só a spec: leva também o item no `CHANGELOG.md` (e por isso não o rótulo `sem changelog`), o sumário, o que o planejamento mudou no livro (o título, os tons da coleção e a página da coleção, preenchida ou apagada) e o que a linha `status` da seção "Conferências de texto" do `PADROES.md` do livro pede junto (a conferência ligada, a tabela de versões no `README.md` e o "Agora" do `ROADMAP.md` na primeira milestone do sumário que ainda está aberta, que é a "em andamento" da tabela).
+X
+while IFS= read -r regra; do
+  # shellcheck disable=SC2016 # crases do Markdown
+  corpo_de "$lista" "Tons da coleção" | grep -Fxq -- "$regra" || faltou="$faltou (lista dos livros: $regra)"
+done <<'X'
+| Coleção | Nome | Texto | Rótulo | Desenho | Apoio | Fundo |
+As figuras, os títulos, os links e as tabelas de um livro usam os cinco tons da coleção dele, da família da cor da capa e aprovados pelo Daniel em 01/01/2027 (#461). O texto corrido continua preto. O livro novo nasce com os da coleção 4, e a skill `livro-planejar-volume` os troca pelos da coleção certa. Onde cada tom entra está na tabela "Tons do livro" do `PADROES.md` do livro.
+- **De onde vieram:** os da coleção 1 são os que o livro da contagem testou nas figuras dele. Os da 4 são o roxo que os livros do C# e do .NET já usavam, com um fundo claro novo, só para os próximos livros: os dois ficam como estão (decisão do Daniel em 01/01/2027). Os outros saem da cor da capa, do escuro ao claro. Capas parecidas dão tons parecidos, como na 7 e na 16 ou na 1 e na 19.
+- **Contraste:** texto e rótulo têm pelo menos 4,5 para 1 sobre o branco e sobre o fundo dos quadros. O desenho tem pelo menos 4,5 para 1 sobre o branco, porque leva número branco dentro, e 3 para 1 sobre o fundo dos quadros e sobre o preto da página escura, salvo na coleção 4, que tem 2,7 no preto. O apoio é claro demais para letra. Em toda coleção, os tons vão do escuro ao claro, na ordem da tabela; só na 4 o rótulo e o desenho são iguais. Coleção nova segue a mesma conta. A regra 91 de arquitetura confere os números e a ordem, mas não se o tom é da família da cor da capa nem se um livro trocou os dele.
+- **No EPUB,** os títulos e os links usam o desenho, e não o rótulo do PDF, porque o rótulo some na página escura, e um tom claro só para o modo escuro some na branca (decisão do Daniel em 01/01/2027). O roxo da coleção 4, o de menor contraste no preto, ele já tinha conferido no modo escuro do Kindle.
+- **Mudar um tom** depois de um livro da coleção ser publicado obriga a refazer as figuras dele: só com o sim do Daniel.
+X
+if [ -z "$faltou" ]; then ok "as 19 coleções têm os tons com o contraste conferido, e o livro novo nasce com os da coleção 4"; else falha "tons da coleção:$faltou"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

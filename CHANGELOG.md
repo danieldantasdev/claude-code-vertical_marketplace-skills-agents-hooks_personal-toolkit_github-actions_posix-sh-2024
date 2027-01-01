@@ -4,6 +4,16 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.51.0] · Cores das figuras - 2027-01-01
+
+### Adicionado
+
+- A lista dos livros traz os tons de cada uma das 19 coleções, da família da cor da capa, para as figuras e para o texto do livro, com o contraste conferido.
+
+### Alterado
+
+- O livro novo usa cor também no texto: títulos, índice, links e linhas das tabelas saem no tom da coleção, no PDF e no EPUB; o texto corrido continua preto. Ele nasce com os tons da coleção 4, e a `livro-planejar-volume` os troca pelos da coleção do livro, também nas regras das figuras, que antes pediam sempre o mesmo roxo. Os livros já feitos não mudam com esta versão.
+
 ## [2.50.0] · Índice e página da coleção - 2027-01-01
 
 ### Adicionado

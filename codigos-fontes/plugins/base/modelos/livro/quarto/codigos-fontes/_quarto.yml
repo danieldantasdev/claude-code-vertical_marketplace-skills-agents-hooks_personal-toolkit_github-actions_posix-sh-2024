@@ -28,6 +28,10 @@ format:
     toc: true
     html-math-method: mathml
   pdf:
+    colorlinks: true
+    linkcolor: tomrotulo
+    urlcolor: tomrotulo
+    citecolor: tomrotulo
     documentclass: scrbook
     papersize: a5
     toc: true
@@ -47,6 +51,11 @@ format:
           \newcommand{\arquivocapa}{capa/volume-N/capa.jpg}
           \newcommand{\arquivocontracapa}{capa/volume-N/contracapa.jpg}
           \definecolor{fundocapa}{HTML}{FFFFFF}
+          \definecolor{tomrotulo}{HTML}{5B3BB0}
+          \definecolor{tomdesenho}{HTML}{5B3BB0}
+          \addtokomafont{disposition}{\color{tomrotulo}}
+          \usepackage{colortbl}
+          \arrayrulecolor{tomdesenho}
           \AtBeginDocument{\IfFileExists{\arquivocapa}{%
             \thispagestyle{empty}%
             \pagecolor{fundocapa}%
