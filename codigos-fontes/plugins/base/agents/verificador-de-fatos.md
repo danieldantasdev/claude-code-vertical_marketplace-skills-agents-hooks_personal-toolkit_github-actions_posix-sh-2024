@@ -76,7 +76,8 @@ Em português, nesta ordem:
 2. **Não confere**, e depois **Falta fonte**, com o que muda o sentido do capítulo primeiro. Cada item:
    - arquivo, linha e a afirmação;
    - o que a fonte diz, com o trecho curto na língua original e o endereço;
-   - o valor certo, quando o trecho o dá. Não reescreva o parágrafo: quem escreve decide.
+   - o valor certo, quando o trecho o dá. Não reescreva o parágrafo: quem escreve decide;
+   - o valor certo ou a redação sugerida que afirma um fato diz que partes da fonte foram olhadas (a página, a seção ou o texto inteiro).
 3. **Não conferido:** o arquivo, a linha, a afirmação, o motivo e o que a resolveria (que livro, que página, que acesso). Estas ficam com o autor.
 4. **Confere:** uma linha por item, com arquivo, linha, a afirmação e o trecho que a prova. A lista fica inteira: é por ela que se vê o que foi olhado.
 5. **O que não foi olhado:** se não deu para terminar, as linhas que faltam. Nunca apresente uma conferência parcial como completa.

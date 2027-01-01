@@ -43,7 +43,7 @@ Para cada fonte:
    ```
    O `curl` que falha diz que a página não abriu, e não que o trecho falta. Sem resultado no `grep`, tente um pedaço mais curto, sem aspas, acento nem pontuação, porque o HTML pode trazê-los em código. O trecho que nem assim aparece vai como "não conferido", com o motivo.
    PDF, pelo que o `file` disser: renomeie para `pagina.pdf`, porque a `Read` decide pela extensão, e abra as páginas que interessam ou, se ela não aceitar só algumas, o arquivo inteiro; anote a página. Manuscrito ou foto: diga que a transcrição é leitura sua da imagem e marque a palavra duvidosa.
-2. **Copie o trecho que prova,** na língua original e curto: uma ou duas frases por fato. Ele serve para a conferência, e não para o livro. Fato sem trecho não vai para "Sustenta".
+2. **Copie o trecho que prova,** na língua original e curto: uma ou duas frases por fato. A ressalva do autor ("parece", "provavelmente", "pelo menos" ou o que valha o mesmo na língua da fonte) não se corta: o trecho começa nela, mesmo que ela esteja frases antes do fato, e vai até o fim dele, ainda que fique mais longo, e o fato em português a repete. Quando o autor segue outro, o fato diz quem. O trecho serve para a conferência, e não para o livro. Fato sem trecho não vai para "Sustenta".
 3. **Tire da própria página** o título, o autor e a data. O que ela não traz fica escrito como "sem autor" ou "sem data"; não complete por dedução.
 4. **Diga a situação:**
 
@@ -83,4 +83,4 @@ Em português, um bloco por capítulo, nesta ordem:
 5. **O que fica com o autor:** as "não li" que valem a compra ou a ida à biblioteca, com o que cada uma resolveria.
 6. **Resumo:** quantas afirmações precisavam de fonte e, delas, quantas têm trecho conferido, quantas só têm trecho não conferido, quantas têm fontes que discordam, quantas são contrariadas e quantas ficaram sem fonte; quantas fontes lidas, lidas em parte e não lidas.
 
-Antes de devolver, releia cada item de "Sustenta" contra o trecho dele: se o trecho não diz aquilo por si só, corrija o fato ou mude-o para "sem fonte".
+Antes de devolver, releia cada item de "Sustenta" contra o trecho dele e procure a ressalva no texto em volta do trecho, antes e depois dele: havendo, o trecho e o fato passam a trazê-la. Se o trecho não diz aquilo por si só, corrija o fato ou mude-o para "sem fonte".

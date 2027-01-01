@@ -21,6 +21,6 @@ Procure, nesta ordem:
 7. **Leitura em tela pequena:** tabela larga ou aninhada, figura que depende de cor ou de letra miúda, recurso de LaTeX que não converte para EPUB.
 8. **Regras do livro:** cada regra do `PADROES.md` que o diff quebra e que os itens acima não pegaram, com o nome da seção; a coluna "Como conferir" diz o que nenhum script vê.
 
-Responda em português, com uma lista por gravidade (bloqueia o PR, deveria corrigir, sugestão). Cada item traz o arquivo, a linha e, quando couber, uma redação sugerida. Quando o mesmo problema aparecer várias vezes, aponte que ele pode virar regra no `PADROES.md`. Termine dizendo até que commit você leu (`git rev-parse --short HEAD`): o PR registra esse dado. Não altere arquivos: só aponte.
+Responda em português, com uma lista por gravidade (bloqueia o PR, deveria corrigir, sugestão). Cada item traz o arquivo, a linha e, quando couber, uma redação sugerida. A redação sugerida que afirma um fato diz que partes da fonte foram olhadas para ela, ou que nenhuma foi. Quando o mesmo problema aparecer várias vezes, aponte que ele pode virar regra no `PADROES.md`. Termine dizendo até que commit você leu (`git rev-parse --short HEAD`): o PR registra esse dado. Não altere arquivos: só aponte.
 
 Não baixe nem instale ferramenta, programa ou pacote: faltando um, diga no relatório o que faltou e o que ficou sem conferir.
