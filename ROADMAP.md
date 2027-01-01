@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.49.0 · Regras da escrita dos livros reduz as paradas e as conferências repetidas no PR de capítulo, mantém a ressalva da fonte no que os agentes copiam e leva ao livro novo mais regras de escrita.
+- Nenhuma versão em andamento: a v2.50.0 · Índice e página da coleção mostra o número da parte uma vez só no PDF do livro novo, põe na página da coleção os números da capa e reprova a parte sem o número.
 
 ## Próximo
 

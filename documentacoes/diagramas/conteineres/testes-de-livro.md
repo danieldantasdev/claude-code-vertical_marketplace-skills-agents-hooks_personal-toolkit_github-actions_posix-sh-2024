@@ -21,7 +21,7 @@ C4Container
         Container(modelo, "Modelo de testes", "modelo-testes-livro.yml", "Três jobs: unitários, integração e arquitetura, e dois opcionais, de conferências de texto e de diagramas; baixa o central na tag v2")
         Container(livro, "Livro", "livro.yml", "O CI do livro chama o modelo")
         Container(executores, "Executores", "sh", "executar-unitarios, executar-integracoes, executar-arquitetura, executar-todos e executar-conferencias")
-        Container(regras, "Regras de arquitetura", "sh", "regra-01 a regra-10: raiz, chaves, capítulos, exemplos, independência, figuras, marcas de processo, diagramas, cópia do gerar-capa e página do autor")
+        Container(regras, "Regras de arquitetura", "sh", "regra-01 a regra-10: raiz, chaves, capítulos e partes, exemplos, independência, figuras, marcas de processo, diagramas, cópia do gerar-capa e página do autor")
         Container(conferencias, "Conferências de texto", "sh", "conferir/conferir-*.sh e executar-conferencias.sh: termos, aspas, versões, glossário, fontes, citações, siglas, apêndices, referências cruzadas, status e avisos ao leitor (só avisa); só com a entrada conferencias preenchida")
         Container(testeslivro, "Testes do livro", "xUnit e sh", "Os testar*.sh de testes/unitarios e os projetos de testes/integracoes do próprio livro")
     }

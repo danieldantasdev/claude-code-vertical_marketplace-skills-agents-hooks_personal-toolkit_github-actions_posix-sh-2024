@@ -36,6 +36,14 @@ format:
           \usepackage{tikz}
           \AddtoDoHook{heading/branch/star/chapter}{\ancoradocapitulo}
           \newcommand{\ancoradocapitulo}[1]{\phantomsection}
+          \renewcommand*{\addparttocentry}[2]{\addtocentrydefault{part}{}{#2}}
+          \newcommand{\entreparteenome}{\par\nobreak\vspace{20pt}}
+          \ExplSyntaxOn
+          \renewcommand{\partlineswithprefixformat}[3]{
+            \tl_set:Nn \l_tmpa_tl {#3}
+            \regex_replace_all:nnN {\s*·\s*} {\c{entreparteenome}} \l_tmpa_tl
+            \tl_use:N \l_tmpa_tl}
+          \ExplSyntaxOff
           \newcommand{\arquivocapa}{capa/volume-N/capa.jpg}
           \newcommand{\arquivocontracapa}{capa/volume-N/contracapa.jpg}
           \definecolor{fundocapa}{HTML}{FFFFFF}
