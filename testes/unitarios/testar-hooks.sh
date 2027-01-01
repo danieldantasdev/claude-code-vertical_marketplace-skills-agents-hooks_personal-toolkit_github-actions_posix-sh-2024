@@ -540,6 +540,12 @@ for c in 'gh -R a/b pr merge 3' 'gh --repo=a/b pr merge 3' 'gh pr merge 3 --auto
   'gh api -q ".a;.b" -X PUT repos/a/b/pulls/3/merge' 'gh api -q ".a&.b" -X PUT repos/a/b/pulls/3/merge' "gh api -q '.a${nl}.b' -X PUT repos/a/b/pulls/3/merge" \
   'gh -R "a\"b" pr merge 3' "gh -R a\\'b pr merge 3" 'echo $(echo a) $(gh pr merge 3)' 'sh -c "gh pr merge 3' 'bash -e -u -c "gh pr merge 3"' "echo 'a\\'; gh pr merge 3; echo '\\'" \
   "sh -c 'echo \\\"; gh pr merge 3; echo \\\"'" 'sh -c "echo \"\$(gh pr merge 3)\""' 'sh -c "echo \"\`gh pr merge 3\`\""' \
+  'sh -ce "gh pr merge 3"' 'bash -Ec "gh pr merge 3"' 'bash -c -- "gh pr merge 3"' '"bash" -c "gh pr merge 3"' "'bash' -c 'gh pr merge 3'" 'eval -- "gh pr merge 3"' \
+  'gh api "repos/a/b/pulls/3/merge?merge_method=squash" -X PUT' 'gh api repos/a/b/pulls/3/merge/ -X PUT' \
+  "bash 2>&1 <<'E'${nl}gh pr merge 3${nl}E" "/bin/sh <<'E'${nl}gh pr merge 3${nl}E" "cat <<'E' | bash -s${nl}gh pr merge 3${nl}E" "cat a.sh - <<'E' | tee x | /bin/sh${nl}gh pr merge 3${nl}E" \
+  "zsh <<'E'${nl}gh pr merge 3${nl}E" "dash <<'E'${nl}gh pr merge 3${nl}E" "ksh <<'E'${nl}gh pr merge 3${nl}E" "source /dev/stdin <<'E'${nl}gh pr merge 3${nl}E" \
+  "bash &>x <<'E'${nl}gh pr merge 3${nl}E" "cat a.sh <<< x${nl}gh pr merge 3${nl}x" \
+  "eval \"\$(cat <<'E'${nl}gh pr merge 3${nl}E${nl})\"" "cat > a.sh <<'E'${nl}x${nl}E${nl}gh pr merge 3" "cat > a.sh <<'E'${nl}gh pr merge 3" "cat > a.sh <<-E${nl}x${nl}${tab}E${nl}gh pr merge 3" \
   "gh api graphql -F query=@- <<'E'${nl}mutation { mergePullRequest(input: {}) { x } }${nl}E"; do
   aviso 'barra' "mescla: $(printf '%s' "$c" | head -n 1)" "$c"
 done
@@ -549,10 +555,17 @@ for c in 'grep -rn "gh pr merge" .' "grep -rn 'gh pr merge 3' ." 'echo "rode gh 
   'gh api repos/a/b/pulls/3/merge --jq "-X PUT"' 'gh search code "enqueuePullRequest("' 'gh help pr merge' "sh -c 'grep \"gh pr merge\" a.md'" "echo \$'it\\'s gh pr merge 3'" 'gh pr merge --help' 'gh pr merge --disable-auto 3' 'ls;# gh pr merge 3' 'ls &# gh pr merge 3' 'ls |# gh pr merge 3' '(# gh pr merge 3' 'echo "a & gh pr merge 3"' "echo 'a \"gh\" pr merge 3'" \
   "echo 'gh${tab}pr${tab}merge'" "ls${tab}# gh pr merge 3" "ls${nl}# gh pr merge 3${nl}ls" "echo '\$(gh pr merge 3)'" "echo '\`gh pr merge 3\`'" 'git log a-gh pr merge' \
   'sh -c "echo \"gh pr merge 3\""' 'sh -c "echo \\\\" "gh pr merge 3"' 'sh -c "echo a\;gh pr merge 3"' "sh -c 'ls' \"gh pr merge 3\"" "gh api graphql -f query='{ __type(name: \"MergePullRequestInput\") { name } }'" \
+  './a.sh -c "gh pr merge 3"' 'gh pr merge -h' "cat > a.sh <<'E'${nl}gh pr merge 3${nl}E" "cat > a.sh <<'E'${nl}x${nl}E${nl}ls" "cat > a.sh <<E && sh b.sh${nl}gh pr merge 3${nl}E" \
+  "cat > a.sh <<-E${nl}gh pr merge 3${nl}${tab}${tab}E" "cat > a.sh <<-'E'${nl}gh pr merge 3${nl}${tab}E" "cat > a-sh <<'E'${nl}gh pr merge 3${nl}E" "cat > sh.md <<'E'${nl}gh pr merge 3${nl}E" "cat > a.sh << 'E'${nl}gh pr merge 3${nl}E" \
+  "cat > a.sh <<\"FIM_1\"${nl}gh pr merge 3${nl}FIM_1" "sh a.sh | tee x <<'E'${nl}gh pr merge 3${nl}E" "cat <<'E' | tee x; sh b.sh${nl}gh pr merge 3${nl}E" "cat <<'E' | tee x && sh b.sh${nl}gh pr merge 3${nl}E" \
+  "grep x - a.sh <<'E' sh${nl}gh pr merge 3${nl}E" "sh a.sh; gh pr comment 3 --body-file - <<'E'${nl}O \`gh pr merge\` barra${nl}E" "sh a.sh && cat <<'E' | tee b.sh${nl}gh pr merge 3${nl}E" \
   'gh pr merges 3' 'medieval "gh pr merge 3"' 'sh a.sh "gh pr merge 3"' 'sh -x "gh pr merge 3"' 'gh api -X PUT repos/a/b/pulls/3/merges' 'gh api -X POST repos/a/b/pulls/3/merge'; do
   aviso '' "só cita o merge: $(printf '%s' "$c" | head -n 1)" "$c"
 done
 aviso 'git-criar-commit' 'commit que cita o merge na mensagem só avisa' 'git commit -m "barra o gh pr merge 3 sem a skill"'
+for c in "git add a.sh && git commit -m \"\$(cat <<'X'${nl}O \`gh pr merge\` barra${nl}X${nl})\"" "git add a.sh && git commit -F - <<'X'${nl}\`gh api -X PUT repos/a/b/pulls/3/merge\`${nl}X"; do
+  aviso 'git-criar-commit' "commit de script que cita o merge num heredoc só avisa: $(printf '%s' "$c" | head -n 1)" "$c"
+done
 aviso 'barra' 'commit e merge no mesmo comando' 'git commit -m x && gh pr merge 3'
 # Comando parecido não é o passo
 for c in 'git log --grep commit' 'git show commit' 'git commit-tree abc' 'git status' 'gh pr view 12 --json mergeCommit' 'gh pr list --search create' \
@@ -750,10 +763,20 @@ merge_na() { # esperado, descrição, arquivo da conversa, campos a mais da entr
 # Formas copiadas de registros reais do Claude Code 2.1.358: a linha que vem antes da mensagem e a cópia que vem depois
 comecou() { jq -nc '{type:"call-started",toolUseId:"agora",name:"Bash",input:{command:"gh pr merge 3"}}'; }
 copiou() { jq -nc '{type:"api-request-blob",message:{role:"assistant",content:[{type:"tool_use",id:"agora",name:"Bash",input:{command:"gh pr merge 3"}}]}}'; }
-{ rodou 'git status'; comecou; } >"$conversa"
-{ sleep 2; skill base:github-mesclar-pr; rodou 'gh pr merge 3' agora; } >>"$conversa" &
-merge_na '' 'skill gravada depois de o hook começar' "$conversa"
-wait
+# O sleep simulado soma os segundos pedidos e grava as linhas quando a soma chega ao atraso do caso
+mkdir "$temp/com-sleep"; export SOMA="$temp/soma" ATRASO GRAVADA="$temp/gravada.jsonl" CONVERSA="$conversa"
+# shellcheck disable=SC2016 # o texto é o do programa gravado
+printf '%s\n' '#!/bin/sh' 'soma=$(($(cat "$SOMA") + $1)); echo "$soma" >"$SOMA"' '[ "$soma" -ne "$ATRASO" ] || [ "$1" -eq 0 ] || cat "$GRAVADA" >>"$CONVERSA"' >"$temp/com-sleep/sleep"
+chmod +x "$temp/com-sleep/sleep"
+atrasada() { # esperado, descrição, atraso em segundos
+  ATRASO=$3; echo 0 >"$SOMA"; { rodou 'git status'; comecou; } >"$conversa"
+  PATH="$temp/com-sleep:$PATH"; merge_na "$1" "$2" "$conversa"; PATH=${PATH#*:}
+}
+{ skill base:github-mesclar-pr; rodou 'gh pr merge 3' agora; } >"$GRAVADA"
+atrasada '' 'skill gravada 2 segundos depois de o hook começar' 2
+atrasada '' 'skill gravada 3 segundos depois de o hook começar' 3
+{ skill base:github-mesclar-pr msg_bash; rodou 'gh pr merge 3' agora; } >"$GRAVADA"
+atrasada 'barra' 'skill e merge na mesma mensagem, gravados no fim da espera' 3
 rodou 'git status' >"$conversa"
 merge_na 'barra' 'comando que nunca aparece na conversa, sem a skill' "$conversa"
 merge_na 'barra' 'entrada sem o código do comando' "$conversa" '{"tool_use_id":null}'
@@ -781,6 +804,8 @@ skill base:github-mesclar-pr >"$conversa"; rodou 'gh pr merge 3' agora >"$dele"
 merge_na '' 'num agente, com a skill chamada na conversa principal' "$conversa" "$agente"
 { rodou 'git switch -c feature/x/1'; rodou 'gh pr merge 3' agora; } >"$dele"
 merge_na 'barra' 'num agente que criou a branch depois da skill' "$conversa" "$agente"
+skill base:github-mesclar-pr >"$conversa"; rodou 'git commit -m x && gh pr merge 3' agora >"$dele"
+merge_na '' 'num agente, o merge com a skill não avisa do commit' "$conversa" '{"agent_id":"a1","tool_input":{"command":"git commit -m x && gh pr merge 3"}}'
 # Sem o que precisa para conferir, cala
 : >"$conversa"
 merge_na '' 'merge sem o arquivo da conversa' /nao/existe.jsonl

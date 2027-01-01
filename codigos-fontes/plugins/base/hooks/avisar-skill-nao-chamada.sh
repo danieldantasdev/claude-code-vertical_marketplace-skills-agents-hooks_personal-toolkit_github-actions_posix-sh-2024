@@ -8,9 +8,11 @@
 # O aviso chega ao agente junto do resultado do comando. Sem o arquivo da conversa ou com ele
 # ilegível, não avisa nem barra. Dentro de um agente (agent_id) não avisa, e no merge vale a skill
 # chamada na conversa principal ou na do agente; sem achar a do agente, não barra.
-# O merge só conta onde é comando: o texto entre aspas não conta, salvo depois de sh -c ou eval. A skill
-# chamada na mesma mensagem do merge não conta, porque o agente ainda não a leu quando escreveu o comando.
-# Não vê o merge dentro de um script, de uma variável ou de um alias, nem o feito sem o gh.
+# O merge só conta onde é comando: o texto entre aspas não conta, salvo depois de sh -c ou eval, nem o
+# corpo de um heredoc que nenhum shell lê. A skill chamada na mesma mensagem do merge não conta, porque o
+# agente ainda não a leu quando escreveu o comando; sem achar a mensagem do comando na conversa, conta.
+# Não vê o merge dentro de um script, de uma variável ou de um alias, o texto que chega a um shell de outro
+# jeito (echo ... | sh, <<<, su -c, ssh), a mutação lida de um arquivo nem o merge feito sem o gh.
 # shellcheck source=comum.sh
 . "$(dirname -- "$0")/comum.sh"
 ler_entrada
@@ -22,11 +24,12 @@ partes=$(partes_do_comando)
 partes=$(printf '%s\n' "$partes" | grep -Ev -- '[[:space:]](--help|--dry-run)([[:space:]]|$)')
 parte_contem() { printf '%s\n' "$partes" | grep -Eq -- "$1"; }
 
-# O comando sem comentários, com o que está dentro de $( ), de crases e de sh -c ou eval em linhas
-# próprias e, no texto entre aspas, com "_" no lugar de espaço, separador e aspa. Aspa que não fecha: o
-# comando como veio
+# O comando sem comentários nem heredoc que nenhum shell lê, com o que está dentro de $( ), de crases e de
+# sh -c ou eval em linhas próprias e, no texto entre aspas, com "_" no lugar de espaço, separador e aspa.
+# Aspa que não fecha: o comando como veio
 sem_texto_entre_aspas() {
   printf '%s\n' "$COMANDO_SEM_HEREDOC" | LC_ALL=C awk '
+    BEGIN { shell = "(^|[^A-Za-z0-9_.-])((ba|z|da|k)?sh|eval|source)([ \t]|$)" }
     function neutro(c) { return c ~ /[ \t\n;&|"\047]/ ? "_" : c }
     function abre(t, f, c) { nivel++; texto[nivel] = t; fim[nivel] = f; escapa[nivel] = f != "\047" || c; feito[nivel] = "" }
     function fecha(no_lugar) {
@@ -42,8 +45,22 @@ sem_texto_entre_aspas() {
       }
       fila[++ultimo] = p
     }
-    { inteiro = inteiro $0 "\n" }
+    marca != "" {
+      guardado = guardado $0 "\n"; corpo = $0; sub(/^\t+/, "", corpo)
+      if (corpo == marca) marca = guardado = ""
+      next
+    }
+    {
+      inteiro = inteiro $0 "\n"
+      if (match($0, /<<-?[ \t]*["\047]?[A-Za-z0-9_.-]+/) && substr($0, RSTART - 1, 1) != "<") {
+        marca = substr($0, RSTART, RLENGTH); sub(/^<<-?[ \t]*["\047]?/, "", marca)
+        antes = substr($0, 1, RSTART - 1); gsub(/>&|&>/, "", antes); sub(/.*[;&|]/, "", antes)
+        depois = substr($0, RSTART + RLENGTH); sub(/[;&].*/, "", depois)
+        if (antes ~ shell || depois ~ "[|].*" shell) marca = ""
+      }
+    }
     END {
+      inteiro = inteiro guardado
       fila[ultimo = 1] = inteiro
       for (vez = 1; vez <= ultimo; vez++) {
         t = fila[vez]; n = length(t); nivel = -1; abre(0, "")
@@ -57,7 +74,7 @@ sem_texto_entre_aspas() {
           if (c == "(") { abre(0, ")"); continue }
           if (c == "#" && (i == 1 || substr(t, i - 1, 1) ~ /[ \t\n;&|(]/)) { while (i < n && substr(t, i + 1, 1) != "\n") i++; continue }
           if (c ~ /["\047]/) {
-            if (feito[nivel] ~ /(^|[^A-Za-z0-9_])((ba|z|da|k)?sh([ \t]+[-+][^ \t]*o[ \t]+[a-z]+|[ \t]+[-+][^ \t]+)*[ \t]+-[A-Za-z]*c|eval)[ \t]+[$]?$/) { guarda(c); feito[nivel] = feito[nivel] "X" }
+            if (feito[nivel] ~ /(^|[^A-Za-z0-9_.])((ba|z|da|k)?sh["\047]?([ \t]+[-+][^ \t]*o[ \t]+[a-z]+|[ \t]+[-+][^ \t]+)*[ \t]+-[A-Za-z]*c[A-Za-z]*|eval)([ \t]+--)?[ \t]+[$]?$/) { guarda(c); feito[nivel] = feito[nivel] "X" }
             else { feito[nivel] = feito[nivel] c; abre(1, c, substr(t, i - 1, 1) == "$") }
             continue
           }
@@ -87,11 +104,11 @@ fi
 mescla=""
 case $COMANDO in
   *merge*|*PullRequest*)
-    partes=$(COMANDO_SEM_HEREDOC=$(sem_texto_entre_aspas); partes_do_comando | grep -Ev -- '[[:space:]](--help|--disable-auto)([[:space:]]|$)')
+    partes=$(COMANDO_SEM_HEREDOC=$(sem_texto_entre_aspas); partes_do_comando | grep -Ev -- '[[:space:]](--help|-h|--disable-auto)([[:space:]]|$)')
     repo="([[:space:]]+(-R|--repo)[[:space:]]*$valor)*"
     fim="([[:space:]<>\"']|\$)"
     if parte_contem "^gh${repo}[[:space:]]+pr${repo}[[:space:]]+merge$fim" ||
-      printf '%s\n' "$partes" | grep -E -- "$api/[^[:space:]/]+/merge$fim" | grep -Eiq -- "${metodo}PUT" ||
+      printf '%s\n' "$partes" | grep -E -- "$api/[^[:space:]/]+/merge([/?]|$fim)" | grep -Eiq -- "${metodo}PUT" ||
       { parte_contem '^gh[[:space:]]+api[[:space:]]+graphql' && comando_contem '(mergePullRequest|enablePullRequestAutoMerge|enqueuePullRequest)[[:space:]]*\('; }; then
       mescla=1; passos="$passos github-mesclar-pr"
     fi ;;
@@ -112,12 +129,12 @@ if [ -n "$agente" ]; then
 fi
 
 # O comando é gravado na conversa logo depois de o hook começar, e o que veio antes dele, antes: no merge,
-# espera até 3 segundos por ele, para não barrar quem acabou de chamar a skill. A mensagem é a do comando
+# procura por ele durante 3 segundos, para não barrar quem acabou de chamar a skill. A mensagem é a do comando
 mensagem=""
 if [ -n "$mescla" ]; then
-  for _ in 1 2 3; do
+  for espera in 1 1 1 0; do
     linha=$(grep -F "\"id\":\"$atual\"" "$conversa") && break
-    sleep 1
+    sleep "$espera"
   done
   mensagem=$(printf '%s\n' "$linha" | jq -r '.message.id // empty' 2>/dev/null)
 fi
