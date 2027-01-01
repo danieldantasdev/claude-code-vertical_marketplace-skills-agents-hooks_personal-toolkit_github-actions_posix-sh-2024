@@ -1,6 +1,6 @@
 #!/bin/sh
 # Compila o cabeçalho LaTeX do PDF do modelo de livro e confere para que página, e a que altura,
-# vai cada entrada do sumário. Precisa do pdflatex com KOMA-Script, TikZ e hyperref no PATH (o
+# vai cada entrada do sumário, e que o número da parte sai uma vez só. Precisa do pdflatex com KOMA-Script, TikZ e hyperref no PATH (o
 # TinyTeX do Quarto fica em ~/Library/TinyTeX/bin/*/ no macOS); sem eles, pula (no CI, reprova).
 # Não roda o Quarto, que gera o livro com o lualatex: a forma dos títulos sem número está escrita
 # aqui, e uma mudança no que o Quarto gera não é acusada.
@@ -43,7 +43,11 @@ cat >"$tmp/livro.tex" <<'F'
 \tableofcontents
 \semnumero{Prefacio}
 \semnumero{Agradecimentos}
-\part{Parte}
+\clearpage
+\showboxbreadth=1000 \showboxdepth=100 \tracingoutput=1
+\part{Parte I · Antes do C\#}
+\clearpage
+\tracingoutput=0
 \chapter{Numerado}
 Texto.
 \section{Uma secao}
@@ -67,7 +71,12 @@ destino() {
 for titulo in Prefacio Agradecimentos Numerado Referencias; do
   confere "$(destino chapter "$titulo" 0.0pt)" certo "o sumário leva ao alto da página de $titulo"
 done
-confere "$(destino part Parte)" certo "o sumário leva à página da parte"
+confere "$(destino part 'Parte I · Antes do C.#')" certo "o sumário leva à página da parte"
+confere "$(grep -c '^\\contentsline {part}{\\nonumberline Parte I · Antes do C\\#}' "$tmp/livro.toc")" 1 "o sumário mostra o número da parte uma vez só, o do título"
+# a página da parte vai descrita no log, uma letra por linha: "|" marca o espaço entre o número e o nome
+abertura=$(awk '/^Completed box being shipped out/ { f = 1 } /\\glue 20\.0$/ && f { printf "|" } f && /^\.+\\[A-Z][A-Z0-9]*\/.* .$/ { printf "%s", $NF }' "$tmp/livro.log")
+case $abertura in 'ParteI|AntesdoC#'*) abertura=certa ;; esac
+confere "$abertura" certa "a abertura da parte traz o número numa linha e o nome em outra, sem o ponto"
 confere "$(grep -c 'Numerado}.*{chapter\.1}%$' "$tmp/livro.toc")" 1 "o capítulo numerado continua com a âncora dele"
 
 [ "$falhas" -eq 0 ] || { echo "$falhas falha(s)"; exit 1; }

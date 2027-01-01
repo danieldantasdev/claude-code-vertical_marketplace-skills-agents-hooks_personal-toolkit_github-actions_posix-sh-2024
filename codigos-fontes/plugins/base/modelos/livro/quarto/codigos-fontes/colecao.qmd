@@ -1,8 +1,8 @@
 # A coleção deste livro {.unnumbered}
 
-- **Coleção:** (preencher)
-- **Saga:** (preencher)
-- **Volume:** (preencher)
+- **Coleção (preencher o número):** (preencher o nome)
+- **Saga (preencher o número):** (preencher o nome)
+- **Volume:** (preencher o título e o subtítulo)
 
 Cada livro conta a história de um assunto. Os livros de um mesmo tema formam uma saga, e as sagas próximas formam uma coleção. Cada livro pode ser lido sozinho.
 

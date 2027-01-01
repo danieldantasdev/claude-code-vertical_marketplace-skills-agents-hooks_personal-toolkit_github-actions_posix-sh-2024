@@ -109,8 +109,10 @@ confere "$(grep -c '^\[documentacoes/especificacoes/especificacao-do-livro.md\]'
 confere "$(grep -c '^Preencher a especificação' "$raiz/codigos-fontes/plugins/base/skills/github-criar-repositorio/lista-do-que-mudar/livro-quarto.txt")" 1 "livro/quarto: a lista do que mudar pede para preencher a especificação"
 for campo in Coleção Saga Volume; do
   confere "$(sed -n '/^## Coleção, saga e volume$/,/^## Público$/p' "$saida/livro/quarto/$espec" | grep -c "^- \*\*$campo:\*\* (preencher")" 1 "livro/quarto: a especificação tem o campo $campo"
-  confere "$(grep -c "^- \*\*$campo:\*\* (preencher)$" "$saida/livro/quarto/codigos-fontes/colecao.qmd")" 1 "livro/quarto: a página da coleção tem o campo $campo"
 done
+confere "$(sed -n '/^- /p' "$saida/livro/quarto/codigos-fontes/colecao.qmd" | sed '4,$d')" '- **Coleção (preencher o número):** (preencher o nome)
+- **Saga (preencher o número):** (preencher o nome)
+- **Volume:** (preencher o título e o subtítulo)' "livro/quarto: a página pede o número da coleção e o da saga, e o volume nasce sem número"
 confere "$(grep -c '^- \*\*Número confirmado pelo autor em:\*\* ainda não (sem a data, o número não aparece' "$saida/livro/quarto/$espec")" 1 "livro/quarto: o número do volume nasce sem a confirmação do autor"
 confere "$(sed -n '/^    - index.qmd$/{n;p;}' "$saida/livro/quarto/codigos-fontes/_quarto.yml")" "    - colecao.qmd" "livro/quarto: a página da coleção vem logo depois do prefácio"
 confere "$(sed -n '/^    - colecao.qmd$/{n;p;n;p;}' "$saida/livro/quarto/codigos-fontes/_quarto.yml" | tr -d ' ' | tr '\n' ' ')" "-agradecimentos.qmd -sobre-o-autor.qmd " "livro/quarto: depois da coleção vêm os agradecimentos e o Sobre o autor"
@@ -164,6 +166,14 @@ confere "$(sed -n '/^    include-in-header:$/,$p' "$saida/livro/quarto/codigos-f
           \usepackage{tikz}
           \AddtoDoHook{heading/branch/star/chapter}{\ancoradocapitulo}
           \newcommand{\ancoradocapitulo}[1]{\phantomsection}
+          \renewcommand*{\addparttocentry}[2]{\addtocentrydefault{part}{}{#2}}
+          \newcommand{\entreparteenome}{\par\nobreak\vspace{20pt}}
+          \ExplSyntaxOn
+          \renewcommand{\partlineswithprefixformat}[3]{
+            \tl_set:Nn \l_tmpa_tl {#3}
+            \regex_replace_all:nnN {\s*·\s*} {\c{entreparteenome}} \l_tmpa_tl
+            \tl_use:N \l_tmpa_tl}
+          \ExplSyntaxOff
           \newcommand{\arquivocapa}{capa/volume-N/capa.jpg}
           \newcommand{\arquivocontracapa}{capa/volume-N/contracapa.jpg}
           \definecolor{fundocapa}{HTML}{FFFFFF}

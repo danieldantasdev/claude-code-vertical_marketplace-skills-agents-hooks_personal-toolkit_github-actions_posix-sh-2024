@@ -1,5 +1,5 @@
 Preencher a especificação em `documentacoes/especificacoes/especificacao-do-livro.md` e aprová-la antes do primeiro capítulo
-Preencher a página da coleção em `codigos-fontes/colecao.qmd` ou, em livro fora das sagas, apagá-la como manda a seção "Coleção, saga e volume" da especificação
+Preencher a página da coleção em `codigos-fontes/colecao.qmd`, com os números que a capa mostra, ou, em livro fora das sagas, apagá-la como manda a seção "Coleção, saga e volume" da especificação
 Completar os agradecimentos em `codigos-fontes/agradecimentos.qmd`, com o autor confirmando a frase marcada (o que cita capítulo fica para depois deles), e a saga em `codigos-fontes/sobre-o-autor.qmd` ou, em livro fora das sagas, apagar a frase que começa com "Este livro faz parte da saga"
 Confirmar a divisão das entregas em `documentacoes/sumario.md`, com as partes do livro e as datas, e preencher, antes de desenhar, o `documentacoes/plano-das-figuras.md`
 Trocar o título do livro em `codigos-fontes/_quarto.yml` (hoje é o nome do repositório) e escrever o prefácio pelo roteiro de `codigos-fontes/index.qmd`: a primeira versão sai na estrutura inicial e a final, depois dos capítulos, porque ele só afirma o que está neles

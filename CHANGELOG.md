@@ -4,6 +4,15 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Adicionado
+
+- A regra 3 dos livros reprova a parte do `_quarto.yml` que não se chama "Parte I · Nome" ou que tem o número fora da ordem. Livro sem partes não muda.
+
+### Alterado
+
+- O livro criado pelo modelo de repositório mostra o número da parte uma vez só no índice do PDF, e a abertura da parte traz "Parte I" numa linha e o nome embaixo. O livro que já existe recebe isso copiando, do `_quarto.yml` do modelo de repositório, as linhas de `\renewcommand*{\addparttocentry}` a `\ExplSyntaxOff`, e só com as partes já no formato "Parte I · Nome": sem ele, a parte sai sem número.
+- A página da coleção do livro novo mostra os números da capa: "Coleção N", "Saga N" (o da coluna "Na capa" da lista das sagas) e, depois do sim do autor, "Volume N", com o título e o subtítulo no lugar do tema. A `livro-planejar-volume` preenche e confere a página assim, e manda escrever o título das partes como "Parte I · Nome".
+
 ## [2.49.0] · Regras da escrita dos livros - 2027-01-01
 
 ### Adicionado

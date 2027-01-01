@@ -15,7 +15,7 @@ A coleção reúne as sagas de um mesmo assunto: coleção › saga › volume. 
 
 Clique numa coleção para ver as sagas dela. Cada coleção tem uma pasta em `colecoes/`, com um README e um arquivo por saga.
 
-O número da coluna "Saga" vale na lista e nas fronteiras. O da coluna "Na capa" é o que o leitor vê: a posição da saga dentro da coleção, a partir do 1 em cada uma (decisão do Daniel em 30/12/2026). Saga nova entra no fim da coleção, para não mudar o número das que já têm capa. Trocar a ordem das sagas também muda esse número: em coleção com capa pronta, só com o sim do Daniel.
+O número da coluna "Saga" vale na lista e nas fronteiras. O da coluna "Na capa" é o que o leitor vê, na capa e na página da coleção: a posição da saga dentro da coleção, a partir do 1 em cada uma (decisão do Daniel em 30/12/2026). Saga nova entra no fim da coleção, para não mudar o número das que já têm capa. Trocar a ordem das sagas também muda esse número: em coleção com capa pronta, só com o sim do Daniel.
 
 <details>
 <summary><strong>Coleção 1 · A origem</strong> (1 saga, 95 volumes)</summary>

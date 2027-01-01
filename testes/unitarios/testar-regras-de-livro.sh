@@ -95,6 +95,56 @@ confere "$(roda regra-03-capitulos.sh)" 1 "regra 3: capítulo listado e ausente 
 caso; printf '# Órfão\n' >"$tmp/caso/codigos-fontes/capitulos/02-orfao.qmd"
 confere "$(roda regra-03-capitulos.sh)" 1 "regra 3: .qmd fora do _quarto.yml reprova"
 confere "$(menciona 02-orfao)" 1 "regra 3: a mensagem cita o órfão"
+# com_partes <título como no YAML>...: o caso com uma parte por título, cada uma com um capítulo
+com_partes() {
+  caso
+  {
+    printf 'book:\n  chapters:\n    - index.qmd\n'
+    n=0
+    for titulo in "$@"; do
+      n=$((n + 1))
+      printf '# Um\n' >"$tmp/caso/codigos-fontes/capitulos/p$n.qmd"
+      printf '    - part: %s\n      chapters:\n        - capitulos/p%s.qmd\n' "$titulo" "$n"
+    done
+    printf '    - capitulos/01-a.qmd\n    - referencias.qmd\n'
+  } >"$tmp/caso/codigos-fontes/_quarto.yml"
+}
+com_partes '"Parte I · Antes do C\\\\#"' "'Parte II · Dois'" 'Parte III · Três # nota' '"Parte IV · Quatro"' '"Parte V · Cinco"' '"Parte VI · Seis"' '"Parte VII · Sete"' '"Parte VIII · Oito"' '"Parte IX · Nove"' '"Parte X · Dez"' '"Parte XI · Onze"'
+confere "$(roda regra-03-capitulos.sh)" 0 "regra 3: onze partes com o número na ordem passam"
+com_partes '"Parte I · Um"' '"Nome sem número"'
+confere "$(roda regra-03-capitulos.sh)" 1 "regra 3: parte sem o número no título reprova"
+confere "$(menciona '"Nome sem número" (esperado "Parte II · Nome")')" 1 "regra 3: a mensagem cita a parte e o que se esperava"
+com_partes '"Parte I · Um"' '"Parte III · Três"'
+confere "$(roda regra-03-capitulos.sh)" 1 "regra 3: parte com o número fora da ordem reprova"
+for titulo in '"Parte 1 · Um"' '"Parte I: Um"' '"Parte I - Um"' '"Parte I · "' '"PARTE I · Um"' '""' '"A Parte I · Um"' '"Parte I ·   "' '"Parte I · " # nota "x"' 'Parte I · # nota'; do
+  com_partes "$titulo"
+  confere "$(roda regra-03-capitulos.sh)" 1 "regra 3: a parte $titulo reprova"
+done
+com_partes '"Parte I · O arquivo .qmd por dentro"'
+confere "$(roda regra-03-capitulos.sh)" 0 "regra 3: o nome da parte que só cita .qmd passa"
+com_partes 'C# moderno' '"Outra"'
+confere "$(roda regra-03-capitulos.sh)$(menciona '"C# moderno" (esperado "Parte I · Nome"); "Outra" (esperado')" 11 "regra 3: a mensagem cita as duas partes erradas, com a cerquilha do nome"
+com_partes '"Parte I · Um"'
+printf 'format:\n  html:\n    part: outra coisa\n' >>"$tmp/caso/codigos-fontes/_quarto.yml"
+confere "$(roda regra-03-capitulos.sh)" 0 "regra 3: o part: de fora do book não é parte do livro"
+com_partes '"Parte I · Um"'
+printf '# nota\n    - chapters:\n        - capitulos/01-a.qmd\n      part: "Sem número"\n' >>"$tmp/caso/codigos-fontes/_quarto.yml"
+confere "$(roda regra-03-capitulos.sh)$(menciona '"Sem número" (esperado "Parte II')" 11 "regra 3: a parte depois de um comentário e com o part: abaixo dos capítulos é vista"
+com_partes 'capitulos/parte.qmd  '
+printf '#  Parte I · Um {.unnumbered}\n\n# Outro título\n' >"$tmp/caso/codigos-fontes/capitulos/parte.qmd"
+confere "$(roda regra-03-capitulos.sh)" 0 "regra 3: parte em arquivo, com espaço sobrando na linha, passa"
+com_partes capitulos/parte.qmd
+printf '# Parte I · {.unnumbered}\n' >"$tmp/caso/codigos-fontes/capitulos/parte.qmd"
+confere "$(roda regra-03-capitulos.sh)" 1 "regra 3: parte em arquivo com o número e sem o nome reprova"
+printf '# Parte I · Um {.unnumbered}\n' >"$tmp/caso/codigos-fontes/capitulos/parte.qmd"
+awk '{ printf "%s\r\n", $0 }' "$tmp/caso/codigos-fontes/_quarto.yml" >"$tmp/crlf"
+cp "$tmp/crlf" "$tmp/caso/codigos-fontes/_quarto.yml"
+confere "$(roda regra-03-capitulos.sh)" 0 "regra 3: _quarto.yml com fim de linha do Windows passa"
+com_partes capitulos/parte.qmd
+printf '# Parte I · Um {.unnumbered}\n' >"$tmp/caso/codigos-fontes/capitulos/parte.qmd"
+confere "$(roda regra-03-capitulos.sh)" 0 "regra 3: parte em arquivo, com o número no título dele, passa"
+printf '# Um\n' >"$tmp/caso/codigos-fontes/capitulos/parte.qmd"
+confere "$(roda regra-03-capitulos.sh)" 1 "regra 3: parte em arquivo sem o número no título reprova"
 
 # 4. exemplos e testes
 caso; rm "$tmp/caso/testes/integracoes/ExemplosDoLivro.Testes/Capitulo01Testes.cs"
