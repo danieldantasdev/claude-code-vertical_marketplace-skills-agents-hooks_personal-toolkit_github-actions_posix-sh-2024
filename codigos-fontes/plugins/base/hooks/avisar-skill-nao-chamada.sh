@@ -111,7 +111,10 @@ fi
 mescla=""
 case $COMANDO in
   *merge*|*PullRequest*)
-    partes=$(COMANDO_SEM_HEREDOC=$(sem_texto_entre_aspas); partes_do_comando | grep -Ev -- '[[:space:]](--help|-h|--disable-auto)([[:space:]]|$)')
+    inteiro=$COMANDO_SEM_HEREDOC
+    COMANDO_SEM_HEREDOC=$(sem_texto_entre_aspas)
+    partes=$(partes_do_comando | grep -Ev -- '[[:space:]](--help|-h|--disable-auto)([[:space:]]|$)')
+    COMANDO_SEM_HEREDOC=$inteiro
     repo="([[:space:]]+(-R|--repo)[[:space:]]*$valor)*"
     fim="([[:space:]<>\"']|\$)"
     if parte_contem "^gh${repo}[[:space:]]+pr${repo}[[:space:]]+merge$fim" ||
