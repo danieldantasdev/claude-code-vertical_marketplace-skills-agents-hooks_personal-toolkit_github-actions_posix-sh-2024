@@ -557,7 +557,7 @@ for l in "cat <<'E' |bash" "cat <<'E' |sh -s" "cat <<'E' 2>&1 | bash" "cat <<'E'
   aviso 'barra' "heredoc lido por um shell: $l" "$l${nl}gh pr merge 3${nl}E"
 done
 # shellcheck disable=SC2016 # os comandos trazem as variáveis literais
-for l in 'sh a.sh; cat <<E' 'sh -eu a.sh 2>&1 && cat <<E' 'sh "$pasta/a.sh"; cat <<E' 'sh ${pasta}/a.sh; cat <<E' 'cat <<E && sh "$f"' 'sh "$pasta"/a.sh; cat <<E' 'sh bash.sh; cat <<E' 'sh dash/a.sh; cat <<E' "sh '/x/a.sh'; cat <<E" 'bash ~/a.sh; cat <<E' 'bash /x/a.sh; cat <<E' 'zsh _a; cat <<E' 'dash a; cat <<E' 'ksh 1a; cat <<E' \
+for l in 'sh a.sh; cat <<E' 'sh -eu a.sh 2>&1 && cat <<E' 'sh "$pasta/a.sh"; cat <<E' 'sh ${pasta}/a.sh; cat <<E' 'cat <<E && sh "$f"' 'sh "$pasta"/a.sh; cat <<E' 'sh bash.sh; cat <<E' 'TESTE=a.sh sh b.sh; cat <<E' 'sh a.sh bash b.sh; cat <<E' 'sh dash/a.sh; cat <<E' "sh '/x/a.sh'; cat <<E" 'bash ~/a.sh; cat <<E' 'bash /x/a.sh; cat <<E' 'zsh _a; cat <<E' 'dash a; cat <<E' 'ksh 1a; cat <<E' \
   'gh issue create -t "usa o sh do sistema" -F - <<E' 'cat bash/x sh.d/y <<E' 'gh repo create --source . <<E' \
   'cat a.sh xsh; cat Xsh; cat 1sh; cat x_sh; cat x-sh <<E' 'cat a.sh shx shX sh1 sh_ sh.md sh-x sh/y <<E' 'sh a.sh 2>/dev/null; cat <<E' 'sh A.sh; cat <<E' 'sh ./a.sh; cat <<E' '(bash a.sh); cat <<E' 'sh  -e  -u  a.sh; cat <<E'; do
   aviso '' "heredoc que nenhum shell lê: $l" "$l${nl}gh pr merge 3${nl}E"
@@ -664,6 +664,8 @@ passo() { # esperado, descrição, comando do passo
   aviso "$1" "$2" "$3" "$(jq -nc --arg d "$aqui" '{cwd:$d}')"
 }
 passo '' 'PR aqui, depois de branch de fora' 'gh pr create --fill'
+passo '' 'merge aqui, numa pasta com espaço no nome' 'cd "abcd efg" && gh pr merge 3'
+passo 'barra' 'merge em outro repositório, pelo cd' 'cd ../fora && gh pr merge 3'
 passo 'github-criar-pr' 'PR em outro repositório, com -R' 'gh pr create -R a/fora --fill'
 passo 'github-criar-pr' 'PR em outro repositório, com --repo=' 'gh pr create --repo=a/fora --fill'
 passo 'github-criar-pr' 'PR em outro repositório, com -R colado' 'gh pr create -Ra/fora --fill'

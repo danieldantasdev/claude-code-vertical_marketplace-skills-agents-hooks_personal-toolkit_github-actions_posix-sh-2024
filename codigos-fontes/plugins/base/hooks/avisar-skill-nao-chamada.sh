@@ -10,8 +10,9 @@
 # chamada na conversa principal ou na do agente; sem achar a do agente, não barra.
 # O merge só conta onde é comando: o texto entre aspas não conta, salvo depois de sh -c ou eval, nem o
 # corpo de um heredoc sem sh, bash, zsh, dash, ksh, eval ou source na linha; o shell seguido do arquivo
-# que ele roda não entra nessa conta. A skill chamada na mesma mensagem do merge não conta, porque o
-# agente ainda não a leu quando escreveu o comando; sem achar a mensagem do comando na conversa, conta.
+# que ele roda, ou de uma variável entre aspas, não entra nessa conta. A skill chamada na mesma mensagem
+# do merge não conta, porque o agente ainda não a leu quando escreveu o comando; sem achar a mensagem do
+# comando na conversa, conta.
 # Não vê o merge dentro de um script, de uma variável ou de um alias, o texto que chega a um shell de outro
 # jeito (echo ... | sh, <<<, su -c, ssh, ". /dev/stdin"), a mutação lida de um arquivo nem o merge feito
 # sem o gh.
@@ -35,7 +36,7 @@ sem_texto_entre_aspas() {
     # um shell que pode ler o heredoc da linha: o que roda um arquivo de script não conta
     function shell_le(l) {
       gsub(/[0-9]*[<>]/, ">", l)
-      if (l ~ "sh[ \t]+(ba|z|da|k)?sh([^A-Za-z0-9_./-]|$)") return 1
+      if (l ~ comeco "(ba|z|da|k)?sh[ \t]+(ba|z|da|k)?sh([^A-Za-z0-9_./-]|$)") return 1
       if (l !~ /\/dev\/(stdin|fd)/) gsub(comeco "(ba|z|da|k)?sh[ \t]+(-[abd-np-rt-zA-NP-Z]+[ \t]+)*[\"\047]?([A-Za-z0-9_.~/]|[$][A-Za-z0-9_{}]+[\"/])", " ", l)
       return l ~ comeco "((ba|z|da|k)?sh|eval|source)([^A-Za-z0-9_./-]|$)"
     }
