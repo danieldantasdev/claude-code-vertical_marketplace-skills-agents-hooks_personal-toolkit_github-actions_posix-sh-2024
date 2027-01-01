@@ -9,4 +9,4 @@ a { color: #5B3BB0; overflow-wrap: break-word; word-wrap: break-word; }
 table { border-collapse: collapse; }
 th, td { border: 1px solid #B794F6; padding: 0.2em 0.4em; }
 th { border-bottom: 2px solid #5B3BB0; }
-h1, h2, h3, h4 { color: #5B3BB0; }
+h1, h2, h3, h4, h5, h6 { color: #5B3BB0; }
