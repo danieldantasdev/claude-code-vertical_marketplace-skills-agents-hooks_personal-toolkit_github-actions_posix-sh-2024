@@ -81,6 +81,7 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Figura | Imagem do miolo de um livro (SVG e PNG, com legenda, fonte e `fig-alt`), no estilo da seção "Estilo das figuras" do `PADROES.md` do livro | diagrama (esse é o de arquitetura) |
 | Desenho da capa | A imagem no centro da capa, própria de cada livro, feita pela sessão dele e aprovada pelo Daniel | figura (essa é a do miolo), ilustração |
 | Selo | A marca redonda da capa com o número do volume, que só aparece depois do sim do Daniel | carimbo, etiqueta |
+| Tons da coleção | Os cinco tons (texto, rótulo, desenho, apoio e fundo), da família da cor da capa, que os livros dela usam nas figuras, nos títulos, nos links e nas tabelas | paleta (essa é a imagem com a cor da capa de cada coleção) |
 | Contracapa | A parte de trás do livro; no digital, a última página do EPUB e do PDF | quarta capa |
 | Capa aberta | A folha única da capa do livro impresso, com a contracapa, a lombada e a frente | capa completa, capa planificada |
 | Diagrama de contexto | Diagrama de arquitetura que mostra o repositório e quem fica ao redor dele: pessoas e outros sistemas (C4 nível 1) | visão geral (como tipo) |

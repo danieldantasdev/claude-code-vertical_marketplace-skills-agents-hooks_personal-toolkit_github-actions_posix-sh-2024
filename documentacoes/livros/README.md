@@ -502,6 +502,37 @@ A largura muda de letra para letra, e a tabela é o ponto de partida: abrir a im
 
 **No PDF e no EPUB:** o `_quarto.yml` do modelo de livro já abre o PDF com a capa em página inteira, antes da folha de rosto, e termina o PDF e o EPUB com a contracapa. Em cada livro, trocar nele os caminhos `capa/volume-N/capa.jpg` e `capa/volume-N/contracapa.jpg`, este em dois lugares, e a cor `fundocapa`, que é a da coleção, escrita sem o `#`: a página A5 é mais larga que a capa, e essa cor cobre as sobras dos lados. Sem o arquivo, o livro sai sem a capa ou sem a contracapa, e um caminho errado não dá aviso: abrir os dois e conferir a primeira e a última página. A contracapa digital é mais larga que a capa (1920 × 2560), na proporção da tela do Kindle E-reader, para enchê-la (no Tablet e no Phone sobra uma faixa branca embaixo, o que é esperado); no PDF, a página A5 corta quase 5 mm do fundo liso de cada lado. O EPUB que vai à KDP continua sem a capa dentro, mas com a contracapa. O outro, com a capa e só para ler, sai de dentro de `codigos-fontes/` do livro, com `sh <clone-do-central>/codigos-fontes/testes-de-livro/gerar-epub-com-capa.sh capa/volume-N/capa.jpg _book`.
 
+## Tons da coleção
+
+As figuras, os títulos, os links e as tabelas de um livro usam os cinco tons da coleção dele, da família da cor da capa e aprovados pelo Daniel em 01/01/2027 (#461). O texto corrido continua preto. O livro novo nasce com os da coleção 4, e a skill `livro-planejar-volume` os troca pelos da coleção certa. Onde cada tom entra está na tabela "Tons do livro" do `PADROES.md` do livro.
+
+| Coleção | Nome | Texto | Rótulo | Desenho | Apoio | Fundo |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | A origem | `#17120b` | `#5c4010` | `#946a24` | `#cdb37c` | `#fbf5e6` |
+| 2 | A teoria e os algoritmos | `#121810` | `#374c2f` | `#5f7b54` | `#acc3a3` | `#f2f8f0` |
+| 3 | A máquina | `#1d140f` | `#5d3c2b` | `#93654e` | `#d7b19e` | `#fdf3ef` |
+| 4 | O sistema e as linguagens | `#1f1535` | `#5b3bb0` | `#5b3bb0` | `#b794f6` | `#f5f1fd` |
+| 5 | As ferramentas de quem programa | `#14180a` | `#404b0d` | `#6a7a2c` | `#b4c289` | `#f4f8ea` |
+| 6 | O projeto de software | `#071a19` | `#025050` | `#0a8282` | `#7fcac9` | `#e9faf9` |
+| 7 | Os dados e os formatos | `#161617` | `#444449` | `#717177` | `#bababf` | `#f5f6f7` |
+| 8 | As redes e a internet | `#0d1625` | `#21437c` | `#4170bd` | `#96bcfa` | `#f1f6fe` |
+| 9 | Os frameworks | `#201112` | `#6a3134` | `#a5575b` | `#e8a7a8` | `#fef3f3` |
+| 10 | A nuvem e a operação | `#06191c` | `#044e57` | `#01808e` | `#7bc9d5` | `#e8fafc` |
+| 11 | A segurança | `#250e0b` | `#7b1f16` | `#bd4334` | `#fe9c8d` | `#fef3f1` |
+| 12 | A inteligência artificial e os robôs | `#071a14` | `#02523f` | `#098568` | `#81cdb2` | `#e9fbf4` |
+| 13 | A pessoa e o computador | `#241004` | `#6c3302` | `#af5502` | `#f7a470` | `#fef3ed` |
+| 14 | A imagem, o som e os jogos | `#230e19` | `#712151` | `#af4481` | `#f29bc8` | `#fff2f8` |
+| 15 | Os negócios | `#13180b` | `#3a4c18` | `#637c37` | `#aec48f` | `#f3f8eb` |
+| 16 | A indústria, o governo e a saúde | `#161616` | `#454545` | `#717171` | `#bababa` | `#f6f6f6` |
+| 17 | A ciência e o ensino | `#0e1721` | `#22476e` | `#4474aa` | `#98beea` | `#f0f6fe` |
+| 18 | O dia a dia | `#1b1508` | `#574101` | `#8c6d18` | `#d0b880` | `#fbf5e8` |
+| 19 | A sociedade e os lugares | `#1d1409` | `#5f3d06` | `#956725` | `#d9b385` | `#fef4e9` |
+
+- **De onde vieram:** os da coleção 1 são os que o livro da contagem testou nas figuras dele. Os da 4 são o roxo que os livros do C# e do .NET já usavam, com um fundo claro novo, só para os próximos livros: os dois ficam como estão (decisão do Daniel em 01/01/2027). Os outros saem da cor da capa, do escuro ao claro. Capas parecidas dão tons parecidos, como na 7 e na 16 ou na 1 e na 19.
+- **Contraste:** texto e rótulo têm pelo menos 4,5 para 1 sobre o branco e sobre o fundo dos quadros. O desenho tem pelo menos 4,5 para 1 sobre o branco, porque leva número branco dentro, e 3 para 1 sobre o fundo dos quadros e sobre o preto da página escura, salvo na coleção 4, que tem 2,7 no preto. O apoio é claro demais para letra. Coleção nova segue a mesma conta, que a regra 91 de arquitetura confere.
+- **No EPUB,** os títulos e os links usam o desenho, e não o rótulo do PDF, porque o rótulo some na página escura, e um tom claro só para o modo escuro some na branca (decisão do Daniel em 01/01/2027). O roxo da coleção 4, o de menor contraste no preto, ele já tinha conferido no modo escuro do Kindle.
+- **Mudar um tom** depois de um livro da coleção ser publicado obriga a refazer as figuras dele: só com o sim do Daniel.
+
 ## Termos
 
 Os termos que aparecem em mais de um volume. O glossário de cada livro segue as tabelas desta seção que valem para ele e acrescenta os termos que são só dele. A primeira tabela vale para todos os volumes; a de uma subseção, para os que o texto dela nomeia. "A decidir" marca o termo que dois livros já traduzem de jeitos diferentes: quem decide é o Daniel.

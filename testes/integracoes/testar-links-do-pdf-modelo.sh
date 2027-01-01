@@ -79,6 +79,8 @@ confere "$(grep -c '^\\contentsline {part}{\\nonumberline Parte I · Antes do C\
 abertura=$(awk '/^Completed box being shipped out/ { f = 1 } /\\glue 20\.0$/ && f { printf "|" } f && /^\.+\\[A-Z][A-Z0-9]*\/.* .$/ { printf "%s", $NF }' "$tmp/livro.log")
 case $abertura in 'ParteI|AntesdoC#'*'ParteII|Dois|nomes'*) abertura=certa ;; esac
 confere "$abertura" certa "a abertura da parte traz o número numa linha e o nome em outra, e cada ponto do título vira quebra de linha"
+# 5B3BB0 em RGB, no intervalo de 0 a 1, como o LaTeX o grava no PDF; antes de cada título há um desses
+confere "$(sed -n '/^Completed box being shipped out/,$p' "$tmp/livro.log" | grep -c 'pdfcolorstack 0 push {0\.35686 0\.23137 0\.6902 rg')" 2 "a abertura das duas partes sai no tom do rótulo"
 confere "$(grep -c 'Numerado}.*{chapter\.1}%$' "$tmp/livro.toc")" 1 "o capítulo numerado continua com a âncora dele"
 
 [ "$falhas" -eq 0 ] || { echo "$falhas falha(s)"; exit 1; }

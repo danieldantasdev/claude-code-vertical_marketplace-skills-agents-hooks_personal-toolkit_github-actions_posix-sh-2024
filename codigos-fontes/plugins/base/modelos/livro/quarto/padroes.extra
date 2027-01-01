@@ -68,13 +68,25 @@ A `avisos` só avisa: nunca reprova. Ela aponta, por capítulo, o aviso de obra 
 | O que | Como é |
 | --- | --- |
 | Forma | Diagrama ou fluxo geométrico, sem personagem nem enfeite |
-| Cores | Fundo branco; `#5B3BB0` nos traços, nas datas e nos rótulos de destaque; `#B794F6` só como apoio, em formas e nunca em texto; texto em `#1F1535` |
+| Cores | Fundo branco e só os cinco tons da tabela "Tons do livro", abaixo, cada um no seu papel; dentro de uma forma cheia da cor do desenho, o número ou a palavra é branco |
 | Escala de cinza | Nada depende só da cor: o destaque usa tamanho, preenchimento e negrito |
 | Letra | Inter (licença OFL 1.1), em 34 px numa figura de 1000 px de largura; o `InterVariable.ttf` do pacote de https://rsms.me/inter/ fica em `codigos-fontes/capa/fontes/` com o nome `Inter.ttf` e a licença ao lado (`OFL-Inter.txt`), e é de lá que o `gerar-figura.sh` o lê |
 | Arquivos | O SVG em `codigos-fontes/figuras/` é a fonte, e o PNG gerado dele, com a mesma largura, é o que o livro usa, porque o SVG isolado não leva a letra; largura e altura pares |
 | Figura de matemática | Um destes tipos: figura geométrica, reta numérica, gráfico de função (curva para valor contínuo, pontos para valor inteiro, eixos com nome), árvore, grafo ou algoritmo passo a passo, com o estado a cada passo; medida, valor e ordem iguais aos do texto |
 | Gráfico de dados | Vale para número pesquisado (mercado, adoção, desempenho). Só de barras, horizontais ou agrupadas: eixo começando em zero, valor escrito em cada barra e, com duas séries, uma preenchida e outra só com contorno; sem pizza nem dispersão |
 | No EPUB | O `codigos-fontes/templates/epub.css` centraliza a figura e a legenda e usa a largura toda da tela, para a letra ser legível no celular; o `width` escrito no capítulo vale só no PDF |
+
+**Tons do livro:** são os da coleção dele, da família da cor da capa, e valem nas figuras e no texto. Livro fora das sagas não tem coleção: fica com os da coleção 4 até a tarefa da capa, que escolhe os dele. Estão na seção "Tons da coleção" do `documentacoes/livros/README.md` do repositório central.
+
+| Tom | Cor | Nas figuras | No texto do livro |
+| --- | --- | --- | --- |
+| Texto | `#1F1535` | Letras e números comuns | Não entra: o texto corrido fica preto |
+| Rótulo | `#5B3BB0` | Rótulos e números de destaque, inclusive as datas | No PDF, títulos de parte, capítulo e seção, índice e links |
+| Desenho | `#5B3BB0` | Traços, formas cheias e contornos que fazem parte do desenho | No PDF, linhas das tabelas; no EPUB, títulos, links e a linha do cabeçalho das tabelas |
+| Apoio | `#B794F6` | Linhas, preenchimentos e contornos secundários, nunca em letra | No EPUB, as outras linhas das tabelas |
+| Fundo | `#F5F1FD` | Dentro dos quadros de apoio | Não entra |
+
+No texto, a cor do PDF fica no `codigos-fontes/_quarto.yml` (`tomrotulo` e `tomdesenho`), e a do EPUB, no `codigos-fontes/templates/epub.css`. Trocar um tom muda a tabela, as figuras já feitas e, nesses dois arquivos, cada lugar que o usa. No EPUB, o título e o link usam o desenho, e não o rótulo, porque o leitor escolhe a cor da página: o rótulo some na escura, e uma cor só para o modo escuro some na branca.
 
 Mudar o estilo depois de publicar um volume obriga a refazer as figuras publicadas.
 
