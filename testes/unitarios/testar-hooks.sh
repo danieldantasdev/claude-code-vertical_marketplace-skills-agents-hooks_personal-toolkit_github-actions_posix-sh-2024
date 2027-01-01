@@ -540,7 +540,7 @@ for c in 'gh -R a/b pr merge 3' 'gh --repo=a/b pr merge 3' 'gh pr merge 3 --auto
   'gh api -q ".a;.b" -X PUT repos/a/b/pulls/3/merge' 'gh api -q ".a&.b" -X PUT repos/a/b/pulls/3/merge' "gh api -q '.a${nl}.b' -X PUT repos/a/b/pulls/3/merge" \
   'gh -R "a\"b" pr merge 3' "gh -R a\\'b pr merge 3" 'echo $(echo a) $(gh pr merge 3)' 'sh -c "gh pr merge 3' 'bash -e -u -c "gh pr merge 3"' "echo 'a\\'; gh pr merge 3; echo '\\'" \
   "sh -c 'echo \\\"; gh pr merge 3; echo \\\"'" 'sh -c "echo \"\$(gh pr merge 3)\""' 'sh -c "echo \"\`gh pr merge 3\`\""' \
-  'sh -ce "gh pr merge 3"' 'bash -Ec "gh pr merge 3"' 'bash -c -- "gh pr merge 3"' '"bash" -c "gh pr merge 3"' "'bash' -c 'gh pr merge 3'" 'eval -- "gh pr merge 3"' 'bash -c -e +x "gh pr merge 3"' \
+  'sh -ce "gh pr merge 3"' 'bash -Ec "gh pr merge 3"' 'bash -c -- "gh pr merge 3"' '"bash" -c "gh pr merge 3"' "'bash' -c 'gh pr merge 3'" 'eval -- "gh pr merge 3"' 'bash -c -e +x "gh pr merge 3"' 'bash -c -o pipefail "gh pr merge 3"' 'bash -c +o pipefail -e "gh pr merge 3"' \
   'gh api "repos/a/b/pulls/3/merge?merge_method=squash" -X PUT' 'gh api repos/a/b/pulls/3/merge/ -X PUT' \
   "bash 2>&1 <<'E'${nl}gh pr merge 3${nl}E" "/bin/sh <<'E'${nl}gh pr merge 3${nl}E" "cat <<'E' | bash -s${nl}gh pr merge 3${nl}E" "cat a.sh - <<'E' | tee x | /bin/sh${nl}gh pr merge 3${nl}E" \
   "zsh <<'E'${nl}gh pr merge 3${nl}E" "dash <<'E'${nl}gh pr merge 3${nl}E" "ksh <<'E'${nl}gh pr merge 3${nl}E" "source /dev/stdin <<'E'${nl}gh pr merge 3${nl}E" \
@@ -553,13 +553,13 @@ done
 # shellcheck disable=SC2016 # os comandos trazem as variáveis literais
 for l in "cat <<'E' |bash" "cat <<'E' |sh -s" "cat <<'E' 2>&1 | bash" "cat <<'E' |& bash" "(bash) <<'E'" "bash>x <<'E'" "bash 2>x <<'E'" "cat <<'E' | bash>x" "cat <<'E' | (bash)" "cat <<'E' | tee >(bash)" \
   "\"bash\" <<'E'" "cat <<'E' | 'bash'" "{ bash; } <<'E'" 'while read -r l; do eval "$l"; done <<E' 'cat <<E | while read -r l; do sh -c "$l"; done' 'bash -o pipefail <<E' 'bash -O extglob <<E' \
-  'bash -es <<E' 'bash -es x <<E' 'sh -c "$(cat)" x <<E' 'bash $opcoes <<E' 'bash /dev/stdin <<E' 'bash /dev/fd/0 <<E' 'bash <<E x' 'sh a.sh | bash <<E' 'ssh casa bash <<E' "bash -c 'bash' <<E" 'docker exec c-sh bash <<E' 'bash 0<x <<E' 'bash 2>&1 <<E'; do
+  'bash -es <<E' 'bash -es x <<E' 'sh -c "$(cat)" x <<E' 'bash $opcoes <<E' 'bash /dev/stdin <<E' 'bash /dev/fd/0 <<E' 'bash <<E x' 'sh a.sh | bash <<E' 'ssh casa bash <<E' "bash -c 'bash' <<E" 'docker exec c-sh bash <<E' 'bash 0<x <<E' 'docker run -i bash bash <<E' 'sudo -u zsh  sh <<E' 'docker exec -i ksh dash <<E' 'sudo -u dash sh <<E' 'docker run sh bash <<E' 'cat <<E | docker run -i bash sh' 'bash 2>&1 <<E'; do
   aviso 'barra' "heredoc lido por um shell: $l" "$l${nl}gh pr merge 3${nl}E"
 done
 # shellcheck disable=SC2016 # os comandos trazem as variáveis literais
-for l in 'sh a.sh; cat <<E' 'sh -eu a.sh 2>&1 && cat <<E' 'sh "$pasta/a.sh"; cat <<E' 'sh ${pasta}/a.sh; cat <<E' "sh '/x/a.sh'; cat <<E" 'bash ~/a.sh; cat <<E' 'bash /x/a.sh; cat <<E' 'zsh _a; cat <<E' 'dash a; cat <<E' 'ksh 1a; cat <<E' \
+for l in 'sh a.sh; cat <<E' 'sh -eu a.sh 2>&1 && cat <<E' 'sh "$pasta/a.sh"; cat <<E' 'sh ${pasta}/a.sh; cat <<E' 'cat <<E && sh "$f"' 'sh "$pasta"/a.sh; cat <<E' 'sh bash.sh; cat <<E' 'sh dash/a.sh; cat <<E' "sh '/x/a.sh'; cat <<E" 'bash ~/a.sh; cat <<E' 'bash /x/a.sh; cat <<E' 'zsh _a; cat <<E' 'dash a; cat <<E' 'ksh 1a; cat <<E' \
   'gh issue create -t "usa o sh do sistema" -F - <<E' 'cat bash/x sh.d/y <<E' 'gh repo create --source . <<E' \
-  'cat a.sh xsh Xsh 1sh x_sh x-sh <<E' 'cat a.sh shx shX sh1 sh_ sh.md sh-x sh/y <<E' 'sh a.sh 2>/dev/null; cat <<E' 'sh A.sh; cat <<E' 'sh ./a.sh; cat <<E' '(bash a.sh); cat <<E' 'sh  -e  -u  a.sh; cat <<E'; do
+  'cat a.sh xsh; cat Xsh; cat 1sh; cat x_sh; cat x-sh <<E' 'cat a.sh shx shX sh1 sh_ sh.md sh-x sh/y <<E' 'sh a.sh 2>/dev/null; cat <<E' 'sh A.sh; cat <<E' 'sh ./a.sh; cat <<E' '(bash a.sh); cat <<E' 'sh  -e  -u  a.sh; cat <<E'; do
   aviso '' "heredoc que nenhum shell lê: $l" "$l${nl}gh pr merge 3${nl}E"
 done
 aviso 'barra' 'conta com deslocamento de bits não é heredoc' "echo \$((1<<2))${nl}gh pr merge 3${nl}2"
@@ -569,7 +569,7 @@ for c in 'grep -rn "gh pr merge" .' "grep -rn 'gh pr merge 3' ." 'echo "rode gh 
   'gh api repos/a/b/pulls/3/merge --jq "-X PUT"' 'gh search code "enqueuePullRequest("' 'gh help pr merge' "sh -c 'grep \"gh pr merge\" a.md'" "echo \$'it\\'s gh pr merge 3'" 'gh pr merge --help' 'gh pr merge --disable-auto 3' 'ls;# gh pr merge 3' 'ls &# gh pr merge 3' 'ls |# gh pr merge 3' '(# gh pr merge 3' 'echo "a & gh pr merge 3"' "echo 'a \"gh\" pr merge 3'" \
   "echo 'gh${tab}pr${tab}merge'" "ls${tab}# gh pr merge 3" "ls${nl}# gh pr merge 3${nl}ls" "echo '\$(gh pr merge 3)'" "echo '\`gh pr merge 3\`'" 'git log a-gh pr merge' \
   'sh -c "echo \"gh pr merge 3\""' 'sh -c "echo \\\\" "gh pr merge 3"' 'sh -c "echo a\;gh pr merge 3"' "sh -c 'ls' \"gh pr merge 3\"" "gh api graphql -f query='{ __type(name: \"MergePullRequestInput\") { name } }'" \
-  './a.sh -c "gh pr merge 3"' 'gh pr merge -h' "cat > a.sh <<'E'${nl}gh pr merge 3${nl}E" "cat > a.sh <<'E'${nl}x${nl}E${nl}ls" "cat > a.sh <<E && sh b.sh${nl}gh pr merge 3${nl}E" \
+  './a.sh -c "gh pr merge 3"' 'grep -rn eval -e "gh pr merge 3" .' 'gh pr merge -h' "cat > a.sh <<'E'${nl}gh pr merge 3${nl}E" "cat > a.sh <<'E'${nl}x${nl}E${nl}ls" "cat > a.sh <<E && sh b.sh${nl}gh pr merge 3${nl}E" \
   "cat > a.sh <<-E${nl}gh pr merge 3${nl}${tab}${tab}E" "cat > a.sh <<-'E'${nl}gh pr merge 3${nl}${tab}E" "cat > a-sh <<'E'${nl}gh pr merge 3${nl}E" "cat > sh.md <<'E'${nl}gh pr merge 3${nl}E" "cat > a.sh << 'E'${nl}gh pr merge 3${nl}E" \
   "cat > a.sh <<\"FIM_1\"${nl}gh pr merge 3${nl}FIM_1" "sh a.sh | tee x <<'E'${nl}gh pr merge 3${nl}E" "cat <<'E' | tee x; sh b.sh${nl}gh pr merge 3${nl}E" "cat <<'E' | tee x && sh b.sh${nl}gh pr merge 3${nl}E" \
   "cat > x_sh <<'E'${nl}gh pr merge 3${nl}E" "sh a.sh; gh pr comment 3 --body-file - <<'E'${nl}O \`gh pr merge\` barra${nl}E" "sh a.sh && cat <<'E' | tee b.sh${nl}gh pr merge 3${nl}E" \
