@@ -4,7 +4,7 @@
 - **Tipo:** processo
 - **Assunto:** publicação
 - **Descreve:** `documentacoes/publicacao-kdp.md`, `codigos-fontes/_quarto.yml`, `codigos-fontes/capa/`
-- **Última conferência:** 2026-12-30
+- **Última conferência:** 2027-01-01
 
 ```mermaid
 flowchart TD
@@ -15,7 +15,7 @@ flowchart TD
     subgraph daniel["Daniel"]
         previewer["Abre o EPUB no Kindle Previewer"]
         avisos{"Há avisos?"}
-        conferencias["Leitura final e conferência das regras atuais da KDP<br/>capa, KDP Select, DRM e preço"]
+        conferencias["Depois da leitura final, conferência das regras atuais da KDP<br/>capa, KDP Select, DRM e preço"]
     end
 
     subgraph painel["Painel da KDP, Kindle eBook"]
@@ -43,4 +43,4 @@ flowchart TD
     revisao --> noar
 ```
 
-**Legenda:** losango é decisão. Todo passo das raias "Daniel" e "Painel da KDP" é manual: nada no repositório envia o livro à KDP, e é o `publicar.yml` que gera o EPUB e o PDF do release. O painel muda, e nem a ordem dos campos nem os passos do painel foram verificados: confira cada um na fonte. As decisões (preço, KDP Select, DRM, declaração de IA) ficam em `documentacoes/publicacao-kdp.md`, com a data; o que o painel mostra, o ASIN e os valores de royalties nunca entram no repositório.
+**Legenda:** losango é decisão. O Kindle Previewer e a correção por PR são da leitura final; da conferência das regras até "Salva como rascunho", os passos são da tarefa do rascunho na KDP; daí em diante, da tarefa da publicação. Todo passo das raias "Daniel" e "Painel da KDP" é manual: nada no repositório envia o livro à KDP, e é o `publicar.yml` que gera o EPUB e o PDF do release. O painel muda, e nem a ordem dos campos nem os passos do painel foram verificados: confira cada um na fonte. As decisões (preço, KDP Select, DRM, declaração de IA) ficam em `documentacoes/publicacao-kdp.md`, com a data; o que o painel mostra, o ASIN e os valores de royalties nunca entram no repositório.

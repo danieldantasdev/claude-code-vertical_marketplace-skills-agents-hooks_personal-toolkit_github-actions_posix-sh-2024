@@ -6,7 +6,7 @@ Diz que milestone entrega o quê e até quando. Os capítulos, com o objetivo, a
 
 Uma linha por milestone, na ordem em que saem. A primeira coluna é o título da milestone no GitHub, no formato `vX.Y.Z · Tema`: é por ela que a conferência `status` compara este arquivo com a tabela de versões do `README.md` (seção "Conferências de texto" do [PADROES.md](../PADROES.md)).
 
-A tabela nasce com a divisão padrão: a capa e as páginas iniciais, uma milestone por parte, os apêndices e a leitura final. No livro com mais ou menos partes, acrescentar ou tirar linhas e renumerar as seguintes. No livro curto, sem partes, uma linha só, `v0.2.0 · Capítulos`, com a descrição "Todos os capítulos", fica no lugar das partes, e as seguintes são renumeradas. No livro fora das sagas, a coleção sai da primeira linha. Com a tabela preenchida, apagar este parágrafo.
+A tabela nasce com a divisão padrão: a capa e as páginas iniciais, uma milestone por parte, os apêndices, a leitura final, o rascunho na KDP e a publicação. O rascunho vem depois da leitura final, porque usa o texto e a capa finais, e a publicação é ato do autor. No livro com mais ou menos partes, acrescentar ou tirar linhas e renumerar as seguintes. No livro curto, sem partes, uma linha só, `v0.2.0 · Capítulos`, com a descrição "Todos os capítulos", fica no lugar das partes, e as seguintes são renumeradas. No livro fora das sagas, a coleção sai da primeira linha. Com a tabela preenchida, apagar este parágrafo.
 
 | Milestone | Descrição | Entrega |
 | --- | --- | --- |
@@ -16,3 +16,5 @@ A tabela nasce com a divisão padrão: a capa e as páginas iniciais, uma milest
 | v0.4.0 · Parte III | Capítulos da parte (preencher o nome) | (preencher a data) |
 | v0.5.0 · Apêndices | Linha do tempo, glossário para o leitor, lista de fontes e a versão final do prefácio | (preencher a data) |
 | v0.6.0 · Leitura final | O livro inteiro lido e corrigido, com o índice conferido e a aprovação do autor | (preencher a data) |
+| v0.7.0 · Rascunho na KDP | A ficha da KDP preenchida, os arquivos conferidos e o livro salvo pelo autor como rascunho no painel, com a prévia sem erro | (preencher a data) |
+| v0.8.0 · Publicação em produção | O livro enviado pelo autor para publicação e a página dele na loja conferida | (preencher a data) |

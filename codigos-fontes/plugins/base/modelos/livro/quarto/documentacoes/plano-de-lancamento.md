@@ -1,6 +1,6 @@
 # Plano de lançamento
 
-O que falta fazer antes, no dia e depois da publicação. Na preparação do envio, cada passo diz quem faz e de que decisão depende. As decisões da publicação (metadados, preço, DRM) ficam no [publicacao-kdp.md](publicacao-kdp.md), que também diz o que nunca se escreve neste repositório. O que depende de recurso ou regra da KDP e da Amazon é conferido antes na [ajuda da KDP](https://kdp.amazon.com/en_US/help), porque muda. Valor gasto com anúncio e número de venda ficam em notas privadas, fora do repositório.
+O que falta fazer antes, no dia e depois da publicação. Na preparação do envio, cada passo diz quem faz e de que decisão depende. Em "Antes de enviar o livro", são da tarefa do rascunho na KDP o número do volume ainda por confirmar, o preenchimento do painel, as marcações nele e o envio como rascunho; o que as tarefas anteriores entregaram, ela só confere. São da tarefa da publicação o envio para revisão e as três seções seguintes; "Depois do lançamento" vem quando ela já fechou. As decisões da publicação (metadados, preço, DRM) ficam no [publicacao-kdp.md](publicacao-kdp.md), que também diz o que nunca se escreve neste repositório. O que depende de recurso ou regra da KDP e da Amazon é conferido antes na [ajuda da KDP](https://kdp.amazon.com/en_US/help), porque muda. Valor gasto com anúncio e número de venda ficam em notas privadas, fora do repositório.
 
 ## Antes de enviar o livro
 
@@ -13,7 +13,8 @@ O que falta fazer antes, no dia e depois da publicação. Na preparação do env
 | Fechar a versão da milestone no último PR dela (skill `github-mesclar-pr`), o que gera a tag e o release com o EPUB e o PDF | autor | leitura final feita |
 | Preencher o painel com os textos do [publicacao-kdp.md](publicacao-kdp.md) | autor | (preencher) |
 | Marcar no painel a declaração de IA ([regras de conteúdo](https://kdp.amazon.com/en_US/help/topic/G200672390)), o [KDP Select](https://kdp.amazon.com/en_US/help/topic/G200798990) e o DRM | autor | (preencher: a decisão e a data) |
-| Conferir a prévia no painel e enviar para revisão | autor | livro lido e prévia sem erro |
+| Enviar os arquivos no painel, conferir a prévia e salvar como rascunho | autor | painel preenchido |
+| Enviar para revisão | autor | rascunho salvo e prévia sem erro |
 
 Conferir no painel o prazo de análise que a KDP informa e não marcar data de divulgação antes da publicação.
 
