@@ -4,6 +4,15 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- Hook `avisar-skill-nao-chamada`: o merge de um PR sem a skill `github-mesclar-pr` ter sido chamada passa a ser barrado antes de rodar, e não só avisado depois. Vale para o `gh pr merge`, a API de merge e as mutações do GraphQL que mesclam, ligam o merge automático ou põem o PR na fila. Barrado, o agente chama a skill, faz o que ela pede e roda o comando de novo. A skill chamada na mesma mensagem do merge não conta, porque o agente ainda não a tinha lido. No commit e na criação do PR, o hook continua só avisando.
+- O merge sem a skill dentro de um subagente também é barrado; vale a skill chamada na conversa principal ou na do subagente.
+
+### Corrigido
+
+- Hook `avisar-skill-nao-chamada`: o texto entre aspas ou o comentário que só cita o merge, como `grep "gh pr merge"`, não é mais tomado por um merge, e o merge com outro `gh` dentro do caminho, como `repos/$(gh repo view ...)/pulls/3/merge`, passa a ser reconhecido.
+
 ## [2.52.0] · Publicação dos livros - 2027-01-01
 
 ### Alterado
