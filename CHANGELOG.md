@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.51.0] · Cores das figuras - 2027-01-01
+
 ### Adicionado
 
 - A lista dos livros traz os tons de cada uma das 19 coleções, da família da cor da capa, para as figuras e para o texto do livro, com o contraste conferido.

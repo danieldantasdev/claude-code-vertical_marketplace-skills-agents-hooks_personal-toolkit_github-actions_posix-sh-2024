@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.50.0 · Índice e página da coleção mostra o número da parte uma vez só no PDF do livro novo, põe na página da coleção os números da capa e reprova a parte sem o número.
+- Nenhuma versão em andamento: a v2.51.0 · Cores das figuras dá a cada coleção cinco tons da cor da capa e os leva às figuras, aos títulos, aos links e às tabelas do livro novo.
 
 ## Próximo
 
