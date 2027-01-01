@@ -9,7 +9,7 @@
 # ilegível, não avisa nem barra. Dentro de um agente (agent_id) não avisa, e no merge vale a skill
 # chamada na conversa principal ou na do agente; sem achar a do agente, não barra.
 # O merge só conta onde é comando: o texto entre aspas não conta, salvo depois de sh -c ou eval, nem o
-# corpo de um heredoc que nenhum shell lê. A skill chamada na mesma mensagem do merge não conta, porque o
+# corpo de um heredoc que nenhum shell da linha lê (na dúvida, conta). A skill chamada na mesma mensagem do merge não conta, porque o
 # agente ainda não a leu quando escreveu o comando; sem achar a mensagem do comando na conversa, conta.
 # Não vê o merge dentro de um script, de uma variável ou de um alias, o texto que chega a um shell de outro
 # jeito (echo ... | sh, <<<, su -c, ssh), a mutação lida de um arquivo nem o merge feito sem o gh.
@@ -29,7 +29,13 @@ parte_contem() { printf '%s\n' "$partes" | grep -Eq -- "$1"; }
 # Aspa que não fecha: o comando como veio
 sem_texto_entre_aspas() {
   printf '%s\n' "$COMANDO_SEM_HEREDOC" | LC_ALL=C awk '
-    BEGIN { shell = "(^|[^A-Za-z0-9_.-])((ba|z|da|k)?sh|eval|source)([ \t]|$)" }
+    BEGIN { comeco = "(^|[^A-Za-z0-9_.-])" }
+    # um shell que pode ler o heredoc da linha: o que roda um arquivo de script não conta
+    function shell_le(l) {
+      gsub(/[0-9]*[<>]/, ">", l)
+      if (l !~ /\/dev\/(stdin|fd)/) gsub(comeco "(ba|z|da|k)?sh[ \t]+(-[abd-np-rt-zA-NP-Z]+[ \t]+)*[\"\047]?([A-Za-z0-9_.~/]|[$][A-Za-z0-9_{}]+/)", " ", l)
+      return l ~ comeco "((ba|z|da|k)?sh|eval|source)([^A-Za-z0-9_./-]|$)"
+    }
     function neutro(c) { return c ~ /[ \t\n;&|"\047]/ ? "_" : c }
     function abre(t, f, c) { nivel++; texto[nivel] = t; fim[nivel] = f; escapa[nivel] = f != "\047" || c; feito[nivel] = "" }
     function fecha(no_lugar) {
@@ -52,11 +58,9 @@ sem_texto_entre_aspas() {
     }
     {
       inteiro = inteiro $0 "\n"
-      if (match($0, /<<-?[ \t]*["\047]?[A-Za-z0-9_.-]+/) && substr($0, RSTART - 1, 1) != "<") {
+      if (match($0, /<<-?[ \t]*["\047]?[A-Za-z_][A-Za-z0-9_.-]*/) && substr($0, RSTART - 1, 1) != "<") {
         marca = substr($0, RSTART, RLENGTH); sub(/^<<-?[ \t]*["\047]?/, "", marca)
-        antes = substr($0, 1, RSTART - 1); gsub(/>&|&>/, "", antes); sub(/.*[;&|]/, "", antes)
-        depois = substr($0, RSTART + RLENGTH); sub(/[;&].*/, "", depois)
-        if (antes ~ shell || depois ~ "[|].*" shell) marca = ""
+        if (shell_le(substr($0, 1, RSTART - 1) "<" substr($0, RSTART + RLENGTH))) marca = ""
       }
     }
     END {
@@ -74,7 +78,7 @@ sem_texto_entre_aspas() {
           if (c == "(") { abre(0, ")"); continue }
           if (c == "#" && (i == 1 || substr(t, i - 1, 1) ~ /[ \t\n;&|(]/)) { while (i < n && substr(t, i + 1, 1) != "\n") i++; continue }
           if (c ~ /["\047]/) {
-            if (feito[nivel] ~ /(^|[^A-Za-z0-9_.])((ba|z|da|k)?sh["\047]?([ \t]+[-+][^ \t]*o[ \t]+[a-z]+|[ \t]+[-+][^ \t]+)*[ \t]+-[A-Za-z]*c[A-Za-z]*|eval)([ \t]+--)?[ \t]+[$]?$/) { guarda(c); feito[nivel] = feito[nivel] "X" }
+            if (feito[nivel] ~ /(^|[^A-Za-z0-9_.])((ba|z|da|k)?sh["\047]?([ \t]+[-+][^ \t]*o[ \t]+[a-z]+|[ \t]+[-+][^ \t]+)*[ \t]+-[A-Za-z]*c[A-Za-z]*|eval)([ \t]+[-+][^ \t]+)*[ \t]+[$]?$/) { guarda(c); feito[nivel] = feito[nivel] "X" }
             else { feito[nivel] = feito[nivel] c; abre(1, c, substr(t, i - 1, 1) == "$") }
             continue
           }

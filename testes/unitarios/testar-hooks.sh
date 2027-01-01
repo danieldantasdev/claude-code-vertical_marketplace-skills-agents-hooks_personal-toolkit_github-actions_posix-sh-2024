@@ -540,7 +540,7 @@ for c in 'gh -R a/b pr merge 3' 'gh --repo=a/b pr merge 3' 'gh pr merge 3 --auto
   'gh api -q ".a;.b" -X PUT repos/a/b/pulls/3/merge' 'gh api -q ".a&.b" -X PUT repos/a/b/pulls/3/merge' "gh api -q '.a${nl}.b' -X PUT repos/a/b/pulls/3/merge" \
   'gh -R "a\"b" pr merge 3' "gh -R a\\'b pr merge 3" 'echo $(echo a) $(gh pr merge 3)' 'sh -c "gh pr merge 3' 'bash -e -u -c "gh pr merge 3"' "echo 'a\\'; gh pr merge 3; echo '\\'" \
   "sh -c 'echo \\\"; gh pr merge 3; echo \\\"'" 'sh -c "echo \"\$(gh pr merge 3)\""' 'sh -c "echo \"\`gh pr merge 3\`\""' \
-  'sh -ce "gh pr merge 3"' 'bash -Ec "gh pr merge 3"' 'bash -c -- "gh pr merge 3"' '"bash" -c "gh pr merge 3"' "'bash' -c 'gh pr merge 3'" 'eval -- "gh pr merge 3"' \
+  'sh -ce "gh pr merge 3"' 'bash -Ec "gh pr merge 3"' 'bash -c -- "gh pr merge 3"' '"bash" -c "gh pr merge 3"' "'bash' -c 'gh pr merge 3'" 'eval -- "gh pr merge 3"' 'bash -c -e +x "gh pr merge 3"' \
   'gh api "repos/a/b/pulls/3/merge?merge_method=squash" -X PUT' 'gh api repos/a/b/pulls/3/merge/ -X PUT' \
   "bash 2>&1 <<'E'${nl}gh pr merge 3${nl}E" "/bin/sh <<'E'${nl}gh pr merge 3${nl}E" "cat <<'E' | bash -s${nl}gh pr merge 3${nl}E" "cat a.sh - <<'E' | tee x | /bin/sh${nl}gh pr merge 3${nl}E" \
   "zsh <<'E'${nl}gh pr merge 3${nl}E" "dash <<'E'${nl}gh pr merge 3${nl}E" "ksh <<'E'${nl}gh pr merge 3${nl}E" "source /dev/stdin <<'E'${nl}gh pr merge 3${nl}E" \
@@ -549,6 +549,20 @@ for c in 'gh -R a/b pr merge 3' 'gh --repo=a/b pr merge 3' 'gh pr merge 3 --auto
   "gh api graphql -F query=@- <<'E'${nl}mutation { mergePullRequest(input: {}) { x } }${nl}E"; do
   aviso 'barra' "mescla: $(printf '%s' "$c" | head -n 1)" "$c"
 done
+# O heredoc conta quando a linha traz um shell sem arquivo de script, em qualquer posição, e não conta nos outros casos
+# shellcheck disable=SC2016 # os comandos trazem as variáveis literais
+for l in "cat <<'E' |bash" "cat <<'E' |sh -s" "cat <<'E' 2>&1 | bash" "cat <<'E' |& bash" "(bash) <<'E'" "bash>x <<'E'" "bash 2>x <<'E'" "cat <<'E' | bash>x" "cat <<'E' | (bash)" "cat <<'E' | tee >(bash)" \
+  "\"bash\" <<'E'" "cat <<'E' | 'bash'" "{ bash; } <<'E'" 'while read -r l; do eval "$l"; done <<E' 'cat <<E | while read -r l; do sh -c "$l"; done' 'bash -o pipefail <<E' 'bash -O extglob <<E' \
+  'bash -es <<E' 'bash -es x <<E' 'sh -c "$(cat)" x <<E' 'bash $opcoes <<E' 'bash /dev/stdin <<E' 'bash /dev/fd/0 <<E' 'bash <<E x' 'sh a.sh | bash <<E' 'ssh casa bash <<E' "bash -c 'bash' <<E" 'docker exec c-sh bash <<E' 'bash 0<x <<E' 'bash 2>&1 <<E'; do
+  aviso 'barra' "heredoc lido por um shell: $l" "$l${nl}gh pr merge 3${nl}E"
+done
+# shellcheck disable=SC2016 # os comandos trazem as variáveis literais
+for l in 'sh a.sh; cat <<E' 'sh -eu a.sh 2>&1 && cat <<E' 'sh "$pasta/a.sh"; cat <<E' 'sh ${pasta}/a.sh; cat <<E' "sh '/x/a.sh'; cat <<E" 'bash ~/a.sh; cat <<E' 'bash /x/a.sh; cat <<E' 'zsh _a; cat <<E' 'dash a; cat <<E' 'ksh 1a; cat <<E' \
+  'gh issue create -t "usa o sh do sistema" -F - <<E' 'cat bash/x sh.d/y <<E' 'gh repo create --source . <<E' \
+  'cat a.sh xsh Xsh 1sh x_sh x-sh <<E' 'cat a.sh shx shX sh1 sh_ sh.md sh-x sh/y <<E' 'sh a.sh 2>/dev/null; cat <<E' 'sh A.sh; cat <<E' 'sh ./a.sh; cat <<E' '(bash a.sh); cat <<E' 'sh  -e  -u  a.sh; cat <<E'; do
+  aviso '' "heredoc que nenhum shell lê: $l" "$l${nl}gh pr merge 3${nl}E"
+done
+aviso 'barra' 'conta com deslocamento de bits não é heredoc' "echo \$((1<<2))${nl}gh pr merge 3${nl}2"
 # shellcheck disable=SC2016 # os comandos trazem as variáveis literais
 for c in 'grep -rn "gh pr merge" .' "grep -rn 'gh pr merge 3' ." 'echo "rode gh pr merge 3 depois"' 'echo "antes; gh pr merge 3; depois"' "printf '%s\n' 'x | gh pr merge 3'" "x='gh pr merge 3'" 'echo "a${nl}gh pr merge 3"' \
   'ls # gh pr merge 3' "ls; # gh pr merge 3${nl}ls" "# gh pr merge 3${nl}ls" 'grep "gh api -X PUT repos/a/b/pulls/3/merge" a.md' "awk '/gh pr merge/ { print \$(NF) }' a" 'echo "(gh pr merge 3)"' 'finish -c "gh pr merge 3"' \
@@ -558,7 +572,7 @@ for c in 'grep -rn "gh pr merge" .' "grep -rn 'gh pr merge 3' ." 'echo "rode gh 
   './a.sh -c "gh pr merge 3"' 'gh pr merge -h' "cat > a.sh <<'E'${nl}gh pr merge 3${nl}E" "cat > a.sh <<'E'${nl}x${nl}E${nl}ls" "cat > a.sh <<E && sh b.sh${nl}gh pr merge 3${nl}E" \
   "cat > a.sh <<-E${nl}gh pr merge 3${nl}${tab}${tab}E" "cat > a.sh <<-'E'${nl}gh pr merge 3${nl}${tab}E" "cat > a-sh <<'E'${nl}gh pr merge 3${nl}E" "cat > sh.md <<'E'${nl}gh pr merge 3${nl}E" "cat > a.sh << 'E'${nl}gh pr merge 3${nl}E" \
   "cat > a.sh <<\"FIM_1\"${nl}gh pr merge 3${nl}FIM_1" "sh a.sh | tee x <<'E'${nl}gh pr merge 3${nl}E" "cat <<'E' | tee x; sh b.sh${nl}gh pr merge 3${nl}E" "cat <<'E' | tee x && sh b.sh${nl}gh pr merge 3${nl}E" \
-  "grep x - a.sh <<'E' sh${nl}gh pr merge 3${nl}E" "sh a.sh; gh pr comment 3 --body-file - <<'E'${nl}O \`gh pr merge\` barra${nl}E" "sh a.sh && cat <<'E' | tee b.sh${nl}gh pr merge 3${nl}E" \
+  "cat > x_sh <<'E'${nl}gh pr merge 3${nl}E" "sh a.sh; gh pr comment 3 --body-file - <<'E'${nl}O \`gh pr merge\` barra${nl}E" "sh a.sh && cat <<'E' | tee b.sh${nl}gh pr merge 3${nl}E" \
   'gh pr merges 3' 'medieval "gh pr merge 3"' 'sh a.sh "gh pr merge 3"' 'sh -x "gh pr merge 3"' 'gh api -X PUT repos/a/b/pulls/3/merges' 'gh api -X POST repos/a/b/pulls/3/merge'; do
   aviso '' "só cita o merge: $(printf '%s' "$c" | head -n 1)" "$c"
 done
