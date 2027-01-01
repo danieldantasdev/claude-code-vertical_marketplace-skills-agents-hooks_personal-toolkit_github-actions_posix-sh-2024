@@ -34,7 +34,7 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Spec do livro | A spec de um volume inteiro: público, recorte, nível de matemática, capítulos com objetivo e fontes, e o que fica para outro volume. Fica no repositório do volume e só vira tarefas depois de o Daniel aprovar (ADR014) | plano do livro |
 | Modelo de especificação | O arquivo em branco, no modelo de repositório `livro/quarto`, que vira a spec do livro quando é preenchido | template da spec, modelo (sozinho) |
 | Sumário | No livro, o `documentacoes/sumario.md`: as milestones, o que cada uma entrega e até quando; os capítulos ficam na spec do livro | cronograma, índice |
-| Divisão padrão das entregas | As milestones com que o sumário de um livro nasce: estrutura inicial, uma por parte (ou uma só de capítulos), apêndices e leitura final | plano de entregas |
+| Divisão padrão das entregas | As milestones com que o sumário de um livro nasce: estrutura inicial, uma por parte (ou uma só de capítulos), apêndices, leitura final, rascunho na KDP e publicação em produção | plano de entregas |
 | Plano das figuras | No livro, o `documentacoes/plano-das-figuras.md`: cada figura de cada capítulo, decidida antes do desenho, como "fazer", "opcional" ou "não fazer" | roteiro de imagens |
 | Plano de lançamento | No livro, o `documentacoes/plano-de-lancamento.md`: o que fazer antes, no dia e depois da publicação, com quem faz e de que decisão depende | plano de marketing |
 | Coleção | Conjunto de sagas do mesmo assunto; é o nível mais alto da lista: coleção › saga › volume | bloco, série |
@@ -49,7 +49,8 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Sessão da coleção | Conversa do Claude Code que coordena uma coleção: confere os anos, cuida da ordem das sagas e das fronteiras entre elas e abre as sessões das sagas, mesmo quando a coleção tem uma só (ADR014) | sessão centralizadora |
 | Sessão da saga | Conversa do Claude Code que coordena uma saga: escolhe o próximo volume com o Daniel, cuida das fronteiras entre os volumes dela, abre as sessões dos volumes e devolve o andamento à sessão da coleção; não escreve capítulo (ADR014) | sessão centralizadora |
 | Sessão do volume | Conversa do Claude Code que planeja e escreve um volume, dentro do repositório dele, e devolve o andamento à sessão da saga (ADR014) | sessão do livro |
-| Leitura final | Última tarefa de um livro, na última milestone, que tem o mesmo nome: começa pela revisão do livro inteiro e termina com o Daniel lendo o livro completo e aprovando a versão que vai a release | revisão final |
+| Leitura final | Última tarefa da escrita de um livro, na milestone do mesmo nome, antes do rascunho na KDP e da publicação: começa pela revisão do livro inteiro e termina com o Daniel lendo o livro completo e aprovando a versão que vai a release, e fecha a issue-mãe | revisão final |
+| Rascunho na KDP | O livro salvo no painel da KDP, com a ficha preenchida e a prévia conferida, antes de o autor o enviar para publicação; dá nome à milestone que o prepara | publicação KDP |
 | Revisão do livro inteiro | Leitura do livro completo, na ordem, pelo agente `revisor-do-livro-inteiro`, em contexto novo, para comparar um capítulo com o outro; vem antes de o Daniel ler | revisão geral |
 | Promessa | O que o texto de um livro diz que virá ("veremos no capítulo 5") ou que já veio ("como vimos"); a revisão do livro inteiro confere se é cumprida. "Fica para o volume sobre X" não é promessa | |
 | Ficha | As anotações de um arquivo do livro (fatos, termos, promessas, histórias e posições) que o `revisor-do-livro-inteiro` grava antes de abrir o seguinte e usa para comparar | |
