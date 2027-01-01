@@ -97,10 +97,10 @@ J
 # os dados do PR 270: dois rótulos no mesmo segundo, e a cancelada ficou com o id maior que o da que passou
 cat >"$falso/mesmo-segundo.json" <<'J'
 {"check_runs":[
- {"id":159648303271,"name":"changelog / milestone","status":"completed","conclusion":"cancelled","started_at":"2026-12-24T18:58:40Z"},
- {"id":159648303128,"name":"changelog / conferir","status":"completed","conclusion":"success","started_at":"2026-12-24T18:58:49Z"},
- {"id":159648302718,"name":"changelog / milestone","status":"completed","conclusion":"success","started_at":"2026-12-24T18:58:46Z"},
- {"id":159648302713,"name":"changelog / conferir","status":"completed","conclusion":"cancelled","started_at":"2026-12-24T18:58:40Z"}]}
+ {"id":159648303271,"check_suite":{"id":139573379348},"name":"changelog / milestone","status":"completed","conclusion":"cancelled","started_at":"2026-12-24T18:58:40Z"},
+ {"id":159648303128,"check_suite":{"id":139573379427},"name":"changelog / conferir","status":"completed","conclusion":"success","started_at":"2026-12-24T18:58:49Z"},
+ {"id":159648302718,"check_suite":{"id":139573379427},"name":"changelog / milestone","status":"completed","conclusion":"success","started_at":"2026-12-24T18:58:46Z"},
+ {"id":159648302713,"check_suite":{"id":139573379348},"name":"changelog / conferir","status":"completed","conclusion":"cancelled","started_at":"2026-12-24T18:58:40Z"}]}
 J
 # o caso inverso: a que começou por último falhou, com o id menor
 cat >"$falso/falha-com-id-menor.json" <<'J'
@@ -120,6 +120,78 @@ cat >"$falso/na-fila-sem-inicio.json" <<'J'
  {"id":2,"name":"validar","status":"completed","conclusion":"success","started_at":"2026-12-24T18:58:40Z"},
  {"id":1,"name":"validar","status":"queued","conclusion":null,"started_at":null}]}
 J
+# os dados do PR 366 do livro do .NET, que o GitHub recusou: a cancelada é da suíte mais nova, e a que
+# passou começou depois dela
+cat >"$falso/suite-nova-cancelada.json" <<'J'
+{"check_runs":[
+ {"id":164322295811,"name":"changelog / conferir","status":"completed","conclusion":"cancelled","started_at":"2027-01-01T01:00:46Z","check_suite":{"id":143537701535},"details_url":"https://github.com/dono/repo/actions/runs/53066079815/job/164322295811"},
+ {"id":164322295524,"name":"changelog / milestone","status":"completed","conclusion":"cancelled","started_at":"2027-01-01T01:00:47Z","check_suite":{"id":143537701535},"details_url":"https://github.com/dono/repo/actions/runs/53066079815/job/164322295524"},
+ {"id":164322295490,"name":"termos","status":"completed","conclusion":"success","started_at":"2027-01-01T01:00:48Z","check_suite":{"id":143537701328},"details_url":"https://github.com/dono/repo/actions/runs/53066079761/job/164322295490"},
+ {"id":164322316419,"name":"changelog / conferir","status":"completed","conclusion":"cancelled","started_at":"2027-01-01T01:00:49Z","check_suite":{"id":143537719192},"details_url":"https://github.com/dono/repo/actions/runs/53066086499/job/164322316419"},
+ {"id":164322316735,"name":"changelog / milestone","status":"completed","conclusion":"cancelled","started_at":"2027-01-01T01:00:49Z","check_suite":{"id":143537719192},"details_url":"https://github.com/dono/repo/actions/runs/53066086499/job/164322316735"},
+ {"id":164322316615,"name":"changelog / conferir","status":"completed","conclusion":"success","started_at":"2027-01-01T01:00:51Z","check_suite":{"id":143537718935},"details_url":"https://github.com/dono/repo/actions/runs/53066086390/job/164322316615"},
+ {"id":164322316915,"name":"changelog / milestone","status":"completed","conclusion":"success","started_at":"2027-01-01T01:00:53Z","check_suite":{"id":143537718935},"details_url":"https://github.com/dono/repo/actions/runs/53066086390/job/164322316915"}]}
+J
+# o mesmo PR com a execução cancelada mais nova refeita; a outra cancelada, mais antiga, não conta
+cat >"$falso/suite-nova-refeita.json" <<'J'
+{"check_runs":[
+ {"id":164322295811,"name":"changelog / conferir","status":"completed","conclusion":"cancelled","started_at":"2027-01-01T01:00:46Z","check_suite":{"id":143537701535},"details_url":"https://github.com/dono/repo/actions/runs/53066079815/job/164322295811"},
+ {"id":164322295524,"name":"changelog / milestone","status":"completed","conclusion":"cancelled","started_at":"2027-01-01T01:00:47Z","check_suite":{"id":143537701535},"details_url":"https://github.com/dono/repo/actions/runs/53066079815/job/164322295524"},
+ {"id":164322295490,"name":"termos","status":"completed","conclusion":"success","started_at":"2027-01-01T01:00:48Z","check_suite":{"id":143537701328},"details_url":"https://github.com/dono/repo/actions/runs/53066079761/job/164322295490"},
+ {"id":164323896478,"name":"changelog / conferir","status":"completed","conclusion":"success","started_at":"2027-01-01T01:05:00Z","check_suite":{"id":143537719192},"details_url":"https://github.com/dono/repo/actions/runs/53066086499/job/164323896478"},
+ {"id":164323896220,"name":"changelog / milestone","status":"completed","conclusion":"success","started_at":"2027-01-01T01:05:04Z","check_suite":{"id":143537719192},"details_url":"https://github.com/dono/repo/actions/runs/53066086499/job/164323896220"},
+ {"id":164322316615,"name":"changelog / conferir","status":"completed","conclusion":"success","started_at":"2027-01-01T01:00:51Z","check_suite":{"id":143537718935},"details_url":"https://github.com/dono/repo/actions/runs/53066086390/job/164322316615"},
+ {"id":164322316915,"name":"changelog / milestone","status":"completed","conclusion":"success","started_at":"2027-01-01T01:00:53Z","check_suite":{"id":143537718935},"details_url":"https://github.com/dono/repo/actions/runs/53066086390/job/164322316915"}]}
+J
+# a resposta que ainda traz a tentativa cancelada ao lado da nova, na mesma suíte
+cat >"$falso/suite-com-duas-tentativas.json" <<'J'
+{"check_runs":[
+ {"id":164322316615,"name":"changelog / conferir","status":"completed","conclusion":"success","started_at":"2027-01-01T01:00:51Z","check_suite":{"id":143537718935},"details_url":"https://github.com/dono/repo/actions/runs/53066086390/job/164322316615"},
+ {"id":164322316915,"name":"changelog / milestone","status":"completed","conclusion":"success","started_at":"2027-01-01T01:00:53Z","check_suite":{"id":143537718935},"details_url":"https://github.com/dono/repo/actions/runs/53066086390/job/164322316915"},
+ {"id":164323896478,"name":"changelog / conferir","status":"completed","conclusion":"success","started_at":"2027-01-01T01:05:00Z","check_suite":{"id":143537719192},"details_url":"https://github.com/dono/repo/actions/runs/53066086499/job/164323896478"},
+ {"id":164323896220,"name":"changelog / milestone","status":"completed","conclusion":"success","started_at":"2027-01-01T01:05:04Z","check_suite":{"id":143537719192},"details_url":"https://github.com/dono/repo/actions/runs/53066086499/job/164323896220"},
+ {"id":164322316419,"name":"changelog / conferir","status":"completed","conclusion":"cancelled","started_at":"2027-01-01T01:00:49Z","check_suite":{"id":143537719192},"details_url":"https://github.com/dono/repo/actions/runs/53066086499/job/164322316419"},
+ {"id":164322316735,"name":"changelog / milestone","status":"completed","conclusion":"cancelled","started_at":"2027-01-01T01:00:49Z","check_suite":{"id":143537719192},"details_url":"https://github.com/dono/repo/actions/runs/53066086499/job/164322316735"}]}
+J
+# os dados do PR 481 deste repositório, que o GitHub aceitou: as canceladas são de suítes mais antigas
+cat >"$falso/suites-antigas-canceladas.json" <<'J'
+{"check_runs":[
+ {"id":164612073690,"name":"changelog / conferir","status":"completed","conclusion":"cancelled","started_at":"2027-01-01T15:21:58Z","check_suite":{"id":143790535167},"details_url":"https://github.com/dono/repo/actions/runs/53158059087/job/164612073690"},
+ {"id":164612073290,"name":"changelog / conferir","status":"completed","conclusion":"cancelled","started_at":"2027-01-01T15:21:58Z","check_suite":{"id":143790535024},"details_url":"https://github.com/dono/repo/actions/runs/53158059045/job/164612073290"},
+ {"id":164612072966,"name":"changelog / milestone","status":"completed","conclusion":"cancelled","started_at":"2027-01-01T15:21:58Z","check_suite":{"id":143790535024},"details_url":"https://github.com/dono/repo/actions/runs/53158059045/job/164612072966"},
+ {"id":164612074031,"name":"changelog / milestone","status":"completed","conclusion":"cancelled","started_at":"2027-01-01T15:22:00Z","check_suite":{"id":143790535167},"details_url":"https://github.com/dono/repo/actions/runs/53158059087/job/164612074031"},
+ {"id":164612097800,"name":"changelog / milestone","status":"completed","conclusion":"success","started_at":"2027-01-01T15:22:06Z","check_suite":{"id":143790556440},"details_url":"https://github.com/dono/repo/actions/runs/53158066599/job/164612097800"},
+ {"id":164612097430,"name":"changelog / conferir","status":"completed","conclusion":"success","started_at":"2027-01-01T15:22:08Z","check_suite":{"id":143790556440},"details_url":"https://github.com/dono/repo/actions/runs/53158066599/job/164612097430"}]}
+J
+# a da suíte mais nova falhou, e a de uma suíte antiga passou depois
+cat >"$falso/suite-nova-falhou.json" <<'J'
+{"check_runs":[
+ {"id":1,"name":"validar","status":"completed","conclusion":"success","started_at":"2027-01-01T02:00:00Z","check_suite":{"id":10},"details_url":"https://github.com/dono/repo/actions/runs/100/job/1"},
+ {"id":2,"name":"validar","status":"completed","conclusion":"failure","started_at":"2027-01-01T01:00:00Z","check_suite":{"id":20},"details_url":"https://github.com/dono/repo/actions/runs/200/job/2"}]}
+J
+# a da suíte mais nova passou, e a de uma suíte antiga, refeita depois, falhou
+cat >"$falso/suite-antiga-falhou-depois.json" <<'J'
+{"check_runs":[
+ {"id":1,"name":"validar","status":"completed","conclusion":"failure","started_at":"2027-01-01T02:00:00Z","check_suite":{"id":10},"details_url":"https://github.com/dono/repo/actions/runs/100/job/1"},
+ {"id":2,"name":"validar","status":"completed","conclusion":"success","started_at":"2027-01-01T01:00:00Z","check_suite":{"id":20},"details_url":"https://github.com/dono/repo/actions/runs/200/job/2"}]}
+J
+# a da suíte mais nova foi cancelada, e a de uma suíte antiga ainda roda
+cat >"$falso/suite-nova-cancelada-e-antiga-rodando.json" <<'J'
+{"check_runs":[
+ {"id":1,"name":"validar","status":"in_progress","conclusion":null,"started_at":"2027-01-01T02:00:00Z","check_suite":{"id":10},"details_url":"https://github.com/dono/repo/actions/runs/100/job/1"},
+ {"id":2,"name":"validar","status":"completed","conclusion":"cancelled","started_at":"2027-01-01T01:00:00Z","check_suite":{"id":20},"details_url":"https://github.com/dono/repo/actions/runs/200/job/2"}]}
+J
+# a da suíte mais nova foi pulada ou ficou neutra, e a de uma suíte antiga, refeita depois, falhou
+cat >"$falso/suite-nova-pulada.json" <<'J'
+{"check_runs":[
+ {"id":1,"name":"a","status":"completed","conclusion":"failure","started_at":"2027-01-01T02:00:00Z","check_suite":{"id":10},"details_url":"https://github.com/dono/repo/actions/runs/100/job/1"},
+ {"id":2,"name":"a","status":"completed","conclusion":"skipped","started_at":"2027-01-01T01:00:00Z","check_suite":{"id":20},"details_url":"https://github.com/dono/repo/actions/runs/200/job/2"},
+ {"id":3,"name":"b","status":"completed","conclusion":"failure","started_at":"2027-01-01T02:00:00Z","check_suite":{"id":10},"details_url":"https://github.com/dono/repo/actions/runs/100/job/3"},
+ {"id":4,"name":"b","status":"completed","conclusion":"neutral","started_at":"2027-01-01T01:00:00Z","check_suite":{"id":20},"details_url":"https://github.com/dono/repo/actions/runs/200/job/4"}]}
+J
+# checagem que não é um objeto, e endereço da execução que não é texto
+printf '%s\n' '{"check_runs":[1]}' >"$falso/item-estranho.json"
+printf '%s\n' '{"check_runs":[{"id":1,"name":"a","status":"completed","conclusion":"cancelled","details_url":5}]}' >"$falso/endereco-estranho.json"
 # duas páginas (--paginate imprime um documento por página)
 cat >"$falso/duas-paginas.json" <<'J'
 {"check_runs":[{"id":1,"name":"a","status":"completed","conclusion":"cancelled"}]}
@@ -130,7 +202,8 @@ printf '%s\n' 'isto não é json' >"$falso/lixo.json"
 PATH="$falso:$PATH"
 export PATH
 
-roda() { CASO=$1; export CASO; saida=$(sh "$cmd" --sha abc --repo dono/repo 2>/dev/null); codigo=$?; }
+roda() { CASO=$1; export CASO; saida=$(sh "$cmd" --sha abc --repo dono/repo 2>"$falso/avisos"); codigo=$?; }
+avisos() { grep -c "$1" "$falso/avisos"; }
 
 roda cancelado-e-depois-verde
 confere "$codigo" 0 "cancelled antigo seguido de success: não barra"
@@ -145,6 +218,7 @@ confere "$codigo" 1 "a execução mais recente cancelada barra"
 
 roda cancelado-e-depois-rodando
 confere "$codigo" 3 "a mais recente em andamento: sai com 3 (repetir depois)"
+confere "$(printf '%s\n' "$saida" | grep -c '^validar in_progress -$')" 1 "sem conclusão ainda: mostra um traço"
 
 roda falha-e-rodando
 confere "$codigo" 1 "falha com outra checagem em andamento: sai com 1, sem esperar"
@@ -168,6 +242,39 @@ confere "$codigo" 1 "mesmo horário de início: desempata pelo maior id"
 roda na-fila-sem-inicio
 confere "$codigo" 3 "execução ainda não terminada é a mais recente, mesmo sem started_at"
 
+roda suite-nova-cancelada
+confere "$codigo" 1 "a cancelada da suíte mais nova barra, mesmo com uma que passou depois"
+confere "$(printf '%s\n' "$saida" | grep -c '^changelog / .* completed cancelled$')" 2 "mostra as duas checagens canceladas"
+confere "$(printf '%s\n' "$saida" | wc -l | tr -d ' ')" 3 "continua uma linha por checagem"
+confere "$(avisos 'gh run rerun 53066086499 --repo dono/repo$')" 1 "diz uma vez só a execução a rodar de novo"
+confere "$(avisos 'gh run rerun')" 1 "não manda refazer a cancelada mais antiga"
+
+roda suite-nova-refeita
+confere "$codigo" 0 "a cancelada da suíte mais nova, refeita, não barra"
+confere "$(avisos 'gh run rerun')" 0 "sem cancelada que barra, sem aviso"
+
+roda suite-com-duas-tentativas
+confere "$codigo" 0 "na mesma suíte, vale a última tentativa"
+
+roda suites-antigas-canceladas
+confere "$codigo" 0 "canceladas de suítes mais antigas não barram"
+
+roda suite-nova-falhou
+confere "$codigo" 1 "a da suíte mais nova que falhou barra"
+confere "$(avisos 'gh run rerun')" 0 "falha não é cancelamento: não manda rodar de novo"
+
+roda suite-antiga-falhou-depois
+confere "$codigo" 1 "a que começou por último falhando barra, mesmo de uma suíte antiga"
+
+roda suite-nova-cancelada-e-antiga-rodando
+confere "$codigo" 1 "a cancelada da suíte mais nova não se resolve esperando: sai com 1"
+
+roda suite-nova-pulada
+confere "$(printf '%s\n' "$saida" | grep -c ' completed failure$')" 2 "suíte mais nova com skipped ou neutral não esconde a falha mais recente"
+
+roda verde-e-depois-cancelado
+confere "$(avisos 'gh run rerun')" 0 "cancelada sem o endereço da execução: barra sem dizer o que refazer"
+
 roda espacos-falhando
 confere "$codigo" 1 "nome com espaços falhando barra"
 
@@ -187,6 +294,11 @@ confere "$(grep -c 'per_page=100' "$falso/chamadas")" "$(grep -c 'check-runs' "$
 
 roda lixo
 confere "$codigo" 2 "resposta que não é JSON: sai com 2, nunca 0"
+
+roda item-estranho
+confere "$codigo" 2 "checagem em formato inesperado: sai com 2, nunca 0"
+roda endereco-estranho
+confere "$codigo" 2 "endereço da execução em formato inesperado: sai com 2"
 
 GH_FALHA=1; export GH_FALHA
 roda cancelado-e-depois-verde

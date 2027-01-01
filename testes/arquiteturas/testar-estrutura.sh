@@ -2282,5 +2282,17 @@ X
 }
 if [ -z "$faltou" ]; then ok "a conferência adiada entra na lista da tarefa de destino"; else falha "conferência adiada:$faltou"; fi
 
+# 93. A github-mesclar-pr trata a checagem cancelada da suíte mais nova como o GitHub: acusa, roda de novo a execução que o comando diz e volta ao CI. As linhas são comparadas inteiras, dentro do passo do CI
+faltou=""
+# shellcheck disable=SC2016 # crases do Markdown
+linha_em "$base/skills/github-mesclar-pr/SKILL.md" '^[0-9]*\. CI verde' '^[0-9]*\. Conversas de revisão resolvidas' <<'X'
+2. CI verde: repetir o comando abaixo a cada 30 segundos enquanto ele sair com 3; com 0 seguir; com 1 ou 2 parar. Ele olha só a execução **mais recente** de cada checagem, por nome: o workflow `changelog` cancela a execução anterior a cada rótulo posto no PR, então os `check-runs` do commit trazem `cancelled` antigos junto dos `success` novos, e esses não contam. A exceção é a cancelada da suíte mais nova (cada execução de workflow tem a sua): o GitHub recusa o merge por ela, mesmo com outra que passou depois, e o comando a acusa.
+X
+# shellcheck disable=SC2016 # crases do Markdown
+linha_em "$base/skills/github-mesclar-pr/SKILL.md" '^[0-9]*\. CI verde' '^[0-9]*\. Conversas de revisão resolvidas' <<'X'
+   - saída 1: alguma terminou de outro jeito (`failure`, `cancelled`, `timed_out`...); parar e avisar, mostrando as linhas que o comando imprimiu. Só com `cancelled`, antes de avisar: repetir o comando uma vez depois de uns 30 segundos, porque um rótulo recém-posto pode tê-la substituído e a nova execução ainda não ter aparecido; continuando, rodar o `gh run rerun` que o comando mostra no aviso e voltar a esperar o CI. Cancelada de novo, ou sem o aviso, parar e avisar;
+X
+if [ -z "$faltou" ]; then ok "a checagem cancelada que barra o merge é rodada de novo"; else falha "checagem cancelada:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
