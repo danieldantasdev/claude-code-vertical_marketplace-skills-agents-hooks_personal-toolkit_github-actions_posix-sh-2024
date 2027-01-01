@@ -125,16 +125,17 @@ A spec de um volume é o arquivo `documentacoes/especificacoes/especificacao-do-
    - conferir se a capa traz o título, o subtítulo, a coleção e a saga finais e, se algum mudou ou se o número do volume foi confirmado e ainda não está nela, gerá-la de novo com a mesma arte, no PR desta tarefa, e mostrá-la ao autor; em livro que chegou aqui sem capa, criar a tarefa dela como em "A tarefa da capa", na mesma milestone, como sub-issue que bloqueia esta e entra no "O que fazer" da issue-mãe;
    - com o texto fechado e a capa conferida, pôr no `PAGINAS` do `dados.env` o número de páginas do PDF, menos a da capa e a da contracapa, rodar o `gerar-capa.sh` e mostrar ao autor as cinco peças do livro impresso: a frente (`impressa-frente.jpg`), a lombada (`impressa-lombada.jpg`), a contracapa impressa (`impressa-contracapa.jpg`), a capa aberta (`impressa-aberta.pdf`) e a capa aberta com as linhas (`impressa-aberta-linhas.jpg`). Se o número de páginas mudar depois, inclusive pela leitura do autor, gerar as cinco de novo e mostrá-las outra vez;
    - a leitura do autor, do livro completo, e o fechamento da versão no PR desta tarefa.
-7. **A tarefa do rascunho na KDP,** `docs: prepara o rascunho do livro na KDP`, na milestone do rascunho, com `execução: com humano`, fora da issue-mãe e bloqueada pela de leitura final, porque usa o número de páginas e a lombada. O "O que fazer" traz:
-   - conferir na fonte as regras atuais da KDP: capa, título e subtítulo, palavras-chave, categorias, preço, DRM, KDP Select e declaração de IA;
-   - conferir se o número de páginas do PDF final ainda é o do `PAGINAS` do `dados.env` e, se mudou, trocá-lo, gerar de novo as cinco peças do livro impresso e mostrá-las ao autor;
-   - preencher com o autor o `documentacoes/publicacao-kdp.md`, uma decisão por pergunta, sem nada do que ele manda não escrever;
-   - cumprir com o autor os passos de "Antes de enviar o livro" do `documentacoes/plano-de-lancamento.md`, a começar pelo número do volume, em livro de saga, menos o do envio para revisão, que é da tarefa da publicação, e preencher o resto do plano, com a divulgação;
-   - o autor, e só ele, envia os arquivos no painel, confere a prévia e salva como rascunho.
+7. **A tarefa do rascunho na KDP,** `docs: prepara o rascunho do livro na KDP`, na milestone do rascunho, com `execução: com humano`, fora da issue-mãe e bloqueada pela de leitura final, porque usa o texto e a capa finais. O "O que fazer" traz:
+   - conferir na fonte, pelos links do `documentacoes/publicacao-kdp.md` e do `documentacoes/plano-de-lancamento.md`, as regras atuais da KDP: capa, título e subtítulo, palavras-chave, categorias, preço, DRM, KDP Select e declaração de IA;
+   - em livro de saga com o número do volume ainda por confirmar, pedir ao autor o sim para ele e, com o sim, pô-lo nos lugares que o plano de lançamento diz; sem o sim, o número fica de fora;
+   - conferir se o número de páginas do PDF final ainda é o do `PAGINAS` do `dados.env`; se ele ou a capa mudou, acertar o `PAGINAS`, gerar de novo as cinco peças do livro impresso e mostrá-las ao autor;
+   - preencher com o autor o `documentacoes/publicacao-kdp.md`, uma decisão por pergunta, sem nada do que ele manda não escrever, e os campos do plano de lançamento ainda em aberto;
+   - conferir em "Antes de enviar o livro", no plano de lançamento, o que as tarefas anteriores entregaram, sem repetir a leitura final;
+   - o autor, e só ele, envia no painel o EPUB sem a capa dentro e a capa, gerados na branch desta tarefa depois dos itens acima, confere a prévia e salva como rascunho.
 8. **A tarefa da publicação,** `docs: publica o livro na KDP`, na milestone da publicação, com `execução: com humano`, fora da issue-mãe e bloqueada pela do rascunho na KDP. O "O que fazer" traz:
-   - com o repositório público e a decisão de entrar no KDP Select, conferir na fonte a regra de exclusividade e, antes do envio, perguntar ao autor se o repositório volta a privado ou se os EPUBs e o PDF saem de todas as releases, inclusive da que o PR desta tarefa gera;
+   - com o repositório público e a decisão de entrar no KDP Select, conferir a regra de exclusividade na página do KDP Select que o plano de lançamento traz e, antes do envio, perguntar ao autor se o repositório volta a privado ou se os EPUBs e o PDF saem de todas as releases, inclusive da que o PR desta tarefa gera;
    - o autor, e só ele, envia o livro para revisão no painel;
-   - seguir o "No dia da publicação" e o "Divulgação" do `documentacoes/plano-de-lancamento.md`;
+   - seguir "No dia da publicação", "Divulgação" e "Página do autor e avisos aos leitores" do `documentacoes/plano-de-lancamento.md`; "Depois do lançamento" não segura esta tarefa, e o que ele achar vira tarefa própria;
    - quando o autor disser que o livro está à venda, avisar a sessão da saga, em livro de saga, para a situação passar a "Publicado".
 
 As duas tarefas da KDP nascem com as outras, mas não são sub-issues nem entram no "O que fazer" da issue-mãe: ela é a de escrever o livro e fecha na leitura final, sem esperar a loja (ADR014 do repositório central).

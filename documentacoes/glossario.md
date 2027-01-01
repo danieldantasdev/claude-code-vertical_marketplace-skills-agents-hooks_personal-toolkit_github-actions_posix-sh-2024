@@ -51,6 +51,7 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Sessão do volume | Conversa do Claude Code que planeja e escreve um volume, dentro do repositório dele, e devolve o andamento à sessão da saga (ADR014) | sessão do livro |
 | Leitura final | Última tarefa da escrita de um livro, na milestone do mesmo nome, antes do rascunho na KDP e da publicação: começa pela revisão do livro inteiro e termina com o Daniel lendo o livro completo e aprovando a versão que vai a release, e fecha a issue-mãe | revisão final |
 | Rascunho na KDP | O livro salvo no painel da KDP, com a ficha preenchida e a prévia conferida, antes de o autor o enviar para publicação; dá nome à milestone que o prepara | publicação KDP |
+| Publicação em produção | O livro enviado pelo autor para revisão na KDP e posto à venda, com a página da loja conferida; dá nome à última milestone do livro | publicação final |
 | Revisão do livro inteiro | Leitura do livro completo, na ordem, pelo agente `revisor-do-livro-inteiro`, em contexto novo, para comparar um capítulo com o outro; vem antes de o Daniel ler | revisão geral |
 | Promessa | O que o texto de um livro diz que virá ("veremos no capítulo 5") ou que já veio ("como vimos"); a revisão do livro inteiro confere se é cumprida. "Fica para o volume sobre X" não é promessa | |
 | Ficha | As anotações de um arquivo do livro (fatos, termos, promessas, histórias e posições) que o `revisor-do-livro-inteiro` grava antes de abrir o seguinte e usa para comparar | |
