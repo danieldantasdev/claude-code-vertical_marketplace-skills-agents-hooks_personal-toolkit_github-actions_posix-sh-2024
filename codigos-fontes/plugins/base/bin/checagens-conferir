@@ -1,10 +1,17 @@
 #!/bin/sh
-# Confere as checagens de um commit olhando só a execução mais recente de cada uma (por nome). O
+# Confere as checagens de um commit olhando uma execução de cada uma (por nome): a mais recente. O
 # workflow `changelog` cancela a execução anterior a cada rótulo posto no PR (cancel-in-progress e
 # gatilho `labeled`), então os check-runs do commit trazem `cancelled` antigos junto dos `success`
-# novos; só a mais recente conta. Execução mais recente `cancelled` ou falhando continua barrando.
-# A mais recente é a ainda não terminada ou, entre as terminadas, a que começou por último; o id só
-# desempata, porque duas execuções criadas no mesmo segundo podem tê-lo fora de ordem.
+# novos, e esses não contam. A mais recente é a ainda não terminada ou, entre as terminadas, a que
+# começou por último; o id só desempata, porque duas execuções criadas no mesmo segundo podem tê-lo
+# fora de ordem.
+# O GitHub, porém, avalia só a suíte de checagens mais nova de cada workflow, segundo a documentação dele
+# (conferir se mudou: https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks).
+# Cada execução de workflow cria a sua, e a mais nova é aqui a de maior check_suite.id, o que a
+# documentação não diz: vem da comparação dos PRs mesclados com o recusado. Com dois rótulos no mesmo
+# segundo, a suíte mais nova pode ser a cancelada, mesmo com outra que passou depois. Por isso a checagem
+# da suíte mais nova que terminou mal vale no lugar da mais recente.
+# É mais rígido que o GitHub num caso: a de uma suíte antiga, refeita depois, que terminou mal também barra.
 # Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
 # POSIX sh. Requer gh e jq; sem uma das duas não dá para conferir, e a saída é 2 (nunca 0: é a
 # conferência que antecede o merge).
@@ -14,7 +21,8 @@
 #   --sha   commit a conferir
 #   --repo  repositório (padrão: o do clone atual)
 # O nome da checagem pode ter espaços; status e conclusão são as duas últimas palavras da linha.
-# Saída: uma linha "nome status conclusão" por checagem, só a execução mais recente de cada.
+# Saída: uma linha "nome status conclusão" por checagem. Na saída de erro, um aviso com o `gh run rerun`
+# de cada execução cancelada entre as mostradas.
 # Sai com 0 se todas terminaram em success, skipped ou neutral; 1 se alguma terminou de outro jeito;
 # 3 se nenhuma falhou mas alguma ainda está em andamento, ou se o commit ainda não tem nenhuma checagem
 # registrada (logo depois de um push; repetir depois); 2 em erro de uso ou de leitura.
@@ -57,8 +65,19 @@ execucoes=$(printf '%s\n' "$bruto" | jq -s '[.[].check_runs[]]') ||
   erro "não consegui interpretar as checagens de $sha"
 
 # Execução na fila pode vir sem started_at, e por isso o status é comparado antes do horário.
-ultimas=$(printf '%s\n' "$execucoes" |
-  jq -r 'group_by(.name) | map(max_by([.status != "completed", .started_at // "", .id])) | .[] | "\(.name) \(.status) \(.conclusion // "-")"') ||
+escolhidas=$(printf '%s\n' "$execucoes" | jq '
+  def ordem: [.status != "completed", .started_at // "", .id];
+  def passou: .conclusion | IN("success", "skipped", "neutral");
+  group_by(.name) | map(
+    max_by(ordem) as $recente
+    | max_by([.check_suite.id, ordem]) as $da_suite_nova
+    | if $da_suite_nova | passou then $recente else $da_suite_nova end)') ||
+  erro "não consegui interpretar as checagens de $sha"
+ultimas=$(printf '%s\n' "$escolhidas" | jq -r '.[] | "\(.name) \(.status) \(.conclusion // "-")"') ||
+  erro "não consegui interpretar as checagens de $sha"
+refazer=$(printf '%s\n' "$escolhidas" | jq -r '
+  [.[] | select(.conclusion == "cancelled") | .details_url // "" | capture("/actions/runs/(?<id>[0-9]+)").id]
+  | unique | .[]') ||
   erro "não consegui interpretar as checagens de $sha"
 
 [ -z "$ultimas" ] || printf '%s\n' "$ultimas"
@@ -67,6 +86,10 @@ ultimas=$(printf '%s\n' "$execucoes" |
 
 falhando=$(printf '%s\n' "$ultimas" | awk 'NF && $(NF-1) == "completed" && $NF != "success" && $NF != "skipped" && $NF != "neutral" { n++ } END { print n + 0 }')
 andamento=$(printf '%s\n' "$ultimas" | awk 'NF && $(NF-1) != "completed" { n++ } END { print n + 0 }')
+
+for execucao in $refazer; do
+  printf 'aviso: execução cancelada; rodar de novo: gh run rerun %s --repo %s\n' "$execucao" "$repo" >&2
+done
 
 [ "$falhando" -eq 0 ] || exit 1
 [ "$andamento" -eq 0 ] || exit 3
