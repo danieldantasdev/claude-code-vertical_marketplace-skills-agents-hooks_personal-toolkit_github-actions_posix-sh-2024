@@ -4,6 +4,11 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Alterado
+
+- Skill `github-criar-repositorio`: o repositório do livro de uma saga passa a se chamar `colecao-{coleção}_saga-{saga}_livro-{livro}_quarto-{versão}`.
+- Listas das sagas: os livros da contagem, do C# e do .NET aparecem com o nome novo do repositório.
+
 ## [2.56.0] · Regras testadas em casos reais - 2027-01-02
 
 ### Alterado

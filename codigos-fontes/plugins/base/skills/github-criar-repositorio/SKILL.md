@@ -21,14 +21,31 @@ Exemplos dos repositórios do Daniel:
 - `angular-frontend-webdev_course-luisdev_part-43_angular-17_typescript-5`
 - `boilerplate_webapi_modular-monolith_part-1_milan-jovanovic_dotnet-8_csharp-12`
 
-Limite do GitHub: 100 caracteres. Se passar, propor onde encurtar.
+### Livro de uma saga
+
+O nome mostra a coleção, a saga, o livro e a versão do Quarto, nessa ordem:
+
+```
+colecao-{coleção}_saga-{saga}_livro-{livro}_quarto-{versão}
+```
+
+- `{coleção}`: o nome inteiro da coleção, como está na lista das sagas do repositório central.
+- `{saga}`: o nome da saga sem o "Histórias da", "das", "do" ou "dos" do começo.
+- `{livro}`: o assunto do volume em uma ou poucas palavras, sem o número do volume, que pode mudar.
+- `{versão}`: a versão estável do Quarto sem o último número (1.11.9 vira `1.11`).
+
+Exemplo: `colecao-o-sistema-e-as-linguagens_saga-linguagens-de-programacao_livro-csharp_quarto-1.11`.
+
+### Limite
+
+O GitHub aceita até 100 caracteres. Se passar, propor onde encurtar; no livro de uma saga, encurtar primeiro o `{livro}` e, se não bastar, a `{saga}`. Em algumas sagas, a coleção e a saga sozinhas já chegam perto do limite ou passam dele. Saga encurtada num livro fica igual nos seguintes dela.
 
 ## O que perguntar, se não vier no pedido
 
 | Campo | Opções ou regra |
 | --- | --- |
 | Tipo | nenhum (só o modelo `comum`, omitindo `--tipo`), `backend/dotnet` (projeto .NET em `codigos-fontes/`), `frontend/node` (projeto Node, como Angular, em `codigos-fontes/`), `livro/quarto` (projeto Quarto do livro em `codigos-fontes/`, para Kindle) |
-| Partes do nome | projeto, tipo de aplicação, contexto (curso, portfólio, livro), ferramentas e versões |
+| Partes do nome | projeto, tipo de aplicação, contexto (curso, portfólio, livro), ferramentas e versões; no livro de uma saga, as quatro partes de "Livro de uma saga" |
 | Descrição | uma ou duas frases |
 | Tópicos | **sempre os 20** que o GitHub permite. O script já soma os do modelo (`topicos/comum.txt` + `topicos/<tipo>.txt`); completar com os do tema até dar 20: assunto, linguagens e versões, ferramentas, público, formato. Só minúsculas, números e hífen, até 50 caracteres, sem acento (ex.: `estruturas-de-dados`, `ciencia-da-computacao`) |
 | Visibilidade | **sempre perguntar** se o pedido não disser: `publico` ou `privado` (`--visibilidade`, obrigatório). Público: a `main` nasce protegida pelo ruleset do GitHub, com 0 aprovações, e o relato privado de vulnerabilidades ligado. Privado: no plano Free o GitHub não aceita ruleset, então vale só a guarda local por hooks |
