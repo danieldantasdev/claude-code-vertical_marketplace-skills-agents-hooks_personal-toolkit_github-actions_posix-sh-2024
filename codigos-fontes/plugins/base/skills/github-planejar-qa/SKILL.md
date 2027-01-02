@@ -13,7 +13,7 @@ Esta é a definição única: as outras skills e os modelos de PR apontam para e
 
 - **Muda:** script, hook, workflow e configuração; instrução de skill, de agente ou do loop autônomo; regra do `PADROES.md` ou do `CLAUDE.md`, inclusive as dos modelos de repositório.
 - **Não muda:** a mudança mínima (skill `github-criar-pr`, "Revisão de código"); o texto que só informa, como README, CHANGELOG, ROADMAP, glossário, diagrama, spec e registro de decisão; o teste que só este repositório roda; e a refatoração que não altera o resultado.
-- **Em livro:** o PR só de conteúdo de livro (skill `github-criar-pr`, "Documentação em dia") não muda, e o que tira ou renomeia capítulo também não. A forma do livro muda: capa, estilo, o resto do `_quarto.yml`, script, workflow e regra.
+- **Em livro:** o PR só de conteúdo de livro (skill `github-criar-pr`, "Documentação em dia") não muda. A forma do livro muda: capa, estilo, o resto do `_quarto.yml`, script, workflow e regra.
 - **PR com as duas coisas:** muda, e o plano cobre a parte que muda. Na dúvida, muda.
 
 ## 1. Achar as portas sem volta

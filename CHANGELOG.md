@@ -11,8 +11,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ### Alterado
 
-- Agente `revisor-de-codigo`: com mudança fora de commit, para e devolve só o aviso, no lugar de revisar sem ela. Só segue com o sim do usuário para deixar de fora os arquivos citados pelo nome.
-- Skills `github-criar-pr` e `git-criar-commit`: o sim para o commit é pedido antes da revisão de código e, em livro, antes da verificação do texto.
+- Agente `revisor-de-codigo`: com mudança fora de commit, para e devolve só o aviso, no lugar de revisar sem ela. Só segue com o sim do usuário para deixar de fora os arquivos citados pelo nome, e lê a versão deles que está em commit.
+- Skills `github-criar-pr` e `git-criar-commit`: o sim para o commit é pedido antes da revisão de código e, em livro, antes da verificação do texto. Antes dos testes, a `github-criar-pr` manda pôr no git só os arquivos novos da tarefa, pelo nome, e não mais tudo o que está na pasta.
 - Skill `github-mesclar-pr`: confere o motivo de o plano de QA não se aplicar, e o que a definição não confirma vale como plano que falta.
 
 ### Corrigido
