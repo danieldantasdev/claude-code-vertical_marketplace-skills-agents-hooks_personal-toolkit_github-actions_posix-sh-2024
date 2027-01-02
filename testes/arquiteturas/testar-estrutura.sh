@@ -2398,7 +2398,23 @@ Vale no pedido de aprovação do commit e no do PR (skill `github-criar-pr`, "Co
 **Dizer o que ficou fora:** os outros arquivos mudados, com uma frase sobre cada um ou sobre cada grupo. Com o PR aberto, pôr o link dele.
 **Diagrama que muda vai em imagem**, a de antes e a de depois, além da frase que diz o que mudou: seção "Imagem do diagrama".
 X
+linhas_em "$base/skills/git-criar-commit/SKILL.md" '^Exemplo de um trecho:$' '^### Imagem do diagrama$' <<'X'
+````
+`codigos-fontes/Loja/Pedido.cs`, linhas 41 a 42 (antes, 41), método `Pedido.Fechar`
+Recusa fechar um pedido sem itens.
+```diff
+- Situacao = Situacao.Fechado;
++ if (Itens.Count == 0) throw [...];
++ Situacao = Situacao.Fechado;
+```
+````
+X
 linhas_em "$base/skills/git-criar-commit/SKILL.md" '^### Imagem do diagrama$' '^## Regras$' <<'X'
+pasta=$(mktemp -d)
+git show "$base:$arquivo" >"$pasta/antes.md"   # base: HEAD no commit, origin/<base> no PR
+cp "$arquivo" "$pasta/depois.md"
+mmdc -i "$pasta/antes.md" -o "$pasta/antes.png" -s 2
+mmdc -i "$pasta/depois.md" -o "$pasta/depois.png" -s 2
 O `mmdc` (`@mermaid-js/mermaid-cli`) gera um PNG para cada bloco Mermaid do arquivo, numa pasta temporária (`antes-1.png`, `antes-2.png`...):
 pasta=$(mktemp -d)
 git show "$base:$arquivo" >"$pasta/antes.md"   # base: HEAD no commit, origin/<base> no PR
