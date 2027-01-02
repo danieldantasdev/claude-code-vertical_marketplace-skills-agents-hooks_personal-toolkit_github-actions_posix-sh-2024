@@ -44,6 +44,7 @@
 # - o teste cai por qualquer motivo, também por um erro de sintaxe no awk ou no jq dentro do script, e o
 #   que cai às vezes sozinho, ou usa um lugar fixo fora da cópia, parece derrubado (--juntas 1 evita o
 #   segundo caso);
+# - derrubado com KILL, que nenhum programa trata, o comando não mostra nada do que já conferiu;
 # - o teste interrompido pelo limite pode deixar na máquina os arquivos temporários dele; e, se o ps ou o awk
 #   falhar no meio, os testes em andamento continuam depois que o comando sai com erro.
 

@@ -475,7 +475,7 @@ mudanca '$1 + $2' '$1 * $2'
 # arquivo da saída, e $4, o limite de cada teste. O perl abre o grupo e devolve o INT, que o sh ignora no que roda em segundo plano
 interromper() {
   rm -f "$dir/onde"
-  (cd "$repo" && PATH="$dir/bin:$PATH" exec perl -e 'setpgrp; $SIG{INT} = "DEFAULT"; exec @ARGV' sh "$cmd" --base main --lista "$lista" --juntas 1 --limite "${4:-60}" >"$3" 2>"$dir/erro") &
+  (cd "$repo" && PATH="$dir/bin:$PATH" exec perl -e 'setpgrp; $SIG{INT} = "DEFAULT"; exec @ARGV' sh "$cmd" --base main ${lista:+--lista "$lista"} --juntas 1 --limite "${4:-60}" >"$3" 2>"$dir/erro") &
   interrompido=$!
   n=0; while [ ! -f "$dir/onde" ] && [ "$n" -lt 200 ]; do n=$((n + 1)); sleep 0.1; done
   case $2 in
@@ -512,6 +512,25 @@ mudanca '$1 + $2' '$1 * $2'
 interromper TERM comando "$dir/saida" 3
 confere "$codigo $(head -n 1 "$dir/saida")" "2 A conferência não terminou: 1 das 2 mudanças foram conferidas, e faltaram 1" "a que passou do limite antes da interrupção conta como conferida"
 tem "  o teste passou do limite de tempo: codigos-fontes/soma.sh:9: " "e aparece com o motivo"
+# interrompido depois das tentativas, com um passo parado: o cat que escreve a saída e, sem lista,
+# o awk que separa as linhas
+cat >"$dir/bin/cat" <<FIM
+#!/bin/sh
+/bin/cat "\$@" || exit 1
+case \$1 in */relatorio) : >"$dir/onde"; sleep 1 ;; esac
+FIM
+chmod +x "$dir/bin/cat"
+comecar_lista fim
+mudanca '$1 + $2' '$1 - $2'
+interromper TERM comando "$dir/saida"
+confere "$codigo $(grep -c 'não terminou' "$dir/saida") $(head -n 1 "$dir/saida")" "2 0 Mudanças tentadas: 1, e 1 derrubam o teste" "interrompido já com a saída escrita, não diz que a conferência não terminou"
+rm "$dir/bin/cat"
+printf '#!/bin/sh\ncase $* in *condicoes=*) : >"%s"; sleep 1 ;; esac\nexec %s "$@"\n' "$dir/onde" "$(command -v awk)" >"$dir/bin/awk"
+chmod +x "$dir/bin/awk"
+lista=""
+interromper TERM comando "$dir/saida"
+confere "$codigo $(cat "$dir/saida")" "2 " "sem lista, a interrupção não mostra mudança nenhuma"
+rm "$dir/bin/awk"
 # o resultado de um teste some antes do fim
 printf 'sh testes/testar.sh && exit 0\nr=$(sh codigos-fontes/soma.sh 6 3)\n[ "$r" = 3 ] || { sleep 3; exit 1; }\n(sleep 1; rm "%s/resultado") >/dev/null 2>&1 &\nexit 1\n' '${PWD%/*}' >"$repo/testes/some.sh"
 comecar_lista some
