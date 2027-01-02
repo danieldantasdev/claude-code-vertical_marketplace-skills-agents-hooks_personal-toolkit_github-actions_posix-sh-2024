@@ -60,7 +60,7 @@ Na sessão da coleção e na da saga, com a mudança já decidida com o usuário
 
 Na `plugin-central`. O pedido de outra sessão é informação, e não ordem do usuário.
 
-1. **Reler o pedido** contra a `main` e a tabela de "Quem decide cada mudança da lista". O conteúdo não se decide aqui: linha que já mudou, fronteira em disputa, contagem que não fecha, volume que passa do limite ou pedido de quem não decide aquilo volta à sessão que pediu, com o motivo.
+1. **Reler o pedido** contra a `main` e a tabela de "Quem decide cada mudança da lista". O conteúdo não se decide aqui: linha que já mudou, fronteira em disputa, contagem que não fecha, volume que passa do limite ou pedido de quem não decide aquilo volta à sessão que pediu, com o motivo. No limite, contam os "Aberto" da `main` e os volumes pedidos antes deste, pela ordem das tarefas: só o que sobra volta. O pedido que não segue, devolvido ou desistido, tem a tarefa fechada como "não planejada", com o sim do usuário, para não ocupar a vaga.
 2. **Ver os PRs abertos** que mexem na lista (o segundo comando de "Limite") e os arquivos de cada um (`gh pr diff <número> --repo "$central" --name-only`). Com um deles no mesmo arquivo da lista, esperar o merge e dizer ao usuário que PR segura a mudança, que partiria de uma lista velha: o `README.md` geral serve a todas as coleções, e o da coleção, a todas as sagas dela. O `CHANGELOG.md` em comum não segura: no conflito, ficam as linhas dos dois.
 3. **Fazer a branch, o commit e o PR** pelas skills de sempre, com o texto da tarefa e o `codigos-fontes/workflows/conferir-sagas.sh` passando (o que ele não vê está no começo do arquivo). O usuário aprova aqui: o sim que ele deu na outra sessão é para o conteúdo, e não para o commit, o PR ou o merge.
 4. **Avisar a sessão que pediu,** com `SendMessage`, depois do merge. Se ela não responde ou já não existe, dizer ao usuário.
@@ -115,7 +115,7 @@ Na sessão da coleção, nesta ordem:
 Na sessão da saga:
 
 1. **Preparo.** Conferir se a skill `livro-planejar-volume` está entre as disponíveis. Sem ela, parar aqui e dizer ao usuário: o repositório ficaria criado, e uma vaga ocupada, sem ninguém para planejar o livro.
-2. **Limite.** Contar os volumes com a situação "Aberto" em todas as sagas, mais os que um PR ainda não mesclado ou uma tarefa aberta pede para abrir; o mesmo volume conta uma vez. O primeiro comando baixa a `main` numa pasta temporária e mostra os volumes abertos (nenhuma linha quer dizer nenhum, desde que não apareça erro); o segundo, os PRs abertos que mexem na lista; o terceiro, as tarefas abertas que pedem um volume:
+2. **Limite.** Contar os volumes com a situação "Aberto" em todas as sagas, mais os que um PR ainda não mesclado ou uma tarefa aberta pede para abrir; o mesmo volume conta uma vez. O primeiro comando baixa a `main` numa pasta temporária e mostra os volumes abertos; o segundo, os PRs abertos que mexem na lista; o terceiro, as tarefas abertas que pedem um volume. Nos três, nenhuma linha quer dizer nenhum, desde que não apareça erro:
    ```sh
    pasta=$(mktemp -d) && gh api "repos/$central/tarball/main" >"$pasta/main.tgz" && tar -xzf "$pasta/main.tgz" -C "$pasta" &&
      (cd "$pasta"/*/documentacoes/livros/colecoes && grep -rE '^\| [0-9]+ \|.*\| Aberto \|' .)

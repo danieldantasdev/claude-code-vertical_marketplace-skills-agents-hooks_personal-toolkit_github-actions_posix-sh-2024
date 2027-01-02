@@ -32,7 +32,7 @@ Curto, para ser lido em um minuto, sem repetir o que já está na tarefa, na spe
 
 ## Passos
 
-1. Conferir o estado real antes de escrever: `git status`, `git log origin/main..HEAD`, testes. Escrever o que é, não o que se lembra. Na sessão da coleção e na da saga, cuja pasta não é um clone, não há git a ler: conferir a lista na `main` e as tarefas e os PRs abertos, com `--repo` do repositório central em cada comando do `gh`, inclusive no que guarda a passagem.
+1. Conferir o estado real antes de escrever: `git status`, `git log origin/main..HEAD`, testes. Escrever o que é, não o que se lembra. Na sessão da coleção e na da saga, cuja pasta não é um clone, não há git a ler: conferir a lista na `main` e as tarefas e os PRs abertos, com `export GH_REPO=` e o nome do repositório central no começo de cada comando, inclusive no que guarda a passagem.
 2. Escrever a passagem e mostrar ao usuário.
 3. Guardar no lugar certo e devolver o link ou o caminho.
 4. Abrir a sessão seguinte, pela seção abaixo (em sessão de livro, em sessão aninhada e na que tem outras aninhadas nela, "Recomeçar na mesma sessão"), se o usuário já disse sim a isso; se ele só pediu a passagem, perguntar antes. Com um não, nada é criado: devolver a frase de continuação e seguir aqui.

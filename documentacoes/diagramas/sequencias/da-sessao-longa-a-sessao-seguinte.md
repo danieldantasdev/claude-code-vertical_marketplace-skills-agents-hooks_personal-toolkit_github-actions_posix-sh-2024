@@ -4,7 +4,7 @@
 - **Tipo:** sequência
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `codigos-fontes/plugins/base/skills/sessao-criar-passagem/`, `codigos-fontes/claude-md/CLAUDE.md`
-- **Última conferência:** 2026-12-28
+- **Última conferência:** 2027-01-02
 
 ```mermaid
 sequenceDiagram
@@ -20,7 +20,7 @@ sequenceDiagram
         A->>A: Segue aqui e não oferece de novo nesta tarefa
     else sim, sessão de livro ou aninhada
         D-->>A: Sim
-        A->>A: Confere o estado real no git e nos testes
+        A->>A: Confere o estado real no git e nos testes ou, na coleção e na saga, na lista e nas tarefas
         A->>D: Mostra a passagem de contexto
         A->>T: Guarda a passagem num comentário
         A->>D: Entrega a frase de continuação e pede o /clear

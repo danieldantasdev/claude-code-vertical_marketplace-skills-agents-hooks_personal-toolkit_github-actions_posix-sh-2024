@@ -151,5 +151,5 @@ flowchart TD
 - A coleção 1 tem uma saga só, e mesmo assim a saga tem sessão própria.
 - As sagas do C# e do .NET têm sessão antes da conferência dos anos da coleção 4 porque já têm livro. Volume novo espera a conferência.
 - A do volume devolve o andamento à da saga, a da saga à da coleção, e a da coleção responde ao Daniel.
-- A sessão da coleção ou a da saga decide com o Daniel o que muda na lista das sagas e pede a mudança à `plugin-central`, que a grava por PR; a `livros-central` leva o pedido a elas e não muda a lista.
+- A sessão da coleção ou a da saga decide com o Daniel o que muda nos volumes, nas fronteiras e nos termos da lista das sagas e pede a mudança à `plugin-central`, que a grava por PR; a `livros-central` leva o pedido a elas e não muda a lista.
 - Cada sessão de coleção e de saga trabalha só na pasta dela, em `~/repos/github/projetos/livros/`, sem worktree; a do volume trabalha no repositório do livro, que fica dentro da pasta da saga.
