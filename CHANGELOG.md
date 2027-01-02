@@ -12,6 +12,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 - Skill `github-criar-pr`: regra, instrução, exceção, dispensa ou gatilho novo, ou que muda no que alcança ou manda, é aplicado a casos reais antes da revisão de código, pelo menos um que entra e um parecido que não entra. Quando o alcance é definido por tipo de arquivo ou de PR, é conferido também contra os últimos dez PRs do tipo que a tarefa quer alcançar. O PR diz os casos e o resultado, e o modelo de PR tem a linha para isso. Nenhuma das conferências vê a situação que os casos escolhidos não têm.
 - Skill `github-criar-pr`: em texto, a lista de mudanças tentadas cobre todo arquivo lido pelo caso de teste ou pela regra de arquitetura que a branch cria ou muda, como o README, o glossário e os diagramas, e não só as skills.
 - Skill `github-mesclar-pr` e agente `revisor-de-codigo`: a primeira confere se o PR traz os casos reais, e o segundo aplica a regra nova a um caso que ele mesmo escolhe.
+- Comando `mudancas-tentar`: interrompido no meio das tentativas, mostra as mudanças já conferidas e as que faltaram, e diz que a conferência não terminou. Antes, os resultados se perdiam. A saída continua 2, e a mudança que estava no teste interrompido conta como falta, e não como derrubada.
+- Skill `github-criar-pr` e agente `revisor-de-codigo`: as tentativas usam um teste curto, só com os casos ou as regras do trecho mudado, recortados do teste verdadeiro. Na skill, o teste inteiro roda uma vez no fim, porque o curto não vê a regra antiga que cita a mesma frase.
 
 ## [2.54.0] · Conferências antes do PR - 2027-01-02
 

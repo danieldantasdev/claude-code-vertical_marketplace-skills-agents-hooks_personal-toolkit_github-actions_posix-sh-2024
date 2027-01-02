@@ -440,16 +440,106 @@ printf '#!/bin/sh\ncase $3 in */repositorio) ;; *) : >"%s"; sleep 1 ;; esac\nexe
 /bin/chmod +x "$dir/bin/chmod"
 for sinal in TERM HUP; do
   rm -f "$dir/onde" "$dir/limpando"
-  (cd "$repo" && PATH="$dir/bin:$PATH" exec sh "$cmd" --base main --lista "$lista" >/dev/null 2>"$dir/erro") &
+  (cd "$repo" && PATH="$dir/bin:$PATH" exec sh "$cmd" --base main --lista "$lista" >"$dir/saida" 2>"$dir/erro") &
   interrompido=$!
   n=0; while [ ! -s "$dir/onde" ] && [ "$n" -lt 100 ]; do n=$((n + 1)); sleep 0.1; done
   kill -"$sinal" "$interrompido"
   n=0; while [ ! -f "$dir/limpando" ] && [ "$n" -lt 100 ]; do n=$((n + 1)); sleep 0.1; done
   kill -"$sinal" "$interrompido"
   codigo=0; wait "$interrompido" || codigo=$?
-  confere "$codigo $(parados) $(ls "$dir/temporarios")$(grep '^erro' "$dir/erro")" "2 0 erro: interrompido antes do fim" "interrompido por $sinal, sai com 2, diz por quê e não deixa processo nem arquivo, mesmo com um segundo sinal"
+  confere "$codigo $(parados) $(ls "$dir/temporarios")$(cat "$dir/saida")$(grep '^erro' "$dir/erro")" "2 0 erro: interrompido antes do fim" "interrompido por $sinal antes das tentativas, sai com 2, diz por quê e não deixa processo nem arquivo, mesmo com um segundo sinal"
 done
 rm "$dir/bin/chmod"
+
+# --- interrompido no meio: mostra o que já conferiu. Com 6 e 3, cada conta errada leva o teste a um fim: a
+# última, *, fica parada, e quatro saem com o código de quem um sinal derrubou
+cat >"$repo/testes/interrompe.sh" <<FIM
+case \$(sh codigos-fontes/soma.sh 6 3) in
+  9 | 0) ;;
+  2) exit 129 ;;
+  7) exit 130 ;;
+  5) exit 137 ;;
+  48) exit 143 ;;
+  18) : >"$dir/onde"; for n in 1 2 3; do sleep $espera; done ;;
+  *) exit 1 ;;
+esac
+FIM
+comecar_lista interrompe
+teste='sh testes/interrompe.sh'
+for conta in - % / '|' ^ '<<'; do mudanca '$1 + $2' "\$1 $conta \$2"; done
+mudanca 'não existe' 'nada'
+roda --base main --lista "$lista"
+confere "$(head -n 1 "$dir/saida")" "Mudanças tentadas: 7, e 5 derrubam o teste" "sem interrupção, o teste que sai com código de sinal conta como derrubado"
+mudanca '$1 + $2' '$1 * $2'
+# $1 é o sinal, $2, quem o recebe (o comando, o grupo todo ou a fila de testes e o que ela abriu), $3, o
+# arquivo da saída, e $4, o limite de cada teste. O perl abre o grupo e devolve o INT, que o sh ignora no que roda em segundo plano
+interromper() {
+  rm -f "$dir/onde"
+  (cd "$repo" && PATH="$dir/bin:$PATH" exec perl -e 'setpgrp; $SIG{INT} = "DEFAULT"; exec @ARGV' sh "$cmd" --base main ${lista:+--lista "$lista"} --juntas 1 --limite "${4:-60}" >"$3" 2>"$dir/erro") &
+  interrompido=$!
+  n=0; while [ ! -f "$dir/onde" ] && [ "$n" -lt 200 ]; do n=$((n + 1)); sleep 0.1; done
+  case $2 in
+    comando) alvo=$interrompido ;;
+    grupo) alvo=-$interrompido ;;
+    fila) alvo=$(ps -A -o pid= -o ppid= | awk -v p="$interrompido" '
+      function descer(p,   i) { for (i = 1; i <= NR; i++) if (pai[i] == p) { print pid[i]; descer(pid[i]) } }
+      { pid[NR] = $1; pai[NR] = $2 } END { descer(p) }') ;;
+  esac
+  # shellcheck disable=SC2086 # um ou mais números
+  kill -s "$1" -- $alvo
+  codigo=0; wait "$interrompido" || codigo=$?
+}
+falta() { printf '  codigos-fontes/soma.sh: $1 + $2 → $1 %s $2 [linha %s da lista; sh testes/interrompe.sh]\n' "$1" "$2"; }
+for caso in "TERM comando" "INT comando" "TERM grupo" "TERM fila"; do
+  interromper "${caso% *}" "${caso#* }" "$dir/saida"
+  confere "$codigo $(parados) $(ls "$dir/temporarios")$(cat "$dir/erro")" "2 0 erro: interrompido antes do fim" "$caso: no meio das tentativas, sai com 2 e não deixa nada"
+  confere "$(head -n 1 "$dir/saida")" "A conferência não terminou: 3 das 8 mudanças foram conferidas, e faltaram 5" "$caso: diz que não terminou, quantas conferiu e quantas faltaram"
+  confere "$(secao "Mudanças que derrubam o teste")" '  codigos-fontes/soma.sh:9: $1 + $2 → $1 - $2 [linha 3 da lista; sh testes/interrompe.sh]' "$caso: mostra a que já derrubou"
+  confere "$(secao "Mudanças que não provam nada" | sed 's/: .*//')" "  o teste não cai
+  o texto original não foi achado" "$caso: mostra as que já não provaram nada"
+  confere "$(secao "Mudanças que faltaram")" "$(falta / 17; falta '|' 24; falta ^ 31; falta '<<' 38; falta '*' 52)" "$caso: a do teste interrompido e a que um sinal derrubou faltam, e não derrubam"
+  nao_tem "sem mudança tentada" "$caso: não lista as linhas sem mudança, que dependem da conferência inteira"
+done
+mkfifo "$dir/cano"
+(: <"$dir/cano") &
+interromper TERM comando "$dir/cano"
+confere "$codigo $(parados) $(ls "$dir/temporarios")" "2 0 " "interrompido com a saída fechada, também apaga a pasta temporária"
+printf 'case $(sh codigos-fontes/soma.sh 6 3) in 9) ;; 3) sleep %s ;; *) : >"%s"; sleep %s ;; esac\n' "$espera" "$dir/onde" "$espera" >"$repo/testes/demora.sh"
+comecar_lista demora
+teste='sh testes/demora.sh'
+mudanca '$1 + $2' '$1 - $2'
+mudanca '$1 + $2' '$1 * $2'
+interromper TERM comando "$dir/saida" 3
+confere "$codigo $(head -n 1 "$dir/saida")" "2 A conferência não terminou: 1 das 2 mudanças foram conferidas, e faltaram 1" "a que passou do limite antes da interrupção conta como conferida"
+tem "  o teste passou do limite de tempo: codigos-fontes/soma.sh:9: " "e aparece com o motivo"
+# interrompido depois das tentativas, com um passo parado: o cat que escreve a saída e, sem lista,
+# o awk que separa as linhas
+cat >"$dir/bin/cat" <<FIM
+#!/bin/sh
+/bin/cat "\$@" || exit 1
+case \$1 in */relatorio) : >"$dir/onde"; sleep 1 ;; esac
+FIM
+chmod +x "$dir/bin/cat"
+comecar_lista fim
+mudanca '$1 + $2' '$1 - $2'
+interromper TERM comando "$dir/saida"
+confere "$codigo $(grep -c 'não terminou' "$dir/saida") $(head -n 1 "$dir/saida")" "2 0 Mudanças tentadas: 1, e 1 derrubam o teste" "interrompido já com a saída escrita, não diz que a conferência não terminou"
+rm "$dir/bin/cat"
+printf '#!/bin/sh\ncase $* in *condicoes=*) : >"%s"; sleep 1 ;; esac\nexec %s "$@"\n' "$dir/onde" "$(command -v awk)" >"$dir/bin/awk"
+chmod +x "$dir/bin/awk"
+lista=""
+interromper TERM comando "$dir/saida"
+confere "$codigo $(cat "$dir/saida")" "2 " "sem lista, a interrupção não mostra mudança nenhuma"
+rm "$dir/bin/awk"
+# o resultado de um teste some antes do fim
+printf 'sh testes/testar.sh && exit 0\nr=$(sh codigos-fontes/soma.sh 6 3)\n[ "$r" = 3 ] || { sleep 3; exit 1; }\n(sleep 1; rm "%s/resultado") >/dev/null 2>&1 &\nexit 1\n' '${PWD%/*}' >"$repo/testes/some.sh"
+comecar_lista some
+teste='sh testes/some.sh'
+mudanca '$1 + $2' '$1 - $2'
+mudanca '$1 + $2' '$1 * $2'
+roda --base main --lista "$lista"
+confere "$codigo $(cat "$dir/saida")$(tail -n 1 "$dir/erro")" "2 erro: um passo interno falhou, e nada foi conferido" "sem o resultado de uma das mudanças, não dá a conferência por terminada"
+
 printf 'sleep 2; sh testes/testar.sh || { sleep 3; exit 1; }\n' >"$repo/testes/lento.sh"
 comecar_lista lento
 teste='sh testes/lento.sh'
