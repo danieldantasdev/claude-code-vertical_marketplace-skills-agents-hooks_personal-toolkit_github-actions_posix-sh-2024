@@ -18,7 +18,9 @@ for f in shellcheck actionlint; do
   cat >"$falso/$f" <<'FIM'
 #!/bin/sh
 if [ "$*" = --version ]; then
-  printf 'ShellCheck\nversion: %s\n' "$(cat "$(dirname "$0")/versao" 2>/dev/null)"
+  versao=$(cat "$(dirname "$0")/versao" 2>/dev/null)
+  [ -n "$versao" ] || { echo 'erro interno' >&2; exit 1; }
+  printf 'ShellCheck - shell script analysis tool\nversion: %s\nlicense: GNU General Public License, version 3\nwebsite: https://www.shellcheck.net\n' "$versao"
   exit 0
 fi
 printf '%s\n' "$*" >>"$(dirname "$0")/args-$(basename "$0")"
@@ -72,6 +74,19 @@ saida=$(PATH="$sem" sh "$cmd" shellcheck --opcional 2>&1); estado=$?
 confere "$estado" 0 "sem o shellcheck e com --opcional, passa"
 confere "$saida" "aviso: shellcheck não encontrado; conferência pulada (instale com: brew install shellcheck)" "avisa que pulou"
 PATH="$sem" sh "$cmd" actionlint --opcional >/dev/null 2>&1; confere "$?" 0 "sem o actionlint e com --opcional, passa"
+
+# A regra 13 da arquitetura roda o script com a saída descartada, e o aviso de versão tem de passar
+regra13=$(sed -n '/^# 13\./,/^# 14\./p' testes/arquiteturas/testar-estrutura.sh)
+rodar_regra13() {
+  PATH="$falso:$PATH" sh -c 'ok() { printf "ok    %s\n" "$1"; }; falha() { printf "FALHA %s\n" "$1"; }
+eval "$1"' sh "$regra13" 2>&1
+}
+echo 0 >"$falso/saida"
+echo 0.0.1 >"$falso/versao"
+confere "$(rodar_regra13 | grep -c "^aviso: o CI usa o shellcheck $fixada, e o daqui é 0.0.1")" 1 "a arquitetura mostra o aviso de versão"
+confere "$(rodar_regra13 | grep -c '^ok    shellcheck limpo$')" 1 "com o aviso, a arquitetura passa"
+echo "$fixada" >"$falso/versao"
+confere "$(rodar_regra13 | grep -c '^aviso:')" 0 "com a versão do CI, a arquitetura não avisa"
 
 sh "$cmd" outro >/dev/null 2>&1; confere "$?" 2 "recusa ferramenta desconhecida"
 sh "$cmd" >/dev/null 2>&1; confere "$?" 2 "exige o nome da ferramenta"
