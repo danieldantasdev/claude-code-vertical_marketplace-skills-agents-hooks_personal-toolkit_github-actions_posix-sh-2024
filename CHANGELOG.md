@@ -4,8 +4,13 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.56.0] · Regras testadas em casos reais - 2027-01-02
+
 ### Alterado
 
+- `github-planejar-qa`: a atualização de dependência e o PR que tira ou renomeia o arquivo de um capítulo ou apêndice de livro pedem um plano de QA curto, de três passos. A troca do capítulo de exemplo do modelo pelo primeiro capítulo fica dispensada.
+- `github-criar-pr`, no PR de livro: as páginas iniciais, como o prefácio, entram no "PR só de conteúdo de livro". A skill diz também o que fazer com a frase sem fonte enquanto o autor não responde, com a troca de termo depois das leituras, com o diagrama que o diff deixa errado e o `diagramas-listar` não mostra e com o termo do assunto do capítulo.
+- `documentacao-manter-glossario`: o termo novo entra por assunto, ao lado dos que o explicam, e não em ordem alfabética.
 - CI deste repositório: o actionlint passa a ser baixado direto do release oficial, na versão fixada em `rodar-linters.sh` (1.7.12), e conferido pela soma de verificação. O `rodar-linters.sh` mostra a versão e avisa quando a da máquina é outra.
 - Loop autônomo (`tarefas-executar`): a imagem instala o ShellCheck 0.12.0 do release oficial, conferido pela soma de verificação, no lugar do que vem no `apt`.
 - CI deste repositório: o ShellCheck deixa de ser o que vem na imagem do GitHub e passa a ser a versão fixada em `rodar-linters.sh` (0.12.0), baixada do release oficial e conferida pela soma de verificação. O `rodar-linters.sh` mostra a versão e avisa quando a da máquina é outra.

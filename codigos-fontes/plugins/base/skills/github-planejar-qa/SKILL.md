@@ -13,7 +13,8 @@ Esta é a definição única: as outras skills e os modelos de PR apontam para e
 
 - **Muda:** script, hook, workflow e configuração; instrução de skill, de agente ou do loop autônomo; regra do `PADROES.md` ou do `CLAUDE.md`, inclusive as dos modelos de repositório.
 - **Não muda:** a mudança mínima (skill `github-criar-pr`, "Revisão de código"); o texto que só informa, como README, CHANGELOG, ROADMAP, glossário, diagrama, spec e registro de decisão; o teste que só este repositório roda; e a refatoração que não altera o resultado.
-- **Em livro:** o PR só de conteúdo de livro (skill `github-criar-pr`, "Documentação em dia") não muda. A forma do livro muda: capa, estilo, o resto do `_quarto.yml`, script, workflow e regra.
+- **Em livro:** o PR só de conteúdo de livro (skill `github-criar-pr`, "Documentação em dia") não muda. A forma do livro muda: capa, estilo, o resto do `_quarto.yml`, script, workflow e regra. Tirar ou renomear o arquivo de um capítulo ou apêndice também muda, salvo a troca do capítulo de exemplo do modelo pelo primeiro capítulo escrito.
+- **Atualização de dependência:** muda. É o PR que troca a versão de algo de fora, como uma action, um pacote, o Quarto ou o ShellCheck, com os ajustes que ela exige, inclusive o do Dependabot.
 - **PR com as duas coisas:** muda, e o plano cobre a parte que muda. Na dúvida, muda.
 
 ## 1. Achar as portas sem volta
@@ -43,6 +44,11 @@ Na seção `## Como testar` do PR, uma lista que outra pessoa consiga seguir sem
 - **Critério de aceite:** o que precisa ser verdade para o merge.
 
 Num livro, no PR que muda a forma dele, os cenários são abrir o EPUB no Kindle Previewer (telas pequena e grande, modo escuro), conferir figuras, tabelas e código, e gerar o PDF.
+
+Dois PRs pedem só um plano curto: três passos, cada um com o resultado esperado, e o critério de aceite, sem casos de borda.
+
+- **Atualização de dependência:** ler as notas da versão nova, rodar o que usa a dependência e olhar o resultado, como o log do CI ou, no Quarto, o EPUB.
+- **Capítulo ou apêndice tirado ou renomeado:** gerar o EPUB, conferir o sumário com a numeração e abrir cada remissão a ele e aos que mudaram de número, em link ou escrita à mão ("veja o capítulo 5").
 
 ## 3. Depois do teste
 

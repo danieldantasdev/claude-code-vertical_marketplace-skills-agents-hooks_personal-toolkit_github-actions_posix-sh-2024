@@ -40,7 +40,7 @@ Tipo fora da tabela (ArchiMate, BPMN, níveis 3 e 4 do C4): não criar; avisar o
 
 ## Atualizar e conferir
 
-- **Antes de abrir um PR:** rodar `diagramas-listar --base "origin/<base>"`, comando do plugin que lista os diagramas que o diff muda e os que citam, na linha "Descreve:", um arquivo mudado ou uma pasta que o contém. Para cada um da lista, dizer se o desenho continua certo. Os que seguem certos ganham só a data nova, no arquivo e no índice; os que mudaram são redesenhados. O resultado vai para o item "Diagramas conferidos" do PR, com o nome de cada um. No PR só de conteúdo de livro, a skill `github-criar-pr` confere os da lista sem esta, que só entra para o desenho que muda ou deixa dúvida.
+- **Antes de abrir um PR:** rodar `diagramas-listar --base "origin/<base>"`, comando do plugin que lista os diagramas que o diff muda e os que citam, na linha "Descreve:", um arquivo mudado ou uma pasta que o contém. Para cada um da lista, dizer se o desenho continua certo. Os que seguem certos ganham só a data nova, no arquivo e no índice; os que mudaram são redesenhados. O diagrama que o diff deixa errado e a lista não mostra entra nela, e a linha "Descreve:" dele ganha o caminho que faltou. O resultado vai para o item "Diagramas conferidos" do PR, com o nome de cada um. No PR só de conteúdo de livro, a skill `github-criar-pr` confere os da lista sem esta, que só entra para o desenho que muda ou deixa dúvida.
 - **Conferir tudo:** reler cada diagrama contra o código e listar os que divergem. Não alterar sem pedido.
 - Diagrama que deixou de fazer sentido: remover o arquivo e a linha do índice, no mesmo PR.
 
