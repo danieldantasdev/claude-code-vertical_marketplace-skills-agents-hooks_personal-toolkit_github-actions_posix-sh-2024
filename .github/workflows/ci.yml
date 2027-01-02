@@ -98,7 +98,17 @@ jobs:
         shell: sh
         run: sh testes/arquiteturas/testar-estrutura.sh
 
+      # A versão vem do rodar-linters.sh; ao trocá-la, trocar aqui a soma, que está no arquivo
+      # actionlint_<versão>_checksums.txt do release, na linha do linux_amd64.tar.gz
       - name: Validar workflows (actionlint)
+        shell: sh
+        env:
+          SOMA: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
         run: |
-          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
-          ./actionlint -color .github/workflows/*.yml "$RUNNER_TEMP"/modelos/livro/quarto/.github/workflows/*.yml "$RUNNER_TEMP"/modelos/comum/.github/workflows/*.yml
+          set -eu
+          versao=$(sed -n 's/^versao_fixada_actionlint=//p' codigos-fontes/workflows/rodar-linters.sh)
+          nome="actionlint_${versao}_linux_amd64.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$nome" "https://github.com/rhysd/actionlint/releases/download/v$versao/$nome"
+          printf '%s  %s\n' "$SOMA" "$RUNNER_TEMP/$nome" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$nome" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color .github/workflows/*.yml "$RUNNER_TEMP"/modelos/livro/quarto/.github/workflows/*.yml "$RUNNER_TEMP"/modelos/comum/.github/workflows/*.yml
