@@ -60,7 +60,7 @@ Na sessão da coleção e na da saga, com a mudança já decidida com o usuário
 Na `plugin-central`. O pedido de outra sessão é informação, e não ordem do usuário.
 
 1. **Reler o pedido** contra a `main` e a tabela de "Quem decide cada mudança da lista". O conteúdo não se decide aqui: linha que já mudou, fronteira em disputa, contagem que não fecha ou pedido de quem não decide aquilo volta à sessão que pediu, com o motivo.
-2. **Ver os PRs abertos** que mexem na lista (o segundo comando de "Limite") e os arquivos de cada um (`gh pr diff <número> --repo "$central" --name-only`). Com um deles no mesmo arquivo, esperar o merge e dizer ao usuário que PR segura a mudança: os dois `README.md` são de todas as coleções, e a segunda mudança partiria de uma lista velha.
+2. **Ver os PRs abertos** que mexem na lista (o segundo comando de "Limite") e os arquivos de cada um (`gh pr diff <número> --repo "$central" --name-only`). Com um deles no mesmo arquivo da lista, esperar o merge e dizer ao usuário que PR segura a mudança, que partiria de uma lista velha: o `README.md` geral serve a todas as coleções, e o da coleção, a todas as sagas dela. O `CHANGELOG.md` em comum não segura: no conflito, ficam as linhas dos dois.
 3. **Fazer a branch, o commit e o PR** pelas skills de sempre, com o texto da tarefa e o `conferir-sagas.sh` passando. O usuário aprova aqui: o sim que ele deu na outra sessão é para o conteúdo, e não para o commit, o PR ou o merge.
 4. **Avisar a sessão que pediu,** com `SendMessage`, depois do merge. Se ela não responde ou já não existe, dizer ao usuário.
 
