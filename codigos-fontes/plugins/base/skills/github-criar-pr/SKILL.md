@@ -138,7 +138,7 @@ Closes #12
 ## Como testar
 - passo 1
 - o plano de QA e o que ele mostrou, ou `Plano de QA dispensado: motivo`, ou `Plano de QA não se aplica: motivo`
-- os casos reais a que a regra nova foi aplicada, com o esperado e o que deu, e quantos dos últimos PRs cabem, se o alcance é por tipo de arquivo ou de PR, e de qual deles saiu o ensaio, se houve um; ou que não há caso real, onde se procurou e o inventado que ficou no lugar (omitir se o diff não cria regra nem muda o que uma alcança ou manda)
+- os casos reais a que a regra nova foi aplicada, com o esperado e o que deu, e quantos dos últimos PRs cabem, se o alcance é por tipo de arquivo ou de PR, e de qual caso saiu o ensaio, se houve um; ou que não há caso real, onde se procurou e o inventado que ficou no lugar (omitir se o diff não cria regra nem muda o que uma alcança ou manda)
 - mudanças tentadas numa cópia e o que cada uma mostrou (ou que o diff não tem condição, ressalva, exceção, filtro, saída de erro nem nada que um teste confira)
 - o ensaio que o `PADROES.md` pede e o que ele mostrou, ou a dispensa com o motivo (omitir se ele não pede)
 
