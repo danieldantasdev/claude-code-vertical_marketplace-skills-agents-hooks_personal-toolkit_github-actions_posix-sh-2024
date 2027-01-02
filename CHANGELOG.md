@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.56.0] · Regras testadas em casos reais - 2027-01-02
+
 ### Alterado
 
 - `github-planejar-qa`: a atualização de dependência e o PR que tira ou renomeia o arquivo de um capítulo ou apêndice de livro pedem um plano de QA curto, de três passos. A troca do capítulo de exemplo do modelo pelo primeiro capítulo fica dispensada.

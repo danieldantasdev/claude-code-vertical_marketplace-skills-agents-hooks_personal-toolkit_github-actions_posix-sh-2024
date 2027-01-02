@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.54.0 · Conferências antes do PR mostra o antes e o depois nos pedidos de aprovação, exige o plano de QA e a revisão sobre o que está em commit e lista os textos que citam a skill ou o agente mudado.
+- Nenhuma versão em andamento: a v2.56.0 · Regras testadas em casos reais manda aplicar a regra nova a casos reais antes da revisão de código, pede plano de QA curto na atualização de dependência e no capítulo tirado ou renomeado e fixa a versão do ShellCheck e do actionlint.
 
 ## Próximo
 
