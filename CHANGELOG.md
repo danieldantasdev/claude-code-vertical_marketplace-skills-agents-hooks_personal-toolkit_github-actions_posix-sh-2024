@@ -15,6 +15,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 - Comando `mudancas-tentar`: interrompido no meio das tentativas, mostra as mudanças já conferidas e as que faltaram, e diz que a conferência não terminou. Antes, os resultados se perdiam. A saída continua 2, e a mudança que estava no teste interrompido conta como falta, e não como derrubada.
 - Skill `github-criar-pr` e agente `revisor-de-codigo`: as tentativas usam um teste curto, só com os casos ou as regras do trecho mudado, recortados do teste verdadeiro. Na skill, o teste inteiro roda uma vez no fim, porque o curto não vê a regra antiga que cita a mesma frase.
 
+### Corrigido
+
+- Comando `diagramas-listar`: avisa na saída de erro quando há mudança fora de commit, inclusive arquivo novo, que ele não conta. Antes, respondia só "nenhum diagrama tocado", e parecia que os diagramas tinham sido conferidos. O aviso não muda a lista nem o código de saída, e não aparece quando `--ate` aponta outro commit que não o atual.
+
 ## [2.54.0] · Conferências antes do PR - 2027-01-02
 
 ### Adicionado
