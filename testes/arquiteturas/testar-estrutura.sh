@@ -2514,5 +2514,37 @@ linhas_em "PADROES.md" '^## Testes$' '^## Termos$' <<'X'
 X
 if [ -z "$faltou" ]; then ok "o hook que dispensa só o faz com prova, com um par de casos para cada suposição"; else falha "suposições do hook que dispensa:$faltou"; fi
 
+# 98. A skill github-criar-repositorio dá o formato do nome do repositório do livro de uma saga e diz o que encurtar, e os nomes das listas das sagas seguem o formato e cabem no limite. As linhas são comparadas inteiras; se a parte da saga é a do título dela, só a leitura diz
+faltou=""
+# shellcheck disable=SC2016 # crases do Markdown
+{
+linhas_em "$base/skills/github-criar-repositorio/SKILL.md" '^### Livro de uma saga$' '^### Limite$' <<'X'
+O nome mostra a coleção, a saga, o livro e a versão do Quarto, nessa ordem. Livro fora das sagas segue o formato geral, acima.
+colecao-{coleção}_saga-{saga}_livro-{livro}_quarto-{versão}
+- `{coleção}`: o título inteiro da coleção na lista das sagas do repositório central, sem o "Coleção N ·".
+- `{saga}`: o título da saga na lista, sem o "Histórias da", "das", "do" ou "dos" do começo.
+- `{livro}`: o assunto do volume em uma ou poucas palavras, sem o número do volume, que pode mudar.
+- `{versão}`: a versão estável do Quarto sem o último número (1.11.9 vira `1.11`).
+Na coleção, na saga e no livro, as palavras vão sem acento e sem pontuação. Sinal que muda o sentido sai por extenso: C# é `csharp`, C++ é `cpp` e .NET é `dotnet`.
+Exemplo: `colecao-o-sistema-e-as-linguagens_saga-linguagens-de-programacao_livro-csharp_quarto-1.11`.
+X
+linhas_em "$base/skills/github-criar-repositorio/SKILL.md" '^### Limite$' '^## O que perguntar' <<'X'
+O GitHub aceita até 100 caracteres. Se passar, propor onde encurtar. No livro de uma saga, a `{coleção}` não é encurtada, e o resto depende de a saga já ter livro:
+- **Primeiro livro da saga:** se, com a saga inteira, sobrarem menos de 15 caracteres para o `{livro}`, encurtar a `{saga}`, tirando palavras até sobrarem 15 ou mais.
+- **Saga que já tem livro com repositório:** repetir a `{saga}` do nome que está na lista, mesmo encurtada, e encurtar só o `{livro}`.
+X
+linhas_em "$base/skills/github-criar-repositorio/SKILL.md" '^## O que perguntar' '^## Passos$' <<'X'
+| Partes do nome | projeto, tipo de aplicação, contexto (curso, portfólio, livro), ferramentas e versões; no livro de uma saga, as quatro partes de "Livro de uma saga" |
+X
+}
+for lista in documentacoes/livros/colecoes/*/historias-*.md; do
+  colecao=$(basename "$(dirname "$lista")" | sed 's/^[0-9]*-//')
+  for nome in $(sed -n 's/^| [0-9][0-9]* |.*| `\([^` ]*_[^` ]*\)` |.*/\1/p' "$lista"); do
+    printf '%s\n' "$nome" | grep -qE "^colecao-${colecao}_saga-[a-z0-9-]+_livro-[a-z0-9-]+_quarto-[0-9]+\.[0-9]+\$" || faltou="$faltou ($lista: $nome fora do formato)"
+    [ "${#nome}" -le 100 ] || faltou="$faltou ($lista: $nome passa de 100 caracteres)"
+  done
+done
+if [ -z "$faltou" ]; then ok "o nome do repositório do livro de uma saga segue o formato, na skill e nas listas"; else falha "nome do repositório do livro:$faltou"; fi
+
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
