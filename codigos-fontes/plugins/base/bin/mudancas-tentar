@@ -31,6 +31,8 @@
 # Saída: 0 se todas derrubam o teste e nenhuma linha ficou sem mudança tentada; 1 se alguma não derruba,
 # passa do limite, quebra a sintaxe do script ou não tem o texto original achado uma vez só; 3 se só
 # restam linhas sem mudança tentada; 2 se não conseguiu conferir, inclusive com o teste que já caía.
+# Interrompido no meio das tentativas, também sai com 2, mas mostra o que já conferiu e as mudanças que
+# faltaram. A que estava no teste interrompido conta como falta.
 # Num clone raso, o commit pedido pode faltar: completar antes, com git fetch --unshallow.
 #
 # O que não vê:
@@ -98,11 +100,13 @@ matar() {
 # O teste pode deixar uma pasta sem permissão de escrita
 apagar() { chmod -R u+rwX "$1" 2>/dev/null || :; rm -rf "$1" || :; }
 # Só sai com 0, 1 ou 3 quem chegou ao fim: a falha de um passo interno não passa por resultado
-concluiu=""
+concluiu="" tentando="" interrompeu=""
+interromper() { interrompeu=1; erro "interrompido antes do fim"; }
 terminar() {
   codigo=$1
-  trap '' HUP INT TERM
+  trap '' HUP INT TERM PIPE
   matar "$$" "$tmp" 2>/dev/null || :
+  [ -z "$tentando" ] || [ -z "$interrompeu" ] || mostrar_parcial 2>/dev/null || :
   apagar "$tmp"
   [ -z "$concluiu" ] || exit "$codigo"
   [ -n "$avisou" ] || echo "erro: um passo interno falhou, e nada foi conferido" >&2 || :
@@ -110,7 +114,7 @@ terminar() {
 }
 tmp=$(mktemp -d)
 trap 'terminar "$?"' EXIT
-trap 'erro "interrompido antes do fim"' HUP INT TERM
+trap interromper HUP INT TERM
 trap 'exit 2' PIPE
 tmp=$(cd "$tmp" && pwd -P)
 processos >"$tmp/processos" 2>"$tmp/erro" || erro "não consegui ler os processos: $(cat "$tmp/erro")"
@@ -237,7 +241,7 @@ rodar() {
   teste_pid=$!
   (sleep "$3"; : >"$1/estourou"; matar "$teste_pid" "$1") >/dev/null 2>&1 &
   vigia=$!
-  if wait "$teste_pid" 2>/dev/null; then resultado=passou; else resultado=caiu; fi
+  if wait "$teste_pid" 2>/dev/null; then resultado=passou; else echo "$?" >"$1/codigo"; resultado=caiu; fi
   # Com o limite estourado, o vigia ainda está derrubando os descendentes do teste
   [ -f "$1/estourou" ] || matar "$vigia" "$1"
   wait "$vigia" 2>/dev/null || :
@@ -265,7 +269,13 @@ em_filas() { # função, quantidade
     ) 2>>"$tmp/erros-das-filas" &
     filas="$filas $!"
   done
-  for fila in $filas; do wait "$fila" || erro "uma das filas de testes parou: $(cat "$tmp/erros-das-filas")"; done
+  for fila in $filas; do
+    wait "$fila" 2>/dev/null || {
+      # Acima de 128, quem parou a fila foi um sinal: a interrupção chegou a ela antes de chegar aqui
+      [ "$?" -le 128 ] || interromper
+      erro "uma das filas de testes parou: $(cat "$tmp/erros-das-filas")"
+    }
+  done
 }
 
 cut -f4- "$tmp/mudancas" >"$tmp/provas"
@@ -298,8 +308,8 @@ $mudanca
 FIM
   alvo="$2/repositorio/$arquivo"
   if ! linhas=$(trocar "$tmp/textos/$1.original" "$tmp/textos/$1.estragado" "$modelo/$arquivo" "$2/novo"); then
-    if [ -n "$linhas" ]; then echo repetido; else echo ausente; fi >"$2/resultado"
     echo "$linhas" >"$2/linhas"
+    if [ -n "$linhas" ]; then echo repetido; else echo ausente; fi >"$2/resultado"
     return 0
   fi
   echo "$linhas" >"$2/linhas"
@@ -312,32 +322,57 @@ FIM
   if [ -n "$(tail -c 1 "$modelo/$arquivo")" ]; then printf '%s' "$(cat "$2/novo")" >"$alvo"; else cat "$2/novo" >"$alvo"; fi
   rodar "$2" "$teste" "$limite"
 }
-em_filas tentar "$total"
 
-# Uma linha por mudança: a primeira linha de cada texto basta para reconhecê-la
-: >"$tmp/derrubaram"
-: >"$tmp/falharam"
-: >"$tmp/tocadas"
+# Separa as mudanças pelo resultado, uma linha para cada: a primeira linha de cada texto basta para
+# reconhecê-la. Com a conferência interrompida, não vale o teste que um sinal derrubou
 resumo() { awk 'NR == 1 { l = $0 } END { print l (NR > 1 ? " (…)" : "") }' "$1"; }
-while IFS='	' read -r n onde arquivo teste; do
-  resultado=$(cat "$tmp/tentar.$n/resultado")
-  linhas=$(cat "$tmp/tentar.$n/linhas")
-  primeira=${linhas%% *}
-  lugar="$arquivo:$primeira"
-  destino="$tmp/falharam"
-  case $resultado in
-    caiu) motivo=""; destino="$tmp/derrubaram" ;;
-    passou) motivo="o teste não cai: " ;;
-    limite) motivo="o teste passou do limite de tempo: " ;;
-    sintaxe) motivo="o texto estragado quebra a sintaxe do script, e qualquer teste cairia: " ;;
-    repetido) motivo="o texto original aparece mais de uma vez (linhas $linhas): "; lugar=$arquivo ;;
-    ausente) motivo="o texto original não foi achado: "; lugar=$arquivo ;;
-  esac
-  printf '  %s%s: %s → %s [linha %s da lista; %s]\n' "$motivo" "$lugar" \
-    "$(resumo "$tmp/textos/$n.original")" "$(resumo "$tmp/textos/$n.estragado")" "$onde" "$teste" >>"$destino"
-  [ "$resultado" != repetido ] || continue
-  printf '%s\t%s\n' "$arquivo" "${linhas#* }" >>"$tmp/tocadas"
-done <"$tmp/mudancas"
+separar() {
+  for nome in derrubaram falharam faltaram tocadas; do : >"$tmp/$nome"; done
+  while IFS='	' read -r n onde arquivo teste; do
+    resultado=$(cat "$tmp/tentar.$n/resultado")
+    linhas=$(cat "$tmp/tentar.$n/linhas")
+    if [ -n "$interrompeu" ] && [ "$resultado" = caiu ]; then
+      case $(cat "$tmp/tentar.$n/codigo") in 129 | 130 | 137 | 143) resultado="" ;; esac
+    fi
+    primeira=${linhas%% *}
+    lugar="$arquivo:$primeira"
+    destino="$tmp/falharam"
+    case $resultado in
+      caiu) motivo=""; destino="$tmp/derrubaram" ;;
+      passou) motivo="o teste não cai: " ;;
+      limite) motivo="o teste passou do limite de tempo: " ;;
+      sintaxe) motivo="o texto estragado quebra a sintaxe do script, e qualquer teste cairia: " ;;
+      repetido) motivo="o texto original aparece mais de uma vez (linhas $linhas): "; lugar=$arquivo ;;
+      ausente) motivo="o texto original não foi achado: "; lugar=$arquivo ;;
+      *) motivo=""; lugar=$arquivo; destino="$tmp/faltaram" ;;
+    esac
+    printf '  %s%s: %s → %s [linha %s da lista; %s]\n' "$motivo" "$lugar" \
+      "$(resumo "$tmp/textos/$n.original")" "$(resumo "$tmp/textos/$n.estragado")" "$onde" "$teste" >>"$destino"
+    [ "$resultado" != repetido ] || continue
+    printf '%s\t%s\n' "$arquivo" "${linhas#* }" >>"$tmp/tocadas"
+  done <"$tmp/mudancas"
+}
+quantas() { echo "$(($(wc -l <"$1")))"; }
+mostrar() { # título e arquivo com as linhas
+  [ -s "$2" ] || return 0
+  printf '%s (%s):\n' "$1" "$(quantas "$2")"
+  cat "$2"
+}
+mostrar_tentadas() {
+  mostrar "Mudanças que não provam nada" "$tmp/falharam"
+  mostrar "Mudanças que derrubam o teste" "$tmp/derrubaram"
+}
+mostrar_parcial() {
+  separar
+  faltam=$(quantas "$tmp/faltaram")
+  printf 'A conferência não terminou: %s das %s mudanças foram conferidas, e faltaram %s\n' "$((total - faltam))" "$total" "$faltam"
+  mostrar_tentadas
+  mostrar "Mudanças que faltaram" "$tmp/faltaram"
+}
+
+tentando=$lista
+em_filas tentar "$total"
+separar
 
 # Arquivos iguais contam como um só: a mudança tentada num vale para os outros
 awk -F '\t' -v condicoes="$tmp/condicoes" -v outras="$tmp/outras" '
@@ -360,20 +395,14 @@ awk -F '\t' -v condicoes="$tmp/condicoes" -v outras="$tmp/outras" '
     print "  " $1 ":" $2 iguais[$1] ": " texto > (condicao ? condicoes : outras)
   }' "$tmp/scripts" "$tmp/tocadas" "$tmp/postas"
 
-mostrar() { # título e arquivo com as linhas
-  [ -s "$2" ] || return 0
-  printf '%s (%s):\n' "$1" "$(($(wc -l <"$2")))"
-  cat "$2"
-}
 {
-  [ -z "$lista" ] || printf 'Mudanças tentadas: %s, e %s derrubam o teste\n' "$total" "$(($(wc -l <"$tmp/derrubaram")))"
-  mostrar "Mudanças que não provam nada" "$tmp/falharam"
-  mostrar "Mudanças que derrubam o teste" "$tmp/derrubaram"
+  [ -z "$lista" ] || printf 'Mudanças tentadas: %s, e %s derrubam o teste\n' "$total" "$(quantas "$tmp/derrubaram")"
+  mostrar_tentadas
   mostrar "Linhas sem mudança tentada, com condição, alternativa, filtro ou saída de erro" "$tmp/condicoes"
   mostrar "Outras linhas sem mudança tentada" "$tmp/outras"
 } >"$tmp/relatorio"
 
-concluiu=1
+concluiu=1 tentando=""
 trap '' PIPE
 cat "$tmp/relatorio" || echo "aviso: a conferência terminou, mas a saída foi fechada antes do fim" >&2 || :
 [ ! -s "$tmp/falharam" ] || exit 1
