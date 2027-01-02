@@ -10,6 +10,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 - Listas das sagas: os livros da contagem, do C# e do .NET aparecem com o nome novo do repositório.
 - Lista dos livros, tabela "Escrita dos números": base, casa, valor da posição, sistema aditivo, sistema multiplicativo e sistema posicional passam a ter a definição do glossário do volume 1, mais precisa. A base vale também para a fala e para as próprias coisas, e a casa, também para as colunas maias. "Base dez" entra no que se evita; a forma usada é "base 10".
 - Lista dos livros, "Escrita dos números": diz que o tamanho da base se escreve com algarismos ("base 10", "base 2"), e não por extenso. Antes, essa regra só estava no `PADROES.md` do volume 1, que os outros volumes não leem.
+- Lista dos livros: o volume 1 da saga Histórias da Computação, "Contagem e sistemas de numeração", passa a "Escrito". A vaga dele fica livre para outro volume.
 - Skill `sessao-organizar-saga`: o repositório do volume novo nasce dentro da pasta da coleção e da saga, em `~/repos/github/projetos/livros/`.
 - Skill `sessao-organizar-saga`: a sessão de uma coleção e a de uma saga trabalham só na pasta do nível delas, sem worktree do repositório central. Elas decidem com o usuário o que muda na lista dos livros e deixam o pedido numa tarefa; quem grava, por PR, é só a `plugin-central`, a sessão do repositório central, onde o usuário aprova o commit, o PR e o merge.
 
