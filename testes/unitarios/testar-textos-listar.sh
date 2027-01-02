@@ -158,7 +158,7 @@ confere "$(GIT_CEILING_DIRECTORIES="$dir"; export GIT_CEILING_DIRECTORIES; erro_
 
 repo="$dir/comum"; g switch -q agente; mkdir -p "$dir/temporaria" "$dir/so-mktemp"
 printf '#!/bin/sh\nexec "%s" -d "%s/XXXXXX"\n' "$(command -v mktemp)" "$dir/temporaria" >"$dir/so-mktemp/mktemp"; chmod +x "$dir/so-mktemp/mktemp"
-(PATH="$dir/so-mktemp:$PATH"; export PATH; lista --base main >/dev/null)
+(cd "$repo" && PATH="$dir/so-mktemp:$PATH" sh "$cmd" --base main >/dev/null 2>&1)
 confere "$(ls "$dir/temporaria")" "" "a pasta temporária é apagada no fim"
 
 # a falha de uma ferramenta no meio da leitura não vira lista vazia
