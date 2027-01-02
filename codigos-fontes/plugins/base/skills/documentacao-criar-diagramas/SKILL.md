@@ -36,7 +36,7 @@ Tipo fora da tabela (ArchiMate, BPMN, níveis 3 e 4 do C4): não criar; avisar o
    - o C4 do Mermaid posiciona os blocos de forma limitada; se o `C4Context` ou o `C4Container` sair torto, desenhar como `flowchart` com `subgraph`, mantendo a convenção (pessoa, sistema, contêiner) na legenda.
 4. **Registrar no índice** (`documentacoes/diagramas/README.md`): uma linha na tabela, com assunto, tipo, link, a pergunta e a data.
 5. **Conferir a sintaxe.** O Mermaid recusa o que não entende, e o GitHub mostra o erro na página. Erros comuns: parênteses ou dois-pontos num rótulo sem aspas; `end` em minúsculas como nome de nó; seta ligando a um nó que não existe; `title` fora do bloco. No repositório central, o CI renderiza todo bloco com a CLI do Mermaid (`mmdc`, pelo `codigos-fontes/workflows/conferir-diagramas.sh`) e reprova o PR que traz um diagrama que ela não aceita; em outro projeto, rodar o `mmdc` sobre o bloco, se estiver instalado.
-6. **Mostrar o desenho ao usuário e esperar a conferência.** A data de "Última conferência" é a de quando o usuário (ou um agente) releu o desenho contra o código e o achou certo, não a de quando o arquivo foi escrito.
+6. **Mostrar o desenho ao usuário, em imagem (skill `git-criar-commit`, "Imagem do diagrama"), e esperar a conferência.** A data de "Última conferência" é a de quando o usuário (ou um agente) releu o desenho contra o código e o achou certo, não a de quando o arquivo foi escrito.
 
 ## Atualizar e conferir
 
