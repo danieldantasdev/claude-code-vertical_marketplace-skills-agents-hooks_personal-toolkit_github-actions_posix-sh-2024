@@ -1,6 +1,6 @@
 # Livros
 
-A lista dos livros planejados, por coleção e por saga, com o que fica em cada volume e os termos comuns a mais de um. Cada volume é escrito numa sessão separada, que não sabe o que a outra decidiu: por isso a sessão do volume lê esta pasta antes de planejar, e a sessão da coleção e a da saga a atualizam por PR, cada uma na sua parte, com o que os volumes devolvem (skill `sessao-organizar-saga`).
+A lista dos livros planejados, por coleção e por saga, com o que fica em cada volume e os termos comuns a mais de um. Cada volume é escrito numa sessão separada, que não sabe o que a outra decidiu: por isso a sessão do volume lê esta pasta antes de planejar, e a sessão da coleção e a da saga decidem o que muda nela, cada uma na sua parte, com o que os volumes devolvem; quem grava, por PR, é a sessão do repositório central (skill `sessao-organizar-saga`).
 
 **Ao todo:** 19 coleções, 127 sagas e 5.880 volumes.
 

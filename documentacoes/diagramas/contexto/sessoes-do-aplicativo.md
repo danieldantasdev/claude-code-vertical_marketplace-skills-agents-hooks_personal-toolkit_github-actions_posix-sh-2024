@@ -100,7 +100,7 @@ flowchart TD
 | `dapper` | Contribuições ao repositório DapperLib/Dapper | `dapper-lib-central` |
 | `projetos-central` | Visão geral dos projetos do Daniel | Daniel |
 | `ferramentas-central` | Ferramentas, como o plugin | `projetos-central` |
-| `plugin-central` | O repositório central e o plugin `base` | `ferramentas-central` |
+| `plugin-central` | O repositório central, com o plugin `base` e a lista das sagas, que só ela grava | `ferramentas-central` |
 | `widgets-central` | Os projetos de widgets | `projetos-central` |
 | `meu-github` | O widget `meu-github` | `widgets-central` |
 | `jogos-central` | Os projetos de jogos | `projetos-central` |
@@ -151,5 +151,5 @@ flowchart TD
 - A coleção 1 tem uma saga só, e mesmo assim a saga tem sessão própria.
 - As sagas do C# e do .NET têm sessão antes da conferência dos anos da coleção 4 porque já têm livro. Volume novo espera a conferência.
 - A do volume devolve o andamento à da saga, a da saga à da coleção, e a da coleção responde ao Daniel.
-- A lista das sagas muda pela sessão da coleção ou pela da saga; a `livros-central` leva o pedido a elas e não a muda.
-- Cada sessão de coleção e de saga trabalha num worktree próprio do repositório central e tem acesso à pasta dela, em `~/repos/github/projetos/livros/`; a do volume trabalha no repositório do livro, que fica dentro da pasta da saga.
+- A sessão da coleção ou a da saga decide com o Daniel o que muda na lista das sagas e pede a mudança à `plugin-central`, que a grava por PR; a `livros-central` leva o pedido a elas e não muda a lista.
+- Cada sessão de coleção e de saga trabalha só na pasta dela, em `~/repos/github/projetos/livros/`, sem worktree; a do volume trabalha no repositório do livro, que fica dentro da pasta da saga.
