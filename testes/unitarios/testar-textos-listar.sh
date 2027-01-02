@@ -164,7 +164,7 @@ confere "$(ls "$dir/temporaria")" "" "a pasta temporária é apagada no fim"
 # a falha de uma ferramenta no meio da leitura não vira lista vazia
 repo="$dir/comum"; g switch -q agente
 mkdir -p "$dir/bin"
-for nome in git awk sort mktemp; do
+for nome in git awk sort mktemp paste cut; do
   # FALHA é "ferramenta N": falha a chamada de número N, contada nas que têm o argumento ARGUMENTO, se houver
   cat >"$dir/bin/$nome" <<FIM
 #!/bin/sh
@@ -195,6 +195,7 @@ confere "$(com_falha git 1 --no-renames)" "2||erro: não consegui comparar main 
 confere "$(com_falha git 1 --find-renames)" "2||erro: não consegui comparar main com HEAD" "git diff das linhas com falha"
 confere "$(com_falha git 1 grep)" "2||erro: não consegui buscar os nomes em HEAD" "git grep com falha"
 for vez in 1 2 3 4 5 6; do confere "$(com_falha awk "$vez")" "2||erro: não consegui montar a lista" "awk com falha na chamada $vez"; done
+for nome in paste cut; do confere "$(com_falha "$nome" 1)" "2||erro: não consegui montar a lista" "$nome com falha"; done
 for vez in 1 2 3; do confere "$(com_falha sort "$vez")" "2||erro: não consegui montar a lista" "sort com falha na chamada $vez"; done
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi

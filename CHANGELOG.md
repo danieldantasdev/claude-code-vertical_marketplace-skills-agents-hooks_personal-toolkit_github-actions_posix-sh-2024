@@ -8,7 +8,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 - Skill `github-planejar-qa`: diz, num lugar só, o que é um PR que muda comportamento. Entram script, configuração, instrução de skill e de agente e regra, inclusive as dos modelos de repositório; ficam fora o texto que só informa e o conteúdo de livro.
 - Skill `github-criar-pr`: passo "Plano de QA", antes dos testes e do ensaio. Todo PR passa a trazer em "Como testar" o plano, a dispensa do usuário ou o motivo de o plano não se aplicar, e o modelo de PR tem a linha para isso.
-- Comando `textos-listar`: mostra, para cada skill ou agente que a branch muda ou cita nas linhas novas, o arquivo dele e as linhas dos textos que o citam. Separa o que pede leitura do que outro passo do PR já confere, como os diagramas. Não vê o texto que fala do assunto sem citar skill nem agente.
+- Comando `textos-listar`: mostra, para cada skill ou agente que a branch muda ou cita nas linhas novas, o arquivo dele e as linhas dos textos que o citam. Separa o que pede leitura do que outro passo do PR já confere em parte, como os diagramas. Não vê o texto que fala do assunto sem citar skill nem agente.
 
 ### Alterado
 

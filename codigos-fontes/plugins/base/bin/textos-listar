@@ -14,9 +14,9 @@
 # Saída: uma linha por texto, com o grupo, o caminho e o motivo, separados por tab. O motivo diz se o
 # texto é o arquivo da skill ou do agente e, para cada nome citado, em que linhas. Os grupos:
 #   ler          pede leitura; os arquivos das skills e dos agentes vêm primeiro
-#   outro passo  outro passo do PR confere: diagramas, specs, testes e CHANGELOG da raiz
-# A saída de erro traz os nomes procurados e avisa se há mudança fora de commit. Sai com 0, também com a lista vazia, e com 2 quando não
-# conseguiu comparar.
+#   outro passo  outro passo do PR confere, mas só em parte: diagramas, specs, testes e CHANGELOG da raiz
+# A saída de erro traz os nomes procurados e avisa se há mudança fora de commit. Sai com 0, também com a
+# lista vazia, e com 2 quando não conseguiu comparar.
 
 set -eu
 # compara por byte: sem isso, a faixa a-z aceita letra com acento em alguns idiomas
@@ -105,7 +105,8 @@ awk -F '\t' "$funcoes"'
 sort "$dir/alvos-soltos" >"$dir/alvos" || erro "$falhou"
 
 [ -s "$dir/alvos" ] || { echo "a branch não muda nem cita skill ou agente: a comparação é só a busca pelo assunto" >&2; exit 0; }
-printf 'nomes procurados: %s\n' "$(paste -s -d ' ' "$dir/alvos")" >&2
+procurados=$(paste -s -d ' ' "$dir/alvos") || erro "$falhou"
+printf 'nomes procurados: %s\n' "$procurados" >&2
 
 set --
 while IFS= read -r nome; do set -- "$@" -e "$nome"; done <"$dir/alvos"
@@ -147,4 +148,4 @@ awk -F '\t' '
 sort -t "$tab" -k1,1 -k3,3 "$dir/linhas" >"$dir/lista" || erro "$falhou"
 
 [ -s "$dir/lista" ] || echo "nenhum texto cita esses nomes" >&2
-cut -f2- "$dir/lista"
+cut -f2- "$dir/lista" || erro "$falhou"
