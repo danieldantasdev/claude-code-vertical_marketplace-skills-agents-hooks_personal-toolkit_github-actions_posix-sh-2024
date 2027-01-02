@@ -4,6 +4,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+## [2.54.0] · Conferências antes do PR - 2027-01-02
+
 ### Adicionado
 
 - Skill `github-planejar-qa`: diz, num lugar só, o que é um PR que muda comportamento. Entram script, configuração, instrução de skill e de agente e regra, inclusive as dos modelos de repositório; ficam fora o texto que só informa e o conteúdo de livro.

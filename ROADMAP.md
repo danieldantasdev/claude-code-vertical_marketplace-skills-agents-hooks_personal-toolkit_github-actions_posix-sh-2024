@@ -4,7 +4,7 @@ O planejamento vivo fica no GitHub Project deste repositório (visualizações T
 
 ## Agora
 
-- Nenhuma versão em andamento: a v2.53.0 · Conferência do merge barra o merge de um PR que sai sem a skill dele e acusa a checagem cancelada que faz o GitHub recusar o merge.
+- Nenhuma versão em andamento: a v2.54.0 · Conferências antes do PR mostra o antes e o depois nos pedidos de aprovação, exige o plano de QA e a revisão sobre o que está em commit e lista os textos que citam a skill ou o agente mudado.
 
 ## Próximo
 
