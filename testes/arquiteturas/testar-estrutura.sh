@@ -2385,17 +2385,17 @@ done
 }
 if [ -z "$faltou" ]; then ok "todo PR traz o plano de QA, a dispensa ou o motivo de não se aplicar, e a revisão só lê o que está em commit"; else falha "plano de QA e revisão sobre o commit:$faltou"; fi
 
-# 95. O pedido de aprovação do commit e o do PR mostram os trechos principais, com o lugar de cada um, e a imagem do diagrama que muda. As linhas são comparadas inteiras, cada uma na sua seção. A regra confere o texto, e não o que a sessão mostrou: isso só a conversa diz
+# 95. O pedido de aprovação do commit e o do PR mostram os trechos principais, com o lugar de cada um, e a imagem do diagrama que muda. As linhas são comparadas inteiras, cada uma na sua seção. A regra confere o texto, e não o que a sessão mostrou: isso só a conversa diz. Também não vê a linha acrescentada, que pode contradizer as outras, nem a ordem delas
 faltou=""
 # shellcheck disable=SC2016 # crases do Markdown
 {
 linhas_em "$base/skills/git-criar-commit/SKILL.md" '^## Mostrar a mudança$' '^Exemplo de um trecho:$' <<'X'
 Vale no pedido de aprovação do commit e no do PR (skill `github-criar-pr`, "Confirmar"). O usuário pode estar no celular: ele aprova pelo que aparece na conversa, sem abrir o computador.
-**Escolher os trechos principais**, e não mostrar tudo: os que mudam o que alguém executa, segue ou lê. Teste, CHANGELOG e a mesma mudança repetida em outro arquivo vão para "O que ficou fora", salvo quando são o assunto do pedido. No commit, os trechos saem de `git diff HEAD` e dos arquivos novos; no PR, de `git diff origin/<base>...HEAD`.
+**Escolher os trechos principais**, e não mostrar tudo: os que mudam o que alguém executa, segue ou lê. Teste, CHANGELOG e a mesma mudança repetida em outro arquivo vão para "O que ficou fora", salvo quando são o assunto do pedido. No commit, os trechos saem só dos arquivos que entram nele: `git diff HEAD -- <arquivos>` e os novos; no PR, de `git diff origin/<base>...HEAD`.
 **Dizer onde cada trecho está**, antes do bloco: o caminho do arquivo desde a raiz do repositório, com a pasta e o nome; o número das linhas, antes e depois; e o lugar, que é a função ou o método, com a classe se houver, em código, e a seção ou o passo, em texto. Conferir o lugar no arquivo: o nome que o `git diff` põe depois do `@@` é o da função que vem antes do trecho, e nem sempre o da que muda. Arquivo novo, apagado ou com outro nome: dizer isso.
 **Explicar em uma frase** o que o trecho muda.
 **Mostrar o antes e o depois** num bloco `diff`, com `-` no que sai e `+` no que entra. Quebrar a linha longa em pedaços de até 40 caracteres, com o sinal em cada um, para caber na tela do celular, e pôr `[...]` no lugar do que foi cortado.
-**Dizer o que ficou fora:** os outros arquivos mudados, com uma frase sobre cada um ou sobre cada grupo. Com o PR aberto, pôr o link dele.
+**Dizer o que ficou fora dos trechos:** os outros arquivos que entram no commit ou no PR, com uma frase sobre cada um ou sobre cada grupo. Arquivo mudado que não entra no commit é citado à parte, com esse aviso. Com o PR aberto, pôr o link dele.
 **Diagrama que muda vai em imagem**, a de antes e a de depois, além da frase que diz o que mudou: seção "Imagem do diagrama".
 X
 linhas_em "$base/skills/git-criar-commit/SKILL.md" '^Exemplo de um trecho:$' '^### Imagem do diagrama$' <<'X'
@@ -2410,19 +2410,15 @@ Recusa fechar um pedido sem itens.
 ````
 X
 linhas_em "$base/skills/git-criar-commit/SKILL.md" '^### Imagem do diagrama$' '^## Regras$' <<'X'
-pasta=$(mktemp -d)
-git show "$base:$arquivo" >"$pasta/antes.md"   # base: HEAD no commit, origin/<base> no PR
-cp "$arquivo" "$pasta/depois.md"
-mmdc -i "$pasta/antes.md" -o "$pasta/antes.png" -s 2
-mmdc -i "$pasta/depois.md" -o "$pasta/depois.png" -s 2
 O `mmdc` (`@mermaid-js/mermaid-cli`) gera um PNG para cada bloco Mermaid do arquivo, numa pasta temporária (`antes-1.png`, `antes-2.png`...):
 pasta=$(mktemp -d)
-git show "$base:$arquivo" >"$pasta/antes.md"   # base: HEAD no commit, origin/<base> no PR
+base=HEAD   # no PR: base=$(git merge-base "origin/<base>" HEAD)
+git show "${base}:${arquivo}" >"$pasta/antes.md"
 cp "$arquivo" "$pasta/depois.md"
 mmdc -i "$pasta/antes.md" -o "$pasta/antes.png" -s 2
 mmdc -i "$pasta/depois.md" -o "$pasta/depois.png" -s 2
 - Olhar as imagens antes de mandar e enviar só as dos blocos que mudaram, com `SendUserFile`. Sem essa ferramenta (terminal, por exemplo), dar o caminho delas.
-- Diagrama novo não tem a de antes, e o apagado não tem a de depois: dizer isso.
+- Diagrama novo não tem a de antes, e o apagado não tem a de depois: dizer isso. No que mudou de nome, a de antes sai do nome antigo.
 - Sem o `mmdc`, oferecer a instalação e só instalar com o sim do usuário. Com um não, mostrar o trecho do diagrama no bloco `diff` e dizer que a imagem faltou.
 - Nunca mandar o texto do diagrama a um serviço externo para gerar a imagem.
 X
@@ -2430,6 +2426,10 @@ linhas_em "documentacoes/diagramas/sequencias/ciclo-de-uma-tarefa-com-hooks-e-ag
     S-->>D: mensagem e trechos principais, antes e depois, para confirmar
     S-->>D: título, descrição com o plano de QA, milestone e trechos principais para confirmar
 X
+linhas_em "$base/skills/documentacao-criar-diagramas/SKILL.md" '^## Criar o diagrama$' '^## Atualizar e conferir$' <<'X'
+**Mostrar o desenho ao usuário, em imagem (skill `git-criar-commit`, "Imagem do diagrama"), e esperar a conferência.** A data de "Última conferência" é a de quando o usuário (ou um agente) releu o desenho contra o código e o achou certo, não a de quando o arquivo foi escrito.
+X
+tem "documentacoes/diagramas/sequencias/ciclo-de-uma-tarefa-com-hooks-e-agentes.md" '^\*\*Legenda:\*\*' '$' 'e nos dois primeiros vê na conversa os trechos principais, com o antes e o depois, e a imagem do diagrama que mudou;'
 }
 if [ -z "$faltou" ]; then ok "o pedido de aprovação mostra os trechos principais, com o lugar, e a imagem do diagrama"; else falha "trechos no pedido de aprovação:$faltou"; fi
 
