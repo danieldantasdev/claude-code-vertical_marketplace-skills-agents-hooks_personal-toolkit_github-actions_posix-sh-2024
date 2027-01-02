@@ -1,0 +1,151 @@
+#!/bin/sh
+# Lista os textos do repositório que citam uma skill ou um agente que a branch muda ou cita nas linhas
+# novas: é por onde começa a comparação de uma regra com os outros textos que dizem a mesma coisa.
+# Compara os commits, a partir de onde a branch saiu da de destino; o que está fora de commit não conta.
+# Conhece as skills (skills/NOME/SKILL.md) e os agentes (agents/NOME.md) do repositório, inclusive os
+# que a branch apaga, e os deste plugin.
+# Não vê o texto que fala do assunto sem citar skill nem agente, nem diz se um texto contradiz a regra.
+# Fica em bin/ do plugin base, no PATH do Bash enquanto o plugin está ativo.
+# POSIX sh. Requer git.
+#
+# Uso: textos-listar --base BRANCH [--ate REF]
+#   --base  branch de destino do PR (por exemplo, origin/main)
+#   --ate   branch ou commit a comparar (padrão: HEAD)
+# Saída: uma linha por texto, com o grupo, o caminho e o motivo, separados por tab. O motivo diz se o
+# texto é o arquivo da skill ou do agente e, para cada nome citado, em que linhas. Os grupos:
+#   ler          pede leitura; os arquivos das skills e dos agentes vêm primeiro
+#   outro passo  outro passo do PR confere, mas só em parte: diagramas, specs, testes e CHANGELOG da raiz
+# A saída de erro traz os nomes procurados e avisa se há mudança fora de commit. Sai com 0, também com a
+# lista vazia, e com 2 quando não conseguiu comparar.
+
+set -eu
+# compara por byte: sem isso, a faixa a-z aceita letra com acento em alguns idiomas
+LC_ALL=C; export LC_ALL
+
+erro() { printf 'erro: %s\n' "$1" >&2; exit 2; }
+valor() { [ $# -ge 2 ] && [ -n "$2" ] || erro "a opção $1 precisa de um valor"; }
+
+base="" ate=HEAD
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --base) valor "$@"; base=$2; shift 2 ;;
+    --ate) valor "$@"; ate=$2; shift 2 ;;
+    *) erro "opção desconhecida: $1" ;;
+  esac
+done
+[ -n "$base" ] || erro "informe --base, a branch de destino do PR"
+
+git rev-parse --git-dir >/dev/null 2>&1 || erro "rode dentro de um repositório git"
+for ref in "$base" "$ate"; do
+  git rev-parse --verify --quiet "$ref^{commit}" >/dev/null 2>&1 || erro "branch ou commit não encontrado: $ref"
+done
+if [ "$ate" = HEAD ]; then
+  solto=$(git status --porcelain) || erro "não consegui ver se há mudança fora de commit"
+  [ -z "$solto" ] || echo "aviso: há mudança fora de commit, e ela não conta" >&2
+fi
+commit=$(git rev-parse "$ate^{commit}") || erro "não consegui ler $ate"
+saida=$(git merge-base "$base" "$commit") || erro "não consegui comparar $base com $ate"
+
+plugin=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd) || erro "não achei a pasta do plugin"
+[ -d "$plugin/skills" ] && [ -d "$plugin/agents" ] || erro "não achei as skills e os agentes do plugin em $plugin"
+
+dir=$(mktemp -d) || erro "não consegui criar a pasta temporária"
+trap 'rm -rf "$dir"' EXIT
+
+arvore() { git -c core.quotepath=false ls-tree -r --name-only --full-tree "$1" || erro "não consegui listar os arquivos de $1"; }
+# dos caminhos recebidos, "nome<tab>caminho" de cada skill e de cada agente
+nomear() {
+  awk '
+    { n = split($0, p, "/"); nome = "" }
+    n > 2 && p[n] == "SKILL.md" && p[n - 2] == "skills" { nome = p[n - 1] }
+    n > 1 && p[n - 1] == "agents" && p[n] ~ /\.md$/ && p[n] != "README.md" { nome = substr(p[n], 1, length(p[n]) - 3) }
+    nome != "" { print nome "\t" $0 }' "$1"
+}
+
+arvore "$commit" >"$dir/arvore"
+arvore "$saida" >"$dir/arvore-saida"
+printf '%s\n' "$plugin"/skills/*/SKILL.md "$plugin"/agents/*.md >"$dir/arvore-plugin"
+falhou="não consegui montar a lista"
+nomear "$dir/arvore" >"$dir/arquivos" || erro "$falhou"
+nomear "$dir/arvore-saida" >"$dir/arquivos-saida" || erro "$falhou"
+nomear "$dir/arvore-plugin" >"$dir/arquivos-plugin" || erro "$falhou"
+
+# sem detectar troca de nome, a skill que mudou de nome conta com o antigo e com o novo; nas linhas, a
+# detecção evita que o arquivo só movido apareça inteiro como novo
+falhou_diff="não consegui comparar $base com $ate"
+git -c core.quotepath=false diff --name-only --no-renames --no-relative "$saida" "$commit" >"$dir/mudados" || erro "$falhou_diff"
+git diff --find-renames --no-relative --no-color --no-ext-diff "$saida" "$commit" >"$dir/diff" || erro "$falhou_diff"
+
+# nome inteiro: o que vem antes e depois não pode ser letra, algarismo, hífen nem sublinhado
+# shellcheck disable=SC2016 # os cifrões são do awk
+funcoes='
+  function cita(texto, nome,   i, antes, depois) {
+    antes = ""
+    while ((i = index(texto, nome)) > 0) {
+      if (i > 1) antes = substr(texto, i - 1, 1)
+      depois = substr(texto, i + length(nome), 1)
+      if (antes !~ /[A-Za-z0-9_-]/ && depois !~ /[A-Za-z0-9_-]/) return 1
+      antes = substr(nome, length(nome)); texto = substr(texto, i + length(nome))
+    }
+    return 0
+  }
+  # o arquivo é o do agente ou está na pasta da skill
+  function dela(arquivo, caminho) {
+    return arquivo == caminho || (sub(/\/SKILL\.md$/, "/", caminho) && index(arquivo, caminho) == 1)
+  }'
+
+awk -F '\t' "$funcoes"'
+  parte == 1 { conhecido[$1]; nome[++n] = $1; caminho[n] = $2; next }
+  parte == 2 { for (i = 1; i <= n; i++) if (dela($0, caminho[i])) alvo[nome[i]]; next }
+  /^diff / { linhas = 0 }
+  /^@@/ { linhas = 1 }
+  linhas && /^\+/ { for (k in conhecido) if (cita(substr($0, 2), k)) alvo[k] }
+  END { for (k in alvo) print k }' parte=1 "$dir/arquivos" "$dir/arquivos-saida" "$dir/arquivos-plugin" \
+  parte=2 "$dir/mudados" parte=3 "$dir/diff" >"$dir/alvos-soltos" || erro "$falhou"
+sort "$dir/alvos-soltos" >"$dir/alvos" || erro "$falhou"
+
+[ -s "$dir/alvos" ] || { echo "a branch não muda nem cita skill ou agente: a comparação é só a busca pelo assunto" >&2; exit 0; }
+procurados=$(paste -s -d ' ' "$dir/alvos") || erro "$falhou"
+printf 'nomes procurados: %s\n' "$procurados" >&2
+
+set --
+while IFS= read -r nome; do set -- "$@" -e "$nome"; done <"$dir/alvos"
+s=0
+git -c core.quotepath=false grep -n -I -F --full-name --no-color "$@" "$commit" -- ':/' >"$dir/achados" || s=$?
+[ "$s" -le 1 ] || erro "não consegui buscar os nomes em $ate"
+
+# cada achado vem como commit:caminho:linha:texto; sai "caminho<tab>nome<tab>linha", e o nome vazio
+# marca o arquivo da própria skill ou do próprio agente
+awk -F '\t' "$funcoes"'
+  parte == 1 { alvo[$0]; next }
+  parte == 2 { if ($1 in alvo) { nome[++n] = $1; caminho[n] = $2; print $2 "\t\t" $1 } next }
+  {
+    texto = substr($0, tamanho + 2); match(texto, /:[0-9]+:/)
+    arquivo = substr(texto, 1, RSTART - 1); linha = substr(texto, RSTART + 1, RLENGTH - 2)
+    texto = substr(texto, RSTART + RLENGTH)
+    for (k in alvo) if (cita(texto, k)) {
+      propria = 0
+      for (i = 1; i <= n; i++) if (nome[i] == k && dela(arquivo, caminho[i])) propria = 1
+      if (!propria) print arquivo "\t" k "\t" linha
+    }
+  }' tamanho="${#commit}" parte=1 "$dir/alvos" parte=2 "$dir/arquivos" parte=3 "$dir/achados" >"$dir/citacoes" || erro "$falhou"
+
+tab=$(printf '\t')
+sort -t "$tab" -k1,1 -k2,2 -k3,3n "$dir/citacoes" >"$dir/ordenadas" || erro "$falhou"
+# o primeiro campo só serve para ordenar
+awk -F '\t' '
+  function fecha() {
+    if (atual == "") return
+    outro = atual ~ /^(documentacoes\/(diagramas|especificacoes)\/|testes\/|CHANGELOG\.md$)/
+    print (outro ? 2 : 1) (proprio == "" ? 2 : 1) "\t" (outro ? "outro passo" : "ler") "\t" atual "\t" \
+      proprio (proprio != "" && citados != "" ? "; " : "") (citados == "" ? "" : "cita " citados ")")
+  }
+  $1 != atual { fecha(); atual = $1; proprio = citados = anterior = "" }
+  $2 == "" { proprio = "é " $3; next }
+  $2 != anterior { citados = citados (citados == "" ? "" : "), ") $2 " (" $3; anterior = $2; next }
+  { citados = citados ", " $3 }
+  END { fecha() }' "$dir/ordenadas" >"$dir/linhas" || erro "$falhou"
+sort -t "$tab" -k1,1 -k3,3 "$dir/linhas" >"$dir/lista" || erro "$falhou"
+
+[ -s "$dir/lista" ] || echo "nenhum texto cita esses nomes" >&2
+cut -f2- "$dir/lista" || erro "$falhou"
