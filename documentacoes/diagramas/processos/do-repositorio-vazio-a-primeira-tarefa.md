@@ -4,7 +4,7 @@
 - **Tipo:** processo
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `codigos-fontes/plugins/base/skills/github-criar-repositorio/`, `codigos-fontes/plugins/base/modelos/`
-- **Última conferência:** 2027-01-01
+- **Última conferência:** 2027-01-02
 
 ```mermaid
 flowchart TD
