@@ -183,7 +183,7 @@ tarefas-executar --voltas 10              # sem ninguém olhando: até 10 voltas
 | Abrir o Claude Code com o modelo de linguagem e o esforço de raciocínio que a tarefa sugere, implementar com testes antes, rodar as verificações, atualizar o CHANGELOG e fazer commit (`codigos-fontes/plugins/base/loop/instrucoes.md`) | no container Docker (`loop/Dockerfile`), com o uid de quem chamou, sem capacidades extras, com limite de tempo (`--minutos`, padrão 60) e só com a cópia e o token do Claude; a branch sai num git bundle |
 | Ler o bundle e conferir os commits com a configuração da máquina (partem da base, pelo menos um, sem atribuição nem o token), enviar `{tipo}/loop-autonomo/{número}` e abrir o PR em rascunho | na máquina; nunca na `main` |
 
-Pergunta do agente vira comentário na tarefa, com o rótulo `situação: precisa de decisão`. Erro ou tempo esgotado no container descarta a volta. O progresso e os registros das últimas 20 voltas ficam em `.git/tarefas-executar/`. A imagem é reconstruída quando o `Dockerfile` ou o `volta.sh` muda e fixa a versão do Claude Code. Precisa de Docker e gasta uso do plano do Claude a cada volta.
+Pergunta do agente vira comentário na tarefa, com o rótulo `situação: precisa de decisão`. Erro ou tempo esgotado no container descarta a volta. O progresso e os registros das últimas 20 voltas ficam em `.git/tarefas-executar/`. A imagem é reconstruída quando o `Dockerfile` ou o `volta.sh` muda e fixa a versão do Claude Code e a do ShellCheck. Precisa de Docker e gasta uso do plano do Claude a cada volta.
 
 ## Workflows reutilizáveis
 

@@ -1,4 +1,5 @@
-# Imagem do loop autônomo (comando tarefas-executar): Claude Code, git e jq, sem nenhuma credencial.
+# Imagem do loop autônomo (comando tarefas-executar): Claude Code, git, jq e ShellCheck, sem nenhuma
+# credencial.
 # O token do Claude entra só na hora do docker run, pela variável CLAUDE_CODE_OAUTH_TOKEN; GitHub e
 # push ficam fora do container. O container roda com o uid de quem chamou (docker run --user).
 ARG NODE_VERSAO=26

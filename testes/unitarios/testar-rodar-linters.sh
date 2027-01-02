@@ -96,23 +96,69 @@ echo "$fixada_al" >"$falso/versao-actionlint"
 # A imagem do loop não enxerga o rodar-linters.sh, e a versão dela tem de ser a mesma
 dockerfile="$raiz/codigos-fontes/plugins/base/loop/Dockerfile"
 confere "$(sed -n 's/^ARG SHELLCHECK_VERSAO=//p' "$dockerfile")" "$fixada" "a imagem do loop usa o shellcheck do CI"
-confere "$(grep -c '| sha256sum -c -' "$dockerfile")" 1 "a imagem do loop confere a soma"
-confere "$(grep -cE '^ +(x86_64|aarch64)\) soma=[0-9a-f]{64} ;;' "$dockerfile")" 2 "a imagem do loop tem a soma das duas arquiteturas"
+# Os passos do CI, um de cada vez: o de cada verificador lê a versão daqui e confere a soma
+passo() { awk -v nome="      - name: $1" '$0 == nome { dentro = 1; print; next } /^      - / { dentro = 0 } dentro' "$raiz/.github/workflows/ci.yml"; }
+sc=$(passo "Instalar o ShellCheck na versão fixada")
+al=$(passo "Validar workflows (actionlint)")
+confere "$(printf '%s\n' "$sc" | grep -c "sed -n 's/^versao_fixada=//p' codigos-fontes/workflows/rodar-linters.sh")" 1 "o CI lê daqui a versão do shellcheck"
+confere "$(printf '%s\n' "$al" | grep -c "sed -n 's/^versao_fixada_actionlint=//p' codigos-fontes/workflows/rodar-linters.sh")" 1 "o CI lê daqui a versão do actionlint"
+for p in "$sc" "$al"; do
+  confere "$(printf '%s\n' "$p" | grep -cE '^ +SOMA: [0-9a-f]{64}$')" 1 "o passo do CI tem a soma"
+  confere "$(printf '%s\n' "$p" | grep -c '| sha256sum -c -$')" 1 "o passo do CI confere a soma"
+done
+# shellcheck disable=SC2016 # o texto procurado é o comando do CI, com a variável literal
+confere "$(printf '%s\n' "$al" | grep -c '^          "$RUNNER_TEMP/actionlint" -color ')" 1 "o CI roda o actionlint que baixou e conferiu"
 
-# O CI baixa as versões do script e confere a soma de cada arquivo
-ci="$raiz/.github/workflows/ci.yml"
-confere "$(grep -c "sed -n 's/^versao_fixada=//p' codigos-fontes/workflows/rodar-linters.sh" "$ci")" 1 "o CI lê daqui a versão do shellcheck"
-confere "$(grep -c "sed -n 's/^versao_fixada_actionlint=//p' codigos-fontes/workflows/rodar-linters.sh" "$ci")" 1 "o CI lê daqui a versão do actionlint"
-confere "$(grep -cE '^ +SOMA: [0-9a-f]{64}$' "$ci")" 2 "o CI tem a soma dos dois verificadores"
-confere "$(grep -c '| sha256sum -c -$' "$ci")" 2 "o CI confere a soma dos dois"
+# O RUN do ShellCheck da imagem, executado com uname, curl, sha256sum, tar e rm simulados
+imagem="$falso/imagem"
+mkdir "$imagem"
+cat >"$imagem/uname" <<'FIM'
+#!/bin/sh
+cat "$(dirname "$0")/arquitetura"
+FIM
+cat >"$imagem/curl" <<'FIM'
+#!/bin/sh
+printf '%s\n' "$*" >>"$(dirname "$0")/curl.args"
+FIM
+cat >"$imagem/sha256sum" <<'FIM'
+#!/bin/sh
+cat >"$(dirname "$0")/soma.lida"
+exit "$(cat "$(dirname "$0")/soma.saida")"
+FIM
+cat >"$imagem/tar" <<'FIM'
+#!/bin/sh
+printf '%s\n' "$*" >>"$(dirname "$0")/tar.args"
+FIM
+printf '#!/bin/sh\n:\n' >"$imagem/rm"
+chmod +x "$imagem/uname" "$imagem/curl" "$imagem/sha256sum" "$imagem/tar" "$imagem/rm"
+bloco=$(awk '/^ARG SHELLCHECK_VERSAO=/ { achou = 1; next } achou && /^RUN / { dentro = 1; sub(/^RUN /, "") } dentro { print; if ($0 !~ /\\$/) exit }' "$dockerfile")
+# instalar ARQUITETURA [SAIDA_DO_SHA256SUM]
+instalar() {
+  rm -f "$imagem/curl.args" "$imagem/tar.args" "$imagem/soma.lida"
+  printf '%s\n' "$1" >"$imagem/arquitetura"
+  printf '%s\n' "${2:-0}" >"$imagem/soma.saida"
+  saida=$(SHELLCHECK_VERSAO=9.9.9 PATH="$imagem:$PATH" sh -c "$bloco" 2>&1); estado=$?
+}
+url=https://github.com/koalaman/shellcheck/releases/download/v9.9.9/shellcheck-v9.9.9.linux
+soma_ci=$(printf '%s\n' "$sc" | sed -n 's/^ *SOMA: //p')
 
-saida=$(PATH="$sem" sh "$cmd" shellcheck 2>&1); estado=$?
-confere "$estado" 2 "sem o shellcheck, falha"
-confere "$saida" "erro: shellcheck não encontrado (instale com: brew install shellcheck)" "mensagem em português sem o shellcheck"
-saida=$(PATH="$sem" sh "$cmd" shellcheck --opcional 2>&1); estado=$?
-confere "$estado" 0 "sem o shellcheck e com --opcional, passa"
-confere "$saida" "aviso: shellcheck não encontrado; conferência pulada (instale com: brew install shellcheck)" "avisa que pulou"
-PATH="$sem" sh "$cmd" actionlint --opcional >/dev/null 2>&1; confere "$?" 0 "sem o actionlint e com --opcional, passa"
+instalar x86_64
+confere "$estado" 0 "a imagem instala em x86_64"
+confere "$(grep -c "$url.x86_64.tar.xz" "$imagem/curl.args")" 1 "baixa a versão pedida para x86_64"
+confere "$(cat "$imagem/soma.lida")" "$soma_ci  /tmp/shellcheck.tar.xz" "a soma do x86_64 é a que o CI prova"
+confere "$(grep -c 'shellcheck-v9.9.9/shellcheck' "$imagem/tar.args")" 1 "extrai o shellcheck"
+instalar aarch64
+confere "$estado" 0 "a imagem instala em aarch64"
+confere "$(grep -c "$url.aarch64.tar.xz" "$imagem/curl.args")" 1 "baixa a versão pedida para aarch64"
+confere "$(grep -cE '^[0-9a-f]{64}  /tmp/shellcheck.tar.xz$' "$imagem/soma.lida")" 1 "confere uma soma em aarch64"
+confere "$(grep -c "$soma_ci" "$imagem/soma.lida")" 0 "a soma do aarch64 não é a do x86_64"
+instalar aarch64 1
+confere "$estado" 1 "soma errada interrompe a construção"
+confere "$([ -f "$imagem/tar.args" ] && echo extraiu || echo não)" não "soma errada não instala"
+instalar riscv64
+confere "$estado" 1 "arquitetura sem soma interrompe a construção"
+confere "$saida" "erro: sem soma do ShellCheck para a arquitetura riscv64" "diz qual arquitetura falta"
+confere "$([ -f "$imagem/curl.args" ] && echo baixou || echo não)" não "sem soma, não baixa"
 
 # A regra 13 da arquitetura roda o script com a saída descartada, e o aviso de versão tem de passar
 regra13=$(sed -n '/^# 13\./,/^# 14\./p' testes/arquiteturas/testar-estrutura.sh)
