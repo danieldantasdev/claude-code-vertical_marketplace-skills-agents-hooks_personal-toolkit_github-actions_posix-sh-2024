@@ -77,6 +77,12 @@ partes_do_comando() {
 # depois de sh -c ou eval e dentro de $( ). Pasta "?" é repositório desconhecido: caminho com variável
 # (salvo PWD e HOME), crases ou curinga, "cd -", popd, GIT_DIR ou GIT_WORK_TREE. Uma pasta que não
 # existe sai como está escrita.
+# Com "nova-branch" no lugar do subcomando, sai só a pasta de cada criação de branch (switch, checkout e
+# worktree add), e ela serve de prova: o que deixa dúvida sai como "?". A pasta começa desconhecida, porque a
+# gravada na conversa pode não ser a do comando, e volta a ser com uma função no comando, com o cd depois de
+# || ou de um teste com &&, num pipe ou em segundo plano, e no fim do if, do laço, do case ou das chaves que a
+# mudaram. A variável é trocada pelo valor se o nome dela só aparece, sem o $, onde é definida, fora de uma
+# condição, e o mktemp vira /tmp/mktemp.
 alvos_do_git() {
   printf '%s\n' "$COMANDO_SEM_HEREDOC" | sed "s/[\"']git[\"']/git/g" |
     SUBCOMANDO="$1" PASTA="${DIRETORIO:-$PWD}" LC_ALL=C awk '
@@ -96,7 +102,46 @@ alvos_do_git() {
       }
       return p
     }
+    # o nome da variável aparece sem o $ uma vez só, a da definição: for, read, declare e unset também contam
+    function unica(nome,   resto, vezes) {
+      if (nome in contada) return contada[nome]
+      resto = t; vezes = 0
+      while (match(resto, "(^|[^A-Za-z0-9_$.{/-])" nome "([^A-Za-z0-9_]|$)")) { vezes++; resto = substr(resto, RSTART + (RLENGTH > 1 ? RLENGTH - 1 : 1)) }
+      return contada[nome] = vezes == 1
+    }
+    # troca as variáveis que o comando definiu e a pasta criada pelo mktemp
+    function resolve(p,   nome, v, resto_p) {
+      while (match(p, /[$]([A-Za-z_][A-Za-z0-9_]*|[{][A-Za-z_][A-Za-z0-9_]*[}])/)) {
+        nome = substr(p, RSTART + 1, RLENGTH - 1); v = substr(p, RSTART, RLENGTH); resto_p = substr(p, RSTART + RLENGTH); p = substr(p, 1, RSTART - 1)
+        gsub(/[{}]/, "", nome)
+        if (nome in valor && unica(nome)) v = valor[nome]
+        gsub(/[$]/, "\001", v); p = p v resto_p
+      }
+      gsub("\001", "$", p)
+      if (match(p, /^[$][(]mktemp[ \t]+-d[)]/)) p = "/tmp/mktemp" substr(p, RLENGTH + 1)
+      else if (match(p, /^[$][(]mktemp[ \t]+-d[ \t]+[^ \t()$`]+[)]/)) { v = substr(p, 1, RLENGTH - 1); sub(/^.*[ \t]/, "", v); p = v substr(p, RLENGTH + 1) }
+      return p
+    }
+    # guarda o valor da variável definida em i, salvo o que só vale para um comando (A=1 B=2 comando)
+    function define(   nome, volta, v) {
+      if (substr(t, 1, i - 1) ~ /[&|][ \t\n]*$/) return
+      volta = i; nome = substr(t, i, 80); sub(/=.*/, "", nome); i += length(nome) + 1
+      v = resolve(palavra())
+      while (substr(t, i, 80) ~ /^[ \t]+[A-Za-z_][A-Za-z0-9_]*=/) palavra()
+      if (substr(t, i, 80) !~ /^[ \t]+[^ \t\n;&|()#]/) { valor[nome] = v; vale_em[nome] = nivel; bloco_de[nome] = blocos }
+      i = volta
+    }
+    # o cd lido até i pode não rodar ou não valer para o que vem depois
+    function incerto(antes,   resto) {
+      if (antes ~ /[|][ \t\n]*$/) return 1
+      resto = antes; sub(/.*[;\n]/, "", resto)
+      if (antes ~ /&&[ \t\n]*$/ && resto ~ /(^|[ \t(&|])(\[+|test|grep|!)[ \t]/) return 1
+      resto = substr(t, i); sub(/[;\n)].*/, "", resto); gsub(/[<>]&|&>/, "", resto)
+      antes = resto; sub(/(&&|[|][|]).*/, "", antes); gsub(/&&/, "", resto)
+      return antes ~ /[|]/ || resto ~ /&/
+    }
     function junta(base, caminho) {
+      if (criacao) caminho = resolve(caminho)
       if (caminho == "" || caminho == "$(git rev-parse --show-toplevel)") return base
       if (match(caminho, /^([$]PWD|[$][{]PWD[}]|[$][(]pwd[)])(\/|$)/)) return junta(base, substr(caminho, RLENGTH + 1))
       if (match(caminho, /^(~|[$]HOME|[$][{]HOME[}])(\/|$)/)) return junta(ENVIRON["HOME"], substr(caminho, RLENGTH + 1))
@@ -118,6 +163,12 @@ alvos_do_git() {
         else if (p ~ /^--git-dir=/) dir = substr(p, 11)
         else if (p == "--work-tree") arvore = palavra()
         else if (p ~ /^--work-tree=/) arvore = substr(p, 13)
+      }
+      if (criacao) {
+        resto = substr(t, i); sub(/[\n;&|].*/, "", resto)
+        if (!texto && (p == "switch" && resto ~ /[ \t](-[A-Za-z]*[cC]|--create|--force-create)([ \t=]|$)/ || p == "checkout" && resto ~ /[ \t]-[A-Za-z]*[bB]([ \t]|$)/ || p == "worktree" && resto ~ /^[ \t]+add[ \t]/))
+          print (dir != "" || arvore != "" || ambiente || exportada ? "?" : onde)
+        return
       }
       if (p == "switch" || p == "checkout") {
         if (texto) return
@@ -142,20 +193,24 @@ alvos_do_git() {
       antes_fim[nivel] = fim; antes_texto[nivel] = texto; antes_pasta[nivel] = pasta; antes_exportada[nivel] = exportada; antes_ambiente[nivel] = ambiente; isolado[nivel] = isola
       fim = fecha; texto = eh_texto
     }
-    function fecha_trecho() {
+    function fecha_trecho(   p) {
       if (isolado[nivel]) { pasta = antes_pasta[nivel]; exportada = antes_exportada[nivel] }
       fim = antes_fim[nivel]; texto = antes_texto[nivel]; ambiente = antes_ambiente[nivel]; nivel--
+      for (p in vale_em) if (vale_em[p] > nivel) { delete valor[p]; delete vale_em[p] }
     }
     { t = t (NR > 1 ? "\n" : "") $0 }
     END {
-      gsub(/\\\n/, " ", t); n = length(t); pasta = ENVIRON["PASTA"]
+      gsub(/\\\n/, " ", t); n = length(t)
+      criacao = ENVIRON["SUBCOMANDO"] == "nova-branch"; pasta = criacao ? "?" : ENVIRON["PASTA"]
       fim = ""; texto = nivel = ambiente = exportada = 0
       comeco = "(^|[;&|(){\n\"\047`]|(^|[^A-Za-z0-9_])(if|then|elif|else|while|until|do|command|builtin|time|!))[ \t]*([A-Za-z_][A-Za-z0-9_]*=[^ \t;&|()]*[ \t]+)*$"
+      definicao = comeco; sub(/[$]$/, "((export|readonly)[ \t]+)?$", definicao)
       for (i = 1; i <= n; i++) {
         c = substr(t, i, 1); anterior = i > 1 ? substr(t, i - 1, 1) : "\n"
         if (c == "\\" && !(fim == "\047" && substr(t, i + 1, 1) == "\047")) { if (substr(t, i + 1, 4) !~ /^git[ \t]/) i++; continue }
         if (c == fim) { fecha_trecho(); continue }
         if (c == "`" && !(texto && fim == "\047")) { abre("`", 0, 1); continue }
+        if (criacao && !texto && c == "(" && substr(t, i + 1, 1) == ")") { print "?"; exit }
         if (c == "(" && (!texto || fim == "\"" && anterior == "$")) { abre(")", 0, 1); continue }
         if (c == "g" && anterior !~ /[A-Za-z0-9_.-]/ && substr(t, i, 4) ~ /^git[ \t]/) { i += 3; chamada(); i--; continue }
         if (texto) continue
@@ -166,6 +221,7 @@ alvos_do_git() {
           continue
         }
         if (c == "#" && anterior ~ /[ \t\n;]/) { while (i < n && substr(t, i + 1, 1) != "\n" && !(fim ~ /["\047`]/ && substr(t, i + 1, 1) == fim)) i++; continue }
+        if (criacao && blocos && substr(t, i, 2) == ";;") pasta = antes_do_bloco[blocos]
         if (c ~ /[;&|\n]/) { ambiente = 0; continue }
         if (anterior ~ /[A-Za-z0-9_.-]/) continue
         if (substr(t, i, 14) ~ /^GIT_(DIR|WORK_TREE)([^A-Za-z0-9_]|$)/) {
@@ -173,11 +229,22 @@ alvos_do_git() {
           else if (substr(t, i, 14) ~ /=/) ambiente = 1
           continue
         }
+        if (criacao && substr(t, i, 80) ~ /^[A-Za-z_][A-Za-z0-9_]*=/ && substr(t, 1, i - 1) ~ definicao) { define(); continue }
+        if (criacao && (match(substr(t, i, 9), /^(if|case|while|until|for|select|elif|else|fi|done|esac|function)([ \t\n;&|)]|$)/) || match(substr(t, i, 2), /^[{][ \t\n]/) || c == "}" && anterior ~ /[ \t\n;]/) && substr(t, 1, i - 1) ~ comeco) {
+          p = c ~ /[{}]/ ? c : substr(t, i, RLENGTH); gsub(/[^a-z{}]/, "", p)
+          if (p == "function") { print "?"; exit }
+          if (p ~ /^(fi|done|esac|})$/) {
+            if (blocos && pasta != antes_do_bloco[blocos--]) pasta = "?"
+            for (p in bloco_de) if (bloco_de[p] > blocos) { delete valor[p]; delete bloco_de[p] }
+          } else if (p !~ /^el/) antes_do_bloco[++blocos] = pasta
+          else if (blocos) pasta = antes_do_bloco[blocos]
+          continue
+        }
         if (c ~ /[cp]/ && match(substr(t, i, 6), /^(cd|pushd|popd)([ \t\n;&|)`"\047]|$)/) && substr(t, 1, i - 1) ~ comeco) {
-          p = substr(t, i, 4); i += (p ~ /^cd/ ? 2 : p == "popd" ? 4 : 5)
+          resto = substr(t, 1, i - 1); p = substr(t, i, 4); i += (p ~ /^cd/ ? 2 : p == "popd" ? 4 : 5)
           if (p == "popd") { pasta = "?"; i--; continue }
           while ((p = palavra()) ~ /^-[A-Za-z@-]+$/) { }
-          pasta = junta(pasta, p == "" ? "~" : p); i--
+          pasta = criacao && incerto(resto) ? "?" : junta(pasta, p == "" ? "~" : p); i--
         }
       }
     }'

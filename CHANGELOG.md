@@ -4,6 +4,10 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Corrigido
+
+- Hook `avisar-skill-nao-chamada`: a branch criada num ensaio, em outra pasta, não faz mais o hook esquecer as skills já chamadas quando o nome dela vem de uma variável ou quando o commit, o PR ou o merge usa o `gh api`. Antes, o commit e o PR recebiam um aviso à toa, e o merge feito com a skill era barrado. A pasta vem do próprio comando que criou a branch; quando não dá para saber qual é, a criação continua contando.
+
 ## [2.53.0] · Conferência do merge - 2027-01-01
 
 ### Alterado
