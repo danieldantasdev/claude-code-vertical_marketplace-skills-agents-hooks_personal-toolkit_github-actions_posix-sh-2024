@@ -696,7 +696,7 @@ exige() { # skill, começo e fim do trecho e a frase que ele precisa ter
   exige alinhamento-entrevistar-mudanca '^## Como perguntar' '^## Enquanto pergunta' 'oferecer a skill `alinhamento-criar-prototipo`'
   exige github-criar-spec '^## [0-9]*\. Escrever a spec' '^## [0-9]*\. ' 'passa pela skill `documentacao-manter-glossario` agora, antes de existir tarefa que o repita'
   exige github-criar-pr '^[0-9]*\. \*\*Documentação em dia' '^[0-9]*\. ' 'usar a skill `documentacao-manter-glossario`'
-  exige github-criar-pr '^[0-9]*\. \*\*Confirmar' '^## ' 'já escrita pela skill `github-planejar-qa` se o PR muda comportamento'
+  exige github-criar-pr '^[0-9]*\. \*\*Confirmar' '^## ' 'com o plano de QA, a dispensa ou o "não se aplica" já em "Como testar" (passo "Plano de QA")'
   exige github-mesclar-pr '^[0-9]*\. Conversas' '^[0-9]*\. ' 'Faltando, **não seguir**'
   exige github-mesclar-pr '^[0-9]*\. Conversas' '^[0-9]*\. ' 'Só ele dispensa o plano, e a dispensa vai para a seção antes do merge, com o motivo'
   exige github-mesclar-pr '^## Regras' '^não há$' 'sem o plano de QA executado (salvo o cenário que o usuário aceitou adiar, como em "Antes de mesclar") ou a dispensa escrita em PR que muda comportamento'
@@ -1528,8 +1528,8 @@ testes='^[0-9]*\. \*\*Testes em dia\*\*'
     '- **Quantas vezes:** um agente por PR. Nos commits seguintes, inclusive os de correção da revisão, a própria sessão completa a lista a partir da instrução mudada, sem chamar outro; a mudança que ela não souber resolver vai ao usuário.'; do
     tem "$criar" '^## Lista de mudanças tentadas em texto' '^## Título' "$frase"
   done
-  tem "$criar" '^[0-9]*\. \*\*Confirmar\*\*' '^## ' '**Confirmar**, com a seção "Como testar" já escrita pela skill `github-planejar-qa` se o PR muda comportamento: título, descrição, rótulos, milestone, a lista de "Itens da tarefa", cada conferência que qualquer seção do PR deixa para outra tarefa, com o número dela e o item já posto lá, cada linha do glossário nova ou mudada (o termo, a definição e o "Evitar"), o que foi corrigido depois da segunda leitura do texto de um livro e o ensaio que ainda falta, se houver, com o usuário antes de `git push` e `gh pr create`.'
-  tem "$base/skills/git-criar-commit/SKILL.md" '^[0-9]*\. \*\*Confirmar\*\*' '^## ' '**Confirmar** a mensagem com o usuário antes de rodar `git commit`. Se o mesmo pedido for além do commit (PR, merge ou publicação), dizer nele o ensaio que o `PADROES.md` pede e ainda não foi feito, com o que ele cria e apaga (skill `github-criar-pr`, "Ensaio que o repositório pede").'
+  tem "$criar" '^[0-9]*\. \*\*Confirmar\*\*' '^## ' '**Confirmar**, com o plano de QA, a dispensa ou o "não se aplica" já em "Como testar" (passo "Plano de QA"): título, descrição, rótulos, milestone, a lista de "Itens da tarefa", cada conferência que qualquer seção do PR deixa para outra tarefa, com o número dela e o item já posto lá, cada linha do glossário nova ou mudada (o termo, a definição e o "Evitar"), o que foi corrigido depois da segunda leitura do texto de um livro e o ensaio que ainda falta, se houver, com o usuário antes de `git push` e `gh pr create`.'
+  tem "$base/skills/git-criar-commit/SKILL.md" '^[0-9]*\. \*\*Confirmar\*\*' '^## ' '**Confirmar** a mensagem com o usuário antes de rodar `git commit`. Esse sim é pedido antes da revisão de código e, em livro, antes da verificação do texto: os agentes só leem o que está em commit (skill `github-criar-pr`). Se o mesmo pedido for além do commit (PR, merge ou publicação), dizer nele o ensaio que o `PADROES.md` pede e ainda não foi feito, com o que ele cria e apaga (skill `github-criar-pr`, "Ensaio que o repositório pede").'
   tem "$base/skills/github-mesclar-pr/SKILL.md" '^## Antes de mesclar' '^## Mesclar e limpar' 'O ensaio que o `PADROES.md` pede para o que o diff muda também está feito, ou dispensado como ele permite, antes do merge. Faltando os dois, **não seguir**: fazer o ensaio e completar a seção, ou levar ao usuário o que impede. Repositório de ensaio no GitHub é criado e apagado com a confirmação do usuário; a aprovação dada sabendo o que o ensaio cria e apaga vale como essa confirmação.'
   tem "$base/skills/github-mesclar-pr/SKILL.md" '^   \*\*Mudanças tentadas, antes de mesclar:\*\*' '^[0-9]*\. ' 'Em texto, a lista vem de um agente em contexto novo, e o PR só diz por que não quando o agente falhou ou não está disponível (skill `github-criar-pr`, "Lista de mudanças tentadas em texto").'
   tem "$criar" '^## Como testar' '^## Revisão' '- o ensaio que o `PADROES.md` pede e o que ele mostrou, ou a dispensa com o motivo (omitir se ele não pede)'
@@ -2293,6 +2293,79 @@ linha_em "$base/skills/github-mesclar-pr/SKILL.md" '^[0-9]*\. CI verde' '^[0-9]*
    - saída 1: alguma terminou de outro jeito (`failure`, `cancelled`, `timed_out`...); parar e avisar, mostrando as linhas que o comando imprimiu. Só com `cancelled`, antes de avisar: repetir o comando uma vez depois de uns 30 segundos, porque um rótulo recém-posto pode tê-la substituído e a nova execução ainda não ter aparecido; continuando, rodar o `gh run rerun` que o comando mostra no aviso e voltar a esperar o CI. Cancelada de novo, ou sem o aviso, parar e avisar. Se a nova tentativa falhar por um rótulo, uma milestone ou um texto do PR que já está certo, dizer também que ela pode ter lido os dados de quando a execução nasceu;
 X
 if [ -z "$faltou" ]; then ok "a checagem cancelada que barra o merge é rodada de novo"; else falha "checagem cancelada:$faltou"; fi
+
+# 94. Todo PR diz em "Como testar" o plano de QA, a dispensa ou por que ele não se aplica, pela definição de "muda comportamento" que só a github-planejar-qa traz; o plano vem antes do ensaio, o sim para o commit vem antes da revisão, e o revisor-de-codigo para com mudança fora de commit. As linhas são comparadas inteiras, cada uma na sua seção. A regra confere o texto, e não se o plano foi escrito nem se o revisor parou: isso o ensaio e a leitura do PR dizem
+faltou=""
+linhas_em() { # arquivo, começo e fim do trecho (expressões do sed); as linhas vêm pela entrada
+  while IFS= read -r esperada; do
+    sed -n "/$2/,/$3/p" "$1" | grep -Fxq -- "$esperada" || faltou="$faltou ($1: $(printf '%s' "$esperada" | cut -c1-70))"
+  done
+}
+# shellcheck disable=SC2016 # crases do Markdown
+{
+linhas_em "$base/skills/github-planejar-qa/SKILL.md" '^---$' '^---$' <<'X'
+description: Antes do merge, marca as portas sem volta do PR para revisão obrigatória do Daniel e escreve um plano de QA (cenários, casos de borda e critérios de aceite) para usar a mudança de verdade; o que o teste manual encontrar vira tarefa. Use antes do ensaio e da abertura de um PR que muda comportamento, ou quando o usuário pedir um plano de QA ou de testes manuais.
+X
+linhas_em "$base/skills/github-planejar-qa/SKILL.md" '^## O que muda comportamento$' '^## 1\.' <<'X'
+Esta é a definição única: as outras skills e os modelos de PR apontam para ela. O PR muda comportamento quando, depois do merge, um programa ou um agente passa a fazer outra coisa, ou quem usa o resultado passa a ver ou a fazer algo diferente.
+- **Muda:** script, hook, workflow, configuração e dependência; instrução de skill, de agente ou do loop autônomo; regra do `PADROES.md` ou do `CLAUDE.md`, inclusive as dos modelos de repositório.
+- **Não muda:** a mudança mínima (skill `github-criar-pr`, "Revisão de código"); o texto que só informa, como README, CHANGELOG, ROADMAP, glossário, diagrama, spec e registro de decisão; o teste que só este repositório roda; e a refatoração que não altera o resultado.
+- **Em livro:** o conteúdo (capítulo, apêndice, figura ou fonte), com a linha dele no `_quarto.yml`, os documentos que o acompanham e as listas `.txt` que os testes leem, não muda. A forma do livro muda: capa, estilo, o resto do `_quarto.yml`, script, workflow e regra.
+- **PR com as duas coisas:** muda, e o plano cobre a parte que muda. Na dúvida, muda.
+X
+linhas_em "$base/skills/github-planejar-qa/SKILL.md" '^## Regras$' '^## Fim$' <<'X'
+- O plano é escrito antes de testar, não depois, e antes de qualquer ensaio, inclusive o que o `PADROES.md` pede.
+X
+linhas_em "$base/skills/github-criar-pr/SKILL.md" '^[0-9]*\. \*\*Plano de QA\*\*' '^[0-9]*\. \*\*Testes em dia' <<'X'
+7. **Plano de QA**, antes de "Testes em dia" e de qualquer ensaio, inclusive o que o `PADROES.md` pede: ver, na skill `github-planejar-qa` ("O que muda comportamento"), se o PR muda comportamento, e deixar em "Como testar" uma destas três coisas. Sem uma delas, não pedir a aprovação do PR.
+   - **Muda:** o plano, escrito agora pela skill `github-planejar-qa`, que também marca as portas sem volta. O ensaio segue o plano.
+   - **Muda, e o usuário dispensa o plano:** `Plano de QA dispensado: motivo`. Só ele dispensa.
+   - **Não muda:** `Plano de QA não se aplica: motivo`, com o caso da definição em que o PR cai. As portas sem volta são procuradas assim mesmo, na tabela da skill.
+   A cada novo commit, ver outra vez: o que ele muda entra no plano, e o "não se aplica" pode deixar de valer.
+X
+linhas_em "$base/skills/github-criar-pr/SKILL.md" '^[0-9]*\. \*\*Revisão de código\*\*' '^[0-9]*\. \*\*Confirmar' <<'X'
+10. **Revisão de código**, obrigatória, sem esperar pedido e com tudo em commit (o agente lê `origin/<base>...HEAD`): rodar o agente `revisor-de-codigo`, sem lhe contar o que se espera que ele ache.
+   - **O sim para o commit vem antes:** com mudança fora de commit, pedir ao usuário a aprovação do commit (skill `git-criar-commit`) e só depois rodar o agente, que para e devolve um aviso se achar alguma.
+X
+linhas_em "$base/skills/github-criar-pr/SKILL.md" '^## Como testar$' '^## Revisão$' <<'X'
+- o plano de QA e o que ele mostrou, ou `Plano de QA dispensado: motivo`, ou `Plano de QA não se aplica: motivo`
+X
+linhas_em "$base/skills/github-criar-pr/SKILL.md" '^- `Closes #N` fecha' '^## Criar$' <<'X'
+- PR que muda comportamento (definição na skill `github-planejar-qa`): o plano de QA é executado antes de pedir o merge, e a seção passa a dizer o que ele mostrou. Só o usuário o dispensa, com o motivo escrito na seção (`Plano de QA dispensado: motivo`); sem um dos dois, a `github-mesclar-pr` não mescla. O cenário adiado com o sim do usuário, escrito na seção com o número da tarefa que o recebeu, não conta como falta.
+X
+linhas_em "$base/skills/github-mesclar-pr/SKILL.md" '^[0-9]*\. Conversas de revisão resolvidas' '^[0-9]*\. \*\*O que o PR fecha' <<'X'
+   Plano de QA: ler a seção "Como testar" (`gh api "repos/$dono_repo/pulls/$pr" --jq .body`) e ver, pela definição da skill `github-planejar-qa` ("O que muda comportamento"), se o PR muda comportamento. Se não muda, ela traz `Plano de QA não se aplica: motivo`; faltando a linha, conferir o diff e escrevê-la. O "não se aplica" que a definição não confirma vale como plano que falta. Se muda, ela traz o plano da skill `github-planejar-qa` (cenários com o resultado esperado e critério de aceite) e diz o que o ensaio ou o teste manual **mostrou**; só teste automatizado, ou um plano ainda não executado, não vale. Faltando, **não seguir**: avisar o usuário antes de mesclar, escrever o plano com a skill, executá-lo e completar a seção; o que só o usuário consegue testar, pedir a ele. O cenário que ele aceitou adiar não impede o merge quando a seção traz o sim dele e o número da tarefa que o recebeu. Só ele dispensa o plano, e a dispensa vai para a seção antes do merge, com o motivo (`Plano de QA dispensado: motivo`). O ensaio que o `PADROES.md` pede para o que o diff muda também está feito, ou dispensado como ele permite, antes do merge. Faltando os dois, **não seguir**: fazer o ensaio e completar a seção, ou levar ao usuário o que impede. Repositório de ensaio no GitHub é criado e apagado com a confirmação do usuário; a aprovação dada sabendo o que o ensaio cria e apaga vale como essa confirmação.
+X
+linhas_em "$base/agents/revisor-de-codigo.md" '^Você revisa as mudanças' '^Antes do diff, leia:$' <<'X'
+Você revisa as mudanças da branch atual em relação à branch padrão do repositório (`git diff origin/<padrão>...HEAD`). Você não escreveu esse código: julgue pelo que está escrito, não pelo que o autor quis dizer. Antes de tudo, rode `git status --short`: com qualquer linha na saída, inclusive a de arquivo novo (`??`), não revise. Devolva só o aviso, com o motivo (há mudança fora de commit, e a revisão vale só para o que está em commit) e os arquivos da lista, e pare. Não sugira guardar, descartar nem apagar nada: pode ser trabalho de outra sessão. Se o pedido trouxer um commit já revisado, leia só o que veio depois dele, no contexto do resto: `git range-diff origin/<padrão> <commit> HEAD` mostra os commits novos (`>`), mudados (`!`) e retirados (`<`), sem os que vieram da branch padrão, e `git log --merges --remerge-diff <commit>..HEAD --not origin/<padrão>` mostra o conflito resolvido à mão, que o primeiro não vê.
+X
+linhas_em "$base/skills/github-fazer-retrospectiva/SKILL.md" '^## [0-9]*\. Contar os usos' '^## [0-9]*\. Achar' <<'X'
+| PR que muda comportamento (definição na skill), sem a dispensa do plano | `github-planejar-qa` |
+X
+linhas_em "documentacoes/glossario.md" '^| Passo de workflow |' '^| Protótipo |' <<'X'
+| Plano de QA | Roteiro para usar a mudança de verdade antes do merge: preparação, cenários, casos de borda e critério de aceite; é escrito antes do ensaio, no PR que muda comportamento (skill `github-planejar-qa`) | roteiro de testes |
+| PR que muda comportamento | PR depois do qual um programa ou um agente passa a fazer outra coisa, ou quem usa o resultado passa a ver ou a fazer algo diferente; a skill `github-planejar-qa` diz o que entra e o que fica fora | mudança funcional |
+X
+linhas_em "documentacoes/diagramas/processos/agentes-e-retrospectiva-no-fluxo.md" '^```mermaid$' '^```$' <<'X'
+    sessao -->|"salvo mudança mínima"| plano["Skill github-planejar-qa<br/>plano escrito antes do ensaio,<br/>ou o motivo de não se aplicar"]
+    plano -->|"muda texto, figura ou referência do livro"| capitulo["Agentes verificador-de-fatos,<br/>verificador-de-matematica, se houver<br/>e revisor-de-texto"]
+    plano -->|"outra mudança, já em commit"| revisor["Agente revisor-de-codigo<br/>para, se algo está fora de commit"]
+    revisor --> pr["PR aberto pela skill github-criar-pr"]
+X
+linhas_em "documentacoes/diagramas/processos/quem-chama-cada-skill-e-agente.md" '^# Quem chama' '^## Fim$' <<'X'
+    pr -->|"muda comportamento,<br/>antes do ensaio"| qa["github-planejar-qa"]
+| `github-planejar-qa` | `github-criar-pr`, `github-mesclar-pr` | se muda comportamento, antes do ensaio; o merge não segue sem o plano, a dispensa ou o motivo de não se aplicar | |
+X
+linhas_em "documentacoes/diagramas/processos/apoio-durante-a-tarefa.md" '^```mermaid$' '^```$' <<'X'
+    tarefa -->|"muda comportamento, antes do ensaio"| qa["github-planejar-qa<br/>sem o plano, não há merge"]
+X
+for arquivo in .github/pull_request_template.md "$base/modelos/comum/.github/pull_request_template.md"; do
+  linhas_em "$arquivo" '^## Como testar$' '^## Revisão$' <<'X'
+- (o plano de QA, skill `github-planejar-qa`, e o que ele mostrou; ou `Plano de QA dispensado: motivo`, que só o mantenedor decide; ou `Plano de QA não se aplica: motivo`, se o PR não muda comportamento)
+X
+done
+}
+if [ -z "$faltou" ]; then ok "todo PR traz o plano de QA, a dispensa ou o motivo de não se aplicar, e a revisão só lê o que está em commit"; else falha "plano de QA e revisão sobre o commit:$faltou"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"

@@ -1,11 +1,20 @@
 ---
 name: github-planejar-qa
-description: Antes do merge, marca as portas sem volta do PR para revisão obrigatória do Daniel e escreve um plano de QA (cenários, casos de borda e critérios de aceite) para usar a mudança de verdade; o que o teste manual encontrar vira tarefa. Use antes de pedir o merge de um PR que muda comportamento, ou quando o usuário pedir um plano de QA ou de testes manuais.
+description: Antes do merge, marca as portas sem volta do PR para revisão obrigatória do Daniel e escreve um plano de QA (cenários, casos de borda e critérios de aceite) para usar a mudança de verdade; o que o teste manual encontrar vira tarefa. Use antes do ensaio e da abertura de um PR que muda comportamento, ou quando o usuário pedir um plano de QA ou de testes manuais.
 ---
 
 # Plano de QA e portas sem volta
 
 Testes verdes não provam que a mudança funciona para quem usa. Antes do merge, alguém usa a mudança de verdade, guiado por um plano. E a parte que um revert não desfaz recebe revisão atenta, enquanto o resto pode ter revisão leve.
+
+## O que muda comportamento
+
+Esta é a definição única: as outras skills e os modelos de PR apontam para ela. O PR muda comportamento quando, depois do merge, um programa ou um agente passa a fazer outra coisa, ou quem usa o resultado passa a ver ou a fazer algo diferente.
+
+- **Muda:** script, hook, workflow, configuração e dependência; instrução de skill, de agente ou do loop autônomo; regra do `PADROES.md` ou do `CLAUDE.md`, inclusive as dos modelos de repositório.
+- **Não muda:** a mudança mínima (skill `github-criar-pr`, "Revisão de código"); o texto que só informa, como README, CHANGELOG, ROADMAP, glossário, diagrama, spec e registro de decisão; o teste que só este repositório roda; e a refatoração que não altera o resultado.
+- **Em livro:** o conteúdo (capítulo, apêndice, figura ou fonte), com a linha dele no `_quarto.yml`, os documentos que o acompanham e as listas `.txt` que os testes leem, não muda. A forma do livro muda: capa, estilo, o resto do `_quarto.yml`, script, workflow e regra.
+- **PR com as duas coisas:** muda, e o plano cobre a parte que muda. Na dúvida, muda.
 
 ## 1. Achar as portas sem volta
 
@@ -44,5 +53,5 @@ O cenário que fica para outra tarefa só é adiado com o sim do usuário, e ent
 ## Regras
 
 - PR com o rótulo `revisão: porta sem volta` só é mesclado com o Daniel tendo lido a seção da porta sem volta. A da publicação da versão que o fechamento dispara só aparece depois deste plano, no fechamento: quem a marca é a `github-mesclar-pr`, e o pedido de merge dado sabendo que publica vale como a leitura.
-- O plano é escrito antes de testar, não depois.
+- O plano é escrito antes de testar, não depois, e antes de qualquer ensaio, inclusive o que o `PADROES.md` pede.
 - Tudo em português.

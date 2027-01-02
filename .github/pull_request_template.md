@@ -14,6 +14,7 @@ Closes #
 ## Como testar
 
 -
+- (o plano de QA, skill `github-planejar-qa`, e o que ele mostrou; ou `Plano de QA dispensado: motivo`, que só o mantenedor decide; ou `Plano de QA não se aplica: motivo`, se o PR não muda comportamento)
 - (mudanças tentadas numa cópia e o que cada uma mostrou; ou que o diff não tem condição, ressalva, exceção, filtro, saída de erro nem nada que um teste confira)
 - (o ensaio que o `PADROES.md` pede e o que ele mostrou, ou a dispensa com o motivo; apagar se ele não pede)
 

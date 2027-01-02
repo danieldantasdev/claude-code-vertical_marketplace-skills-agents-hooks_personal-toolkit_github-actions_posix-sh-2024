@@ -42,7 +42,7 @@ flowchart TD
     pr -->|"2º, matemática mudou"| contas["Agente verificador-de-matematica"]
     pr -->|"3º, texto, figura ou referência mudou"| texto["Agente revisor-de-texto"]
     pr -->|"por último, salvo mudança mínima"| revisor["Agente revisor-de-codigo"]
-    pr -->|muda comportamento| qa["github-planejar-qa"]
+    pr -->|"muda comportamento,<br/>antes do ensaio"| qa["github-planejar-qa"]
     pr -.->|Daniel pede| mesclar["github-mesclar-pr"]
     mesclar -->|"muda comportamento e falta o plano"| qa
     mesclar -->|"falta a revisão no PR"| revisor
@@ -78,7 +78,7 @@ A lista completa, com o que falta ligar. A regra 45 de arquitetura (`conferir-ch
 | Agente `revisor-de-texto` | `github-criar-pr`, `github-mesclar-pr` | em PR que muda texto, figura ou referência do livro, salvo mudança mínima; no merge, se faltar | |
 | Agente `revisor-de-codigo` | `github-criar-pr`, `github-mesclar-pr` | obrigatório, salvo mudança mínima; no merge, se faltar | |
 | `github-criar-pr` | `CLAUDE.md` global, `github-adotar-repositorio` e `github-criar-spec` | regra | |
-| `github-planejar-qa` | `github-criar-pr`, `github-mesclar-pr` | se muda comportamento; o merge não segue sem o plano ou a dispensa | |
+| `github-planejar-qa` | `github-criar-pr`, `github-mesclar-pr` | se muda comportamento, antes do ensaio; o merge não segue sem o plano, a dispensa ou o motivo de não se aplicar | |
 | `github-mesclar-pr` | `CLAUDE.md` global | regra, com pedido do Daniel | |
 | `github-fazer-retrospectiva` | `github-mesclar-pr` | sugere ao fechar a milestone | |
 | `sessao-organizar-saga` | `CLAUDE.md` global | regra, em volume novo, sessão de coleção ou de saga e andamento delas | |
