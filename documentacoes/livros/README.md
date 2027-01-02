@@ -555,11 +555,11 @@ Valem nos volumes da saga 1 que tratam da escrita dos números: "Contagem e sist
 | Sinal | cada marca usada para escrever um número, em qualquer sistema de numeração | símbolo (para a marca que escreve um número) |
 | Algarismo | cada sinal de 0 a 9 e as formas indianas de que eles vieram | dígito, cifra |
 | Sistema de numeração | as regras para escrever os números | sistema numérico |
-| Base | o tamanho do grupo com que um sistema de numeração conta | |
-| Casa | o lugar de um sinal num sistema posicional | |
-| Valor da posição | quanto vale um sinal na casa em que está | valor posicional, valor relativo |
-| Sistema aditivo | sistema de numeração em que os valores dos sinais se somam | |
-| Sistema multiplicativo | sistema de numeração que diz quantos há de cada grupo, como o chinês | sistema híbrido |
-| Sistema posicional | sistema de numeração em que a casa muda o valor do sinal | notação posicional |
+| Base | o tamanho do grupo com que se conta, seja com as próprias coisas, na fala ou na escrita; é um número inteiro de 2 em diante | base dez |
+| Casa | cada lugar em que se escreve uma quantidade, num sistema posicional ou numa coluna maia; o valor da casa é quanto ali vale uma unidade, como 60 na segunda casa dos números babilônicos | |
+| Valor da posição | quanto vale um sinal na casa em que está: o que ele vale sozinho multiplicado pelo valor da casa | valor posicional, valor relativo |
+| Sistema aditivo | sistema de numeração em que o valor do número escrito é a soma dos valores dos seus sinais, e cada sinal vale sempre o mesmo, esteja onde estiver | |
+| Sistema multiplicativo | sistema de numeração em que se escreve quantos há de cada grupo ao lado do sinal do grupo, com as unidades sozinhas, e se somam os valores das partes, como no chinês. O grupo de que não há nenhum não precisa ser escrito, e a quantidade 1 pode faltar ao lado do sinal do grupo | sistema híbrido |
+| Sistema posicional | sistema de numeração em que o número se escreve em casas, cada casa tem um valor, e o valor de um sinal depende da casa em que ele está | notação posicional |
 | Resto | o que não completa um grupo | resíduo, sobra (o substantivo; o verbo "sobrar" vale) |
 | Correspondência um a um | ligação entre as coisas de dois conjuntos em que cada uma, de um lado e do outro, fica com uma, e só uma, do outro lado; o verbo é "combinar um a um" | bijeção, correspondência biunívoca |
