@@ -2539,10 +2539,15 @@ X
 }
 for lista in documentacoes/livros/colecoes/*/historias-*.md; do
   colecao=$(basename "$(dirname "$lista")" | sed 's/^[0-9]*-//')
-  for nome in $(sed -n 's/^| [0-9][0-9]* |.*| `\([^` ]*_[^` ]*\)` |.*/\1/p' "$lista"); do
+  # shellcheck disable=SC2016 # crases do Markdown
+  nomes=$(sed -n 's/^| [0-9][0-9]* |.*| `\([^` ]*_[^` ]*\)` |.*/\1/p' "$lista")
+  while IFS= read -r nome; do
+    [ -n "$nome" ] || continue
     printf '%s\n' "$nome" | grep -qE "^colecao-${colecao}_saga-[a-z0-9-]+_livro-[a-z0-9-]+_quarto-[0-9]+\.[0-9]+\$" || faltou="$faltou ($lista: $nome fora do formato)"
     [ "${#nome}" -le 100 ] || faltou="$faltou ($lista: $nome passa de 100 caracteres)"
-  done
+  done <<X
+$nomes
+X
 done
 if [ -z "$faltou" ]; then ok "o nome do repositório do livro de uma saga segue o formato, na skill e nas listas"; else falha "nome do repositório do livro:$faltou"; fi
 
