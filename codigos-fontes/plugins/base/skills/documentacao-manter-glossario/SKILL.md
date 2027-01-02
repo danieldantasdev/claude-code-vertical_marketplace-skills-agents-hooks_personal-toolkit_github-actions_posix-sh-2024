@@ -13,7 +13,7 @@ O glossário é o vocabulário do repositório: uma palavra para cada ideia. Com
 2. **Testar em frases reais:** pôr duas ou três opções em frases sobre a mudança ("a tarefa vertical entrega...", "o leitor vê..."). Fica a que lê melhor e não colide com outro termo.
 3. **Testar a definição** e a coluna "Evitar": procurar o termo e cada palavra de "Evitar" no repositório (`grep -ri`; num livro, em todos os capítulos, e não só no que está sendo escrito) e ler cada uso. A definição não contraria nenhum uso certo do termo, nem alcança mais ou menos do que ele; a palavra que tem outro sentido certo em algum texto só entra em "Evitar" com o que separa os dois, como em "modelo (sozinho)".
 4. **Mostrar ao usuário** o termo, a definição de uma linha e o que evitar, e esperar a confirmação.
-5. Incluir a linha na tabela, em ordem alfabética. Termo trocado: a palavra antiga vai para Evitar na linha do novo, e o código, os textos e as tarefas abertas que usam a antiga viram uma tarefa (skill `github-criar-tarefa`).
+5. Incluir a linha na tabela por assunto, ao lado dos termos que a explicam ou que ela explica; sem nenhum, no fim da tabela. As linhas que já existem não mudam de ordem. Termo trocado: a palavra antiga vai para Evitar na linha do novo, e o código, os textos e as tarefas abertas que usam a antiga viram uma tarefa (skill `github-criar-tarefa`).
 
 ## Conferir o termo já escrito
 
