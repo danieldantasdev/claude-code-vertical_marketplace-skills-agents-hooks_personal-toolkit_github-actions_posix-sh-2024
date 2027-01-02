@@ -251,11 +251,10 @@ pastas=$(repositorios) || pastas=""
 daqui=$(arvores_de "$DIRETORIO") || daqui=""
 
 enderecos_do_passo() { # lista inteira antes de quem a lê, que pode parar no primeiro
-  printf '%s\n' "$pastas" | while IFS= read -r pasta; do enderecos_de "$pasta"; done | sort -u | grep .
+  printf '%s\n' "$pastas" | while IFS= read -r pasta; do enderecos_de "$pasta"; done | grep .
 }
 mesmo_endereco() { # a pasta é de um repositório com um endereço de um dos repositórios do passo
-  publicos=$(enderecos_de "$1") || return 1
-  enderecos_do_passo | grep -qixF -- "$publicos"
+  enderecos_do_passo | grep -qixF -- "$(enderecos_de "$1")"
 }
 clona_daqui() { # o comando clona de um endereço de um dos repositórios do passo
   publicos=$(enderecos_do_passo) || return 1
