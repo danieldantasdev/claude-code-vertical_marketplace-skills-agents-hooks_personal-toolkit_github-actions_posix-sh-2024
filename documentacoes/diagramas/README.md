@@ -5,7 +5,7 @@ Os diagramas de arquitetura do repositório, em Mermaid, por tipo de pasta (ADR0
 | Assunto | Tipo | Diagrama | Pergunta que responde | Última conferência |
 | --- | --- | --- | --- | --- |
 | Visão geral | Contexto | [visao-geral](contexto/visao-geral.md) | Quem está ao redor do repositório central? | 2027-01-02 |
-| Sessões | Contexto | [sessoes-do-aplicativo](contexto/sessoes-do-aplicativo.md) | Que sessões do aplicativo do Claude existem, o que cada uma faz e qual coordena qual? | 2027-01-01 |
+| Sessões | Contexto | [sessoes-do-aplicativo](contexto/sessoes-do-aplicativo.md) | Que sessões do aplicativo do Claude existem, o que cada uma faz e qual coordena qual? | 2027-01-02 |
 | Plugin | Contêineres | [plugin](conteineres/plugin.md) | Que peças formam o plugin `base` e como o Claude Code as usa? | 2027-01-02 |
 | Testes | Contêineres | [testes-de-livro](conteineres/testes-de-livro.md) | Como o CI de um livro roda os três tipos de teste que vivem no repositório central? | 2027-01-01 |
 | Fluxo de trabalho | Processo | [da-tarefa-ao-release](processos/da-tarefa-ao-release.md) | Que passos uma mudança percorre, da ideia ao release, e onde o Daniel decide? | 2027-01-02 |

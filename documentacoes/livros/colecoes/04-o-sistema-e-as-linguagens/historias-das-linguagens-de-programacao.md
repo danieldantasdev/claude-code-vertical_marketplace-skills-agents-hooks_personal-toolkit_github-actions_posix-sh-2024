@@ -116,7 +116,7 @@ Exceções à regra e escolhas de marco:
 | 91 | OCaml | 1996 | Ideia | | a conferir |
 | 92 | Visual J++ e o processo Sun contra Microsoft | 1996 | Ideia | | a conferir |
 | 93 | Squeak | 1996 | Ideia | | a conferir |
-| 94 | C# | 2000 | Escrito | `livro_ciencia-da-computacao_saga-historias-linguagens_historia-do-csharp_quarto_markdown_kindle-kdp` | [anúncio, 26 jun. 2000](https://news.microsoft.com/source/2000/06/26/microsoft-introduces-highly-productive-net-programming-language-c/) |
+| 94 | C# | 2000 | Escrito | `colecao-o-sistema-e-as-linguagens_saga-linguagens-de-programacao_livro-csharp_quarto-1.11` | [anúncio, 26 jun. 2000](https://news.microsoft.com/source/2000/06/26/microsoft-introduces-highly-productive-net-programming-language-c/) |
 | 95 | ActionScript | 2000 | Ideia | | a conferir |
 | 96 | Processing | 2001 | Ideia | | a conferir |
 | 97 | D | 2001 | Ideia | | a conferir |
