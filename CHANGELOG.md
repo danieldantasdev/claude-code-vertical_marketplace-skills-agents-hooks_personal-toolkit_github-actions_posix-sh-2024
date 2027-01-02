@@ -8,7 +8,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 - Skill `github-criar-repositorio`: o repositório do livro de uma saga passa a se chamar `colecao-{coleção}_saga-{saga}_livro-{livro}_quarto-{versão}`, sem acento nem pontuação, e a skill diz o que encurtar quando o nome passa do limite do GitHub.
 - Listas das sagas: os livros da contagem, do C# e do .NET aparecem com o nome novo do repositório.
-- Lista dos livros, tabela "Escrita dos números": base, casa, valor da posição, sistema aditivo, sistema multiplicativo e sistema posicional passam a ter a definição do glossário do volume 1, mais precisa. A base vale também para a fala e para as próprias coisas, e a casa, também para as colunas maias. "Base dez" entra no que se evita.
+- Lista dos livros, tabela "Escrita dos números": base, casa, valor da posição, sistema aditivo, sistema multiplicativo e sistema posicional passam a ter a definição do glossário do volume 1, mais precisa. A base vale também para a fala e para as próprias coisas, e a casa, também para as colunas maias. "Base dez" entra no que se evita; a forma usada é "base 10".
 
 ## [2.56.0] · Regras testadas em casos reais - 2027-01-02
 
