@@ -4,7 +4,7 @@
 - **Tipo:** processo
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/claude-md/CLAUDE.md`
-- **Última conferência:** 2027-01-01
+- **Última conferência:** 2027-01-02
 
 O caminho da mudança está no [fluxo de ponta a ponta](fluxo-de-ponta-a-ponta.md); este documento mostra só as chamadas. O primeiro desenho vai do pedido até começar a mudança:
 

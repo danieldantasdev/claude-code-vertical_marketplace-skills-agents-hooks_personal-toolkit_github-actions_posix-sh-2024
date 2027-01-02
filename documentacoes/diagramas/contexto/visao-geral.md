@@ -4,7 +4,7 @@
 - **Tipo:** contexto
 - **Assunto:** visão geral
 - **Descreve:** `README.md`, `.claude-plugin/`, `codigos-fontes/plugins/base/`, `.github/workflows/`
-- **Última conferência:** 2027-01-01
+- **Última conferência:** 2027-01-02
 
 ```mermaid
 ---

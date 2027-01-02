@@ -4,7 +4,7 @@
 - **Tipo:** processo
 - **Assunto:** fluxo de trabalho
 - **Descreve:** `codigos-fontes/plugins/base/skills/`, `codigos-fontes/plugins/base/agents/`, `codigos-fontes/plugins/base/hooks/`, `.github/workflows/publicar.yml`
-- **Última conferência:** 2027-01-01
+- **Última conferência:** 2027-01-02
 
 Este é o mapa. Cada parte tem o seu desenho de detalhe:
 
