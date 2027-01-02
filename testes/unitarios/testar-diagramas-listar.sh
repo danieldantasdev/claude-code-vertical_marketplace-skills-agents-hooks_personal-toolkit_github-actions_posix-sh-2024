@@ -109,9 +109,30 @@ confere "$(nomes --base main)" "estados/raiz.md " "arquivo citado apagado conta,
 g switch -q main; echo d >>"$repo/codigo/a.sh"; gravar "a main andou"
 g switch -q nada
 confere "$(nomes --base main)" "" "o que só a branch de destino mudou não conta"
+aviso="aviso: há mudança fora de commit, e ela não conta"
+saida_de() { s=0; lista "$@" >"$dir/saida" || s=$?; printf '%s|%s|%s' "$s" "$(cat "$dir/saida")" "$(cat "$dir/erro")"; }
+so_o_vazio="0||nenhum diagrama tocado"
+com_aviso=$(printf '0||%s\nnenhum diagrama tocado' "$aviso")
+confere "$(saida_de --base main)" "$so_o_vazio" "com tudo em commit, não há aviso"
 echo solto >>"$repo/codigo/pasta/b.sh"
-confere "$(nomes --base main)" "" "mudança fora de commit não conta"
-g checkout -q -- codigo/pasta/b.sh
+confere "$(saida_de --base main)" "$com_aviso" "mudança fora de commit não conta, e é avisada"
+confere "$(saida_de --base main --ate nada)" "$com_aviso" "--ate com o nome da branch em uso também avisa"
+confere "$(saida_de --base main --ate nada~1)" "$so_o_vazio" "--ate que aponta outro commit não avisa"
+g add codigo/pasta/b.sh
+confere "$(saida_de --base main)" "$com_aviso" "mudança já no git add, mas fora de commit, é avisada"
+g reset -q --hard
+echo novo >"$repo/codigo/novo.sh"
+confere "$(saida_de --base main)" "$com_aviso" "arquivo novo ainda não rastreado é avisado"
+g config status.showUntrackedFiles no
+confere "$(saida_de --base main)" "$com_aviso" "arquivo novo é avisado mesmo com o git configurado para não mostrá-lo"
+g config --unset status.showUntrackedFiles
+repo_inteiro=$repo; repo="$repo/outros"
+confere "$(saida_de --base main)" "$com_aviso" "de dentro de uma subpasta, a mudança de outra pasta é avisada"
+repo=$repo_inteiro
+rm "$repo/codigo/novo.sh"
+g switch -q arquivo; lista --base main >"$dir/limpa"; echo solto >>"$repo/solto.txt"
+confere "$(saida_de --base main)" "0|$(cat "$dir/limpa")|$aviso" "com diagrama tocado, o aviso não muda a lista"
+g checkout -q -- solto.txt; g switch -q nada
 
 confere "$(nomes --base main --ate pasta)" "estados/raiz.md processos/pasta-sem-barra.md processos/pasta.md " "--ate lê outra branch, sem trocar a que está em uso"
 confere "$(lista --base main --ate diagrama | head -n 1 | cut -f2)" "conferido em 2026-02-01" "--ate lê os diagramas da outra branch, e não os da pasta"
@@ -158,6 +179,9 @@ FIM_GIT
 chmod +x "$dir/bin/git"
 com_falha() { s=0; (cd "$repo" && FALHA=$1 PATH="$dir/bin:$PATH" sh "$cmd" --base main >"$dir/saida" 2>"$dir/erro") || s=$?; printf '%s|%s|%s' "$s" "$(cat "$dir/saida")" "$(cat "$dir/erro")"; }
 confere "$(com_falha ls-tree)" "2||erro: não consegui listar os diagramas de HEAD" "git ls-tree com falha"
+com_falha status >"$dir/resultado"
+confere "$(cat "$dir/erro")" "aviso: não consegui ver se há mudança fora de commit" "git status com falha é avisado"
+confere "$(cut -d'|' -f1 "$dir/resultado" | head -n 1)$(cut -f1 "$dir/saida" | head -n 1)" "0documentacoes/diagramas/contexto/arquivo.md" "git status com falha não muda a lista nem o código de saída"
 confere "$(com_falha show)" "2||erro: não consegui ler documentacoes/diagramas/contexto/arquivo.md" "git show com falha"
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
