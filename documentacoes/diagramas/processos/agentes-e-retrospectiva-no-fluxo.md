@@ -24,7 +24,7 @@ flowchart TD
     revisor --> pr["PR aberto pela skill github-criar-pr"]
     rascunho --> merge
     merge -.->|"PR ainda sem revisão (loop, Dependabot, de fora)"| revisor
-    sessao -->|"mudança mínima, com a dispensa escrita"| pr
+    sessao -->|"mudança mínima, com a dispensa da revisão<br/>e o motivo de não ter plano"| pr
     pr --> qa["Plano de QA executado, se houver,<br/>e resultado escrito no PR"]
     qa --> merge{{"Daniel pede o merge"}}
     merge --> fecha{"Milestone fechada?"}

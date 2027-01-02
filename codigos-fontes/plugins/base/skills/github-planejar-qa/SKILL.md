@@ -11,9 +11,9 @@ Testes verdes não provam que a mudança funciona para quem usa. Antes do merge,
 
 Esta é a definição única: as outras skills e os modelos de PR apontam para ela. O PR muda comportamento quando, depois do merge, um programa ou um agente passa a fazer outra coisa, ou quem usa o resultado passa a ver ou a fazer algo diferente.
 
-- **Muda:** script, hook, workflow, configuração e dependência; instrução de skill, de agente ou do loop autônomo; regra do `PADROES.md` ou do `CLAUDE.md`, inclusive as dos modelos de repositório.
+- **Muda:** script, hook, workflow e configuração; instrução de skill, de agente ou do loop autônomo; regra do `PADROES.md` ou do `CLAUDE.md`, inclusive as dos modelos de repositório.
 - **Não muda:** a mudança mínima (skill `github-criar-pr`, "Revisão de código"); o texto que só informa, como README, CHANGELOG, ROADMAP, glossário, diagrama, spec e registro de decisão; o teste que só este repositório roda; e a refatoração que não altera o resultado.
-- **Em livro:** o conteúdo (capítulo, apêndice, figura ou fonte), com a linha dele no `_quarto.yml`, os documentos que o acompanham e as listas `.txt` que os testes leem, não muda. A forma do livro muda: capa, estilo, o resto do `_quarto.yml`, script, workflow e regra.
+- **Em livro:** o PR só de conteúdo de livro (skill `github-criar-pr`, "Documentação em dia") não muda, e o que tira ou renomeia capítulo também não. A forma do livro muda: capa, estilo, o resto do `_quarto.yml`, script, workflow e regra.
 - **PR com as duas coisas:** muda, e o plano cobre a parte que muda. Na dúvida, muda.
 
 ## 1. Achar as portas sem volta
@@ -42,7 +42,7 @@ Na seção `## Como testar` do PR, uma lista que outra pessoa consiga seguir sem
 - **Casos de borda:** entrada vazia, muito grande ou errada, falta de rede, primeira execução, repetição.
 - **Critério de aceite:** o que precisa ser verdade para o merge.
 
-Num livro, os cenários são abrir o EPUB no Kindle Previewer (telas pequena e grande, modo escuro), conferir figuras, tabelas e código, e gerar o PDF.
+Num livro, no PR que muda a forma dele, os cenários são abrir o EPUB no Kindle Previewer (telas pequena e grande, modo escuro), conferir figuras, tabelas e código, e gerar o PDF.
 
 ## 3. Depois do teste
 
@@ -53,5 +53,5 @@ O cenário que fica para outra tarefa só é adiado com o sim do usuário, e ent
 ## Regras
 
 - PR com o rótulo `revisão: porta sem volta` só é mesclado com o Daniel tendo lido a seção da porta sem volta. A da publicação da versão que o fechamento dispara só aparece depois deste plano, no fechamento: quem a marca é a `github-mesclar-pr`, e o pedido de merge dado sabendo que publica vale como a leitura.
-- O plano é escrito antes de testar, não depois, e antes de qualquer ensaio, inclusive o que o `PADROES.md` pede.
+- O plano é escrito antes de testar, não depois, e antes de qualquer ensaio da mudança, inclusive o que o `PADROES.md` pede. O ensaio que só reproduz um erro no texto antigo vem antes do plano.
 - Tudo em português.
