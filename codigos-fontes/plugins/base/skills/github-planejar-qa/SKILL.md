@@ -45,7 +45,7 @@ Na seção `## Como testar` do PR, uma lista que outra pessoa consiga seguir sem
 
 Num livro, no PR que muda a forma dele, os cenários são abrir o EPUB no Kindle Previewer (telas pequena e grande, modo escuro), conferir figuras, tabelas e código, e gerar o PDF.
 
-Dois PRs pedem só um plano curto, de três passos:
+Dois PRs pedem só um plano curto: três passos, cada um com o resultado esperado, e o critério de aceite, sem casos de borda.
 
 - **Atualização de dependência:** ler as notas da versão nova, rodar o que usa a dependência e olhar o resultado, como o log do CI ou, no Quarto, o EPUB.
 - **Capítulo ou apêndice tirado ou renomeado:** gerar o EPUB, conferir o sumário com a numeração e abrir cada remissão a ele e aos que mudaram de número, em link ou escrita à mão ("veja o capítulo 5").

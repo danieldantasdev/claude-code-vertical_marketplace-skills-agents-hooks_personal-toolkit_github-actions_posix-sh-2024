@@ -28,7 +28,7 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Tarefa vertical | Tarefa que entrega um comportamento inteiro, atravessando todas as camadas, que dá para demonstrar sozinho; o contrário é cortar por camada | fatia vertical, tracer bullet |
 | Issue-mãe | A tarefa que acompanha uma spec: aponta para o arquivo dela, e as tarefas verticais ficam ligadas a ela como sub-issues | épico, issue pai |
 | Sub-issue | Tarefa ligada a uma issue-mãe pelo recurso de sub-issues do GitHub | subtarefa |
-| Bloqueio | Ligação "bloqueada por" do GitHub entre duas tarefas: uma só começa quando a outra fecha. Dependência de algo de fora do repositório usa o rótulo `situação: bloqueada` | dependência |
+| Bloqueio | Ligação "bloqueada por" do GitHub entre duas tarefas: uma só começa quando a outra fecha. Dependência de algo de fora do repositório usa o rótulo `situação: bloqueada` | dependência (entre tarefas) |
 | Autônoma | Tarefa que um agente termina sem parar para perguntar (rótulo `execução: autônoma`) | AFK |
 | Com humano | Tarefa que precisa de uma decisão ou conferência do Daniel no meio (rótulo `execução: com humano`) | HITL |
 | Spec | Descrição do estado final de uma mudança grande, num arquivo de `documentacoes/especificacoes/`, de onde saem as tarefas verticais; muda no mesmo PR que muda o que ela descreve (ADR015) | PRD |
@@ -70,7 +70,7 @@ Uma palavra para cada ideia. O agente usa estes termos em código, textos, taref
 | Porta sem volta | Mudança que um revert não desfaz; os tipos estão na tabela da skill `github-planejar-qa` e o PR leva o rótulo `revisão: porta sem volta` | mudança irreversível |
 | Contagem de usos | Quantas vezes cada skill e cada agente foi chamado entre duas versões, pelas conversas guardadas na máquina (comando `usos-contar`) | métrica, telemetria |
 | Ensaio | Execução para ver o que a peça faz de fato: a mudança, antes do merge, ou o texto antigo de um agente ou de uma skill, para reproduzir um erro. Quem muda arquivos, histórico ou o GitHub é ensaiado num repositório descartável, e, antes do merge, a skill que muda repositório é ensaiada de ponta a ponta; na mudança só no que um passo lê, pode bastar o ensaio dessa leitura, sem repositório descartável, como o `PADROES.md` diz | simulação (é a opção `--simular`, que não grava nada) |
-| Plano de QA | Roteiro para usar a mudança de verdade antes do merge: preparação, cenários, casos de borda e critério de aceite; é escrito antes do ensaio, no PR que muda comportamento (skill `github-planejar-qa`) | roteiro de testes |
+| Plano de QA | Roteiro para usar a mudança de verdade antes do merge: preparação, cenários, casos de borda e critério de aceite, ou, no plano curto, só três passos e o critério; é escrito antes do ensaio, no PR que muda comportamento (skill `github-planejar-qa`) | roteiro de testes |
 | PR que muda comportamento | PR depois do qual um programa ou um agente passa a fazer outra coisa, ou quem usa o resultado passa a ver ou a fazer algo diferente; a skill `github-planejar-qa` diz o que entra e o que fica fora | mudança funcional |
 | Protótipo | Variante descartável, numa branch `prototipo/...` que nunca é mesclada, construída para tomar uma decisão (skill `alinhamento-criar-prototipo`) | POC, spike |
 | Passagem de contexto | Documento curto que deixa outra conversa continuar o trabalho, guardado num comentário da tarefa; com o sim do Daniel, a sessão seguinte já abre por ele, com o mesmo nome e o mesmo papel (skill `sessao-criar-passagem`) | handoff |

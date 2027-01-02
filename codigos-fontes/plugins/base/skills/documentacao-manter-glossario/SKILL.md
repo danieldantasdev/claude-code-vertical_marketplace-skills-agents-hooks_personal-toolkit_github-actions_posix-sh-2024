@@ -30,7 +30,7 @@ Quando o usuário pedir uma conferência: procurar no repositório (`grep -ri`) 
 
 ## Num livro
 
-O glossário de `documentacoes/` é o vocabulário de quem escreve. Se o livro tiver um glossário para o leitor (por exemplo, um capítulo `glossario.qmd`), o termo técnico entra também lá, com a tradução quando vier do inglês, e o texto o usa em itálico na primeira ocorrência.
+O glossário de `documentacoes/` é o vocabulário de quem escreve. Se o livro tiver um glossário para o leitor (por exemplo, um capítulo `glossario.qmd`), o termo técnico entra também lá, na ordem que esse glossário já tem, com a tradução quando vier do inglês, e o texto o usa em itálico na primeira ocorrência.
 
 ## Regras
 
