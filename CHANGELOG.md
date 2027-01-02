@@ -4,6 +4,17 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ## [Não lançado]
 
+### Adicionado
+
+- Skill `github-planejar-qa`: diz, num lugar só, o que é um PR que muda comportamento. Entram script, configuração, instrução de skill e de agente e regra, inclusive as dos modelos de repositório; ficam fora o texto que só informa e o conteúdo de livro.
+- Skill `github-criar-pr`: passo "Plano de QA", antes dos testes e do ensaio. Todo PR passa a trazer em "Como testar" o plano, a dispensa do usuário ou o motivo de o plano não se aplicar, e o modelo de PR tem a linha para isso.
+
+### Alterado
+
+- Agente `revisor-de-codigo`: com mudança fora de commit, para e devolve só o aviso, no lugar de revisar sem ela. Só segue com o sim do usuário para deixar de fora os arquivos citados pelo nome, e lê a versão deles que está em commit.
+- Skills `github-criar-pr` e `git-criar-commit`: o sim para o commit é pedido antes da revisão de código e, em livro, antes da verificação do texto. Antes dos testes, a `github-criar-pr` manda pôr no git só os arquivos novos da tarefa, pelo nome, e não mais tudo o que está na pasta.
+- Skill `github-mesclar-pr`: confere o motivo de o plano de QA não se aplicar, e o que a definição não confirma vale como plano que falta.
+
 ### Corrigido
 
 - Hook `avisar-skill-nao-chamada`: a branch criada num ensaio, em outra pasta, não faz mais o hook esquecer as skills já chamadas quando o nome dela vem de uma variável ou quando o commit, o PR ou o merge usa o `gh api`. Antes, o commit e o PR recebiam um aviso à toa, e o merge feito com a skill era barrado. A pasta vem do próprio comando que criou a branch; quando não dá para saber qual é, a criação continua contando.

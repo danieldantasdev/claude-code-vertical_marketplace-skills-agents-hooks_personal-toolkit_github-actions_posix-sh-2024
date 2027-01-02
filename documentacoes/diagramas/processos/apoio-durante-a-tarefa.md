@@ -25,7 +25,7 @@ flowchart LR
     tarefa -->|"3º, texto, figura ou referência mudou"| texto["Agente revisor-de-texto"]
     tarefa -->|"1º, texto, figura ou referência mudou"| fatos["Agente verificador-de-fatos"]
     tarefa -->|"2º, matemática mudou"| contas["Agente verificador-de-matematica"]
-    tarefa -->|muda comportamento| qa["github-planejar-qa<br/>sem o plano, não há merge"]
+    tarefa -->|"muda comportamento, antes do ensaio"| qa["github-planejar-qa<br/>sem o plano, não há merge"]
     antes["Antes de existir a tarefa"] -.->|Daniel pede, em repositório antigo| diag["Agente diagnosticador-de-repositorio"]
     comando["Todo comando de terminal"] --> hooks[["Hooks: barram coautoria, rodapé,<br/>no-verify, token, push na main<br/>e merge sem a skill; avisam da<br/>skill não chamada no commit e no PR"]]
 ```

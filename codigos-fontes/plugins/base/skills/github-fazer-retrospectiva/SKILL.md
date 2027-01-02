@@ -36,7 +36,7 @@ Comparar a contagem com o que a milestone teve:
 | Se a milestone teve | Devia ter entrado |
 | --- | --- |
 | PR sem a dispensa da revisão | agente `revisor-de-codigo`, pelo menos uma vez por PR |
-| PR que muda comportamento, sem a dispensa do plano | `github-planejar-qa` |
+| PR que muda comportamento (definição na skill), sem a dispensa do plano | `github-planejar-qa` |
 | tarefa `bugfix` ou `hotfix` | `codigo-diagnosticar-erro` |
 | linha nova no glossário | `documentacao-manter-glossario` |
 | diagrama novo ou redesenhado | `documentacao-criar-diagramas` |
