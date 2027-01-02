@@ -17,6 +17,10 @@ confere() {
 for f in shellcheck actionlint; do
   cat >"$falso/$f" <<'FIM'
 #!/bin/sh
+if [ "$*" = --version ]; then
+  printf 'ShellCheck\nversion: %s\n' "$(cat "$(dirname "$0")/versao" 2>/dev/null)"
+  exit 0
+fi
 printf '%s\n' "$*" >>"$(dirname "$0")/args-$(basename "$0")"
 exit "$(cat "$(dirname "$0")/saida" 2>/dev/null || echo 0)"
 FIM
@@ -27,12 +31,30 @@ for f in sh find xargs cat dirname basename git sort grep sed printf env; do
   p=$(command -v "$f") && ln -s "$p" "$sem/$f" 2>/dev/null
 done
 cd "$raiz" || exit 1
+fixada=$(sed -n 's/^versao_fixada=//p' "$cmd")
+echo "$fixada" >"$falso/versao"
 
 echo 0 >"$falso/saida"
 PATH="$falso:$PATH" sh "$cmd" shellcheck >/dev/null 2>&1; confere "$?" 0 "shellcheck limpo passa"
 confere "$(grep -c -- '--shell=sh' "$falso/args-shellcheck")" 1 "roda o shellcheck em POSIX sh, como o CI"
 confere "$(grep -c 'testes/unitarios/testar-rodar-linters.sh' "$falso/args-shellcheck")" 1 "confere os .sh do repositório"
 confere "$(grep -c 'plugins/base/bin/changelog-versao' "$falso/args-shellcheck")" 1 "confere os comandos do bin/"
+
+saida=$(PATH="$falso:$PATH" sh "$cmd" shellcheck 2>"$falso/erro")
+confere "$saida" "shellcheck $fixada" "mostra a versão do shellcheck"
+confere "$(cat "$falso/erro")" "" "com a versão do CI, não avisa"
+
+echo 0.0.1 >"$falso/versao"
+saida=$(PATH="$falso:$PATH" sh "$cmd" shellcheck 2>"$falso/erro"); estado=$?
+confere "$estado" 0 "com outra versão, passa"
+confere "$saida" "shellcheck 0.0.1" "mostra a versão diferente"
+confere "$(cat "$falso/erro")" "aviso: o CI usa o shellcheck $fixada, e o daqui é 0.0.1; o resultado pode ser diferente" "com outra versão, avisa"
+
+: >"$falso/versao"
+saida=$(PATH="$falso:$PATH" sh "$cmd" shellcheck 2>"$falso/erro")
+confere "$saida" "shellcheck de versão desconhecida" "sem ler a versão, diz isso"
+confere "$(cat "$falso/erro")" "aviso: o CI usa o shellcheck $fixada, e o daqui é desconhecido; o resultado pode ser diferente" "sem ler a versão, avisa"
+echo "$fixada" >"$falso/versao"
 
 echo 1 >"$falso/saida"
 PATH="$falso:$PATH" sh "$cmd" shellcheck >/dev/null 2>&1; confere "$?" 1 "aviso do shellcheck falha"

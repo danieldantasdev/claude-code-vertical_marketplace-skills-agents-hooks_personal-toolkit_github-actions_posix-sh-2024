@@ -22,6 +22,21 @@ jobs:
           find . -name '*.json' -not -path './.git/*' -not -path '*/modelos/*' -print \
             | while IFS= read -r arquivo; do jq empty "$arquivo" || exit 1; done
 
+      # O ShellCheck da imagem do GitHub muda sem aviso. A versão vem do rodar-linters.sh; ao trocá-la,
+      # trocar aqui a soma, que a página do release mostra para o arquivo linux.x86_64.tar.xz
+      - name: Instalar o ShellCheck na versão fixada
+        shell: sh
+        env:
+          SOMA: 28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754
+        run: |
+          set -eu
+          versao=$(sed -n 's/^versao_fixada=//p' codigos-fontes/workflows/rodar-linters.sh)
+          nome="shellcheck-v$versao.linux.x86_64.tar.xz"
+          curl -sSfL -o "$RUNNER_TEMP/$nome" "https://github.com/koalaman/shellcheck/releases/download/v$versao/$nome"
+          printf '%s  %s\n' "$SOMA" "$RUNNER_TEMP/$nome" | sha256sum -c -
+          tar -xJf "$RUNNER_TEMP/$nome" -C "$RUNNER_TEMP"
+          printf '%s\n' "$RUNNER_TEMP/shellcheck-v$versao" >>"$GITHUB_PATH"
+
       - name: ShellCheck (POSIX sh)
         shell: sh
         run: |

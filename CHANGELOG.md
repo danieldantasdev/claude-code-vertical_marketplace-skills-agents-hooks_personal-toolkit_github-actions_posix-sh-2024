@@ -6,6 +6,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ### Alterado
 
+- CI deste repositório: o ShellCheck deixa de ser o que vem na imagem do GitHub e passa a ser a versão fixada em `rodar-linters.sh` (0.12.0), baixada do release oficial e conferida pela soma. O `rodar-linters.sh` mostra a versão e avisa quando a da máquina é outra.
 - Skill `github-criar-pr`: regra, instrução, exceção, dispensa ou gatilho novo, ou que muda no que alcança ou manda, é aplicado a casos reais antes da revisão de código, pelo menos um que entra e um parecido que não entra. Quando o alcance é definido por tipo de arquivo ou de PR, é conferido também contra os últimos dez PRs do tipo que a tarefa quer alcançar. O PR diz os casos e o resultado, e o modelo de PR tem a linha para isso. Nenhuma das conferências vê a situação que os casos escolhidos não têm.
 - Skill `github-criar-pr`: em texto, a lista de mudanças tentadas cobre todo arquivo lido pelo caso de teste ou pela regra de arquitetura que a branch cria ou muda, como o README, o glossário e os diagramas, e não só as skills.
 - Skill `github-mesclar-pr` e agente `revisor-de-codigo`: a primeira confere se o PR traz os casos reais, e o segundo aplica a regra nova a um caso que ele mesmo escolhe.
