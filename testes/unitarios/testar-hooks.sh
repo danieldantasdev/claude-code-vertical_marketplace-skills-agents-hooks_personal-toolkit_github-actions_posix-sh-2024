@@ -3,8 +3,6 @@
 # Requer jq. Sai com 1 se algum caso falhar.
 
 set -u
-# Como no GitHub Actions, o pipe fechado antes do fim dá erro em vez de encerrar o comando em silêncio
-trap '' PIPE
 raiz=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
 hooks="$raiz/codigos-fontes/plugins/base/hooks"
 falhas=0
@@ -741,7 +739,8 @@ for c in "git -C $fora switch -c \$b" "git -C '$fora' checkout -qb \$b" "pushd $
   "readonly E=$fora; cd \$E; git switch -c \$b" "mkdir -p $fora && cd $fora && git switch -c \$b" "cd $fora && git switch -c \$b 2>&1 | tail -1" "cd $fora && git switch -c \$b || exit 1" \
   "E=$fora; for p in 1 2; do (cd \$E; git switch -c \$p); done" "for p in 1 2; do cd $fora; git switch -c \$p; done" "if [ -d x ]; then cd $fora; git switch -c \$b; fi" \
   "cat >a.sh <<'E' && cd $fora${nl}cd $aqui${nl}E${nl}git switch -c \$b" "cd $fora; if true; then ls; fi; git switch -c \$b" "{ cd $fora; git switch -c \$b; } >a" "cd $fora; find . -exec ls {} \\;; git switch -c \$b" "cd $fora && cat x | head; git switch -c \$b" "cd $fora || exit 1; git switch -c \$b" \
-  "E=$fora A=1; cd \$E; git switch -c \$b" "{ ls; }; E=$fora; cd \$E; git switch -c \$b" "cd $fora; cat <<<x; git switch -c \$b" "case x in x) cd $fora; git switch -c \$b ;; esac" "E=$fora; ls -E; cd \$E; git switch -c \$b" "cd $fora; git switch -c \$b; cd $aqui; git switch main; grep -c x a" \
+  "E=$fora A=1; cd \$E; git switch -c \$b" "cd $fora 2>&1; git switch -c \$b" "cd $fora &>/dev/null; git switch -c \$b" "if true; then cd $fora; find . -exec ls {} \\;; git switch -c \$b; fi" "E=$fora; if true; then ls; fi; cd \$E; git switch -c \$b" "grep x a & cd $fora; git switch -c \$b" "[ -d x ]; mkdir -p $fora && cd $fora; git switch -c \$b" "cd $fora; ls | head; git switch -c \$b" "cd $fora; echo 'f()'; git switch -c \$b" \
+  "{ ls; }; E=$fora; cd \$E; git switch -c \$b" "cd $fora; cat <<<x; git switch -c \$b" "case x in x) cd $fora; git switch -c \$b ;; esac" "E=$fora; ls -E; cd \$E; git switch -c \$b" "cd $fora; git switch -c \$b; cd $aqui; git switch main; grep -c x a" \
   "cd $fora; git switch -c \$b; cd $aqui; echo 'veja o git switch -c x'"; do
   criou '' "criada fora: $c" "$c" 'commit api'
 done
@@ -757,7 +756,8 @@ for c in "cd $aqui && git switch -c \$b" "git -C $aqui/sub switch -c \$b" "cd $t
   "until ls; do cd $fora; done; git switch -c \$b" "[ -d x ] && { cd $fora; ls; }; git switch -c \$b" "ls x || { cd $fora; ls; }; git switch -c \$b" "{ cd $fora && ls; } | head; git switch -c \$b" "{ cd $fora; ls; } >a & git switch -c \$b" \
   "{ cd $fora${nl}}${nl}git switch -c \$b" "cd $fora 2>&1 | tail -1; git switch -c \$b" "cd $fora 2>/dev/null | cat; git switch -c \$b" "[ -d x ] && E=$fora; cd \$E; git switch -c \$b" "ls || E=$fora; cd \$E; git switch -c \$b" \
   "if ls; then E=$fora; fi; cd \$E; git switch -c \$b" "cat <<\\E${nl}cd $fora${nl}E${nl}git switch -c \$b" "cat <<'FIM DO TEXTO'${nl}cd $fora${nl}FIM DO TEXTO${nl}git switch -c \$b" "cat <<A <<B${nl}A${nl}cd $fora${nl}B${nl}git switch -c \$b" \
-  "cd $some; cd ../..$aqui; git switch -c \$b" "case x in a) cd $aqui ;; *) cd $fora ;; esac; git switch -c \$b" "case x in a) cd $fora ;; *)${nl}git switch -c \$b ;; esac" "cd $fora; export GIT_DIR=$aqui/.git; git switch -c \$b" "cd $fora; git switch -c \$b; gh issue develop 5 --checkout" \
+  "cd $some; cd ../..$aqui; git switch -c \$b" "E=$aqui;E=$fora; cd \$E; git switch -c \$b" "E=$aqui;E=$fora; cd \$E; cd \$E; git switch -c \$b" "cd $fora; f() { ls; git switch -c \$b; }; cd $aqui; f" "cd $fora; function f { ls; git switch -c \$b; }; cd $aqui; f" "case x in a) cd $fora; esac; git switch -c \$b" \
+  "case x in a) cd $aqui ;; *) cd $fora ;; esac; git switch -c \$b" "case x in a) cd $fora ;; *)${nl}git switch -c \$b ;; esac" "cd $fora; export GIT_DIR=$aqui/.git; git switch -c \$b" "cd $fora; git switch -c \$b; gh issue develop 5 --checkout" \
   "cd $fora; git switch -c \$b; cd $aqui; git switch --force-create \$c" "cd $fora; git switch -c \$b; cd $aqui; git switch -qc \$c" "cd $fora; git switch -c \$b; cd $aqui; git switch --create=\$c" \
   'git switch -c $b' 'cd sub && git switch -c $b' 'cd ../fora && git switch -c $b' 'cd $E && git switch -c $b' 'cd - && git switch -c $b' 'E=$(ls -d /tmp/*); cd $E; git switch -c $b' \
   'cd $PWD/x && git switch -c $b' "cd $fora; popd; git switch -c \$b" "(cd $fora; ls); git switch -c \$b" "cd $fora; git switch -c a; cd $aqui; git switch -c \$b" "git -C $fora switch -c \$b; git switch -c \$b" \
@@ -796,9 +796,14 @@ criou '' 'clone com o endereço daqui, e o nome escrito, no commit' "cd $temp/pu
 git -C "$aqui" remote set-url origin https://github.com/A/B
 criou pede 'clone com o endereço daqui, com outras maiúsculas' "cd $temp/publicado && git switch -c \$b" 'pr merge'
 criou '' 'clone com o endereço daqui, no commit' "cd $temp/publicado && git switch -c \$b" commit
-git -C "$aqui" remote set-url origin https://github.com/a/outro.git
-criou '' 'outro repositório do mesmo dono' "cd $temp/publicado && git switch -c \$b" 'pr merge'
+git -C "$aqui" remote set-url origin https://github.com/a/b-outro.git
+criou '' 'outro repositório do mesmo dono, com o nome que começa igual' "cd $temp/publicado && git switch -c \$b" 'pr merge'
+git -C "$aqui" remote set-url origin https://github.com/a/bxc.git; git -C "$temp/publicado" remote set-url origin git@github.com:a/b.c
+criou '' 'outro repositório, com ponto no nome' "cd $temp/publicado && git switch -c \$b" 'pr merge'
+criou '' 'repositório sem endereço, e o nome escrito' "cd $fora && git switch -c feature/nova/9" 'pr merge'
+git -C "$temp/publicado" remote set-url origin git@github.com:a/b.git
 git -C "$aqui" remote remove origin
+criou '' 'repositório daqui sem endereço, clone numa pasta do mktemp e nome escrito' 'd=$(mktemp -d); git clone -q git@github.com:a/b.git $d; cd $d; git switch -c feature/nova/9' 'pr merge'
 depois_de 'git-criar-commit' 'commit no repositório em que a branch nasceu' "cd $fora && git switch -c \$b" "cd $fora && git commit -m x"
 depois_de 'git-criar-commit' 'commit numa pasta em variável, com a branch de fora' "cd $fora && git switch -c \$b" 'cd "$R" && git commit -m x'
 depois_de '' 'gh api no mesmo comando do commit' 'git switch -c docs/ensaio/1' 'git commit -m x; gh api repos/a/b/pulls/3 --jq .state'
