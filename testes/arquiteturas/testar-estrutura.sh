@@ -154,7 +154,8 @@ if printf '%s\n' "$versao" | grep -q 'plugin-atualizar.*sem pedir confirmação 
 # 13. ShellCheck e actionlint limpos, como no CI (sem a ferramenta instalada, só avisa)
 for ferramenta in shellcheck actionlint; do
   if command -v "$ferramenta" >/dev/null 2>&1; then
-    if sh codigos-fontes/workflows/rodar-linters.sh "$ferramenta" >/dev/null 2>&1; then ok "$ferramenta limpo"; else falha "$ferramenta acusou problemas (rode: sh codigos-fontes/workflows/rodar-linters.sh $ferramenta)"; fi
+    if erros=$(sh codigos-fontes/workflows/rodar-linters.sh "$ferramenta" 2>&1 >/dev/null); then ok "$ferramenta limpo"; else falha "$ferramenta acusou problemas (rode: sh codigos-fontes/workflows/rodar-linters.sh $ferramenta)"; fi
+    printf '%s\n' "$erros" | grep '^aviso:' || :
   else
     printf 'aviso: %s não encontrado; conferência pulada (instale com: brew install %s)\n' "$ferramenta" "$ferramenta"
   fi
