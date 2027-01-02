@@ -158,7 +158,9 @@ confere "$(erro_de --base main --ate "")" "2||erro: a opção --ate precisa de u
 confere "$(erro_de --outra)" "2||erro: opção desconhecida: --outra" "opção desconhecida"
 g switch -q -C arvore main
 confere "$(erro_de --base 'main^{tree}')" "2||erro: branch ou commit não encontrado: main^{tree}" "--base que não é commit"
-g checkout -q --orphan avulsa; echo x >"$repo/x"; gravar avulsa
+g checkout -q --orphan avulsa
+confere "$(erro_de --base main --ate nada)" "0||nenhum diagrama tocado" "branch em uso ainda sem commit, com --ate em outra"
+echo x >"$repo/x"; gravar avulsa
 confere "$(erro_de --base main)" "2||erro: não consegui comparar main com HEAD" "branches sem história em comum"
 
 novo sem-pasta; echo a >"$repo/a"; gravar inicio; mudar x a
@@ -179,9 +181,7 @@ FIM_GIT
 chmod +x "$dir/bin/git"
 com_falha() { s=0; (cd "$repo" && FALHA=$1 PATH="$dir/bin:$PATH" sh "$cmd" --base main >"$dir/saida" 2>"$dir/erro") || s=$?; printf '%s|%s|%s' "$s" "$(cat "$dir/saida")" "$(cat "$dir/erro")"; }
 confere "$(com_falha ls-tree)" "2||erro: não consegui listar os diagramas de HEAD" "git ls-tree com falha"
-com_falha status >"$dir/resultado"
-confere "$(cat "$dir/erro")" "aviso: não consegui ver se há mudança fora de commit" "git status com falha é avisado"
-confere "$(cut -d'|' -f1 "$dir/resultado" | head -n 1)$(cut -f1 "$dir/saida" | head -n 1)" "0documentacoes/diagramas/contexto/arquivo.md" "git status com falha não muda a lista nem o código de saída"
+confere "$(com_falha status)" "2||erro: não consegui ver se há mudança fora de commit" "git status com falha"
 confere "$(com_falha show)" "2||erro: não consegui ler documentacoes/diagramas/contexto/arquivo.md" "git show com falha"
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi

@@ -17,7 +17,7 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 
 ### Corrigido
 
-- Comando `diagramas-listar`: avisa na saída de erro quando há mudança fora de commit, inclusive arquivo novo, que ele não conta. Antes, respondia só "nenhum diagrama tocado", e parecia que os diagramas tinham sido conferidos. A lista e o código de saída não mudam, e não há aviso quando `--ate` aponta outro commit que não o atual.
+- Comando `diagramas-listar`: avisa na saída de erro quando há mudança fora de commit, inclusive arquivo novo, que ele não conta. Antes, respondia só "nenhum diagrama tocado", e parecia que os diagramas tinham sido conferidos. O aviso não muda a lista nem o código de saída, e não aparece quando `--ate` aponta outro commit que não o atual.
 
 ## [2.54.0] · Conferências antes do PR - 2027-01-02
 

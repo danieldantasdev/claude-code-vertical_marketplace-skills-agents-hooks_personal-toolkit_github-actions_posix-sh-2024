@@ -11,7 +11,8 @@
 #   --ate   branch ou commit a comparar (padrão: HEAD)
 # Saída: uma linha por diagrama, com o caminho, a data da última conferência e o motivo, separados
 # por tab. A saída de erro avisa se há mudança fora de commit, inclusive arquivo novo, quando o commit
-# comparado é o atual. Sai com 0, também com a lista vazia, e com 2 quando não conseguiu comparar.
+# comparado é o atual. Sai com 0, também com a lista vazia, e com 2 quando não conseguiu comparar ou ver
+# o que está fora de commit.
 
 set -eu
 
@@ -33,11 +34,8 @@ for ref in "$base" "$ate"; do
   git rev-parse --verify --quiet "$ref^{commit}" >/dev/null 2>&1 || erro "branch ou commit não encontrado: $ref"
 done
 if [ "$(git rev-parse "$ate^{commit}")" = "$(git rev-parse --verify --quiet 'HEAD^{commit}')" ]; then
-  if ! solto=$(git status --porcelain --untracked-files=normal 2>/dev/null); then
-    echo "aviso: não consegui ver se há mudança fora de commit" >&2
-  elif [ -n "$solto" ]; then
-    echo "aviso: há mudança fora de commit, e ela não conta" >&2
-  fi
+  solto=$(git status --porcelain --untracked-files=normal) || erro "não consegui ver se há mudança fora de commit"
+  [ -z "$solto" ] || echo "aviso: há mudança fora de commit, e ela não conta" >&2
 fi
 
 pasta=documentacoes/diagramas
