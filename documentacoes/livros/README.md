@@ -563,3 +563,5 @@ Valem nos volumes da saga 1 que tratam da escrita dos números: "Contagem e sist
 | Sistema posicional | sistema de numeração em que o número se escreve em casas, cada casa tem um valor, e o valor de um sinal depende da casa em que ele está | notação posicional |
 | Resto | o que não completa um grupo | resíduo, sobra (o substantivo; o verbo "sobrar" vale) |
 | Correspondência um a um | ligação entre as coisas de dois conjuntos em que cada uma, de um lado e do outro, fica com uma, e só uma, do outro lado; o verbo é "combinar um a um" | bijeção, correspondência biunívoca |
+
+O tamanho da base se escreve com algarismos ("base 10", "base 2"), e não por extenso.
