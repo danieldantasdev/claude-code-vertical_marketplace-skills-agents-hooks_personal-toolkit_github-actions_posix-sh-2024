@@ -12,7 +12,8 @@ Todas as mudanças relevantes deste repositório ficam registradas aqui. O forma
 - Lista dos livros, "Escrita dos números": diz que o tamanho da base se escreve com algarismos ("base 10", "base 2"), e não por extenso. Antes, essa regra só estava no `PADROES.md` do volume 1, que os outros volumes não leem.
 - Lista dos livros: o volume 1 da saga Histórias da Computação, "Contagem e sistemas de numeração", passa a "Escrito". A vaga dele fica livre para outro volume.
 - Skill `sessao-organizar-saga`: o repositório do volume novo nasce dentro da pasta da coleção e da saga, em `~/repos/github/projetos/livros/`.
-- Skill `sessao-organizar-saga`: a sessão de uma coleção e a de uma saga trabalham só na pasta do nível delas, sem worktree do repositório central. Elas decidem com o usuário o que muda na lista dos livros e deixam o pedido numa tarefa; quem grava, por PR, é só a `plugin-central`, a sessão do repositório central, onde o usuário aprova o commit, o PR e o merge.
+- Skill `sessao-organizar-saga`: a sessão de uma coleção e a de uma saga trabalham só na pasta do nível delas, sem worktree do repositório central. Elas decidem com o usuário o que muda na lista dos livros e deixam o pedido numa tarefa; quem grava, por PR, é só a `plugin-central`, a sessão do repositório central, onde o usuário aprova o commit, o PR e o merge. O limite de volumes abertos conta também o volume pedido numa tarefa que ainda não virou PR.
+- Skill `sessao-criar-passagem`: diz como conferir o estado e guardar a passagem na sessão de coleção e na de saga, cuja pasta não é um clone.
 
 ## [2.56.0] · Regras testadas em casos reais - 2027-01-02
 

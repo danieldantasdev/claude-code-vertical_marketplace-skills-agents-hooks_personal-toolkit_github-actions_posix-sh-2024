@@ -39,6 +39,7 @@ flowchart TB
     daniel -->|escolhe a saga| colecao
     daniel -->|escolhe o volume| saga
     daniel -->|responde, aprova e pede o merge| volume
+    daniel -->|aprova a gravação na lista| plugin
     colecao -->|abre a sessão| saga
     saga -.->|devolve o andamento| colecao
     colecao -->|pede: anos e ordem| plugin

@@ -69,7 +69,7 @@ A lista completa, com o que falta ligar. A regra 45 de arquitetura (`conferir-ch
 | `documentacao-manter-glossario` | `alinhamento-entrevistar-mudanca`, `alinhamento-criar-prototipo`, `github-criar-spec`, `github-criar-pr`, `github-fazer-retrospectiva`, `livro-planejar-volume` | se houver termo novo, trocado ou confuso; antes do PR, sempre que o diff muda o glossário | |
 | `github-criar-spec` | `alinhamento-entrevistar-mudanca`, `github-criar-tarefa`, `git-criar-branch`, `livro-planejar-volume` | se não couber numa tarefa ou num PR; com a spec do livro aprovada | |
 | `codigo-diagnosticar-erro` | `github-criar-tarefa`, `git-criar-branch` | em `bugfix` e `hotfix`: a reprodução antes da tarefa, o resto na branch | |
-| `github-criar-tarefa` | `CLAUDE.md` global, `alinhamento-entrevistar-mudanca`, `codigo-diagnosticar-erro`, `documentacao-manter-glossario`, `git-criar-branch`, `github-adotar-repositorio`, `github-criar-pr`, `github-criar-spec`, `github-fazer-retrospectiva`, `github-mesclar-pr`, `github-planejar-qa` | regra; nas skills, quando geram trabalho | |
+| `github-criar-tarefa` | `CLAUDE.md` global, `alinhamento-entrevistar-mudanca`, `codigo-diagnosticar-erro`, `documentacao-manter-glossario`, `git-criar-branch`, `github-adotar-repositorio`, `github-criar-pr`, `github-criar-spec`, `github-fazer-retrospectiva`, `github-mesclar-pr`, `github-planejar-qa`, `sessao-organizar-saga` | regra; nas skills, quando geram trabalho; para pedir a mudança da lista das sagas | |
 | `git-criar-branch` | `CLAUDE.md` global, `github-adotar-repositorio` e `github-criar-spec` | regra | |
 | Agente `implementador` | `git-criar-branch` | oferece em tarefa `execução: autônoma` | |
 | `sessao-criar-passagem` | `CLAUDE.md` global, `sessao-organizar-saga` | oferece ao terminar a tarefa em conversa já resumida, ou na troca de sessão | |
@@ -81,7 +81,7 @@ A lista completa, com o que falta ligar. A regra 45 de arquitetura (`conferir-ch
 | `github-planejar-qa` | `github-criar-pr`, `github-mesclar-pr` | se muda comportamento, antes do ensaio; o merge não segue sem o plano, a dispensa ou o motivo de não se aplicar | |
 | `github-mesclar-pr` | `CLAUDE.md` global | regra, com pedido do Daniel | |
 | `github-fazer-retrospectiva` | `github-mesclar-pr` | sugere ao fechar a milestone | |
-| `sessao-organizar-saga` | `CLAUDE.md` global | regra, em volume novo, sessão de coleção ou de saga e andamento delas | |
+| `sessao-organizar-saga` | `CLAUDE.md` global | regra, em volume novo, sessão de coleção ou de saga, andamento delas e mudança da lista das sagas | |
 | `livro-planejar-volume` | `sessao-organizar-saga`, `alinhamento-entrevistar-mudanca` | no texto que abre a sessão do volume; para um livro inteiro | |
 | `livro-escrever-matematica` | `github-criar-spec` | no corpo da tarefa do capítulo com matemática | |
 | Agente `pesquisador-de-fontes` | `livro-planejar-volume` | um por capítulo, depois da entrevista | |
