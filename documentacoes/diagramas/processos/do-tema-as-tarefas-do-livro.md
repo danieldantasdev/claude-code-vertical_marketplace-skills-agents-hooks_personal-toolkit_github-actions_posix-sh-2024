@@ -19,9 +19,13 @@ flowchart TD
     subgraph saga["Sessão da saga: sessao-organizar-saga"]
         escolhe{{"Daniel escolhe o volume"}}
         escolhe --> repo{{"Daniel confirma o repositório<br/>github-criar-repositorio"}}
-        repo --> sagas["Põe o volume e as fronteiras<br/>na lista das sagas, por PR"]
-        sagas --> mesclar{{"Daniel pede o merge da lista"}}
-        mesclar --> abre["Abre a sessão do volume"]
+        repo --> pede["Pede a mudança da lista das sagas<br/>o volume e as fronteiras, numa tarefa"]
+        abre["Abre a sessão do volume"]
+    end
+
+    subgraph plugin["plugin-central: sessao-organizar-saga"]
+        grava["Grava a mudança<br/>na lista das sagas, por PR"]
+        grava --> mesclar{{"Daniel aprova o PR<br/>e pede o merge da lista"}}
     end
 
     subgraph planejar["Sessão do volume: livro-planejar-volume"]
@@ -37,6 +41,8 @@ flowchart TD
     end
 
     qual -->|abre a sessão da saga| escolhe
+    pede --> grava
+    mesclar -->|avisa a sessão da saga| abre
     abre --> entrevista
     arquivo -.->|"devolve: spec aprovada"| saga
     tarefas --> fim(["Do capítulo ao livro publicado"])
@@ -45,4 +51,4 @@ flowchart TD
     class qual,escolhe,repo,mesclar,aprova,merge,lista humano
 ```
 
-**Legenda:** com 2 volumes abertos, a sessão da saga para antes da escolha, e a da coleção não abre outra saga, salvo a que está sem sessão e já tem volume aberto ou "Escrito" com tarefa do rascunho na KDP ou da publicação aberta. A coleção de uma saga só segue os mesmos passos, com as duas sessões. Com ano a conferir, só se abre a sessão da saga que já tem volume aberto, escrito ou publicado, para cuidar dele. A sessão da saga confere os anos de novo antes de abrir um volume. A coleção tem os anos conferidos quando nenhum volume dela, em nenhuma saga, está "a conferir". Losango é decisão, e o hexágono tracejado é o ponto em que só o Daniel decide. As molduras dizem em que sessão o passo acontece e que skill a conduz. Seta pontilhada é a informação que volta à sessão da saga, que confere as fronteiras antes do merge. A fonte que o pesquisador não consegue abrir (livro impresso, artigo pago) aparece na spec como "não li" e fica com o Daniel. A entrevista pergunta o nível de matemática, a spec diz que capítulos têm, e a tarefa deles manda usar a skill `livro-escrever-matematica`.
+**Legenda:** com 2 volumes abertos, a sessão da saga para antes da escolha, e a da coleção não abre outra saga, salvo a que está sem sessão e já tem volume aberto ou "Escrito" com tarefa do rascunho na KDP ou da publicação aberta. A coleção de uma saga só segue os mesmos passos, com as duas sessões. Com ano a conferir, só se abre a sessão da saga que já tem volume aberto, escrito ou publicado, para cuidar dele. A sessão da saga confere os anos de novo antes de abrir um volume. A coleção tem os anos conferidos quando nenhum volume dela, em nenhuma saga, está "a conferir". Losango é decisão, e o hexágono tracejado é o ponto em que só o Daniel decide. As molduras dizem em que sessão o passo acontece e que skill a conduz; a `plugin-central` é a sessão do repositório central, a única que grava na lista das sagas. Seta pontilhada é a informação que volta à sessão da saga, que confere as fronteiras antes do merge. A fonte que o pesquisador não consegue abrir (livro impresso, artigo pago) aparece na spec como "não li" e fica com o Daniel. A entrevista pergunta o nível de matemática, a spec diz que capítulos têm, e a tarefa deles manda usar a skill `livro-escrever-matematica`.

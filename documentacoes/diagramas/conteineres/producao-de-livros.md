@@ -26,6 +26,7 @@ flowchart TB
         colecao["Sessão da coleção<br/>uma por coleção, coordena as sagas"]
         saga["Sessão da saga<br/>uma por saga, coordena os volumes"]
         volume["Sessão do volume<br/>uma por livro, escreve"]
+        plugin["plugin-central<br/>sessão do repositório central"]
     end
 
     subgraph livro["Repositório do volume"]
@@ -38,12 +39,14 @@ flowchart TB
     daniel -->|escolhe a saga| colecao
     daniel -->|escolhe o volume| saga
     daniel -->|responde, aprova e pede o merge| volume
+    daniel -->|aprova a gravação na lista| plugin
     colecao -->|abre a sessão| saga
     saga -.->|devolve o andamento| colecao
-    colecao -->|anos e ordem, por PR| lista
+    colecao -->|pede: anos e ordem| plugin
     saga -->|cria o repositório e abre a sessão| volume
     volume -.->|devolve andamento e pendências| saga
-    saga -->|volumes, por PR| lista
+    saga -->|pede: volumes| plugin
+    plugin -->|grava por PR| lista
     lista -->|lida antes de planejar| volume
     skills -->|instruem| sessoes
     volume -->|chama| agentes
@@ -54,4 +57,4 @@ flowchart TB
     capitulos --> release
 ```
 
-**Legenda:** cada moldura é um lugar: o repositório central guarda o que vale para todos os livros, a sessão é uma conversa do Claude Code e o repositório do volume guarda um livro só. Seta cheia é ação; a pontilhada é a volta de informação, um nível por vez: do volume à saga e da saga à coleção. A coleção de uma saga só tem as mesmas sessões das outras. Os agentes não ficam abertos: a sessão do volume os chama, eles devolvem um relatório e terminam. Os testes de livro também conferem siglas, capa e outros pontos, que cada livro liga no `livro.yml`. O que falha num livro por causa de uma ferramenta vira tarefa no repositório central: a correção de skill e de agente chega aos outros livros pela atualização do plugin; a de teste e de workflow, pela tag principal; e a do modelo de repositório vale só para os livros criados depois.
+**Legenda:** cada moldura é um lugar: o repositório central guarda o que vale para todos os livros, a sessão é uma conversa do Claude Code e o repositório do volume guarda um livro só. Seta cheia é ação; a pontilhada é a volta de informação, um nível por vez: do volume à saga e da saga à coleção. A coleção de uma saga só tem as mesmas sessões das outras. A sessão da coleção e a da saga decidem com o Daniel o que muda nos volumes, nas fronteiras e nos termos da lista das sagas, e só a `plugin-central` a grava, com a aprovação dele. Os agentes não ficam abertos: a sessão do volume os chama, eles devolvem um relatório e terminam. Os testes de livro também conferem siglas, capa e outros pontos, que cada livro liga no `livro.yml`. O que falha num livro por causa de uma ferramenta vira tarefa no repositório central: a correção de skill e de agente chega aos outros livros pela atualização do plugin; a de teste e de workflow, pela tag principal; e a do modelo de repositório vale só para os livros criados depois.
