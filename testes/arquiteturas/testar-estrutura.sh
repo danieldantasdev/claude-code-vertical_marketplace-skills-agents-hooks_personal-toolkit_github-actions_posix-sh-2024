@@ -1533,8 +1533,8 @@ testes='^[0-9]*\. \*\*Testes em dia\*\*'
     '- **Quantas vezes:** um agente por PR. Nos commits seguintes, inclusive os de correção da revisão, a própria sessão completa a lista a partir da instrução mudada, sem chamar outro; a mudança que ela não souber resolver vai ao usuário.'; do
     tem "$criar" '^## Lista de mudanças tentadas em texto' '^## Título' "$frase"
   done
-  tem "$criar" '^[0-9]*\. \*\*Confirmar\*\*' '^## ' '**Confirmar**, com o plano de QA, a dispensa ou o "não se aplica" já em "Como testar" (passo "Plano de QA"): título, descrição, rótulos, milestone, a lista de "Itens da tarefa", cada conferência que qualquer seção do PR deixa para outra tarefa, com o número dela e o item já posto lá, cada linha do glossário nova ou mudada (o termo, a definição e o "Evitar"), o que foi corrigido depois da segunda leitura do texto de um livro e o ensaio que ainda falta, se houver, com o usuário antes de `git push` e `gh pr create`.'
-  tem "$base/skills/git-criar-commit/SKILL.md" '^[0-9]*\. \*\*Confirmar\*\*' '^## ' '**Confirmar** a mensagem com o usuário antes de rodar `git commit`. Esse sim é pedido antes da revisão de código e, em livro, antes da verificação do texto: os agentes só leem o que está em commit (skill `github-criar-pr`). Se o mesmo pedido for além do commit (PR, merge ou publicação), fazer antes o passo "Plano de QA" da `github-criar-pr`, trazer no pedido o resultado dele e dizer o ensaio que o `PADROES.md` pede e ainda não foi feito, com o que ele cria e apaga (skill `github-criar-pr`, "Ensaio que o repositório pede").'
+  tem "$criar" '^[0-9]*\. \*\*Confirmar\*\*' '^## ' '**Confirmar**, com o plano de QA, a dispensa ou o "não se aplica" já em "Como testar" (passo "Plano de QA"): título, descrição, rótulos, milestone, a lista de "Itens da tarefa", cada conferência que qualquer seção do PR deixa para outra tarefa, com o número dela e o item já posto lá, cada linha do glossário nova ou mudada (o termo, a definição e o "Evitar"), o que foi corrigido depois da segunda leitura do texto de um livro e o ensaio que ainda falta, se houver, com o usuário antes de `git push` e `gh pr create`. O mesmo pedido mostra os trechos principais do PR, com o antes e o depois (skill `git-criar-commit`, "Mostrar a mudança").'
+  tem "$base/skills/git-criar-commit/SKILL.md" '^[0-9]*\. \*\*Confirmar\*\*' '^## ' '**Confirmar** a mensagem com o usuário antes de rodar `git commit`, com os trechos principais da mudança no mesmo pedido (seção "Mostrar a mudança"). Esse sim é pedido antes da revisão de código e, em livro, antes da verificação do texto: os agentes só leem o que está em commit (skill `github-criar-pr`). Se o mesmo pedido for além do commit (PR, merge ou publicação), fazer antes o passo "Plano de QA" da `github-criar-pr`, trazer no pedido o resultado dele e dizer o ensaio que o `PADROES.md` pede e ainda não foi feito, com o que ele cria e apaga (skill `github-criar-pr`, "Ensaio que o repositório pede").'
   tem "$base/skills/github-mesclar-pr/SKILL.md" '^## Antes de mesclar' '^## Mesclar e limpar' 'O ensaio que o `PADROES.md` pede para o que o diff muda também está feito, ou dispensado como ele permite, antes do merge. Faltando os dois, **não seguir**: fazer o ensaio e completar a seção, ou levar ao usuário o que impede. Repositório de ensaio no GitHub é criado e apagado com a confirmação do usuário; a aprovação dada sabendo o que o ensaio cria e apaga vale como essa confirmação.'
   tem "$base/skills/github-mesclar-pr/SKILL.md" '^   \*\*Mudanças tentadas, antes de mesclar:\*\*' '^[0-9]*\. ' 'Em texto, a lista vem de um agente em contexto novo, e o PR só diz por que não quando o agente falhou ou não está disponível (skill `github-criar-pr`, "Lista de mudanças tentadas em texto").'
   tem "$criar" '^## Como testar' '^## Revisão' '- o ensaio que o `PADROES.md` pede e o que ele mostrou, ou a dispensa com o motivo (omitir se ele não pede)'
@@ -2384,6 +2384,38 @@ X
 done
 }
 if [ -z "$faltou" ]; then ok "todo PR traz o plano de QA, a dispensa ou o motivo de não se aplicar, e a revisão só lê o que está em commit"; else falha "plano de QA e revisão sobre o commit:$faltou"; fi
+
+# 95. O pedido de aprovação do commit e o do PR mostram os trechos principais, com o lugar de cada um, e a imagem do diagrama que muda. As linhas são comparadas inteiras, cada uma na sua seção. A regra confere o texto, e não o que a sessão mostrou: isso só a conversa diz
+faltou=""
+# shellcheck disable=SC2016 # crases do Markdown
+{
+linhas_em "$base/skills/git-criar-commit/SKILL.md" '^## Mostrar a mudança$' '^Exemplo de um trecho:$' <<'X'
+Vale no pedido de aprovação do commit e no do PR (skill `github-criar-pr`, "Confirmar"). O usuário pode estar no celular: ele aprova pelo que aparece na conversa, sem abrir o computador.
+**Escolher os trechos principais**, e não mostrar tudo: os que mudam o que alguém executa, segue ou lê. Teste, CHANGELOG e a mesma mudança repetida em outro arquivo vão para "O que ficou fora", salvo quando são o assunto do pedido. No commit, os trechos saem de `git diff HEAD` e dos arquivos novos; no PR, de `git diff origin/<base>...HEAD`.
+**Dizer onde cada trecho está**, antes do bloco: o caminho do arquivo desde a raiz do repositório, com a pasta e o nome; o número das linhas, antes e depois; e o lugar, que é a função ou o método, com a classe se houver, em código, e a seção ou o passo, em texto. Conferir o lugar no arquivo: o nome que o `git diff` põe depois do `@@` é o da função que vem antes do trecho, e nem sempre o da que muda. Arquivo novo, apagado ou com outro nome: dizer isso.
+**Explicar em uma frase** o que o trecho muda.
+**Mostrar o antes e o depois** num bloco `diff`, com `-` no que sai e `+` no que entra. Quebrar a linha longa em pedaços de até 40 caracteres, com o sinal em cada um, para caber na tela do celular, e pôr `[...]` no lugar do que foi cortado.
+**Dizer o que ficou fora:** os outros arquivos mudados, com uma frase sobre cada um ou sobre cada grupo. Com o PR aberto, pôr o link dele.
+**Diagrama que muda vai em imagem**, a de antes e a de depois, além da frase que diz o que mudou: seção "Imagem do diagrama".
+X
+linhas_em "$base/skills/git-criar-commit/SKILL.md" '^### Imagem do diagrama$' '^## Regras$' <<'X'
+O `mmdc` (`@mermaid-js/mermaid-cli`) gera um PNG para cada bloco Mermaid do arquivo, numa pasta temporária (`antes-1.png`, `antes-2.png`...):
+pasta=$(mktemp -d)
+git show "$base:$arquivo" >"$pasta/antes.md"   # base: HEAD no commit, origin/<base> no PR
+cp "$arquivo" "$pasta/depois.md"
+mmdc -i "$pasta/antes.md" -o "$pasta/antes.png" -s 2
+mmdc -i "$pasta/depois.md" -o "$pasta/depois.png" -s 2
+- Olhar as imagens antes de mandar e enviar só as dos blocos que mudaram, com `SendUserFile`. Sem essa ferramenta (terminal, por exemplo), dar o caminho delas.
+- Diagrama novo não tem a de antes, e o apagado não tem a de depois: dizer isso.
+- Sem o `mmdc`, oferecer a instalação e só instalar com o sim do usuário. Com um não, mostrar o trecho do diagrama no bloco `diff` e dizer que a imagem faltou.
+- Nunca mandar o texto do diagrama a um serviço externo para gerar a imagem.
+X
+linhas_em "documentacoes/diagramas/sequencias/ciclo-de-uma-tarefa-com-hooks-e-agentes.md" '^```mermaid$' '^```$' <<'X'
+    S-->>D: mensagem e trechos principais, antes e depois, para confirmar
+    S-->>D: título, descrição com o plano de QA, milestone e trechos principais para confirmar
+X
+}
+if [ -z "$faltou" ]; then ok "o pedido de aprovação mostra os trechos principais, com o lugar, e a imagem do diagrama"; else falha "trechos no pedido de aprovação:$faltou"; fi
 
 if [ "$falhas" -ne 0 ]; then echo "$falhas caso(s) falharam"; exit 1; fi
 echo "Todos os casos passaram"
